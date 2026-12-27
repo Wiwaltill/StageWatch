@@ -11,3 +11,5 @@ Softwaretests und simulierte API-Antworten ersetzen keine Abnahme im Showaufbau.
 - [ ] Alle fünf Decoder gegen die drei geplanten Quellen abgleichen. Bild und Timecode am Ziel manuell prüfen, solange keine bestätigten Messwerte vorliegen.
 - [ ] Mac unter paralleler Last von QLab, Show-Timer, Wireless Workbench, Companion, SuperTimeCode Converter und NDI-Multiview über eine volle Probendauer vergleichen. CPU, Speicher, Netzlast, Prüfalter, Audioaussetzer, Frameverluste und Cue-Timing mit und ohne StageWatch protokollieren. Bei Beeinträchtigung StageWatch stoppen.
 - [ ] WebSocket-Ausfall, Serverneustart, Sicherung und Wiederherstellung auf Ersatzgerät sowie manuelle Rückfallebene testen. Abnahme durch die technische Leitung dokumentieren.
+- [ ] Aufbau → Systemcheck → Einlass → Show → Pause → Show → Showende → Abbau mit zwei Browsern und am iPad durchspielen. Übergangszeiten, aktuelle Messwerte, Folgefehler, Quittierungen und Neustart überprüfen.
+- [ ] Akustische Ausgabe ausschließlich nach Prüfung des Audio-Routings aktivieren. PDF-Protokoll und Wiederholung ohne alte Bestätigungen kontrollieren.

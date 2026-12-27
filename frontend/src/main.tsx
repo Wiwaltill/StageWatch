@@ -30,9 +30,17 @@ import {
   Monitor,
 } from "lucide-react";
 import "./style.css";
+import {
+  Operations,
+  AssessmentTag,
+  type Ops,
+  type Assessment,
+} from "./Operations";
 
 const labels = {
   unconfigured: "Nicht konfiguriert",
+  info: "Information",
+  critical: "Kritisch",
   stale: "Veraltet",
   ok: "Funktionsfähig",
   warning: "Warnung",
@@ -41,9 +49,13 @@ const labels = {
   maintenance: "Wartung",
 };
 type Level = keyof typeof labels;
-const levels = Object.keys(labels) as Level[];
+const levels = (Object.keys(labels) as Level[]).filter(
+  (l) => l !== "critical" && l !== "info",
+);
 const icons = {
   unconfigured: CircleHelp,
+  info: CircleHelp,
+  critical: TriangleAlert,
   stale: Clock3,
   ok: CheckCircle2,
   warning: TriangleAlert,
@@ -57,7 +69,15 @@ const trades: Record<string, typeof Server> = {
   Video,
   Netzwerk: Network,
 };
-const pages = ["Dashboard", "Geräte", "Produktionen", "Störungsprotokoll"];
+const pages = [
+  "Dashboard",
+  "Geräte",
+  "Produktionen",
+  "Störungsprotokoll",
+  "Systemcheck",
+  "Erwartungen",
+  "Phasen",
+];
 type Segment = {
   name: string;
   vlan: number | null;
@@ -72,7 +92,8 @@ type Settings = {
   companion_port: number | null;
   timer_port: number | null;
 };
-type Production = {
+export type Production = {
+  ops: Ops;
   id: number;
   name: string;
   demo: number;
@@ -87,7 +108,11 @@ type Result = {
   signal: Level;
 };
 
-type Device = {
+export type Device = {
+  assessment: Assessment;
+  capabilities: string[];
+  metrics: string[];
+  previews: [Assessment["rules"], string][];
   id: number;
   name: string;
   production: number;
@@ -120,7 +145,10 @@ type Device = {
   operation: Level;
   checked: number | null;
 };
-type EventRow = {
+export type EventRow = {
+  phase: string;
+  closure: string;
+  mute: number;
   id: number;
   name: string;
   production: number;
@@ -131,7 +159,9 @@ type EventRow = {
   end: number | null;
   ack: number | null;
 };
-type State = {
+export type State = {
+  labels: Record<string, string>;
+  scenes: string[];
   productions: Production[];
   devices: Device[];
   incidents: EventRow[];
@@ -224,12 +254,27 @@ function App() {
   const active = events.filter((e) => !e.end);
   const alerts = active.filter((e) => {
     const a = ds.find((d) => d.id === e.device)?.alerts;
-    return !e.ack && (a === "all" || a === e.level);
+    return (
+      live &&
+      !e.ack &&
+      e.level !== "info" &&
+      !(e.mute > s.now) &&
+      (a === "all" ||
+        a === e.level ||
+        (a === "error" && e.level === "critical"))
+    );
   });
   const unique = (k: "trade" | "location") =>
     Array.from(new Set(ds.map((d) => d[k])));
   const views: Record<string, (x: Device) => boolean> = {
     Alle: () => true,
+    Unerwartet: (x) =>
+      ![
+        "Erfüllt",
+        "Wartung",
+        "Keine Anforderung",
+        "Nicht konfiguriert",
+      ].includes(x.assessment.state),
     Netzwerk: (x) => !!x.segment || x.trade === "Netzwerk",
     Funktechnik: (x) => /QLXD|Wireless/.test(x.name),
     Video: (x) => x.trade === "Video",
@@ -335,7 +380,8 @@ function App() {
         <div className="grow">
           <strong>{e.name}</strong>
           <small>
-            {e.reason} · {labels[e.level]}
+            {e.reason} · {labels[e.level]} · {e.phase} {e.closure}{" "}
+            {e.mute > s!.now ? " · Stumm bis " + time(e.mute) : ""}
           </small>
           <small>
             {!compact &&
@@ -344,6 +390,19 @@ function App() {
             {duration((e.end ?? s!.now) - e.start)}
           </small>
         </div>
+        {!compact && !e.end && (
+          <button
+            onClick={() => {
+              const m = prompt(
+                "Stummschalten in Minuten (0 zum Aufheben)",
+                "10",
+              );
+              if (m !== null) request("mute/" + e.id + "?minutes=" + Number(m));
+            }}
+          >
+            Stumm
+          </button>
+        )}
         {e.ack ? (
           <small>Quittiert {time(e.ack)}</small>
         ) : !e.end ? (
@@ -369,8 +428,14 @@ function App() {
           StageWatch
         </div>
         <nav>
-          {pages.map((title, i) => {
-            const Icon = [LayoutDashboard, Server, Layers, ScrollText][i];
+          {pages.slice(0, 5).map((title, i) => {
+            const Icon = [
+              LayoutDashboard,
+              Server,
+              Layers,
+              ScrollText,
+              CheckCircle2,
+            ][i];
             return (
               <button
                 key={i}
@@ -448,7 +513,7 @@ function App() {
               </small>
             </div>
           ) : (
-            page !== 3 && (
+            page < 3 && (
               <button
                 className="primary"
                 onClick={() =>
@@ -463,6 +528,16 @@ function App() {
             )
           )}
         </div>
+        <Operations
+          key={p.id}
+          p={p}
+          ds={ds}
+          s={s}
+          page={page}
+          go={navigate}
+          alerts={alerts}
+          live={live}
+        />
         {page === 0 && (
           <div className="cards">
             {levels
@@ -684,6 +759,10 @@ function App() {
                             ))}
                             <td>
                               <Badge level={x.status} />
+                              {!x.checks.length && (
+                                <small>Keine Prüfung eingerichtet</small>
+                              )}
+                              {live && <AssessmentTag a={x.assessment} />}
                             </td>
                             <td>
                               <button

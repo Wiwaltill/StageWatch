@@ -1,6 +1,8 @@
 # StageWatch
 
-Lokales Monitoring für die technische Veranstaltungsleitung. Version 0.2.0 ist ein erster testbarer Stand für die Vorbereitung der Januar-Produktion 2027.
+Lokales Monitoring für die technische Veranstaltungsleitung. Version 0.3.0 ergänzt produktionsbezogene Betriebsphasen, Sollzustände und Systemchecks.
+
+[Benutzeranleitung für den Showbetrieb](docs/BENUTZERANLEITUNG.md)
 
 ## Einrichtung
 
@@ -23,7 +25,7 @@ cd ..
 
 [Dashboard öffnen](http://127.0.0.1:8765). Mit Ctrl+C beenden. Im Betrieb werden weder Node noch externe Webdienste benötigt. Für ein iPad im isolierten Techniknetz beim Start 127.0.0.1 durch die LAN-Adresse des Macs ersetzen und diese auch im Browser verwenden. Ein einzelner Worker ist erforderlich.
 
-**Zugriff** – Version 0.2 hat weder Anmeldung noch TLS. Alle erreichbaren Clients können lesen, konfigurieren, quittieren und löschen. Nur in einem vertrauenswürdigen, abgeschotteten Netz betreiben. Keine Portweiterleitung ins Internet.
+**Zugriff** – Version 0.3 hat weder Anmeldung noch TLS. Alle erreichbaren Clients können lesen, konfigurieren, quittieren und löschen. Nur in einem vertrauenswürdigen, abgeschotteten Netz betreiben. Keine Portweiterleitung ins Internet.
 
 ## Karneval 2027
 
@@ -36,7 +38,7 @@ Unter **Produktionen → Neue Produktion → Vorlage** die Vorlage „Karneval 2
 5. Die Show-Timer-Zeile aufklappen und unter den Prüfergebnissen die registrierten Clients ansehen. Je Client die stabile ID im Feld „Instanzlabel / Surface-ID / Client-ID“ hinterlegen. Die vier Zuordnungen erfolgen manuell.
 6. Für Stream Decks die Surface-ID eintragen. Am Server die Umgebungsvariablen `STAGEWATCH_COMPANION_ORIGIN` mit dem exakten Ursprung nach dem Muster `http://<IPv4>:<Port>` ohne abschließenden Schrägstrich und `STAGEWATCH_SURFACE_TOKEN` mit einem Companion-Lesetoken setzen. Server neu starten. Token weder im Browser noch im Repository speichern. HTTP möglichst ausschließlich lokal nutzen.
 
-**Update von 0.1** – Server stoppen, Frontend neu bauen, Server starten und alle Browsertabs neu laden. Vor der ersten Migration einer bestehenden 0.1-Datenbank entsteht eine SQLite-Kopie mit Suffix `.before-v02-…`. Eine Rückkehr zu 0.1 erfordert die alte Software und die Sicherung. Spätere Änderungen zuvor separat sichern.
+**Update von 0.1 oder 0.2** – Server stoppen, Python-Abhängigkeiten inklusive ReportLab aktualisieren, Frontend neu bauen und alle Browsertabs nach dem Start neu laden. Vor der Migration entsteht eine SQLite-Kopie mit Suffix `.before-v03-…`. Eine Rückkehr zur vorherigen Version erfordert deren Software und die Sicherung. Spätere Änderungen zuvor separat sichern.
 
 [API-Nachweise und externe Anforderungen](docs/SCHNITTSTELLEN.md) · [Hardware-Abnahme](docs/ABNAHME.md)
 

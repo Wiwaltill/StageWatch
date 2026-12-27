@@ -37,3 +37,15 @@ Für jede neue Prüfung einen eindeutigen Namen, Voraussetzungen in enabled, ein
 | macOS-Agent und NDI-Multiview | Lokale Prozess-, Last- und Senderdaten ohne Videodecodierung |
 
 Vor einer breiteren LAN-Freigabe Anmeldung, Rollen, Transportverschlüsselung, Archivierung und Laufzeitmessungen ergänzen. Siehe [externe Anforderungen](SCHNITTSTELLEN.md) und [Abnahmeliste](ABNAHME.md).
+
+## Version 0.3.0
+
+Schema 3 ergänzt operations für Phasenplan, aktive Phase, Startzeit, Revision, Timecode-Bedarf und Demo-Szenario. transitions speichert Wechsel mit damaligen Namen. runs enthält pro Lauf einen eigenen Snapshot mit Messwerten, Sollregeln, Prüfzeitpunkten, Meldungen und manuellen Ergebnissen. Historische Läufe bleiben bei einer Änderung der Produktion erhalten. Die reguläre WebSocket-Nachricht enthält nur Laufmetadaten. incidents erhält Phase, Unterdrückungsende und Abschlussvermerk. Vor der Migration sichert SQLite die Datenbank.
+
+Die bestehende Prüfschleife beschafft Messwerte. Eine zusätzliche sekündliche Auswertung arbeitet ausschließlich mit lokalen Daten. Sie wertet Alter, Abhängigkeiten und Regeln aus und verwaltet pro Objekt einen ausstehenden Zustandswechsel. Offene Meldungen, Quittierungen und Unterdrückungen liegen in SQLite. Noch nicht abgelaufene Verzögerungen beginnen nach Serverneustart neu. Die technische Diagnose bleibt separat sichtbar. Akustische Ausgabe ist eine lokale Browseroption.
+
+POST /api/ops/{pid} verwendet die Revision für Konfiguration, Szenario, Bedarf, Vorschau, bestätigten Wechsel und Checkstart. Eine veraltete Revision wird abgewiesen. Der Einzelprozess führt den Schreibabschnitt ohne asynchrone Unterbrechung in einer SQLite-Transaktion aus. GET und POST /api/runs/{id} lesen bzw. versionieren einen offenen Lauf. Ein abgeschlossener Lauf kann nicht mehr geändert werden. GET /api/runs/{id}/pdf erstellt das Protokoll außerhalb der Ereignisschleife. POST /api/mute/{id} setzt die Ablaufzeit einer offenen Meldung.
+
+## Weitere Roadmap
+
+Vor der Generalprobe die Mehrbrowser-Bedienung und den Ton auf getrennten Ausgängen testen. Rollen, Sicherungsrotation und Archivierung der wachsenden Prüfprotokolle vor einem breiteren LAN-Einsatz ergänzen. Die native Erfassung von Funk-, Timecode-, Recorder- und NDI-Messwerten bleibt von den jeweiligen bestätigten Schnittstellen abhängig.
