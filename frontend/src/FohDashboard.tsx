@@ -87,6 +87,8 @@ function readout(d: Device, now: number, incident?: EventRow) {
   for (const [source, r] of Object.entries(d.results)) {
     if (!current(r.stamp, now)) continue;
     const m = r.metrics;
+    if (source === "Mac-Prozess" && m.Prozess) return "Mac-Prozess";
+    if (source === "Ping" && r.network === "ok") return "Ping";
     if (m.Hinweis) return String(m.Hinweis);
     if (r.communication !== "ok") continue;
     if (Array.isArray(m.linkLoss) && m.linkLoss.length)
@@ -223,13 +225,19 @@ function Inventory({
           <div ref={scroller} className="foh-scroll" role="rowgroup">
             {rows.map(({ d, status, incident, critical }) => {
               const Icon = iconFor(d);
+              const partial =
+                active && status === "unknown" ? d.observation : undefined;
+              const text =
+                partial ||
+                (status === "error" && d.failureDetail) ||
+                statusText[status];
               const reading = active ? readout(d, now, incident) : "–";
               return (
                 <div
                   key={d.id}
                   role="row"
                   className="foh-row"
-                  title={[d.name, statusText[status], reading, incident?.reason]
+                  title={[d.name, text, reading, incident?.reason]
                     .filter(Boolean)
                     .join(" · ")}
                 >
@@ -239,9 +247,9 @@ function Inventory({
                       <span>{d.name}</span>
                     </button>
                   </span>
-                  <span role="cell" className={status}>
+                  <span role="cell" className={partial ? "observed" : status}>
                     <i />
-                    {statusText[status]}
+                    {text}
                     {critical && (
                       <TriangleAlert
                         className="error"

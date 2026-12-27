@@ -1,0 +1,33 @@
+import type { Device } from "./main";
+
+// A partial observation is a display hint, never a new operating state.
+export function observation(d: Device, now: number) {
+  if (d.status !== "unknown" || d.maintenance || d.stale || d.outage) return;
+  const fresh = (check: string) => {
+    const r = d.results[check];
+    return r && r.stamp <= now && now - r.stamp <= 30 ? r : undefined;
+  };
+  if (fresh("Mac-Prozess")?.metrics.Prozess === "läuft") return "Läuft";
+  if (fresh("Modul")?.communication === "ok") return "Modul verbunden";
+  if (
+    fresh("Oberfläche")?.communication === "ok" ||
+    fresh("Timer-Client")?.communication === "ok"
+  )
+    return "Verbunden";
+  if (fresh("TCP")?.communication === "ok") return "TCP erreichbar";
+  if (fresh("Ping")?.network === "ok") return "Erreichbar";
+}
+
+export function failureDetail(d: Device, now: number) {
+  const ping = d.results.Ping;
+  if (
+    d.status === "error" &&
+    !d.stale &&
+    !d.maintenance &&
+    d.checks.length === 1 &&
+    ping?.network === "error" &&
+    ping.stamp <= now &&
+    now - ping.stamp <= 30
+  )
+    return "Keine Ping-Antwort";
+}

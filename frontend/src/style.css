@@ -31,6 +31,10 @@ h2 {
 .error {
   --c: #ff686e;
 }
+.observed {
+  --c: #5bdbd1;
+  color: var(--c);
+}
 .unknown {
   --c: #96a2b3;
 }

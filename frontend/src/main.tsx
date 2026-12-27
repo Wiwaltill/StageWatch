@@ -1,3 +1,4 @@
+import { observation, failureDetail } from "./observation";
 import { AutoSetup } from "./AutoSetup";
 import FohDashboard from "./FohDashboard";
 import {
@@ -165,6 +166,8 @@ export type Device = {
   dependencies: number[];
   segment: string;
   automatic_network?: string;
+  observation?: string;
+  failureDetail?: string;
   switch: number | null;
   switch_port: string;
   source: number | null;
@@ -221,11 +224,18 @@ const duration = (n: number) =>
   [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60]
     .map((x) => String(x).padStart(2, "0"))
     .join(":");
-function Badge({ level }: { level: Level }) {
+function Badge({ device }: { device: Device }) {
   return (
-    <span className={"badge " + level}>
+    <span
+      className={"badge " + (device.observation ? "observed" : device.status)}
+      title={
+        device.observation
+          ? "Teilbefund · Gesamtbetrieb nicht bestätigt"
+          : undefined
+      }
+    >
       <i />
-      {labels[level]}
+      {device.observation || device.failureDetail || labels[device.status]}
     </span>
   );
 }
@@ -456,7 +466,13 @@ function App({ session }: { session: Session }) {
     )
     .map((d): Device =>
       live || !d.checked
-        ? d
+        ? {
+            ...d,
+            failureDetail:
+              live && p.mode === "active" ? failureDetail(d, s.now) : undefined,
+            observation:
+              live && p.mode === "active" ? observation(d, s.now) : undefined,
+          }
         : {
             ...d,
             stale: true,
@@ -503,7 +519,7 @@ function App({ session }: { session: Session }) {
   const visible = ds.filter(
     (d) =>
       views[view](d) &&
-      (!filter || d.status === filter) &&
+      (!filter || (d.observation ? "observed" : d.status) === filter) &&
       (!trade || trade === d.trade) &&
       (!location || location === d.location) &&
       [d.name, d.host, d.trade, d.location]
@@ -940,7 +956,7 @@ function App({ session }: { session: Session }) {
                       .join(" · ")}
                   </span>
                   <span className="hint">{hint}</span>
-                  <Badge level={x.status} />
+                  <Badge device={x} />
                   <ChevronRight />
                 </button>
               );
@@ -1030,6 +1046,7 @@ function App({ session }: { session: Session }) {
                 ))}
                 <select value={filter} onChange={(e) => show(e.target.value)}>
                   <option value="">Alle Status</option>
+                  <option value="observed">Teilbefund</option>
                   {levels.map((l) => (
                     <option key={l} value={l}>
                       {labels[l]}
@@ -1103,7 +1120,8 @@ function App({ session }: { session: Session }) {
                                   </small>
                                   {deps.map((dep) => (
                                     <small key={dep.id} className={dep.status}>
-                                      ↳ {dep.name} · {labels[dep.status]}
+                                      ↳ {dep.name} ·{" "}
+                                      {dep.observation || labels[dep.status]}
                                     </small>
                                   ))}
                                   {x.outage && (
@@ -1137,7 +1155,7 @@ function App({ session }: { session: Session }) {
                               </td>
                             ))}
                             <td>
-                              <Badge level={x.status} />
+                              <Badge device={x} />
                               {!x.checks.length && (
                                 <small>Keine Prüfung eingerichtet</small>
                               )}
@@ -1209,7 +1227,11 @@ function App({ session }: { session: Session }) {
                           <i
                             key={x.id}
                             className={x.status}
-                            title={x.name + " · " + labels[x.status]}
+                            title={
+                              x.name +
+                              " · " +
+                              (x.observation || labels[x.status])
+                            }
                           />
                         ))}
                         <small>{groupDs.length}</small>

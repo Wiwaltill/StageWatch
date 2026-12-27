@@ -70,3 +70,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Lokaler Abgleich c02078f | Update, Datensicherung, neun Änderungen und Neustart geprüft. Zweite Vorschau ohne weitere Änderungen. GitHub-Prüfungen für Push und PR erfolgreich, Mac-Paket lokal bestanden. |
 | Automatische Einrichtung | Fehlende Netzwerkantworten im Einrichtungsdialog live und getrennt von Zuordnungen anzeigen. 128 Tests und neun Browsergrößen bestanden. |
 | Automatische Netzwerke | Zwei parallele IPv4-Netze lokal zugeordnet. 131 Tests, Build und neun Browsergrößen bestanden. |
+| Geräteerkennung | Aktuelle Teilbefunde für Mac-Prozesse, Ping und Kommunikation in Dashboard und Geräteansicht anzeigen. Betriebsbewertung bleibt getrennt. |
