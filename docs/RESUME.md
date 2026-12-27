@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Mac-Handbuch und Updateanleitung für 1.1 ins Paket aufnehmen – Bedienung, Mehrfenster, Alarmton, Server, Datenübernahme und Rückkehr zum vorherigen Paket beschrieben.
+Apple-Silicon-Paket auf macOS 26 prüfen – Nach längerer Warteschlange auf macOS 15 die Paketprüfung auf macOS 26 arm64 gelegt. Zielversion bleibt macOS 13. Lokal 122 Python-Tests und Frontend-Build bestanden.
 
 ## Aktuell bearbeitete Aufgabe
 
-Actions-Paket und lokale Endprüfung mit Apple Silicon ausführen.
+Lokale App und CI-Artefakt prüfen sowie Architekturdokumente, Nachweise und Übergabe abschließen.
 
 ## Konkret nächste Schritte
 
