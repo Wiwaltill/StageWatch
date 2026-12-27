@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.3.0 analysiert, Masterauftrag bytegleich gesichert. Keine offenen GitHub-Issues gefunden.
-- Zuletzt abgeschlossene Aufgabe: Bestandsaufnahme und Entwicklungsbranch
-- Aktuell bearbeitete Aufgabe: 0.4 Produktionsfreigabe und Alarmierung
-- Konkret nächste Schritte: Migration ergänzen, Inaktivität und Demo-Isolation testen, Alarmdialog und Audiofreigabe einbinden.
-- Offene Fehler: 0.3 fragt gespeicherte Produktionen ohne separates Aktivierungsflag ab.
-- Ausstehende Tests: Regression, Geräteadapter, Last, UI, Paketierung und CI
-- Blockierte Funktionen: Hardwarefreigabe, Apple-Notarisierung ohne Zertifikate
+- Aktueller Entwicklungsstand: Produktionsfreigabe auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: Schema 4, Aktivierung und Demo-Isolation mit separatem Regressionstest
+- Aktuell bearbeitete Aufgabe: 0.4 Alarmsystem
+- Konkret nächste Schritte: 0.4 Alarmsystem umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
+- Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
+- Blockierte Funktionen: Hardwaretests, App-Signierung und Freigabe offen
 
 ## Sitzung fortsetzen
 

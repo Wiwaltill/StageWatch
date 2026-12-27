@@ -239,7 +239,7 @@ def test_v2_upgrade_preserves_existing_data(database):
             data = ws.receive_json()
             assert data["incidents"][-1]["ack"] == 2
             assert len(data["productions"][0]["ops"]["plan"]["phases"]) == 7
-    assert list(database.parent.glob("*.before-v03-*"))
+    assert list(database.parent.glob("*.before-v04-*"))
     db = sqlite3.connect(database)
     db.row_factory = sqlite3.Row
     assert original == db.execute("SELECT id,config FROM devices").fetchall()

@@ -87,12 +87,14 @@ type Segment = {
   anchor: number | null;
 };
 type Settings = {
+  layout?: Record<string, number[]>;
   networks: Segment[];
   companion: string | null;
   companion_port: number | null;
   timer_port: number | null;
 };
 export type Production = {
+  mode: string;
   ops: Ops;
   id: number;
   name: string;
@@ -109,6 +111,7 @@ type Result = {
 };
 
 export type Device = {
+  options: Record<string, string>;
   assessment: Assessment;
   capabilities: string[];
   metrics: string[];
@@ -337,6 +340,14 @@ function App() {
     if (!editor) return;
     const form = new FormData(e.currentTarget);
     const data = Object.fromEntries(form);
+    const options = {
+      ...(editor.kind === "devices" ? editor.item?.options : {}),
+    };
+    for (const k of Object.keys(data))
+      if (k.startsWith("opt.")) {
+        options[k.slice(4)] = String(data[k]);
+        delete data[k];
+      }
     const template = data.template;
     delete data.template;
     const mappings = String(data.variables || "")
@@ -353,6 +364,7 @@ function App() {
       editor.kind === "devices"
         ? {
             ...data,
+            options,
             production: p.id,
             maintenance: !!data.maintenance,
             port: Number(data.port || 443),
@@ -498,6 +510,21 @@ function App() {
                 <ChevronDown />
               </label>
               {!!p.demo && <em>DEMO</em>}
+              {!p.demo && (
+                <button onClick={() => navigate(2)}>
+                  {
+                    (
+                      {
+                        draft: "Entwurf",
+                        active: "Aktiv",
+                        paused: "Pausiert",
+                        archived: "Archiviert",
+                      } as Record<string, string>
+                    )[p.mode]
+                  }
+                  {p.mode !== "active" ? " · Keine Abfragen" : ""}
+                </button>
+              )}
             </div>
           </div>
           {page === 0 ? (
@@ -856,6 +883,27 @@ function App() {
                     Geräte
                   </small>
                 </div>
+                {!x.demo && (
+                  <select
+                    aria-label={"Überwachung " + x.name}
+                    value={x.mode}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (
+                        v !== "active" ||
+                        confirm(
+                          "Freigegebene Prüfziele dieser Produktion jetzt abfragen?",
+                        )
+                      )
+                        request("mode/" + x.id + "?value=" + v);
+                    }}
+                  >
+                    <option value="draft">Entwurf</option>
+                    <option value="active">Aktiv</option>
+                    <option value="paused">Pausiert</option>
+                    <option value="archived">Archiviert</option>
+                  </select>
+                )}
                 <button onClick={() => edit({ kind: "productions", item: x })}>
                   Bearbeiten
                 </button>

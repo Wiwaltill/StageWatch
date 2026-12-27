@@ -9,6 +9,7 @@ from urllib.parse import quote
 import httpx
 from .adapters import check
 from .inventory import parents
+from .extensions import ADAPTERS
 
 TTL = 30
 VARIABLES = {
@@ -18,6 +19,17 @@ VARIABLES = {
 
 
 def enabled(name, d, c):
+    if name in ADAPTERS:
+        opts = d.get("options", {})
+        if name in ("ATEM", "ATEM ISO"):
+            return bool(c["companion"] and c["companion_port"] and d["instance"])
+        if name == "MIDI-Timecode":
+            return bool(opts.get("midi_uid"))
+        if name == "NDI-Multiview":
+            return opts.get("ndiExport") == "1"
+        if name in ("ArtTimeCode", "grandMA3 OSC"):
+            return bool(d["host"] and opts.get("listen_ip"))
+        return bool(d["host"])
     if name == "Demo":
         return True
     if name in ("Ping", "TCP"):
@@ -68,6 +80,8 @@ class Round:
 
     async def run(self, name, d, c):
         try:
+            if name in ADAPTERS:
+                return await ADAPTERS[name].probe(name, d, c, self)
             if name in ("Ping", "TCP", "Demo"):
                 async with self.limit:
                     local = next(

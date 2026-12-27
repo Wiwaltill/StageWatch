@@ -1,5 +1,7 @@
 from typing import Optional, Literal
 from ipaddress import IPv4Address
+from .schema import VERSION
+from .extensions import ADAPTERS
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 KINDS = [
@@ -24,6 +26,7 @@ CHECKS = [
     "Show-Timer",
     "Timer-Client",
     "Demo",
+    *ADAPTERS,
 ]
 
 
@@ -45,6 +48,7 @@ class Settings(BaseModel):
     companion_port: Optional[int] = Field(None, ge=1, le=65535)
     timer_port: Optional[int] = Field(None, ge=1, le=65535)
     networks: list[Network] = []
+    layout: dict[str, list[float]] = {}
 
 
 class Device(Production):
@@ -66,6 +70,7 @@ class Device(Production):
     variables: dict[str, str] = Field(default_factory=dict, max_length=32)
     expected: str = ""
     profile: str = ""
+    options: dict[str, str] = Field(default_factory=dict, max_length=64)
 
     @model_validator(mode="before")
     @classmethod
@@ -87,7 +92,7 @@ def parents(d):
 
 def migrate(db):
     version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version > 3:
+    if version > VERSION:
         raise RuntimeError("Neuere StageWatch-Datenbank")
     if version < 2:
         with db:

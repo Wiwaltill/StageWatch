@@ -9,3 +9,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | 0.5 bis 0.10 | In Bearbeitung | Geräte- und Systemadapter separat prüfen |
 | 0.11 bis 0.14 | Offen | Betriebssicherheit, App, Oberfläche und Lasttest |
 | 1.0 | Blockiert | Hardwareabnahme und ausdrückliche Freigabe fehlen |
+| Produktionsfreigabe | Automatisch getestet | Schema 4, Aktivierung und Demo-Isolation mit separatem Regressionstest |

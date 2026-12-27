@@ -25,6 +25,7 @@ from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
 from . import phases as ph
+from . import schema, extensions
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,7 +36,7 @@ def rows(db, query, *params):
 
 def devices(db):
     return [
-        dict(json.loads(row["config"]), id=row["id"])
+        dict({"options": {}, **json.loads(row["config"])}, id=row["id"])
         for row in db.execute("SELECT * FROM devices ORDER BY id")
     ]
 
@@ -96,6 +97,7 @@ def initialize(db):
                     )
 
     ph.migrate(db)
+    schema.migrate4(db)
     with db:
         for row in db.execute("SELECT id,name FROM productions"):
             ph.ensure(db, row["id"], row["name"] == "Karneval 2027")
@@ -158,8 +160,15 @@ def annotate(state, items, configs, now):
 
 async def poll(state, client):
     revision = state.revision
-    items = devices(state.db)
-    configs = {p["id"]: p["settings"] for p in productions(state.db)}
+    ps = {p["id"]: p for p in productions(state.db) if p["mode"] == "active"}
+    items = [
+        d
+        for d in devices(state.db)
+        if d["production"] in ps
+        and bool(ps[d["production"]]["demo"]) == (d["checks"] == ["Demo"])
+    ]
+    extensions.reconcile([d for d in items if not ps[d["production"]]["demo"]])
+    configs = {k: p["settings"] for k, p in ps.items()}
     batch = Round(client)
 
     async def probe(d):
@@ -203,6 +212,11 @@ def evaluate_alarms(state):
     items = devices(state.db)
     now = int(time.time())
     annotate(state, items, {p["id"]: p["settings"] for p in productions(state.db)}, now)
+    active = {
+        row[0]
+        for row in state.db.execute("SELECT id FROM productions WHERE mode='active'")
+    }
+    items = [d for d in items if d["production"] in active]
     ops = ph.enrich(state.db, items, now)
     for d in items:
         o = ops[d["production"]]
@@ -238,14 +252,12 @@ async def lifespan(app):
     state = app.state
     state.db = sqlite3.connect(path)
     if (
-        state.db.execute("PRAGMA user_version").fetchone()[0] < 3
+        state.db.execute("PRAGMA user_version").fetchone()[0] < schema.VERSION
         and path.exists()
         and path.stat().st_size
     ):
-        backup = path.with_name(path.name + ".before-v03-" + str(time.time_ns()))
-        with sqlite3.connect(backup) as copy:
-            state.db.backup(copy)
-        copy.close()
+        backup = path.with_name(path.name + ".before-v04-" + str(time.time_ns()))
+        schema.backup(state.db, backup)
     initialize(state.db)
     state.pending = {}
     state.round_id = 0
@@ -262,6 +274,7 @@ async def lifespan(app):
         task.cancel()
         with suppress(asyncio.CancelledError):
             await task
+        extensions.reconcile([])
         state.db.close()
 
 
@@ -351,6 +364,48 @@ def require(condition, message="Eintrag fehlt"):
         raise HTTPException(400, message)
 
 
+def changed():
+    app.state.revision += 1
+    extensions.reconcile([])
+    for task in getattr(app.state, "inflight", {}).values():
+        task.cancel()
+
+
+@app.post("/api/mode/{pid}")
+async def mode(pid: int, value: str):
+    require(value in ("draft", "active", "paused", "archived"))
+    db = app.state.db
+    with db:
+        require(
+            db.execute(
+                "UPDATE productions SET mode=? WHERE id=? AND demo=0", (value, pid)
+            ).rowcount
+        )
+        if value != "active":
+            db.execute(
+                "UPDATE incidents SET end=?,closure='Überwachung beendet' WHERE production=? AND end IS NULL",
+                (int(time.time()), pid),
+            )
+        for d in devices(db):
+            if d["production"] == pid:
+                app.state.values.pop(d["id"], None)
+                app.state.pending.pop(d["id"], None)
+        changed()
+
+
+@app.post("/api/layout/{pid}")
+async def layout(pid: int, body: dict[str, list[float]]):
+    db = app.state.db
+    p = next((x for x in productions(db) if x["id"] == pid), None)
+    require(p)
+    p["settings"]["layout"] = body
+    with db:
+        db.execute(
+            "UPDATE productions SET settings=? WHERE id=?",
+            (json.dumps(p["settings"]), pid),
+        )
+
+
 @app.post("/api/productions")
 async def production(p: Production, id: Optional[int] = None, template: str = ""):
     db = app.state.db
@@ -392,6 +447,9 @@ async def remove_production(id: int):
 async def settings(pid: int, c: Settings):
     db = app.state.db
     items = [x for x in devices(db) if x["production"] == pid]
+    c.layout = next(
+        (x["settings"]["layout"] for x in productions(db) if x["id"] == pid), {}
+    )
     names = {n.name for n in c.networks}
     require(len(names) == len(c.networks), "Doppelter Netzwerkname")
     require(
@@ -413,7 +471,7 @@ async def settings(pid: int, c: Settings):
         )
         for x in items:
             app.state.values.pop(x["id"], None)
-        app.state.revision += 1
+        changed()
 
 
 @app.post("/api/devices")
@@ -488,7 +546,7 @@ async def save(d: Device, id: Optional[int] = None):
                 )
             ):
                 invalidate(db, id)
-        app.state.revision += 1
+        changed()
         return id
 
 
@@ -515,7 +573,7 @@ async def remove_device(id: int):
     with db:
         require(db.execute("DELETE FROM devices WHERE id=?", (id,)).rowcount)
         invalidate(db, id)
-        app.state.revision += 1
+        changed()
 
 
 @app.post("/api/ack/{id}")
@@ -725,6 +783,7 @@ async def mute(id: int, minutes: int):
         )
 
 
+extensions.install(app)
 app.mount(
     "/", StaticFiles(directory=ROOT / "frontend/dist", html=True, check_dir=False)
 )

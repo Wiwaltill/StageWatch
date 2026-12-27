@@ -1,0 +1,16 @@
+"""Static adapter registry. Only code shipped with StageWatch can register."""
+
+MODULES = []
+ADAPTERS = {name: mod for mod in MODULES for name in mod.CHECKS}
+
+
+def reconcile(items):
+    for module in MODULES:
+        if hasattr(module, "reconcile"):
+            module.reconcile(items)
+
+
+def install(app):
+    for module in MODULES:
+        if hasattr(module, "install"):
+            module.install(app)
