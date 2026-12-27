@@ -84,24 +84,6 @@ export default function Extras({
           )}
         </>
       )}
-      {page === 19 && (
-        <>
-          {admin && !p.demo && (
-            <button onClick={configure}>Netzwerke bearbeiten</button>
-          )}
-          {p.settings.networks.map((x) => (
-            <div key={x.name} className="event">
-              <strong>{x.name}</strong>VLAN {x.vlan ?? "–"} · {x.interface} ·{" "}
-              {x.local_ip || "keine lokale Adresse"} ·{" "}
-              {ds.filter((d) => d.segment === x.name).length} Geräte
-            </div>
-          ))}
-          {!p.settings.networks.length && (
-            <p>Keine Produktionsnetze eingerichtet.</p>
-          )}
-          <button onClick={() => go(16)}>Zur Netzwerktopologie</button>
-        </>
-      )}
       {page === 20 && (
         <>
           {!p.demo && admin && (

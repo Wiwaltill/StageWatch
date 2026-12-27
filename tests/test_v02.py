@@ -232,9 +232,9 @@ def test_v2_stream(client):
         assert set(ws.receive_json()) == {"now"}
 
 
-def test_binding(monkeypatch):
-    async def connect(host, port, local_addr):
-        assert local_addr == ("127.0.0.1", 0)
+def test_os_routing_even_with_legacy_binding(monkeypatch):
+    async def connect(host, port, **kwargs):
+        assert "local_addr" not in kwargs
         raise ConnectionRefusedError()
 
     monkeypatch.setattr(asyncio, "open_connection", connect)
@@ -243,7 +243,7 @@ def test_binding(monkeypatch):
         return await Round(None).run(
             "TCP",
             dict(DEVICE, host="127.0.0.1", segment="Test"),
-            dict(networks=[dict(name="Test", local_ip="127.0.0.1")]),
+            dict(networks=[dict(name="Test", local_ip="192.0.2.7")]),
         )
 
     result = asyncio.run(probe())

@@ -24,6 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
+from .networks import group_for
 from . import phases as ph
 from . import (
     autosetup,
@@ -385,6 +386,7 @@ async def lifespan(app):
     saver = asyncio.create_task(backups.schedule(state))
     state.pending = {}
     state.round_id = 0
+    state.subnets = {}
     state.values = {}
     state.revision = 0
     task = asyncio.create_task(monitor(state))
@@ -454,6 +456,18 @@ def snapshot(include_history=True):
     ps = productions(db)
     now = int(time.time())
     annotate(state, items, {p["id"]: p["settings"] for p in ps}, now)
+    real = {p["id"]: p["settings"] for p in ps if not p["demo"]}
+    for device in items:
+        settings = real.get(device["production"])
+        if settings is None:
+            continue
+        target = device.get("host")
+        if "Companion" in device["checks"]:
+            target = settings["companion"]
+        elif "Show-Timer" in device["checks"]:
+            target = "127.0.0.1" if settings["timer_port"] else None
+        if target:
+            device["automatic_network"] = group_for(target, state.subnets)
     ops = ph.enrich(db, items, now)
     for p in ps:
         o = ops[p["id"]]

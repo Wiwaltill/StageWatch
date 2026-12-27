@@ -39,7 +39,6 @@ PAGES = {
         "Betriebsphasen",
         "Erwartungsmatrix",
         "Checklisten",
-        "Netzwerke",
         "Integrationen",
     ],
     "System": [
@@ -208,6 +207,11 @@ def verify(browser, address, output, server):
     expect(page.get_by_text("Entwurf · Keine Abfragen")).to_be_visible()
     button("Technische Ansicht").click()
     expect(page.get_by_label("Gruppieren")).to_be_visible()
+    button("Companion und Show-Timer").click()
+    expect(page.locator('input[name="timer"]')).to_be_visible()
+    expect(page.locator("form.wide fieldset")).to_have_count(0)
+    button("Speichern").click()
+    expect(page.locator("form.wide")).to_have_count(0)
     button("Kompaktansicht").click()
     button("Gerät hinzufügen").click()
     name = page.locator("form.wide input[name=name]")
@@ -216,6 +220,7 @@ def verify(browser, address, output, server):
     name.fill("Testgerät 47")
     expect(page.locator("input[name=trade]")).to_have_value("")
     expect(page.locator("select[name=kind]")).to_be_hidden()
+    expect(page.locator('select[name="segment"]')).to_have_count(0)
     capture("quick-add")
     button("Speichern").click()
     expect(rows).to_have_count(47)

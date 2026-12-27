@@ -69,3 +69,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Automatische Einrichtung | Automatische Einrichtung für aktive Produktionen mit GET-Abgleich und lokaler Speicherung ergänzt. 128 Tests und Browserprüfung bestanden. |
 | Lokaler Abgleich c02078f | Update, Datensicherung, neun Änderungen und Neustart geprüft. Zweite Vorschau ohne weitere Änderungen. GitHub-Prüfungen für Push und PR erfolgreich, Mac-Paket lokal bestanden. |
 | Automatische Einrichtung | Fehlende Netzwerkantworten im Einrichtungsdialog live und getrennt von Zuordnungen anzeigen. 128 Tests und neun Browsergrößen bestanden. |
+| Automatische Netzwerke | Zwei parallele IPv4-Netze lokal zugeordnet. 131 Tests, Build und neun Browsergrößen bestanden. |

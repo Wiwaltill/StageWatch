@@ -10,7 +10,7 @@ Beim Start öffnet StageWatch ein eigenes Fenster. Am Haupt-Mac zuerst lokal anm
 | --- | --- |
 | Übersicht · ⌘1 | Dashboard, Systemcheck, Störungen und Ereignisprotokoll |
 | Monitoring · ⌘2 | Systemperformance, Netzwerk und Topologie, Recording, Video und NDI, Audio und Funk, Licht und Timecode, Signalwege |
-| Produktion · ⌘3 | Produktionen, Geräte, Betriebsphasen, Erwartungsmatrix, Checklisten, Netzwerke und Integrationen |
+| Produktion · ⌘3 | Produktionen, Geräte, Betriebsphasen, Erwartungsmatrix, Checklisten und Integrationen |
 | System · ⌘4 | Konto, Benutzerverwaltung, Sicherungen, Diagnose und Versionsinfo |
 
 Mit **⌘N** oder dem Pfeilsymbol neben der Überschrift die Ansicht in einem eigenen Fenster öffnen. Das Fenster kann eine andere Seite oder ein anderes gespeichertes Layout anzeigen. **Fenster** listet die geöffneten Ansichten. **Ansicht → Im Vordergrund halten umschalten** nur bewusst für ein geeignetes Display wählen. Mit **⌃⌘F** in Vollbild wechseln. Der Monitoring-Modus blendet die Bedienleisten aus. Rotation erfolgt nur nach Aktivierung.
@@ -82,10 +82,10 @@ Ein erfolgreicher Ping allein ergibt keinen vollständigen Betriebsnachweis. Ein
 
 ## Geräte, Netze und Abhängigkeiten
 
-1. **Geräte → Netze & Schnittstellen** in der realen Produktion öffnen. Für jedes Netz einen eindeutigen Namen angeben. VLAN-ID, Interface-Bezeichnung, Routing und lokale IPv4 gemäß Netzplan ergänzen. Die lokale IPv4 dient als Quelladresse für Ping und TCP. Die übrigen Angaben dokumentieren die Zuordnung. StageWatch ändert weder VLANs noch Betriebssystemrouten.
-2. Ein geeignetes Gerät mit bestätigter ICMP-Antwort als **Netzreferenz** eintragen. Fällt diese Referenz aus, wird ein gemeinsames Netzproblem berücksichtigt. Vorher mit der Netzwerkleitung klären, ob das Ziel ICMP zuverlässig beantwortet. Eine fehlende Antwort kann auch durch Filter verursacht werden.
-3. Über **Gerät hinzufügen** oder die Gerätezeile Namen, Typ, Gewerk, Standort und Netzwerk pflegen. Die passende Prüfung auswählen. Bei TCP muss der konkrete freigegebene Dienstport stimmen. Das Gerät zunächst einzeln kontrollieren, dann Abhängigkeiten setzen.
-4. **Switch**, **Port am Switch**, **Signalquelle** und weitere Abhängigkeiten nur für bekannte Verbindungen setzen. Als Signalquelle sind Netzwerkstreams und Timecode-Signale wählbar. Zyklen sind unzulässig. Vor dem Entfernen eines Geräts Verweise anderer Geräte und Netzreferenzen lösen. Ein Netz erst nach dem Umhängen der zugeordneten Geräte entfernen.
+1. Alle am Server verfügbaren IPv4-Verbindungen können parallel genutzt werden. Das Betriebssystem wählt die Route zu jedem hinterlegten Ziel. StageWatch liest die aktiven Schnittstellen im normalen Fünf-Sekunden-Takt und verändert keine VLANs, Netzwerkeinstellungen oder Routen.
+2. Unter **Geräte → Technische Ansicht → Nach Netzwerk** zeigt StageWatch das spezifischste lokal passende Subnetz. Bei identischen Subnetzen an mehreren Schnittstellen bleibt der Adaptername offen. „Automatische Route“ bedeutet, dass es keine direkte lokale Zuordnung gibt. Eine Gruppierung beweist keine Erreichbarkeit. Frühere Gruppen, VLANs und Netzreferenzen bleiben für Bestandsproduktionen erhalten. Alte Quell-IP-Vorgaben werden für Ping und TCP ignoriert.
+3. Über **Gerät hinzufügen** oder die Gerätezeile Namen, Typ, Gewerk, Standort und bei Bedarf die Zieladresse pflegen. Die passende Prüfung auswählen. Bei TCP muss der konkrete freigegebene Dienstport stimmen. Das Gerät zunächst einzeln kontrollieren, dann Abhängigkeiten setzen.
+4. **Switch**, **Port am Switch**, **Signalquelle** und weitere Abhängigkeiten nur für bekannte Verbindungen setzen. Als Signalquelle sind Netzwerkstreams und Timecode-Signale wählbar. Zyklen sind unzulässig. Vor dem Entfernen eines Geräts Verweise anderer Geräte und Netzreferenzen lösen.
 5. Im Wartungsfall den **Wartungsmodus** für den betroffenen Eintrag aktivieren. Nach den Arbeiten wieder deaktivieren und eine neue Prüfung abwarten. Die Einstellung **Dashboard-Meldungen** steuert die Hervorhebung. Sie ersetzt keine Wartung.
 6. Bei einer **aktiven** Produktion wirken gespeicherte Änderungen auf die folgenden Prüfungen. Bei umfangreichem Umbau die Produktion vorher pausieren. Bestehende Überwachung und Alarmfolgen mit den Gewerken abstimmen.
 
@@ -93,7 +93,7 @@ Ein erfolgreicher Ping allein ergibt keinen vollständigen Betriebsnachweis. Ein
 
 | Aufgabe | Einrichtung und Gegenprobe |
 | --- | --- |
-| Bitfocus Companion | Unter Netze & Schnittstellen Server-IPv4 und HTTP-Port eintragen. Das Instanzlabel exakt aus Companion übernehmen. Bei generischen Modulen je Zeile Schlüssel und Variablenname mit Gleichheitszeichen verbinden. Nur nachgewiesene Werte verwenden. |
+| Bitfocus Companion | Unter Produktion → Integrationen Server-IPv4 und HTTP-Port eintragen. Das Instanzlabel exakt aus Companion übernehmen. Bei generischen Modulen je Zeile Schlüssel und Variablenname mit Gleichheitszeichen verbinden. Nur nachgewiesene Werte verwenden. |
 | Sony und Hisense | Ausschließlich das passende Companion-Modul zuordnen. Bei Sony aktuellen Kamerawert und REC-Rückmeldung prüfen. Beim TV gewünschten Eingang als Name oder ID eintragen und das Bild selbst prüfen. |
 | Stream Deck und Docks | Je Deck die tatsächliche Surface-ID eintragen. Am Server die Freigabe und den Lesetoken nach [Schnittstellen](SCHNITTSTELLEN.md) einrichten. Das Dock als separates Gerät zuordnen. |
 | Show-Timer | Lokalen HTTP-Port auf dem Haupt-Mac eintragen. Nach einem erfolgreichen Serverabruf die Client-IDs der drei iPads und des Apple TV einzeln vergleichen und die passende ID wählen. Anzeigen vor Ort gegenprüfen. |

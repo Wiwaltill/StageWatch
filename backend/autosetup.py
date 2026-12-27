@@ -5,15 +5,14 @@ import json
 import os
 import re
 import time
-import socket
-import psutil
 from collections import Counter
-from ipaddress import IPv4Address, IPv4Network
+from ipaddress import IPv4Address
 
 import httpx
 from fastapi import HTTPException
 
 from . import local_apps
+from .networks import connected_networks
 from .inventory import Device, Settings
 from .telemetry import Round, enabled
 
@@ -66,18 +65,6 @@ def snapshot(db, pid):
         )
     }
     return Settings.model_validate_json(row[2]).model_dump(mode="json"), items, phase[0]
-
-
-def connected_networks():
-    try:
-        return [
-            IPv4Network((addr.address, addr.netmask), strict=False)
-            for addresses in psutil.net_if_addrs().values()
-            for addr in addresses
-            if addr.family == socket.AF_INET and addr.netmask
-        ]
-    except (OSError, ValueError, psutil.Error):
-        return []
 
 
 async def collect(c):

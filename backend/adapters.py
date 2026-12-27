@@ -11,17 +11,11 @@ class Reading(NamedTuple):
 
 
 async def ping(device):
-    bind = (
-        ["-S" if platform.system() == "Darwin" else "-I", device["local_ip"]]
-        if device.get("local_ip")
-        else []
-    )
     process = await asyncio.create_subprocess_exec(
         "/sbin/ping" if platform.system() == "Darwin" else "ping",
         "-n",
         "-c",
         "1",
-        *bind,
         device["host"],
         stdout=asyncio.subprocess.DEVNULL,
         stderr=asyncio.subprocess.DEVNULL,
@@ -36,12 +30,7 @@ async def ping(device):
 
 async def tcp(device):
     try:
-        kwargs = (
-            {"local_addr": (device["local_ip"], 0)} if device.get("local_ip") else {}
-        )
-        _, writer = await asyncio.open_connection(
-            device["host"], device["port"], **kwargs
-        )
+        _, writer = await asyncio.open_connection(device["host"], device["port"])
     except ConnectionRefusedError:
         return Reading("ok", "error")
     except OSError:

@@ -19,6 +19,8 @@ import psutil
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .networks import active_subnets
+
 MAC = sys.platform == "darwin"
 INTERVAL = 5
 ALIASES = {
@@ -329,11 +331,14 @@ class LocalCollector:
             else None
         )
         current = optional(psutil.net_io_counters, True, False) or {}
+        stats = optional(psutil.net_if_stats) or {}
+        addresses = optional(psutil.net_if_addrs) or {}
+        self.subnets = active_subnets(stats, addresses)
         nets = links(
             self.network,
             current,
-            optional(psutil.net_if_stats) or {},
-            optional(psutil.net_if_addrs) or {},
+            stats,
+            addresses,
             dt,
         )
         usages = [i[k] for i in nets for k in ("rxPct", "txPct") if i[k] is not None]
@@ -581,6 +586,10 @@ async def monitor(state):
             sample = await asyncio.to_thread(source.read, names)
             if db is not state.db:
                 continue
+            subnets = getattr(source, "subnets", {})
+            if subnets != getattr(state, "subnets", {}):
+                state.subnets = subnets
+                state.round_id += 1
             state.host_latest = sample
             state.system_summary = {
                 k: sample.get(k) for k in ("stamp", *SIGNALS, "rx", "tx")

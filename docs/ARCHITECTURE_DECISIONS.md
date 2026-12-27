@@ -15,3 +15,7 @@
 | Eigener Kanal für den Desktopstatus | Der Server sendet Zustände an den kontrollierenden Prozess. Dadurch funktionieren Status und zentrale Tonplanung auch ohne angemeldetes Fenster und ohne zusätzliche Geräteabfrage. |
 | Fokus und Unterbrechungen | Keine automatische Vordergrundaktivierung bei Alarm oder Wiederverbindung. Das Beenden wartet im modalen AppKit-Lauf auf die Rückmeldung des eigenen Serverprozesses. Erst nach 20 Sekunden greift eine Notabschaltung dieses Kindes. |
 | Datenkontinuität | Die App behält Bundle-ID, Support-Verzeichnis, launcher.json und Schema 4 bei. Die konfigurierbare Aufbewahrung betrifft verdichtete Hostmessungen im RAM. Vorfallhistorie und Berichte bleiben erhalten. |
+
+## Automatische Netzzuordnung
+
+Die vorhandene Host-Telemetrie liefert die aktiven IPv4-Präfixe ohne zusätzlichen Scan. Die WebSocket-Ansicht nutzt das spezifischste passende Präfix als flüchtige Gruppierung. Die tatsächliche Schnittstelle bestimmt das Betriebssystem je Ziel. Das vermeidet veraltete Bindungen bei DHCP-Wechsel. Gleich adressierte Netze benötigen weiterhin eindeutige Systemrouten. Alte Segmentnamen, VLAN-Daten und Netzreferenzen bleiben für den Austausch erhalten. Die entfernte Seitennummer 19 bleibt reserviert. Serverbindung, TLS und explizite Listener für Signalschnittstellen bleiben eigenständig.

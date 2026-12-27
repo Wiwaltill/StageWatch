@@ -108,15 +108,7 @@ class Round:
                 return await ADAPTERS[name].probe(name, d, c, self)
             if name in ("Ping", "TCP", "Demo"):
                 async with self.limit:
-                    local = next(
-                        (
-                            x.get("local_ip")
-                            for x in c.get("networks", [])
-                            if x["name"] == d["segment"]
-                        ),
-                        None,
-                    )
-                    r = await check(dict(d, adapter=name, local_ip=local))
+                    r = await check(dict(d, adapter=name))
                 return sample(*r)
             if name in ("Show-Timer", "Timer-Client"):
                 data = (

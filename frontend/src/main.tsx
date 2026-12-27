@@ -109,7 +109,7 @@ const pages = [
   "Netzwerktopologie",
   "Video und NDI",
   "Checklisten",
-  "Netzwerke",
+  "", // Retired page 19. Keep persisted desktop page IDs stable.
   "Integrationen",
   "Benutzerverwaltung",
   "Über StageWatch",
@@ -164,6 +164,7 @@ export type Device = {
   checks: string[];
   dependencies: number[];
   segment: string;
+  automatic_network?: string;
   switch: number | null;
   switch_port: string;
   source: number | null;
@@ -448,6 +449,11 @@ function App({ session }: { session: Session }) {
   const p = s.productions.find((x) => x.id === pid) ?? s.productions[0];
   const ds = s.devices
     .filter((d) => d.production === p.id)
+    .map((d) =>
+      !d.segment && d.automatic_network
+        ? { ...d, segment: d.automatic_network }
+        : d,
+    )
     .map((d): Device =>
       live || !d.checked
         ? d
@@ -614,6 +620,8 @@ function App({ session }: { session: Session }) {
             maintenance: !!data.maintenance,
             port: Number(data.port || 443),
             host: data.host || null,
+            // Never save a transient network label with the device.
+            segment: s?.devices.find((x) => x.id === id)?.segment || "",
             checks: p.demo ? ["Demo"] : form.getAll("checks"),
             dependencies: form.getAll("dependencies").map(Number),
             switch: Number(data.switch) || null,
@@ -968,10 +976,10 @@ function App({ session }: { session: Session }) {
                 </button>
               ))}
               <div className="grow" />
-              {!p.demo && (
+              {!p.demo && session.role === "admin" && (
                 <button onClick={() => configure(p)}>
                   <Network />
-                  Netze & Schnittstellen
+                  Companion und Show-Timer
                 </button>
               )}
             </div>
@@ -1233,7 +1241,7 @@ function App({ session }: { session: Session }) {
         )}
         {page === 16 && <MapView p={p} ds={ds} />}
         {page === 17 && <Video p={p} ds={ds} sourcesOnly />}
-        {[18, 19, 20, 22, 23].includes(page) && (
+        {[18, 20, 22, 23].includes(page) && (
           <Extras
             page={page}
             p={p}
@@ -1388,7 +1396,6 @@ function App({ session }: { session: Session }) {
       {settings && (
         <Configure
           p={settings}
-          ds={s.devices.filter((x) => x.production === settings.id)}
           close={() => configure(undefined)}
           save={async (c) => {
             if ((await request("settings/" + settings.id, c)) !== false)
@@ -1543,16 +1550,13 @@ createRoot(document.getElementById("root")!).render(
 
 function Configure({
   p,
-  ds,
   close,
   save,
 }: {
   p: Production;
-  ds: Device[];
   close: () => void;
   save: (c: Settings) => void;
 }) {
-  const [nets, set] = useState(p.settings.networks);
   return (
     <div className="overlay">
       <form
@@ -1564,12 +1568,12 @@ function Configure({
             companion: String(f.get("host") || "") || null,
             companion_port: Number(f.get("port")) || null,
             timer_port: Number(f.get("timer")) || null,
-            networks: nets,
+            networks: p.settings.networks,
           });
         }}
       >
         <div className="row">
-          <h2 className="grow">Netze & Schnittstellen · {p.name}</h2>
+          <h2 className="grow">Companion und Show-Timer · {p.name}</h2>
           <button type="button" onClick={close}>
             <X />
           </button>
@@ -1604,102 +1608,7 @@ function Configure({
           Leere Felder deaktivieren die jeweilige Integration. Für Stream Decks
           zusätzlich den Lesetoken am Server hinterlegen.
         </small>
-        {nets.map((n, i) => {
-          const change = (v: Partial<Segment>) =>
-            set(nets.map((x, j) => (i === j ? { ...x, ...v } : x)));
-          return (
-            <fieldset key={i}>
-              <div className="pair">
-                <label>
-                  Netzwerk
-                  <input
-                    required
-                    value={n.name}
-                    onChange={(e) => change({ name: e.target.value })}
-                  />
-                </label>
-                <label>
-                  VLAN-ID
-                  <input
-                    type="number"
-                    min="1"
-                    max="4094"
-                    value={n.vlan || ""}
-                    onChange={(e) => change({ vlan: +e.target.value || null })}
-                  />
-                </label>
-                <label>
-                  Interface-Bezeichnung
-                  <input
-                    value={n.interface}
-                    onChange={(e) => change({ interface: e.target.value })}
-                  />
-                </label>
-                <label>
-                  Lokale IPv4 für Ping und TCP
-                  <input
-                    value={n.local_ip || ""}
-                    onChange={(e) =>
-                      change({ local_ip: e.target.value || null })
-                    }
-                  />
-                </label>
-                <label>
-                  Netzreferenz
-                  <select
-                    value={n.anchor || ""}
-                    onChange={(e) =>
-                      change({ anchor: +e.target.value || null })
-                    }
-                  >
-                    <option value="">Keine</option>
-                    {ds
-                      .filter((x) => x.checks.includes("Ping"))
-                      .map((x) => (
-                        <option key={x.id} value={x.id}>
-                          {x.name}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <label className="row">
-                  <input
-                    type="checkbox"
-                    checked={n.routed}
-                    onChange={(e) => change({ routed: e.target.checked })}
-                  />
-                  Geroutet
-                </label>
-                <button
-                  type="button"
-                  onClick={() => set(nets.filter((_, j) => i !== j))}
-                >
-                  Netz entfernen
-                </button>
-              </div>
-            </fieldset>
-          );
-        })}
         <div className="row">
-          <button
-            type="button"
-            onClick={() =>
-              set([
-                ...nets,
-                {
-                  name: "",
-                  interface: "",
-                  local_ip: null,
-                  anchor: null,
-                  routed: false,
-                  vlan: null,
-                },
-              ])
-            }
-          >
-            <Plus />
-            Netzwerk
-          </button>
           <div className="grow" />
           <button className="primary">Speichern</button>
         </div>
@@ -1811,17 +1720,6 @@ function Fields({
             <select name="kind" defaultValue={d?.kind}>
               {s.kinds.map((k) => (
                 <option key={k}>{k}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Netzwerk
-            <select name="segment" defaultValue={d?.segment}>
-              <option value="">Ohne Zuordnung</option>
-              {p.settings.networks.map((n) => (
-                <option key={n.name} value={n.name}>
-                  {n.name} {n.vlan && "· VLAN " + n.vlan}
-                </option>
               ))}
             </select>
           </label>

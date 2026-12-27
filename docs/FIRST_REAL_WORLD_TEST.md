@@ -31,7 +31,7 @@ Mac und StageWatch-Version _____________________ · Leitung und Gewerke ________
 
 ## 4. Netzwerk und Switches
 
-- [ ] Auf dem Haupt-Mac die richtige lokale IPv4 pro Schnittstelle festhalten. VLAN, Routing und eine autorisierte Referenz pro Netz eintragen. Swissonic-Router zunächst nur auf die vereinbarte Erreichbarkeit prüfen. Einen erfolgreichen Ping ausschließlich als Netzbefund werten.
+- [ ] Auf dem Haupt-Mac die richtige lokale IPv4 pro Schnittstelle festhalten. Automatisch erkannte Subnetze und Routing mit dem Netzplan vergleichen. Swissonic-Router zunächst nur auf die vereinbarte Erreichbarkeit prüfen. Einen erfolgreichen Ping ausschließlich als Netzbefund werten.
 - [ ] Die zwei M4250 nach [Switch-Anleitung](SWITCHES.md) nacheinander konfigurieren. SNMP-Leseprofil, physische Portreihenfolge und zwölf ifIndex-Werte je Gerät durch die Netzwerkleitung bestätigen lassen. Pflichtports und PoE nur nach eindeutiger Zuordnung aktivieren.
 - [ ] Link, Duplex, Geschwindigkeit und RX/TX getrennt mit der Managementansicht vergleichen. Kupfer, SFP und die drei Dock-Ports prüfen. Einen unkritischen Testport nur im vereinbarten Probefenster durch das Gewerk unterbrechen und wieder verbinden. Erwartete Folgegeräte mit der Topologie abgleichen.
 
