@@ -188,6 +188,36 @@ def verify(browser, address, output, server):
     rows = page.locator(".deviceList > button")
     expect(rows).to_have_count(46)
     capture("compact")
+    # Reproduce an active informational alarm while editing the long draft list.
+    page.evaluate("""() => {
+        const banner = document.createElement('div')
+        banner.className = 'banner info'
+        banner.id = 'test-banner'
+        banner.textContent = 'Information · Elgato Network Dock 1 · Netzwerk'
+        document.querySelector('main.workspace').prepend(banner)
+    }""")
+    for width in (1440, 820):
+        page.set_viewport_size(dict(width=width, height=720))
+        page.evaluate("window.scrollTo(0, 380)")
+        page.wait_for_function("""() => {
+            const header = document.querySelector('header.topline').getBoundingClientRect()
+            const banner = document.querySelector('#test-banner').getBoundingClientRect()
+            return scrollY > 300 && Math.abs(header.top) < 1 && Math.abs(banner.top-header.bottom) < 1
+        }""")
+        rows.nth(12).evaluate("el => el.click()")
+        page.locator("form.wide").wait_for()
+        assert page.evaluate("""() => {
+            const b = document.querySelector('#test-banner').getBoundingClientRect()
+            return !!document.elementFromPoint(innerWidth/2, b.top+6)?.closest('.overlay')
+              && !!document.elementFromPoint(innerWidth/2, 8)?.closest('.overlay')
+              && getComputedStyle(document.documentElement).overflowY === 'hidden'
+        }""")
+        capture(f"popup-{width}")
+        page.locator("form.wide > .row").first.locator("button").click()
+        expect(page.locator("form.wide")).to_have_count(0)
+        assert page.evaluate("scrollY > 300")
+    page.evaluate("document.querySelector('#test-banner').remove(); window.scrollTo(0,0)")
+    page.set_viewport_size(dict(width=1180,height=820))
     button("Automatisch einrichten").click()
     expect(page.get_by_text("Aktiviere die Produktion",exact=False)).to_be_visible()
     button("Einrichtung schließen").click()

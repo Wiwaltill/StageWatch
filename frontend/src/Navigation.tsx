@@ -52,6 +52,24 @@ export default function Navigation({
     [wake, keep] = useState(false),
     [now, tick] = useState(Date.now());
   const root = useRef<HTMLElement>(null);
+  // The navigation wraps on tablets and changes height with text scaling.
+  React.useLayoutEffect(() => {
+    const header = root.current;
+    if (!header || monitor) return;
+    const style = document.documentElement.style;
+    const measure = () =>
+      style.setProperty(
+        "--navigation-height",
+        header.getBoundingClientRect().height + "px",
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      style.removeProperty("--navigation-height");
+    };
+  }, [monitor]);
   useEffect(() => {
     function close(e: PointerEvent) {
       if (!root.current?.contains(e.target as Node)) show("");

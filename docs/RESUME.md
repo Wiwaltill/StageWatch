@@ -10,6 +10,7 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Navigation bleibt beim Scrollen oben. Dialoge überdecken die Infozeile und sperren das Scrollen im Hintergrund.
 - Lokale Netzsuche mit eindeutigem Namens- oder MAC-Abgleich und optionaler Wiederholung je Minute ergänzt. 135 Python-Tests, Statusprüfung, Frontend-Build und neun Browsergrößen bestanden.
 - Aktuelle Teilbefunde für Mac-Prozesse, Ping und Kommunikation in Dashboard und Geräteansicht anzeigen. Betriebsbewertung bleibt getrennt.
 - Aktive IPv4-Netze automatisch erkennen, Ping und TCP über Systemrouten führen und die manuelle Netzwerkseite entfernen.

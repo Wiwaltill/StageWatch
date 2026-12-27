@@ -1,6 +1,7 @@
 header.topline {
   gap: clamp(8px, 2.4vw, 48px);
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 16;
 }
 .topline .brand {
@@ -207,7 +208,8 @@ main button:focus-visible {
     min-height: 44px;
   }
 }
-main .overlay:not(.alarmSettings):not(.criticalOverlay) {
+/* Editors can be siblings of main. Keep alarm dialogs above normal editors. */
+.overlay:not(.alarmSettings):not(.criticalOverlay) {
   z-index: 30;
 }
 .topline button.brand {
@@ -217,7 +219,16 @@ main .overlay:not(.alarmSettings):not(.criticalOverlay) {
   background: transparent;
   padding: 0;
 }
+html:has(.overlay, dialog[open]) {
+  overflow: hidden;
+}
+.overlay > form,
+.overlay > section,
+dialog[open] {
+  overscroll-behavior: contain;
+}
 main .banner {
+  top: var(--navigation-height, 0px);
   margin-bottom: 14px;
   border-radius: 6px;
   padding: 6px 12px;
@@ -626,7 +637,7 @@ main.workspace.bigscreen {
   #root:has(> main.workspace.dashboard) {
     display: flex;
     flex-direction: column;
-    height: 100dvh;
+    min-height: 100dvh;
   }
   #root:has(> main.dashboard) > :is(header, .monbar) {
     flex-shrink: 0;
