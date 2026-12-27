@@ -1,0 +1,322 @@
+"""One bounded read-only polling round. Never contact camera or TV addresses."""
+
+import asyncio
+import os
+import time
+from datetime import datetime
+from urllib.parse import quote
+
+import httpx
+from .adapters import check
+from .inventory import parents
+
+TTL = 30
+VARIABLES = {
+    "Sony": "connected connection_status camera_name recording recording_status recording_time recording_time_seconds recording_available recording_pending battery external_power power_source temperature_status temperature_warning overheating active_card_slot last_update last_error".split(),
+    "Hisense": "connection power source_id source_name volume mute".split(),
+}
+
+
+def enabled(name, d, c):
+    if name == "Demo":
+        return True
+    if name in ("Ping", "TCP"):
+        return bool(d["host"])
+    if name in ("Show-Timer", "Timer-Client"):
+        return bool(c["timer_port"] and (name == "Show-Timer" or d["instance"]))
+    return bool(
+        c["companion"]
+        and c["companion_port"]
+        and (name == "Companion" or d["instance"])
+    )
+
+
+def sample(net="unknown", comm="unknown", op="unknown", **metrics):
+    return dict(
+        network=net,
+        communication=comm,
+        operation=op,
+        signal="unknown",
+        metrics=metrics,
+        stamp=int(time.time()),
+    )
+
+
+def pathpart(value):
+    if value in ("", ".", ".."):
+        raise ValueError()
+    return quote(value, safe="")
+
+
+class Round:
+    def __init__(self, client):
+        self.client = client
+        self.cache = {}
+        self.limit = asyncio.Semaphore(4)
+
+    async def fetch(self, url, token):
+        async with self.limit:
+            headers = {"Authorization": "Bearer " + token} if token else {}
+            response = await asyncio.wait_for(self.client.get(url, headers=headers), 3)
+            response.raise_for_status()
+            return response
+
+    async def read(self, url, token=""):
+        if url not in self.cache:
+            self.cache[url] = asyncio.create_task(self.fetch(url, token))
+        return await self.cache[url]
+
+    async def run(self, name, d, c):
+        try:
+            if name in ("Ping", "TCP", "Demo"):
+                async with self.limit:
+                    local = next(
+                        (
+                            x.get("local_ip")
+                            for x in c.get("networks", [])
+                            if x["name"] == d["segment"]
+                        ),
+                        None,
+                    )
+                    r = await check(dict(d, adapter=name, local_ip=local))
+                return sample(*r)
+            if name in ("Show-Timer", "Timer-Client"):
+                data = (
+                    await self.read(f"http://127.0.0.1:{c['timer_port']}/api/state")
+                ).json()
+                fields = "id code name platform online requestIntervalMs legacy needsReload".split()
+                clients = [{k: x[k] for k in fields if k in x} for x in data["devices"]]
+                if name == "Show-Timer":
+                    return sample(
+                        "ok",
+                        "ok",
+                        "ok",
+                        clients=clients,
+                        waitSeconds=data.get("waitSeconds"),
+                    )
+                client = next(
+                    (x for x in clients if d["instance"] == str(x["id"])), None
+                )
+                if not client:
+                    return sample("unknown", "unknown", Hinweis="Client-ID fehlt")
+                online = client["online"]
+                op = (
+                    "warning"
+                    if client.get("legacy") or client.get("needsReload")
+                    else "unknown"
+                )
+                return sample(
+                    "unknown",
+                    (
+                        "ok"
+                        if online is True
+                        else "error" if online is False else "unknown"
+                    ),
+                    op,
+                    **client,
+                )
+            if name in ("Companion", "Sony", "Hisense", "Modul", "Oberfläche"):
+                return await self.companion(name, d, c)
+            raise ValueError("Unbekannte Prüfung")
+        except (
+            httpx.HTTPError,
+            asyncio.TimeoutError,
+            KeyError,
+            ValueError,
+            TypeError,
+            AttributeError,
+        ) as exc:
+            detail = (
+                f"HTTP {exc.response.status_code}"
+                if isinstance(exc, httpx.HTTPStatusError)
+                else "Abruf fehlgeschlagen"
+            )
+            return sample("unknown", "error", Hinweis=detail)
+
+    async def companion(self, name, d, c):
+        base = f"http://{c['companion']}:{c['companion_port']}"
+        label = d["instance"]
+        if name == "Oberfläche":
+            # Never forward a bearer credential to a browser-selected host.
+            token = os.getenv("STAGEWATCH_SURFACE_TOKEN", "")
+            if not token or os.getenv("STAGEWATCH_COMPANION_ORIGIN") != base:
+                return sample(Hinweis="Token oder Serverfreigabe fehlt")
+            surface = (
+                await self.read(base + "/api/v2/surfaces/v1/" + pathpart(label), token)
+            ).json()["data"]
+            connected = surface["isConnected"]
+            return sample(
+                "unknown",
+                (
+                    "ok"
+                    if connected is True
+                    else "error" if connected is False else "unknown"
+                ),
+                isConnected=connected,
+            )
+        modules = (await self.read(base + "/api/connections")).json()
+        if not isinstance(modules, list):
+            raise ValueError()
+        if name == "Companion":
+            return sample("ok", "ok", "ok", Module=[x["label"] for x in modules])
+        module = next((x for x in modules if x["label"] == label), None)
+        if not module:
+            return sample("unknown", "unknown", Hinweis="Instanz fehlt")
+        status = module.get("status") or {}
+        category = status.get("category")
+        comm = (
+            "ok"
+            if category == "ok" and module.get("enabled", True)
+            else (
+                "error"
+                if status.get("level") == "error" or not module.get("enabled", True)
+                else "warning" if status.get("level") == "warning" else "unknown"
+            )
+        )
+        values = {"Modulstatus": category}
+        missing = []
+        for key in dict.fromkeys(VARIABLES.get(name, []) + list(d["variables"])):
+            variable = d["variables"].get(key, key)
+            try:
+                response = await self.read(
+                    base
+                    + "/api/variable/"
+                    + pathpart(label)
+                    + "/"
+                    + pathpart(variable)
+                    + "/value"
+                )
+                values[key] = response.text[:256]
+            except httpx.HTTPStatusError as exc:
+                if exc.response.status_code != 404:
+                    raise
+                missing.append(key)
+        if missing:
+            values["Fehlend"] = missing
+        op = "unknown"
+        if name == "Sony":
+            if values.get("connected") not in ("true", "false") and comm == "ok":
+                comm = "unknown"
+            if values.get("connected") == "false":
+                comm = "error"
+            if values.get("overheating") == "true":
+                op = "error"
+            elif values.get("temperature_warning") == "true":
+                op = "warning"
+            elif (
+                not missing
+                and values.get("connected") == "true"
+                and values.get("temperature_status") == "normal"
+                and values.get("recording_available") == "true"
+            ):
+                op = "ok"
+            values["Zeitbasis"] = "Schätzung"
+            result = sample("unknown", comm, op)
+            result["metrics"] = values
+            try:
+                date = datetime.fromisoformat(
+                    values["last_update"].replace("Z", "+00:00")
+                )
+                if not date.tzinfo:
+                    raise ValueError()
+                result["stamp"] = int(date.timestamp())
+            except (KeyError, ValueError, OverflowError, OSError):
+                result["stamp"] = 0
+            # A current disconnect is independent of the last camera sample.
+            if comm == "error":
+                result["operation"] = "unknown"
+                result["stamp"] = int(time.time())
+            return result
+        if name == "Hisense":
+            if values.get("connection") == "disconnected":
+                comm = "error"
+            elif values.get("connection") != "connected" and comm == "ok":
+                comm = "unknown"
+            if values.get("power") == "on" and comm == "ok":
+                source = [
+                    values.get(k, "").strip().casefold()
+                    for k in ("source_id", "source_name")
+                ]
+                if d["expected"] and not any(source):
+                    op = "unknown"
+                elif d["expected"] and d["expected"].casefold() not in source:
+                    op = "warning"
+                else:
+                    op = "ok"
+            elif values.get("power") == "off" and comm == "ok":
+                op = "warning"
+        result = sample("unknown", comm, op)
+        result["metrics"] = values
+        if name == "Modul" and comm == "ok":
+            result["signal"] = {"true": "ok", "false": "error"}.get(
+                values.get("signal"), "unknown"
+            )
+        return result
+
+
+def summarize(d, checks, now):
+    stale = any(not 0 <= now - x["stamp"] <= TTL for x in checks.values())
+
+    def combine(key):
+        values = [x[key] for x in checks.values() if 0 <= now - x["stamp"] <= TTL]
+        return next((v for v in ("error", "warning", "ok") if v in values), "unknown")
+
+    levels = {
+        k: combine(k) for k in ("network", "communication", "operation", "signal")
+    }
+    status = "unknown"
+    if d["maintenance"]:
+        status = "maintenance"
+    elif not checks:
+        status = "unconfigured"
+    elif "error" in levels.values():
+        status = "error"
+    elif stale:
+        status = "stale"
+    elif "warning" in levels.values():
+        status = "warning"
+    elif len(checks) < len(d["checks"]) or any(
+        "Fehlend" in x["metrics"] or "Hinweis" in x["metrics"] for x in checks.values()
+    ):
+        status = "unknown"
+    elif all(levels[k] == "ok" for k in ("network", "communication", "operation")) and (
+        d["kind"] not in ("Netzwerkstream", "Timecode-Signal")
+        or levels["signal"] == "ok"
+    ):
+        status = "ok"
+    return dict(**levels, status=status, stale=stale)
+
+
+def causes(items, configs):
+    index = {d["id"]: d for d in items}
+    for d in items:
+        todo = list(parents(d))
+        seen = set()
+        problems = []
+        while todo:
+            key = todo.pop()
+            if key in seen or key not in index:
+                continue
+            seen.add(key)
+            parent = index[key]
+            if parent["status"] in ("error", "stale", "maintenance", "warning"):
+                problems.append(parent["name"])
+            todo.extend(parents(parent))
+        d["blocked"] = problems
+        net = next(
+            (
+                n
+                for n in configs[d["production"]]["networks"]
+                if n["name"] == d["segment"]
+            ),
+            None,
+        )
+        anchor = index.get(net["anchor"]) if net else None
+        d["outage"] = bool(anchor and anchor != d and anchor["network"] == "error")
+        if (
+            d["outage"]
+            and d["status"] == "error"
+            and d["network"] != "ok"
+            and d["operation"] != "error"
+        ):
+            d["status"] = "unknown"

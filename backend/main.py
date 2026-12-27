@@ -5,34 +5,27 @@ import os
 import sqlite3
 import time
 from contextlib import asynccontextmanager, suppress
-from ipaddress import IPv4Address
+import httpx
 from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from .inventory import (
+    Production,
+    Device,
+    Settings,
+    CHECKS,
+    KINDS,
+    parents,
+    migrate,
+    carnival,
+)
+from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
-from .adapters import ADAPTERS, Reading, check, status
+from .adapters import status
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-class Production(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
-    name: str = Field(min_length=1, max_length=80)
-
-
-class Device(Production):
-    production: int
-    trade: str = Field(min_length=1, max_length=50)
-    location: str = Field(min_length=1, max_length=50)
-    host: IPv4Address
-    port: int = Field(default=443, ge=1, le=65535)
-    adapter: str
-    dependency: Optional[int] = None
-    maintenance: bool = False
-    alerts: str = "all"
 
 
 def rows(db, query, *params):
@@ -60,6 +53,7 @@ def initialize(db):
     CREATE INDEX IF NOT EXISTS active ON incidents(device,end);
     """
     )
+    migrate(db)
     if not db.execute("SELECT 1 FROM productions").fetchone():
         with db:
             pid = db.execute(
@@ -102,13 +96,21 @@ def initialize(db):
 
 
 def record(db, d, reading, now):
-    level = status(d, reading)
+    level = d["status"] if reading is None else status(d, reading)
     reason = {
         "network": "Netzwerk",
         "communication": "Kommunikation",
         "operation": "Betrieb",
+        "signal": "Signal",
     }
-    detail = next((reason[k] for k, v in reading._asdict().items() if v == level), "")
+    detail = next(
+        (
+            v
+            for k, v in reason.items()
+            if (d if reading is None else reading._asdict())[k] == level
+        ),
+        "",
+    )
     current = db.execute(
         "SELECT * FROM incidents WHERE device=? AND end IS NULL", (d["id"],)
     ).fetchone()
@@ -124,26 +126,85 @@ def record(db, d, reading, now):
         )
 
 
-async def monitor(state):
-    limit = asyncio.Semaphore(32)
+def productions(db):
+    result = rows(db, "SELECT * FROM productions")
+    for p in result:
+        p["settings"] = Settings.model_validate_json(p["settings"]).model_dump(
+            mode="json"
+        )
+    return result
+
+
+def annotate(state, items, configs, now):
+    for d in items:
+        checks, stamp, success = state.values.get(d["id"], ({}, None, None))
+        d.update(
+            summarize(d, checks, now), results=checks, checked=stamp, success=success
+        )
+        if (
+            not checks
+            and not d["maintenance"]
+            and any(enabled(n, d, configs[d["production"]]) for n in d["checks"])
+        ):
+            d["status"] = "unknown"
+    causes(items, configs)
+
+
+async def poll(state, client):
+    revision = state.revision
+    items = devices(state.db)
+    configs = {p["id"]: p["settings"] for p in productions(state.db)}
+    batch = Round(client)
 
     async def probe(d):
-        async with limit:
-            try:
-                reading = await check(d)
-            except Exception:
-                logging.exception("Adapterfehler für Gerät %s", d["id"])
-                reading = Reading()
-            if state.revision == revision:
-                now = int(time.time())
-                with state.db:
-                    record(state.db, d, reading, now)
-                state.values[d["id"]] = (reading, now)
+        c = configs[d["production"]]
+        names = [n for n in d["checks"] if not d["maintenance"] and enabled(n, d, c)]
+        results = await asyncio.gather(
+            *(batch.run(n, d, c) for n in names), return_exceptions=True
+        )
+        for i, r in enumerate(results):
+            if isinstance(r, Exception):
+                logging.warning(
+                    "Prüfung %s fehlgeschlagen: %s", names[i], type(r).__name__
+                )
+                results[i] = sample(Hinweis="Adapterfehler")
+        now = int(time.time())
+        previous = state.values.get(d["id"], ({}, None, None))[2]
+        good = results and all(
+            0 <= now - r["stamp"] <= TTL
+            and "ok" in (r["network"], r["communication"])
+            and "Hinweis" not in r["metrics"]
+            and r["communication"] != "error"
+            for r in results
+        )
+        return (
+            dict(zip(names, results)),
+            now if results else None,
+            min(r["stamp"] for r in results) if good else previous,
+        )
 
-    while True:
-        revision = state.revision
-        await asyncio.gather(*(probe(d) for d in devices(state.db)))
-        await asyncio.sleep(5)
+    readings = await asyncio.gather(*(probe(d) for d in items))
+    if revision != state.revision:
+        return
+    state.round_id += 1
+    state.values = {d["id"]: r for d, r in zip(items, readings)}
+    now = int(time.time())
+    annotate(state, items, configs, now)
+    with state.db:
+        for d in items:
+            record(state.db, d, None, now)
+
+
+async def monitor(state):
+    async with httpx.AsyncClient(
+        trust_env=False, timeout=2, follow_redirects=False
+    ) as client:
+        while True:
+            try:
+                await poll(state, client)
+            except Exception:
+                logging.exception("Prüfrunde fehlgeschlagen")
+            await asyncio.sleep(5)
 
 
 @asynccontextmanager
@@ -152,7 +213,17 @@ async def lifespan(app):
     path.parent.mkdir(parents=True, exist_ok=True)
     state = app.state
     state.db = sqlite3.connect(path)
+    if (
+        state.db.execute("PRAGMA user_version").fetchone()[0] == 0
+        and path.exists()
+        and path.stat().st_size
+    ):
+        backup = path.with_name(path.name + ".before-v02-" + str(time.time_ns()))
+        with sqlite3.connect(backup) as copy:
+            state.db.backup(copy)
+        copy.close()
     initialize(state.db)
+    state.round_id = 0
     state.values = {}
     state.revision = 0
     task = asyncio.create_task(monitor(state))
@@ -165,7 +236,7 @@ async def lifespan(app):
         state.db.close()
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.2.0")
 
 
 def allowed(request):
@@ -182,19 +253,25 @@ async def same_origin(request: Request, call_next):
     return await call_next(request)
 
 
-def snapshot():
+def snapshot(include_history=True):
     state = app.state
     db = state.db
     items = devices(db)
-    for d in items:
-        reading, stamp = state.values.get(d["id"], (Reading(), None))
-        d.update(reading._asdict(), status=status(d, reading), checked=stamp)
+    ps = productions(db)
+    now = int(time.time())
+    annotate(state, items, {p["id"]: p["settings"] for p in ps}, now)
     return dict(
-        productions=rows(db, "SELECT * FROM productions"),
+        productions=ps,
         devices=items,
-        incidents=rows(db, "SELECT * FROM incidents ORDER BY id DESC"),
-        adapters=list(ADAPTERS),
-        now=int(time.time()),
+        incidents=(
+            rows(db, "SELECT * FROM incidents ORDER BY id DESC")
+            if include_history
+            else []
+        ),
+        adapters=CHECKS,
+        kinds=KINDS,
+        variables=VARIABLES,
+        now=now,
     )
 
 
@@ -204,9 +281,30 @@ async def stream(ws: WebSocket):
         await ws.close()
         return
     await ws.accept()
+    previous = None
     try:
         while True:
-            await ws.send_json(snapshot())
+            state = app.state
+            now = int(time.time())
+            expired = sum(
+                not 0 <= now - r["stamp"] <= TTL
+                for results, _, _ in state.values.values()
+                for r in results.values()
+            )
+            key = state.round_id, state.db.total_changes, expired
+            if key != previous or ws.query_params.get("v") != "2":
+                unchanged = (
+                    previous
+                    and previous[1] == key[1]
+                    and ws.query_params.get("v") == "2"
+                )
+                data = snapshot(not unchanged)
+                if unchanged:
+                    data.pop("incidents")
+                await ws.send_json(data)
+            else:
+                await ws.send_json({"now": now})
+            previous = key
             await asyncio.sleep(1)
     except (WebSocketDisconnect, OSError):
         pass
@@ -218,14 +316,17 @@ def require(condition, message="Eintrag fehlt"):
 
 
 @app.post("/api/productions")
-async def production(p: Production, id: Optional[int] = None):
+async def production(p: Production, id: Optional[int] = None, template: str = ""):
     db = app.state.db
     try:
         with db:
             if id is None:
-                return db.execute(
+                pid = db.execute(
                     "INSERT INTO productions(name) VALUES(?)", (p.name,)
                 ).lastrowid
+                if template == "karneval":
+                    carnival(db, pid)
+                return pid
             require(
                 db.execute(
                     "UPDATE productions SET name=? WHERE id=?", (p.name, id)
@@ -250,35 +351,104 @@ async def remove_production(id: int):
         require(db.execute("DELETE FROM productions WHERE id=?", (id,)).rowcount)
 
 
+@app.post("/api/settings/{pid}")
+async def settings(pid: int, c: Settings):
+    db = app.state.db
+    items = [x for x in devices(db) if x["production"] == pid]
+    names = {n.name for n in c.networks}
+    require(len(names) == len(c.networks), "Doppelter Netzwerkname")
+    require(
+        all(not x["segment"] or x["segment"] in names for x in items),
+        "Netzwerk noch zugeordnet",
+    )
+    for n in c.networks:
+        require(
+            n.anchor is None
+            or any(x["id"] == n.anchor and "Ping" in x["checks"] for x in items),
+            "Referenz benötigt Ping",
+        )
+    with db:
+        require(
+            db.execute(
+                "UPDATE productions SET settings=? WHERE id=? AND demo=0",
+                (c.model_dump_json(), pid),
+            ).rowcount
+        )
+        for x in items:
+            app.state.values.pop(x["id"], None)
+        app.state.revision += 1
+
+
 @app.post("/api/devices")
 async def save(d: Device, id: Optional[int] = None):
     db = app.state.db
-    p = db.execute(
-        "SELECT demo FROM productions WHERE id=?", (d.production,)
-    ).fetchone()
+    p = next((x for x in productions(db) if x["id"] == d.production), None)
     require(
-        p and d.adapter in ADAPTERS and bool(p[0]) == (d.adapter == "Demo"),
+        p
+        and d.kind in KINDS
+        and set(d.checks) <= set(CHECKS)
+        and len(d.checks) == len(set(d.checks))
+    )
+    require(
+        d.checks == ["Demo"] if p["demo"] else "Demo" not in d.checks,
         "Ungültiger Adapter",
     )
-    require(d.alerts in ("all", "error", "off"))
     items = {x["id"]: x for x in devices(db) if x["production"] == d.production}
-    dep = d.dependency
-    while dep is not None:
-        require(dep in items and dep != id, "Ungültige oder zyklische Abhängigkeit")
-        dep = items[dep]["dependency"]
+    require(id is None or id in items)
+    nets = p["settings"]["networks"]
+    require(
+        not d.segment or any(n["name"] == d.segment for n in nets), "Netzwerk fehlt"
+    )
+    if id is not None:
+        require(items[id]["profile"] == d.profile, "Profil ist festgelegt")
+        require(
+            "Ping" in d.checks or all(n["anchor"] != id for n in nets),
+            "Netzreferenz erfordert Ping",
+        )
+    if d.profile in ("Sony", "Hisense") or set(d.checks) & {"Sony", "Hisense"}:
+        require(
+            not d.host and set(d.checks) <= {"Sony", "Hisense", "Modul"},
+            "Nur über Companion",
+        )
+    require(
+        d.source is None
+        or (d.source in items and items[d.source]["kind"] in KINDS[6:8]),
+        "Signalquelle fehlt",
+    )
+    require(
+        not any(x["source"] == id for x in items.values() if id is not None)
+        or d.kind in KINDS[6:8],
+        "Signalquelle wird verwendet",
+    )
+    todo = list(parents(d.model_dump()))
+    seen = set()
+    while todo:
+        key = todo.pop()
+        require(key in items and key != id, "Ungültige oder zyklische Abhängigkeit")
+        if key not in seen:
+            seen.add(key)
+            todo.extend(parents(items[key]))
     with db:
         if id is None:
             id = db.execute(
                 "INSERT INTO devices(config) VALUES(?)", (d.model_dump_json(),)
             ).lastrowid
         else:
-            require(id in items)
             db.execute(
                 "UPDATE devices SET config=? WHERE id=?", (d.model_dump_json(), id)
             )
             if any(
-                items[id][k] != d.model_dump(mode="json")[k]
-                for k in ("maintenance", "host", "port", "adapter")
+                items[id][k] != v
+                for k, v in d.model_dump(mode="json").items()
+                if k
+                not in (
+                    "name",
+                    "alerts",
+                    "trade",
+                    "location",
+                    "dependencies",
+                    "switch_port",
+                )
             ):
                 invalidate(db, id)
         app.state.revision += 1
@@ -297,7 +467,12 @@ def invalidate(db, id):
 async def remove_device(id: int):
     db = app.state.db
     require(
-        not any(d["dependency"] == id for d in devices(db)),
+        not any(id in parents(d) for d in devices(db))
+        and not any(
+            n["anchor"] == id
+            for p in productions(db)
+            for n in p["settings"]["networks"]
+        ),
         "Gerät hat abhängige Geräte",
     )
     with db:
