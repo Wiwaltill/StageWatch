@@ -202,8 +202,9 @@ def verify(browser, address, output, server):
         page.wait_for_function("""() => {
             const header = document.querySelector('header.topline').getBoundingClientRect()
             const banner = document.querySelector('#test-banner').getBoundingClientRect()
-            return scrollY > 300 && Math.abs(header.top) < 1 && Math.abs(banner.top-header.bottom) < 1
+            return scrollY > 300 && Math.abs(header.top) < 1 && Math.abs(banner.top-header.bottom-10) < 1
         }""")
+        capture(f"banner-{width}")
         rows.nth(12).evaluate("el => el.click()")
         page.locator("form.wide").wait_for()
         assert page.evaluate("""() => {
@@ -213,6 +214,13 @@ def verify(browser, address, output, server):
               && getComputedStyle(document.documentElement).overflowY === 'hidden'
         }""")
         capture(f"popup-{width}")
+        page.locator(".deviceOptions > summary").click()
+        grid = page.locator(".checkGrid")
+        grid.scroll_into_view_if_needed()
+        assert grid.evaluate("""el => el.scrollWidth <= el.clientWidth &&
+            !Array.from(el.closest('.optionFields').querySelector('.pair').childNodes)
+              .some(n => n.nodeType === 3 && n.textContent.trim() === '0')""")
+        capture(f"checks-{width}")
         page.locator("form.wide > .row").first.locator("button").click()
         expect(page.locator("form.wide")).to_have_count(0)
         assert page.evaluate("scrollY > 300")

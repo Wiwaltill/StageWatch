@@ -1709,190 +1709,192 @@ function Fields({
       )}
       <details className="deviceOptions">
         <summary>Prüfungen, Meldungen und Wartung</summary>
-        {!p.demo &&
-          !indirect &&
-          (!d || ["Netzwerkgerät", "Rechner"].includes(d.kind)) && (
-            <label>
-              MAC-Adresse für die Netzsuche (optional)
-              <input
-                name="opt.discoveryMac"
-                defaultValue={d?.options.discoveryMac || ""}
-                placeholder="00:11:22:33:44:55"
-                pattern="([a-fA-F0-9]{2}[:\-]){5}[a-fA-F0-9]{2}"
-                maxLength={17}
-              />
-              <small>
-                Nur bei leerer IPv4-Adresse. Die Suche übernimmt eindeutige
-                Treffer und richtet Ping ein.
-              </small>
-            </label>
-          )}
-        <label>
-          Dashboard-Meldungen
-          <select name="alerts" defaultValue={d?.alerts}>
-            <option value="all">Warnungen und Fehler</option>
-            <option value="error">Nur Fehler</option>
-            <option value="off">Aus</option>
-          </select>
-        </label>
-        <label className="row">
-          <input
-            type="checkbox"
-            name="maintenance"
-            defaultChecked={d?.maintenance}
-          />
-          Wartungsmodus
-        </label>
-
-        <div className="pair">
-          {!indirect && (
-            <label>
-              TCP-Port
-              <input
-                name="port"
-                type="number"
-                min="1"
-                max="65535"
-                defaultValue={d?.port ?? 443}
-              />
-            </label>
-          )}
-          {p.demo && !indirect && (
-            <label>
-              IPv4-Adresse
-              <input name="host" defaultValue={d?.host || ""} />
-            </label>
-          )}
-
-          <label>
-            Objekttyp
-            <select name="kind" defaultValue={d?.kind}>
-              {s.kinds.map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Switch
-            <select name="switch" defaultValue={d?.switch || ""}>
-              <option value="">Keine Zuordnung</option>
-              {options(others)}
-            </select>
-          </label>
-          <label>
-            Port am Switch
-            <input name="switch_port" defaultValue={d?.switch_port} />
-          </label>
-        </div>
-        {!p.demo && (
-          <>
-            <fieldset>
-              <legend>Prüfungen</legend>
-              <AudioFields d={d} checks={checks} />
-              <VideoFields d={d} checks={checks} />
-              <ShowFields d={d} checks={checks} />
-              <RecordingFields d={d} checks={checks} />
-              <SwitchesFields d={d} checks={checks} />
-              <div className="views">
-                {s.adapters
-                  .filter(
-                    (x) =>
-                      x !== "Demo" &&
-                      (!protectedDevice || x === d?.profile || x === "Modul"),
-                  )
-                  .map((x) => (
-                    <label className="row" key={x}>
-                      <input
-                        name="checks"
-                        type="checkbox"
-                        value={x}
-                        checked={checks.includes(x)}
-                        onChange={(e) => {
-                          set(
-                            e.target.checked
-                              ? [...checks, x]
-                              : checks.filter((k) => k !== x),
-                          );
-                        }}
-                      />
-                      {x}
-                    </label>
-                  ))}
-              </div>
-              <small>
-                {indirect
-                  ? "Daten ausschließlich über Companion."
-                  : "Ping und TCP liefern keinen Betriebsnachweis."}
-              </small>
-            </fieldset>
-            <div className="pair">
+        <div className="optionFields">
+          {!p.demo &&
+            !indirect &&
+            (!d || ["Netzwerkgerät", "Rechner"].includes(d.kind)) && (
               <label>
-                Instanzlabel / Surface-ID / Client-ID
+                MAC-Adresse für die Netzsuche (optional)
                 <input
-                  name="instance"
-                  list="clients"
-                  defaultValue={d?.instance}
+                  name="opt.discoveryMac"
+                  defaultValue={d?.options.discoveryMac || ""}
+                  placeholder="00:11:22:33:44:55"
+                  pattern="([a-fA-F0-9]{2}[:\-]){5}[a-fA-F0-9]{2}"
+                  maxLength={17}
                 />
-                <datalist id="clients">
-                  {clients.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-                </datalist>
+                <small>
+                  Nur bei leerer IPv4-Adresse. Die Suche übernimmt eindeutige
+                  Treffer und richtet Ping ein.
+                </small>
               </label>
-              <label>
-                Erwarteter HDMI-Eingang
-                <input
-                  name="expected"
-                  defaultValue={d?.expected}
-                  placeholder="Name oder ID"
-                />
-              </label>
-            </div>
-            <label>
-              Companion-Zuordnung · Schlüssel=Variable
-              <textarea
-                name="variables"
-                defaultValue={Object.entries(d?.variables || {})
-                  .map((x) => x.join("="))
-                  .join("\n")}
-              />
-            </label>
-            <small>
-              {checks.includes("Modul") &&
-                "Für ein bestätigtes boolesches Signal die Zuordnung signal=Variablenname verwenden."}
-              {checks.flatMap((x) => s.variables[x] || []).join(", ")}
-            </small>
-          </>
-        )}
-        <label>
-          Signalquelle
-          <select name="source" defaultValue={d?.source || ""}>
-            <option value="">Nicht zugeordnet</option>
-            {options(
-              others.filter((x) =>
-                ["Netzwerkstream", "Timecode-Signal"].includes(x.kind),
-              ),
             )}
-          </select>
-        </label>
-        <details>
-          <summary>Abhängigkeiten · Mehrfachauswahl</summary>
-          <div className="dependencies">
-            {others.map((x) => (
-              <label key={x.id} className="row">
+          <label>
+            Dashboard-Meldungen
+            <select name="alerts" defaultValue={d?.alerts}>
+              <option value="all">Warnungen und Fehler</option>
+              <option value="error">Nur Fehler</option>
+              <option value="off">Aus</option>
+            </select>
+          </label>
+          <label className="row">
+            <input
+              type="checkbox"
+              name="maintenance"
+              defaultChecked={d?.maintenance}
+            />
+            Wartungsmodus
+          </label>
+
+          <div className="pair">
+            {!indirect && (
+              <label>
+                TCP-Port
                 <input
-                  type="checkbox"
-                  name="dependencies"
-                  value={x.id}
-                  defaultChecked={d?.dependencies.includes(x.id)}
+                  name="port"
+                  type="number"
+                  min="1"
+                  max="65535"
+                  defaultValue={d?.port ?? 443}
                 />
-                {x.name}
               </label>
-            ))}
+            )}
+            {Boolean(p.demo) && !indirect && (
+              <label>
+                IPv4-Adresse
+                <input name="host" defaultValue={d?.host || ""} />
+              </label>
+            )}
+
+            <label>
+              Objekttyp
+              <select name="kind" defaultValue={d?.kind}>
+                {s.kinds.map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Switch
+              <select name="switch" defaultValue={d?.switch || ""}>
+                <option value="">Keine Zuordnung</option>
+                {options(others)}
+              </select>
+            </label>
+            <label>
+              Port am Switch
+              <input name="switch_port" defaultValue={d?.switch_port} />
+            </label>
           </div>
-        </details>
+          {!p.demo && (
+            <>
+              <fieldset>
+                <legend>Prüfungen</legend>
+                <AudioFields d={d} checks={checks} />
+                <VideoFields d={d} checks={checks} />
+                <ShowFields d={d} checks={checks} />
+                <RecordingFields d={d} checks={checks} />
+                <SwitchesFields d={d} checks={checks} />
+                <div className="checkGrid">
+                  {s.adapters
+                    .filter(
+                      (x) =>
+                        x !== "Demo" &&
+                        (!protectedDevice || x === d?.profile || x === "Modul"),
+                    )
+                    .map((x) => (
+                      <label className="row" key={x}>
+                        <input
+                          name="checks"
+                          type="checkbox"
+                          value={x}
+                          checked={checks.includes(x)}
+                          onChange={(e) => {
+                            set(
+                              e.target.checked
+                                ? [...checks, x]
+                                : checks.filter((k) => k !== x),
+                            );
+                          }}
+                        />
+                        {x}
+                      </label>
+                    ))}
+                </div>
+                <small>
+                  {indirect
+                    ? "Daten ausschließlich über Companion."
+                    : "Ping und TCP liefern keinen Betriebsnachweis."}
+                </small>
+              </fieldset>
+              <div className="pair">
+                <label>
+                  Instanzlabel / Surface-ID / Client-ID
+                  <input
+                    name="instance"
+                    list="clients"
+                    defaultValue={d?.instance}
+                  />
+                  <datalist id="clients">
+                    {clients.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.name}
+                      </option>
+                    ))}
+                  </datalist>
+                </label>
+                <label>
+                  Erwarteter HDMI-Eingang
+                  <input
+                    name="expected"
+                    defaultValue={d?.expected}
+                    placeholder="Name oder ID"
+                  />
+                </label>
+              </div>
+              <label>
+                Companion-Zuordnung · Schlüssel=Variable
+                <textarea
+                  name="variables"
+                  defaultValue={Object.entries(d?.variables || {})
+                    .map((x) => x.join("="))
+                    .join("\n")}
+                />
+              </label>
+              <small>
+                {checks.includes("Modul") &&
+                  "Für ein bestätigtes boolesches Signal die Zuordnung signal=Variablenname verwenden."}
+                {checks.flatMap((x) => s.variables[x] || []).join(", ")}
+              </small>
+            </>
+          )}
+          <label>
+            Signalquelle
+            <select name="source" defaultValue={d?.source || ""}>
+              <option value="">Nicht zugeordnet</option>
+              {options(
+                others.filter((x) =>
+                  ["Netzwerkstream", "Timecode-Signal"].includes(x.kind),
+                ),
+              )}
+            </select>
+          </label>
+          <details>
+            <summary>Abhängigkeiten · Mehrfachauswahl</summary>
+            <div className="dependencies">
+              {others.map((x) => (
+                <label key={x.id} className="row">
+                  <input
+                    type="checkbox"
+                    name="dependencies"
+                    value={x.id}
+                    defaultChecked={d?.dependencies.includes(x.id)}
+                  />
+                  {x.name}
+                </label>
+              ))}
+            </div>
+          </details>
+        </div>
       </details>
       {current &&
         Object.entries(current.results).map(([name, r]) => (

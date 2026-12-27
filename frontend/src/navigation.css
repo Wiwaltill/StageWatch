@@ -228,7 +228,8 @@ dialog[open] {
   overscroll-behavior: contain;
 }
 main .banner {
-  top: var(--navigation-height, 0px);
+  top: calc(var(--navigation-height, 0px) + 10px);
+  box-shadow: 0 0 0 10px var(--bg);
   margin-bottom: 14px;
   border-radius: 6px;
   padding: 6px 12px;
@@ -614,9 +615,6 @@ main.workspace.bigscreen {
   }
 }
 @media (min-width: 931px) {
-  .workspace .banner {
-    margin-bottom: 0;
-  }
   header.topline nav {
     order: initial;
     width: auto;
@@ -713,7 +711,8 @@ main.workspace.bigscreen {
 .deviceList .badge {
   justify-self: start;
 }
-.deviceOptions[open] {
+.optionFields {
+  margin-top: 14px;
   display: grid;
   gap: 14px;
 }
@@ -737,4 +736,41 @@ main.workspace.bigscreen {
     grid-row: 2;
     grid-column: 1 / -1;
   }
+}
+
+.optionFields > fieldset {
+  min-width: 0;
+  margin: 0;
+}
+.optionFields select {
+  appearance: none;
+  padding-right: 32px;
+  background: #1a202a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='%23bfcbda' stroke-width='1.6'/%3E%3C/svg%3E") right 10px center no-repeat;
+}
+.optionFields .pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.checkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 5px;
+  margin: 8px 0;
+}
+.checkGrid label.row {
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 7px;
+  border-radius: 5px;
+  cursor: pointer;
+  background: #1a202a;
+}
+.checkGrid label:hover {
+  background: #263342;
+}
+.checkGrid label:has(:checked) {
+  background: #153736;
+  color: var(--accent);
+}
+.checkGrid input {
+  margin: 0;
 }
