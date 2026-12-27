@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Menüleistenstatus und zentrale lokale Alarmierung integrieren – SQLite-Prüfung, privater Statuskanal, Popover, stille Mitteilungen und eine gemeinsame Audioausgabe. Sechs Python-Tests und verdeckter AppKit-Test bestanden.
+Lokale WKWebView-Fenster und Wiederherstellung ergänzen – Mehrere Fenster, Navigation, Anmeldung, Wiederöffnung und Serverausfall in isoliertem WebKit mit Quellserver geprüft. Minimieren, Aufwachen und WebKit-Abbruch als Delegate-Ereignisse simuliert.
 
 ## Aktuell bearbeitete Aufgabe
 
-Fenster, Anwendungsmenüs und Einstellungen mit dem Server verbinden.
+Nativen Start und Paketierung für Apple Silicon prüfen.
 
 ## Konkret nächste Schritte
 
