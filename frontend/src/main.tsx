@@ -876,6 +876,7 @@ function App({ session }: { session: Session }) {
                 key={p.id}
                 name={p.name}
                 active={p.mode === "active"}
+                devices={live ? ds : []}
                 run={() => request("auto-setup/" + p.id, {})}
                 edit={(id) => {
                   const item = ds.find((x) => x.id === id);

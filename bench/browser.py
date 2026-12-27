@@ -199,6 +199,7 @@ def verify(browser, address, output, server):
     button("Automatisch einrichten").click()
     button("Automatische Einrichtung starten").click()
     expect(page.get_by_text("46 Geräte geprüft",exact=False)).to_be_visible()
+    expect(page.get_by_text("Keine Netzwerkantwort",exact=False)).to_be_visible()
     capture("auto-setup")
     button("Erneut prüfen").click()
     expect(page.get_by_text("0 Änderungen gespeichert",exact=False)).to_be_visible()

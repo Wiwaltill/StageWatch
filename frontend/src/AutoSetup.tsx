@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { ScanLine, X } from "lucide-react";
 import "./auto-setup.css";
+import type { Device } from "./main";
 
 type Row = {
   id: number;
@@ -14,17 +15,31 @@ type Report = { notes: string[]; rows: Row[] };
 export function AutoSetup({
   name,
   active,
+  devices,
   run,
   edit,
 }: {
   name: string;
   active: boolean;
+  devices: Device[];
   run: () => Promise<Report | false>;
   edit: (id: number) => void;
 }) {
   const box = useRef<HTMLDialogElement>(null);
   const [report, setReport] = useState<Report>();
   const [busy, setBusy] = useState(false);
+  // Keep the original setup result separate from live network observations.
+  const networkErrors = new Set(
+    devices
+      .filter((d) => !d.maintenance && !d.stale && d.network === "error")
+      .map((d) => d.id),
+  );
+  const groups = [
+    ["open", "Zuordnung offen", "unknown"],
+    ["offline", "Keine Netzwerkantwort", "error"],
+    ["problem", "Meldung beim Einrichten", "warning"],
+    ["ready", "Prüfung eingerichtet", "ok"],
+  ] as const;
   async function start() {
     setBusy(true);
     try {
@@ -82,30 +97,23 @@ export function AutoSetup({
               gespeichert · {report.rows.length} Geräte geprüft
             </p>
             <small>{report.notes.join(" · ")}</small>
-            {(["open", "problem", "ready"] as const).map((group) => {
-              const rows = report.rows.filter((x) => x.group === group);
+            {groups.map(([group, title, color]) => {
+              const rows = report.rows.filter(
+                (x) =>
+                  (x.group !== "open" && networkErrors.has(x.id)
+                    ? "offline"
+                    : x.group) === group,
+              );
               return (
                 <details
                   key={group}
-                  open={group === "problem" && rows.length > 0}
+                  open={
+                    (group === "problem" || group === "offline") &&
+                    rows.length > 0
+                  }
                 >
                   <summary>
-                    <b
-                      className={
-                        group === "open"
-                          ? "unknown"
-                          : group === "problem"
-                            ? "warning"
-                            : "ok"
-                      }
-                    >
-                      {rows.length}
-                    </b>{" "}
-                    {group === "open"
-                      ? "Zuordnung offen"
-                      : group === "problem"
-                        ? "Prüfung eingerichtet, Meldung vorhanden"
-                        : "Prüfung eingerichtet"}
+                    <b className={color}>{rows.length}</b> {title}
                   </summary>
                   {rows.map((x) => (
                     <button
@@ -126,8 +134,9 @@ export function AutoSetup({
               );
             })}
             <small>
-              Stand beim Einrichten. Den aktuellen Betrieb zeigt die
-              Geräteliste. Zum Bearbeiten ein Gerät auswählen.
+              Netzwerkantworten werden live aktualisiert. Die übrigen Angaben
+              stammen aus dem letzten Abgleich. Zum Bearbeiten ein Gerät
+              auswählen.
             </small>
           </>
         )}

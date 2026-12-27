@@ -148,7 +148,7 @@ Nach Showende Aufnahmeabschluss, Dateibestand und Datensicherung durch die zust�
 
 ## Automatisch einrichten
 
-Am Server-Mac als Administrator **Produktion → Geräte → Automatisch einrichten** öffnen. Bei einer aktiven realen Produktion außerhalb der Show startet **Automatische Einrichtung starten** den Abgleich. Der Lauf ist manuell ausgelöst und speichert eindeutige Treffer direkt in StageWatch. Bei neuen Clients erneut ausführen. Die Ergebnisgruppen lassen sich aufklappen. Ein Klick öffnet den Geräteeintrag.
+Am Server-Mac als Administrator **Produktion → Geräte → Automatisch einrichten** öffnen. Bei einer aktiven realen Produktion außerhalb der Show startet **Automatische Einrichtung starten** den Abgleich. Der Lauf ist manuell ausgelöst und speichert eindeutige Treffer direkt in StageWatch. Bei neuen Clients erneut ausführen. Die Ergebnisgruppen lassen sich aufklappen. „Keine Netzwerkantwort“ zeigt aktuelle Netzwerkfehler aus der laufenden Überwachung. Diese Geräte wechseln bei Erholung wieder in ihre ursprüngliche Gruppe. Ein Klick öffnet den Geräteeintrag.
 
 - Für Companion und Show-Timer gelten die eingetragenen Serverdaten. Nur exakte, eindeutige Namen oder bekannte Vorlagenbezeichnungen verwenden. Bei abweichenden Namen die ID bzw. Instanz unter Prüfungen eintragen. Stream Decks benötigen die [Companion-Lesefreigabe](SCHNITTSTELLEN.md). Keine Zugangsdaten ins Geräteformular eingeben.
 - Eindeutige generische ATEM- und BirdDog-Module der Vorlage ohne eigene Variablen oder Optionen erhalten die passende Spezialprüfung. BirdDog bleibt dabei auf Companion beschränkt. Keine direkten Sony- oder Hisense-Abfragen.

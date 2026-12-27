@@ -10,9 +10,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Fehlende Netzwerkantworten im Einrichtungsdialog live und getrennt von Zuordnungen anzeigen. 128 Tests und neun Browsergrößen bestanden.
 - Automatische Einrichtung für aktive Produktionen mit GET-Abgleich und lokaler Speicherung ergänzt. 128 Tests und Browserprüfung bestanden.
 - Lokale Mac-Prozesse werden separat vom Betriebszustand erkannt. Fünf laufende Anwendungen im Abgleich gefunden.
-App-Stand 1b12acb auf dem Entwicklungs-Mac installiert und neu gestartet. Server und ausgelieferte Dateien geprüft. Künftige lokale Updates gemäß AGENTS.md.
+
+Für Karneval 2027 wurden neun Geräte mit der Automatik eingerichtet oder auf präzisere Prüfungen umgestellt. Der Abgleich nach dem Speichern ergab keine weiteren eindeutigen Änderungen. Konkrete Adressen und private Konfiguration bleiben lokal. Keine Steuerbefehle senden.
 
 Kompakte Geräteliste mit Fehlerpriorität, Schnellerfassung und Vorschlägen für nummerierte Serien ergänzt.
 
@@ -22,12 +24,12 @@ Abstand zwischen Menü und Hinweisleiste an die Seitenränder angepasst. Option 
 
 ## Aktuell bearbeitete Aufgabe
 
-Anmeldung auf dem Zielgerät nach vollständigem Beenden und Wiederöffnen prüfen. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
+Nach Anschluss der Timer-Clients und mit passender Companion-Lesefreigabe erneut abgleichen. Netzwerkmeldungen und Signalquellen am Gerät verifizieren. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
 
 ## Konkret nächste Schritte
 
 1. AGENTS.md und die oben verlinkten Dokumente lesen, Arbeitsbaum und Verlauf prüfen. Die nächste Aufgabe anhand des Desktopauftrags fortsetzen.
-2. Python 3.12 und Node 22 nach README einrichten. Für Versuche immer eine temporäre STAGEWATCH_DB oder das isolierte Paketprüfprogramm verwenden. Die installierte App und private Bestände unangetastet lassen. Kein automatischer Zugriff auf reale Geräte. Pro Arbeitspaket getrennt committen, beide Protokolle aktualisieren.
+2. Python 3.12 und Node 22 nach README einrichten. Für Versuche immer eine temporäre STAGEWATCH_DB oder das isolierte Paketprüfprogramm verwenden. Tests immer getrennt von der Installation durchführen. Lokale Updates nach AGENTS.md. Abfragen der Veranstaltungstechnik ausschließlich lesend im freigegebenen Umfang. Pro Arbeitspaket getrennt committen, beide Protokolle aktualisieren.
 3. Vor Push `python -m pytest -q` und `npm run build --prefix frontend` ausführen. [Browserprüfung](MONITOR.md), [Mac-Paket](INSTALLATION_MACOS.md) und Actions kontrollieren. [Abnahme](ABNAHME.md) und [Dauerlast](LASTTEST.md) separat im Wartungsfenster.
 
 ## Offene Fehler
