@@ -26,16 +26,23 @@ private final class FileButton: NSButton {
   weak var field: NSTextField?
 }
 
-@MainActor private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate {
-  private let windows = DesktopWindows()
+@MainActor final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate {
+  #if LAUNCHER_TEST
+    let windows = DesktopWindows(ephemeral: true)
+    private let status = DesktopStatus(install: false)
+    private let data = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+    var settled: Bool { fresh && health?.show == false }
+  #else
+    private let windows = DesktopWindows()
+    private let status = DesktopStatus()
+    private let data = FileManager.default.homeDirectoryForCurrentUser
+      .appendingPathComponent("Library/Application Support/StageWatch")
+  #endif
   private let preferencesModel = Preferences()
-  private let status = DesktopStatus()
   private let menuBar = ApplicationMenu()
   private let alarm = LocalAlarm()
   private var lock: Int32 = -1
   private let menu = NSMenu()
-  private let data = FileManager.default.homeDirectoryForCurrentUser
-    .appendingPathComponent("Library/Application Support/StageWatch")
   private var settingsURL: URL { data.appendingPathComponent("launcher.json") }
   private var config = Settings()
   private var process: Process?
@@ -361,8 +368,8 @@ private final class FileButton: NSButton {
     waitForNetwork = false
     if let child = process {
       child.terminate()
-      DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self, weak child] in
-        if let child, child === self?.process, child.isRunning {
+      DispatchQueue.global().asyncAfter(deadline: .now() + 20) { [weak child] in
+        if let child, child.isRunning {
           kill(child.processIdentifier, SIGKILL)
         }
       }
@@ -402,8 +409,15 @@ private final class FileButton: NSButton {
     environment["STAGEWATCH_CERT"] = config.cert
     environment["STAGEWATCH_KEY"] = config.key
     environment["STAGEWATCH_PARENT"] = String(getpid())
-    environment.removeValue(forKey: "STAGEWATCH_SUPPORT")
-    environment.removeValue(forKey: "STAGEWATCH_LOG_DIR")
+    #if LAUNCHER_TEST
+      precondition(!config.lan && config.port != 8765)
+      child.executableURL = URL(fileURLWithPath: CommandLine.arguments[1])
+      environment["STAGEWATCH_SUPPORT"] = data.path
+      environment["STAGEWATCH_LOG_DIR"] = data.path
+    #else
+      environment.removeValue(forKey: "STAGEWATCH_SUPPORT")
+      environment.removeValue(forKey: "STAGEWATCH_LOG_DIR")
+    #endif
     child.environment = environment
     child.standardOutput = pipe
     pipe.fileHandleForReading.readabilityHandler = { [weak self, weak child] handle in
@@ -419,7 +433,12 @@ private final class FileButton: NSButton {
     }
     child.terminationHandler = { [weak self] finished in
       pipe.fileHandleForReading.readabilityHandler = nil
-      DispatchQueue.main.async { self?.finished(finished) }
+      // AppKit runs a nested modal loop for .terminateLater. A callback on
+      // the main dispatch queue alone can be blocked by the original Quit.
+      self?.perform(
+        #selector(StageWatch.finished(_:)), on: Thread.main, with: finished,
+        waitUntilDone: false,
+        modes: [RunLoop.Mode.default.rawValue, RunLoop.Mode.modalPanel.rawValue])
     }
     do {
       try child.run()
@@ -466,7 +485,7 @@ private final class FileButton: NSButton {
     }
   }
 
-  private func finished(_ child: Process) {
+  @objc private func finished(_ child: Process) {
     guard child === process else { return }
     process = nil
     health = nil
@@ -511,20 +530,23 @@ private final class FileButton: NSButton {
   }
 }
 
-@main
-struct DesktopApplication {
-  @MainActor static func main() {
-    let app = NSApplication.shared
-    if let id = Bundle.main.bundleIdentifier,
-      let existing = NSRunningApplication.runningApplications(withBundleIdentifier: id)
-        .first(where: { $0.processIdentifier != getpid() && !$0.isTerminated })
-    {
-      existing.activate(options: [])
-      return
+#if !LAUNCHER_TEST
+  @main
+  struct DesktopApplication {
+    @MainActor static func main() {
+      let app = NSApplication.shared
+      if let id = Bundle.main.bundleIdentifier,
+        let existing = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+          .first(where: { $0.processIdentifier != getpid() && !$0.isTerminated })
+      {
+        existing.activate(options: [])
+        return
+      }
+      let delegate = StageWatch()
+      app.delegate = delegate
+      app.setActivationPolicy(.regular)
+      withExtendedLifetime(delegate) { app.run() }
     }
-    let delegate = StageWatch()
-    app.delegate = delegate
-    app.setActivationPolicy(.regular)
-    withExtendedLifetime(delegate) { app.run() }
   }
-}
+
+#endif

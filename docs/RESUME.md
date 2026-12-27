@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Dashboardhöhe bei Alarmen und 4K ohne nachträgliche Größenmessung berechnen – Push-CI meldete einmal eine abgeschnittene Diagrammfläche bei 3840 × 2160. Der flexible Container berechnet die verfügbare Höhe direkt, der Test prüft den fertig gezeichneten Frame. Alle neun Browsergrößen lokal erneut bestanden.
+AppKit-Beendigung nach Serverabsturz absichern und Updatetest aufnehmen – Die modale Beenden-Schleife erhielt die Rückmeldung des Servers zuvor zu spät. Testlauf vom 1.0-Paket auf 1.1 mit separatem Konto und 46 Vorlagenobjekten, echtem Testserverabsturz und sauberem Ende bestanden. Stummschaltung, Eskalation und Wiederholung ohne Tonausgabe geprüft.
 
 ## Aktuell bearbeitete Aufgabe
 
-Lebenszyklus und Update in der Paketprüfung verankern.
+Handbuch und Installation aktualisieren, anschließend Paket und Actions erneut vollständig prüfen.
 
 ## Konkret nächste Schritte
 

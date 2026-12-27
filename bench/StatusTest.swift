@@ -7,6 +7,20 @@ struct StatusTest {
   @MainActor
   static func main() throws {
     NSApplication.shared.setActivationPolicy(.prohibited)
+    NSApp.appearance = NSAppearance(named: .darkAqua)
+    let alarm = LocalAlarm()
+    let failure = Audible(id: 1, level: "error")
+    let escalated = Audible(id: 1, level: "critical")
+    precondition(!alarm.due([failure], now: 0))
+    alarm.preferences(["sound": true, "error": true, "critical": true, "repeat": 60])
+    precondition(alarm.due([failure], now: 0))
+    precondition(!alarm.due([failure], now: 1))
+    precondition(alarm.due([escalated], now: 2))
+    precondition(!alarm.due([escalated], now: 61))
+    precondition(alarm.due([escalated], now: 62))
+    precondition(!alarm.due([], now: 63))
+    precondition(alarm.due([failure], now: 64))
+    precondition(LocalAlarm.signal.prefix(4) == Data("RIFF".utf8))
     let status = DesktopStatus(install: false)
     let view = status.popover.contentViewController!.view
     var actions = [String]()
@@ -21,7 +35,8 @@ struct StatusTest {
     }
     func click(_ title: String) {
       guard let button = buttons.first(where: { $0.title.hasPrefix(title) }),
-        button.isEnabled, let action = button.action else { fatalError("Fehlende Aktion \(title)") }
+        button.isEnabled, let action = button.action
+      else { fatalError("Fehlende Aktion \(title)") }
       precondition(NSApp.sendAction(action, to: button.target, from: button))
     }
     precondition(!status.popover.isShown && status.menuButton.image?.isTemplate == true)
@@ -44,9 +59,10 @@ struct StatusTest {
     status.update(data)
     status.update(data)
     precondition(actions.isEmpty && !status.popover.isShown && status.badge == "1")
-    precondition(values().isSuperset(of: [
-      "Bühne", "Show", "Kritische Störung", "44 von 46", "2/3 bestätigt", "Lokal und LAN",
-    ]))
+    precondition(
+      values().isSuperset(of: [
+        "Bühne", "Show", "Kritische Störung", "44 von 46", "2/3 bestätigt", "Lokal und LAN",
+      ]))
     for segment in ["46 Geräte", "2 Warn.", "1 krit.", "REC 2/3", "Show"] {
       precondition(status.menuButton.title.contains(segment))
     }
@@ -54,6 +70,16 @@ struct StatusTest {
     precondition(view.frame.width >= 300 && view.frame.height >= 300)
     for button in buttons {
       precondition(button.frame.width > 0 && button.frame.height > 0)
+    }
+    if CommandLine.arguments.count == 2 {
+      view.appearance = NSAppearance(named: .darkAqua)
+      view.wantsLayer = true
+      view.layer?.backgroundColor =
+        NSColor(srgbRed: 0.074, green: 0.094, blue: 0.125, alpha: 1).cgColor
+      let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+      view.cacheDisplay(in: view.bounds, to: bitmap)
+      try bitmap.representation(using: .png, properties: [:])!.write(
+        to: URL(fileURLWithPath: CommandLine.arguments[1]))
     }
     click("1 kritisch")
     click("Dashboard öffnen")

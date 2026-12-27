@@ -17,18 +17,22 @@ final class LocalAlarm {
     if !enabled { player?.stop() }
   }
   func receive(_ events: [Audible], now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+    if due(events, now: now) { play() }
+  }
+  // Separate scheduling from the output device so tests cannot play sound.
+  func due(_ events: [Audible], now: TimeInterval) -> Bool {
     let ids = Set(events)
     last = last.filter { ids.contains($0.key) }
-    guard enabled else { return }
+    guard enabled else { return false }
     let interval = Double(settings["repeat"] as? Int ?? 60)
     let due = events.filter { event in
       guard settings[event.level] as? Bool == true else { return false }
       guard let stamp = last[event] else { return true }
       return event.level == "critical" && interval > 0 && now - stamp >= interval
     }
-    guard !due.isEmpty else { return }
-    play()
+    guard !due.isEmpty else { return false }
     for event in due { last[event] = now }
+    return true
   }
   func play() {
     guard enabled, player?.isPlaying != true else { return }
