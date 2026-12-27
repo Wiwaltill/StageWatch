@@ -21,7 +21,9 @@ VARIABLES = {
 def enabled(name, d, c):
     if name in ADAPTERS:
         opts = d.get("options", {})
-        if name in ("ATEM", "ATEM ISO"):
+        if name in ("ATEM", "ATEM ISO") or (
+            name in ("Magewell", "BirdDog") and opts.get("decoderVia") == "companion"
+        ):
             return bool(c["companion"] and c["companion_port"] and d["instance"])
         if name == "MIDI-Timecode":
             return bool(opts.get("midi_uid"))

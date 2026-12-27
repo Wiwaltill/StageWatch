@@ -17,3 +17,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | 0.11.0 · Zugriff | Automatisch getestet | Lokale Ersteinrichtung, Konten, Rollen und Sitzungen für HTTP und WebSocket |
 | 0.9.0 | Automatisch getestet | QLab-Lesezugriff, passive Zeitquellen und optionaler grandMA3-Heartbeat |
 | 0.11.0 · Datenbank | Automatisch getestet | SQLite-Sicherungen mit Integritätsprüfung, Rotation und geschützter Wiederherstellung |
+| 0.8.0 | Automatisch getestet | Magewell, BirdDog und lokale Multiview-Diagnose ohne NDI-Abonnement |

@@ -1,0 +1,223 @@
+import asyncio
+
+import httpx
+import pytest
+
+from backend import video
+from backend.telemetry import Round
+
+
+def run(name, handler, **opts):
+    def get(request):
+        assert request.method == "GET" and request.url.host == "127.0.0.1"
+        return handler(request)
+
+    async def scenario():
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(get), trust_env=False
+        ) as client:
+            return await video.probe(
+                name,
+                dict(
+                    id=1, production=2, host="127.0.0.1", instance="play", options=opts
+                ),
+                dict(companion="127.0.0.1", companion_port=8000),
+                Round(client),
+            )
+
+    return asyncio.run(scenario())
+
+
+def test_magewell():
+    ndi = {
+        "connected": True,
+        "video-width": 1920,
+        "video-height": 1080,
+        "video-field-rate": 50.0,
+        "name": "A",
+        "video-bit-rate": 50000,
+    }
+
+    def route(request):
+        assert request.url.raw_path == b"/mwapi?method=get-summary-info"
+        assert not request.headers.get("Authorization")
+        return httpx.Response(
+            200,
+            json={
+                "status": 0,
+                "device": {
+                    "model": "NDI to HDMI",
+                    "serial-no": "private",
+                    "output-state": "active",
+                },
+                "ndi": ndi,
+            },
+        )
+
+    result = run("Magewell", route, ndiSource="A", ndiFps="50", ndiSize="1920x1080")
+    assert result["signal"] == "ok"
+    assert result["operation"] == "unknown"
+    assert "private" not in repr(result)
+    assert run("Magewell", route, ndiSource="B")["operation"] == "error"
+    assert run("Magewell", route, ndiFps="59.94")["operation"] == "warning"
+    assert run("Magewell", route, ndiSize="1280x720")["operation"] == "warning"
+    ndi["video-scan"] = "interlaced"
+    assert "fps" not in run("Magewell", route)["metrics"]
+    ndi["connected"] = False
+    assert run("Magewell", route)["signal"] == "error"
+
+
+def test_api_auth_and_timeout():
+    def unavailable(request):
+        raise httpx.ReadTimeout("timeout")
+
+    offline = run("BirdDog", unavailable)
+    assert offline["communication"] == "error" and offline["network"] == "unknown"
+    denied = run("Magewell", lambda req: httpx.Response(200, json={"status": 37}))
+    assert denied["network"] == "ok" and denied["communication"] == "error"
+    missing = run("Magewell", lambda req: httpx.Response(200, json={"status": 0}))
+    assert missing["communication"] == "unknown" and missing["signal"] == "unknown"
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        dict(Videoresolution="0x0", VideoFramerate="0p", AverageBitrate="0"),
+        dict(
+            VideoResolution="1920x1080",
+            VideoFPS="59.94",
+            ConnectionStatus="Disconnected",
+            SourceName="A",
+        ),
+    ],
+)
+def test_play_variants(status):
+    def route(request):
+        assert request.url.port == 8080
+        data = {
+            b"/about": {"HostName": "PLAY", "FirmwareVersion": "F"},
+            b"/decodestatus?ChNum=1": status,
+            b"/connectTo": {"sourceName": "A"},
+        }
+        return httpx.Response(200, json=data[request.url.raw_path])
+
+    result = run("BirdDog", route)
+    assert result["signal"] == "error"
+    assert result["metrics"]["source"] == "A" and result["metrics"]["firmware"] == "F"
+
+
+def test_play_companion():
+    variables = {
+        "decode_source": "NDI 1",
+        "source_status": "Connected",
+        "video_resolution": "1280x720",
+        "video_framerate": "25p",
+    }
+
+    def route(request):
+        assert request.url.port == 8000
+        if request.url.path == "/api/connections":
+            return httpx.Response(
+                200, json=[dict(label="play", status={"category": "good"})]
+            )
+        assert request.url.path.startswith("/api/variable/play/")
+        key = request.url.path.split("/")[-2]
+        return (
+            httpx.Response(200, text=variables[key])
+            if key in variables
+            else httpx.Response(404)
+        )
+
+    result = run("BirdDog", route, decoderVia="companion")
+    assert result["metrics"]["source"] == "NDI 1"
+    assert result["metrics"]["fps"] == 25
+    assert result["network"] == result["signal"] == "unknown"
+
+
+def test_sender_progress_and_reset():
+    video.history.cache_clear()
+    runtime = dict(
+        frames=11,
+        running=True,
+        error="",
+        sources=["A"],
+        inputStatus=[
+            dict(age=2.1, source="A", connected=True, width=120, height=80),
+            dict(age=98, source="B", connected=True, width=120, height=80),
+        ],
+    )
+    data = dict(protocolVersion=1, instanceID="one", runtime=runtime)
+
+    def sample(now):
+        return video.multiview(data, dict(id=8, production=2), now)
+
+    first = sample(0)
+    assert first["signal"] == "unknown"
+    assert first["metrics"]["inputs"] == [dict(source="A", age=2.1)]
+    runtime["frames"] = 18
+    assert sample(3)["signal"] == "ok"
+    assert sample(9)["signal"] == "error"
+    data["instanceID"] = "two"
+    assert sample(10)["signal"] == "unknown"
+    runtime["frames"] = 0
+    assert sample(11)["signal"] == "unknown"
+    runtime["running"] = False
+    assert sample(14)["signal"] == "error"
+    data["protocolVersion"] = 2
+    assert sample(18)["communication"] == "unknown"
+
+
+def test_sender_only_by_explicit_consent(monkeypatch):
+    visits = []
+
+    def route(request):
+        assert str(request.url) == "http://127.0.0.1:53014/api/v1/status"
+        assert request.headers.get("Authorization") == "Bearer synthetic"
+        visits.append(True)
+        return httpx.Response(
+            200,
+            json=dict(
+                protocolVersion=1,
+                instanceID="test",
+                runtime=dict(
+                    frames=2, running=True, error="synthetic", other="synthetic"
+                ),
+            ),
+        )
+
+    monkeypatch.delenv("STAGEWATCH_MULTIVIEW_TOKEN", raising=False)
+    assert run("NDI-Multiview", route, ndiExport="1")["communication"] == "unknown"
+    monkeypatch.setenv("STAGEWATCH_MULTIVIEW_TOKEN", "synthetic")
+    assert run("NDI-Multiview", route)["communication"] == "unknown"
+    result = run("NDI-Multiview", route, ndiExport="1")
+    assert "synthetic" not in repr(result)
+    assert result["operation"] == "error" and len(visits) == 1
+
+
+def test_optional_sender_metadata(monkeypatch):
+    video.history.cache_clear()
+    monkeypatch.setattr(video.time, "time", lambda: 100)
+    runtime = dict(
+        frames=12,
+        running=True,
+        sampledAt=99,
+        lastFrameAt=98,
+        senderSource="MAIN",
+        targetFps=25,
+    )
+
+    def read():
+        return video.multiview(
+            dict(protocolVersion=1, instanceID="native", runtime=runtime),
+            dict(production=1, id=4),
+            100,
+        )
+
+    assert read()["metrics"]["frameAge"] == 1
+    assert read()["metrics"]["senderSource"] == "MAIN"
+    runtime["lastFrameAt"] = 80
+    assert read()["signal"] == "error"
+    runtime["sampledAt"] = 60
+    assert read()["communication"] == "unknown"
+    runtime["sampledAt"] = 108
+    assert "inputs" not in read()["metrics"]

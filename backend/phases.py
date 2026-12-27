@@ -238,6 +238,16 @@ def capabilities(d):
         metrics.add("battery")
     if checks & {"ArtTimeCode", "MIDI-Timecode"}:
         keys += ["running", "demand"]
+    if checks & {"Magewell", "BirdDog"}:
+        keys += ["source", "input"]
+        if (
+            d.get("options", {}).get("decoderVia") != "companion"
+            and "reach" not in keys
+        ):
+            keys.append("reach")
+        metrics.update(["fps", "temperature", "rxKbps"])
+    if "NDI-Multiview" in checks:
+        keys.append("output")
     if "Hisense" in checks:
         keys += ["on", "off", "hdmi"]
         metrics.add("volume")

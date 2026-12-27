@@ -1,3 +1,4 @@
+import Video, { Fields as VideoFields } from "./Video";
 import Backups from "./Backups";
 import Show, { Fields as ShowFields } from "./Show";
 import { Account, Login, type Session } from "./Login";
@@ -24,7 +25,7 @@ import {
   Wrench,
   AudioLines,
   Lightbulb,
-  Video,
+  Video as VideoIcon,
   Network,
   ChevronRight,
   Check,
@@ -73,7 +74,7 @@ const icons = {
 const trades: Record<string, typeof Server> = {
   Audio: AudioLines,
   Licht: Lightbulb,
-  Video,
+  Video: VideoIcon,
   Netzwerk: Network,
 };
 const pages = [
@@ -85,6 +86,7 @@ const pages = [
   "Erwartungen",
   "Phasen",
   "System",
+  "Signalwege",
   "Licht und Timecode",
   "Einstellungen",
   "Sicherungen",
@@ -925,6 +927,7 @@ function App({ session }: { session: Session }) {
             <p>Nur für Administratoren</p>
           ))}
         {page === 7 && <System pid={p.id} />}
+        {page === pages.indexOf("Signalwege") && <Video p={p} ds={ds} />}
         {page === pages.indexOf("Licht und Timecode") && <Show p={p} ds={ds} />}
         {page === pages.indexOf("Recording") && <Recording p={p} ds={ds} />}
         {page === pages.indexOf("Netzwerk") && <Switches p={p} ds={ds} />}
@@ -1392,6 +1395,7 @@ function Fields({
         <>
           <fieldset>
             <legend>Prüfungen</legend>
+            <VideoFields d={d} checks={checks} />
             <ShowFields d={d} checks={checks} />
             <RecordingFields d={d} checks={checks} />
             <SwitchesFields d={d} checks={checks} />

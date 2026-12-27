@@ -6,7 +6,10 @@ from . import recording
 
 from . import show
 
+from . import video
+
 MODULES = [
+    video,
     show,
     recording,
     switches,
