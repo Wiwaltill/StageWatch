@@ -40,6 +40,7 @@ info = plistlib.loads(path.read_bytes())
 info.update(LSUIElement=False, NSPrincipalClass="NSApplication", NSRequiresAquaSystemAppearance=False, NSAppTransportSecurity={"NSAllowsLocalNetworking":True}, LSMinimumSystemVersion="13.0", NSHighResolutionCapable=True,
             CFBundleShortVersionString=re.match(r"\d+\.\d+\.\d+", version)[0],
             CFBundleVersion=os.getenv("GITHUB_RUN_NUMBER", "1"), StageWatchVersion=version,
+            NSBonjourServices=["_http._tcp", "_https._tcp", "_blackmagic._tcp", "_shure._tcp"],
             NSLocalNetworkUsageDescription="StageWatch benötigt Zugriff auf das lokale Techniknetz für die konfigurierten Leseprüfungen und das Dashboard auf dem iPad.")
 path.write_bytes(plistlib.dumps(info))
 PY

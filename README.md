@@ -92,3 +92,5 @@ Backend mit `.venv/bin/python -m pytest -q` testen. Nach Frontend-Änderungen in
 [API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Entwicklungshinweise](AGENTS.md) · [Änderungen](CHANGELOG.md) · [MIT-Lizenz](LICENSE)
 
 **Automatische Einrichtung** · Am Server-Mac unter Produktion → Geräte die [Zuordnungen prüfen und ergänzen](docs/BENUTZERANLEITUNG.md#automatisch-einrichten).
+
+[Netzsuche und Teilbefunde](docs/BENUTZERANLEITUNG.md#netzsuche-und-teilbefunde) · Auf dem Mac optional je Produktion bekannte Geräte über Bonjour und lokale MAC-Zuordnungen ergänzen.

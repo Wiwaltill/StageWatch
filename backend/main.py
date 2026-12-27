@@ -365,6 +365,40 @@ async def monitor(state):
             await asyncio.gather(*jobs, return_exceptions=True)
 
 
+def refresh_setup(state, report):
+    updates = [row["id"] for row in report["rows"] if row["changed"]]
+    if updates:
+        for i in updates:
+            state.values.pop(i, None)
+            state.pending.pop(i, None)
+        changed()
+
+
+async def discovery_loop(state):
+    while True:
+        try:
+            for (pid,) in state.db.execute(
+                "SELECT p.id FROM productions p JOIN preferences s ON s.pid=p.id WHERE p.mode='active' AND p.demo=0 AND s.section='networkDiscovery' AND s.value='true'"
+            ).fetchall():
+                try:
+                    report = await autosetup.apply(
+                        state.db, pid, "Netzsuche", network_only=True
+                    )
+                    refresh_setup(state, report)
+                    state.discovery[pid] = dict(
+                        stamp=int(time.time()),
+                        notes=report["notes"],
+                        added=len(report["rows"]),
+                    )
+                    state.round_id += 1
+                except HTTPException as exc:
+                    if exc.status_code != 409:
+                        raise
+        except Exception:
+            logging.exception("Automatische Netzsuche fehlgeschlagen")
+        await asyncio.sleep(60)
+
+
 @asynccontextmanager
 async def lifespan(app):
     path = Path(os.getenv("STAGEWATCH_DB", ROOT / "data/stagewatch.sqlite"))
@@ -392,9 +426,14 @@ async def lifespan(app):
     task = asyncio.create_task(monitor(state))
     timer = asyncio.create_task(tick(state))
     host = asyncio.create_task(system_metrics.monitor(state))
+    state.discovery = {}
+    discovery_job = asyncio.create_task(discovery_loop(state))
     try:
         yield
     finally:
+        discovery_job.cancel()
+        with suppress(asyncio.CancelledError):
+            await discovery_job
         saver.cancel()
         with suppress(asyncio.CancelledError):
             await saver
@@ -473,6 +512,9 @@ def snapshot(include_history=True):
         o = ops[p["id"]]
         ph.describe(db, o, [d for d in items if d["production"] == p["id"]], now)
         p["ops"] = o
+        p["auto_network"] = autosetup.enabled_discovery(db, p["id"])
+        if p["auto_network"] and p["mode"] == "active":
+            p["network_run"] = state.discovery.get(p["id"])
     return dict(
         system=getattr(state, "system_summary", {}),
         labels=ph.LABELS,
@@ -574,13 +616,21 @@ async def auto_setup(pid: int, request: Request):
         return bool(user and user[:2] == (request.state.name, "admin"))
 
     report = await autosetup.apply(app.state.db, pid, request.state.name, authorized)
-    updates = [row["id"] for row in report["rows"] if row["changed"]]
-    if updates:
-        for i in updates:
-            app.state.values.pop(i, None)
-            app.state.pending.pop(i, None)
-        changed()
+    refresh_setup(app.state, report)
     return report
+
+
+@app.post("/api/discovery/{pid}")
+async def discovery_setting(pid: int, active: bool, request: Request):
+    if not access.loopback(request) or request.state.role != "admin":
+        raise HTTPException(403, "Nur lokal für Administratoren")
+    db = app.state.db
+    require(
+        db.execute("SELECT 1 FROM productions WHERE id=? AND demo=0", (pid,)).fetchone()
+    )
+    autosetup.set_discovery(db, pid, request.state.name, active)
+    app.state.discovery.pop(pid, None)
+    return True
 
 
 @app.post("/api/mode/{pid}")

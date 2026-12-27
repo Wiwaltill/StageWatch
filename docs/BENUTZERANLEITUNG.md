@@ -154,3 +154,14 @@ Am Server-Mac als Administrator **Produktion → Geräte → Automatisch einrich
 - Eindeutige generische ATEM- und BirdDog-Module der Vorlage ohne eigene Variablen oder Optionen erhalten die passende Spezialprüfung. BirdDog bleibt dabei auf Companion beschränkt. Keine direkten Sony- oder Hisense-Abfragen.
 - Bekannte Show-Anwendungen des Haupt-MacBooks können die Prüfung Mac-Prozess erhalten. Sie erkennt einen laufenden Prozess, keine funktionierende Ausgabe. Der Swissonic Stage Router und nummerierte Elgato Network Docks erhalten bei eindeutiger privater Adresse in einem lokal angeschlossenen Netz eine Ping-Prüfung. Das Netz wird nicht durchsucht.
 - Ein Eintrag mit Prüfung ist kein Betriebsnachweis. Das Ergebnis ist eine Momentaufnahme. Den Live-Status und fehlende Werte in der Geräteliste prüfen. Bei unklarer Zuordnung die Geräteanzeige und Verkabelung heranziehen. Die Einrichtung schaltet keine Produktion aktiv und verändert keine Phasen.
+
+## Netzsuche und Teilbefunde
+
+Unter **Produktion → Geräte → Automatisch einrichten** prüft der einmalige Abgleich auch die aktiven IPv4-Netze des Server-Macs. Mit **Netzsuche jede Minute** sucht StageWatch zusätzlich im Hintergrund, solange die gewählte reale Produktion aktiv und außerhalb der Show ist. Die Einstellung gilt nur für diese Produktion. Abschalten beendet die Suche, vorhandene Zuordnungen bleiben bestehen. Die bereits gespeicherten Prüfungen laufen nach den bisherigen Regeln weiter.
+
+Der Mac liest seinen lokalen ARP-Zwischenspeicher und fragt über Bonjour nach angekündigten HTTP-, HTTPS-, Blackmagic- und Shure-Diensten. Keine Adressbereiche oder Ports werden durchprobiert. Die Zahl der Nachbareinträge ist kein Geräte- oder Online-Zähler. Unbekannte, stumme oder über Router angeschlossene Geräte müssen gegebenenfalls manuell eingerichtet werden.
+
+- Bei Netzwerkgeräten und Rechnern mit leerer IP kann StageWatch einen eindeutig passenden Bonjour-Gerätenamen oder Hostnamen zuordnen. Nummern bleiben relevant. Vorhandene Adressen, eigene Adapter, Geräte in Wartung und indirekte Companion-Ziele bleiben geschützt.
+- Alternativ im Gerät unter **Prüfungen, Meldungen und Wartung → MAC-Adresse für die Netzsuche** die am Gerät bestätigte MAC-Adresse eintragen. Sie hat Vorrang. Bei widersprüchlichen Treffern wird nichts übernommen. Die MAC-Adresse bleibt in der lokalen Datenbank und ihren Sicherungen, der Produktionsexport enthält sie nicht.
+- Neue Treffer erhalten eine Ping-Prüfung. Bei Änderungen der IP eine alte Zuordnung zuerst prüfen und bei Bedarf manuell korrigieren. Namen und MAC-Adressen sind Zuordnungshilfen und kein Identitätsnachweis. Die Automatik nur in vertrauenswürdigen Techniknetzen einschalten.
+- Türkise Statusangaben wie **Läuft**, **Erreichbar** oder **Modul verbunden** beschreiben eine aktuelle Einzelmessung. Sie zählen nicht als bestätigter Gesamtbetrieb. **Keine Ping-Antwort** kann auch eine gesperrte ICMP-Antwort oder veraltete Zieladresse bedeuten.

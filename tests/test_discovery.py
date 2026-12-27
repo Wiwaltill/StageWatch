@@ -1,0 +1,121 @@
+import asyncio
+import json
+import sqlite3
+from ipaddress import IPv4Network
+
+import pytest
+from fastapi import HTTPException
+
+from backend import autosetup, discovery
+from backend.inventory import Device
+from backend.main import initialize
+from backend.phases import ensure
+
+NETS = {IPv4Network("10.2.0.0/24"): ["en0"], IPv4Network("10.5.0.0/24"): ["en7"]}
+MAC = "00:12:34:56:78:9a"
+
+
+def device(name, **kwargs):
+    return Device(production=2, name=name, trade="Test", **kwargs).model_dump(
+        mode="json"
+    )
+
+
+def test_arp_interfaces_and_mac():
+    cache = discovery.neighbours(
+        """
+? (10.2.0.2) at 0:12:34:56:78:9a on en0 ifscope [ethernet]
+? (10.5.0.3) at 0:12:34:56:78:9b on en7 ifscope [ethernet]
+? (10.5.0.4) at 0:12:34:56:78:9b on en0
+? (10.5.0.5) at (incomplete) on en7
+? (10.5.0.6) at 0:12:34:56:78:9c on en7
+? (10.5.0.7) at ff:ff:ff:ff:ff:ff on en7
+""",
+        NETS,
+        {"10.5.0.6"},
+    )
+    assert set(cache) == {"10.2.0.2", "10.5.0.3"}
+    item = device("Receiver", options={"discoveryMac": MAC})
+    assert discovery.match({1: item}, cache, {}) == {1: ("10.2.0.2", "MAC-Adresse")}
+    assert not discovery.match({1: item}, cache, {"receiver": "10.5.0.3"})
+    cache["10.5.0.9"] = {MAC}
+    assert not discovery.match({1: item}, cache, {})
+
+
+def test_exclusions():
+    for kwargs in (
+        dict(maintenance=True),
+        dict(host="10.5.0.7"),
+        dict(profile="Sony"),
+        dict(profile="Hisense"),
+        dict(checks=["Modul"]),
+        dict(kind="Lokale Anwendung"),
+    ):
+        assert not discovery.match(
+            {1: device("Camera", **kwargs)}, {}, {"camera": "10.5.0.3"}
+        )
+    assert not discovery.match(
+        {1: device("Box"), 2: device("Box")}, {}, {"box": "10.5.0.3"}
+    )
+    assert not discovery.match(
+        {1: device("Box"), 2: device("Box 2", host="10.5.0.3")}, {}, {"box": "10.5.0.3"}
+    )
+    assert not discovery.local(
+        "10.5.0.3", {IPv4Network("10.5.0.0/24"): ["en1", "en2"]}, set()
+    )
+
+
+def test_discovery_only_resolves_known_local_names(monkeypatch):
+    monkeypatch.setattr(discovery.sys, "platform", "darwin")
+    monkeypatch.delenv("STAGEWATCH_DISABLE_DISCOVERY", raising=False)
+    monkeypatch.setattr(discovery, "interfaces", lambda: (NETS, set()))
+
+    async def output(*args):
+        return r"""
+Dock\0323._http._tcp SRV 0 0 80 box.local. ; foo
+Other._http._tcp SRV 0 0 80 other.local.
+Rack._http._tcp SRV 0 0 80 bad.example.org.
+"""
+
+    async def resolve(host):
+        assert host == "box.local."
+        return {"10.2.0.8"}
+
+    monkeypatch.setattr(discovery, "output", output)
+    monkeypatch.setattr(discovery, "resolve", resolve)
+    hits, _ = asyncio.run(discovery.discover({1: device("Dock 3"), 2: device("Rack")}))
+    assert hits == {1: ("10.2.0.8", "Bonjour")}
+
+
+def test_background_assignment_and_show_guard(monkeypatch):
+    db = sqlite3.connect(":memory:")
+    initialize(db)
+    with db:
+        db.execute("INSERT INTO productions(id,name,mode) VALUES(2,'Test','active')")
+        ensure(db, 2, False)
+        db.execute(
+            "INSERT INTO devices(id,config) VALUES(90,?)",
+            (json.dumps(device("Dock 3")),),
+        )
+    calls = []
+
+    async def discover(items):
+        calls.append(True)
+        return discovery.match(items, {}, {"dock 3": "10.2.0.8"}), []
+
+    monkeypatch.setattr(discovery, "discover", discover)
+
+    def run():
+        return asyncio.run(autosetup.apply(db, 2, "test", network_only=True))
+
+    autosetup.set_discovery(db, 2, "test", True)
+    assert run()["rows"][0]["changed"]
+    assert run()["rows"] == []
+    item = autosetup.snapshot(db, 2)[1][90]
+    assert item["checks"] == ["Ping"] and item["host"] == "10.2.0.8"
+    with db:
+        db.execute("UPDATE operations SET active='3' WHERE pid=2")
+    with pytest.raises(HTTPException):
+        run()
+    assert len(calls) == 2
+    db.close()

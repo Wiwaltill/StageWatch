@@ -196,6 +196,11 @@ def verify(browser, address, output, server):
     assert page.request.post(f"{address}/api/mode/{pid}?value=active").ok
     expect(page.get_by_text("Entwurf · Keine Abfragen")).to_have_count(0)
     button("Automatisch einrichten").click()
+    discovery = page.get_by_label("Netzsuche jede Minute")
+    discovery.click()
+    expect(discovery).to_be_checked()
+    discovery.click()
+    expect(discovery).not_to_be_checked()
     button("Automatische Einrichtung starten").click()
     expect(page.get_by_text("46 Geräte geprüft",exact=False)).to_be_visible()
     expect(page.get_by_text("Keine Netzwerkantwort",exact=False)).to_be_visible()
@@ -255,6 +260,7 @@ def main():
     opts = parser.parse_args()
     opts.out.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory() as work, socket.socket() as sock, sync_playwright() as pw:
+        os.environ["STAGEWATCH_DISABLE_DISCOVERY"]="1"
         os.environ["STAGEWATCH_DB"] = str(Path(work) / "test.sqlite")
         sock.bind(("127.0.0.1", 0))
         url = "http://127.0.0.1:" + str(sock.getsockname()[1])

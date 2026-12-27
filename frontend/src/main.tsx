@@ -132,6 +132,8 @@ type Settings = {
   timer_port: number | null;
 };
 export type Production = {
+  auto_network?: boolean;
+  network_run?: { stamp: number; added: number; notes: string[] };
   mode: string;
   ops: Ops;
   id: number;
@@ -613,6 +615,7 @@ function App({ session }: { session: Session }) {
         options[k.slice(4)] = String(data[k]);
         delete data[k];
       }
+    if (!options.discoveryMac) delete options.discoveryMac;
     const template = data.template;
     delete data.template;
     const mappings = String(data.variables || "")
@@ -901,6 +904,12 @@ function App({ session }: { session: Session }) {
                 name={p.name}
                 active={p.mode === "active"}
                 devices={live ? ds : []}
+                automatic={!!p.auto_network}
+                last={p.network_run}
+                show={phase?.base === 3}
+                toggle={(value) =>
+                  request("discovery/" + p.id + "?active=" + value, {})
+                }
                 run={() => request("auto-setup/" + p.id, {})}
                 edit={(id) => {
                   const item = ds.find((x) => x.id === id);
@@ -1700,6 +1709,24 @@ function Fields({
       )}
       <details className="deviceOptions">
         <summary>Prüfungen, Meldungen und Wartung</summary>
+        {!p.demo &&
+          !indirect &&
+          (!d || ["Netzwerkgerät", "Rechner"].includes(d.kind)) && (
+            <label>
+              MAC-Adresse für die Netzsuche (optional)
+              <input
+                name="opt.discoveryMac"
+                defaultValue={d?.options.discoveryMac || ""}
+                placeholder="00:11:22:33:44:55"
+                pattern="([a-fA-F0-9]{2}[:\-]){5}[a-fA-F0-9]{2}"
+                maxLength={17}
+              />
+              <small>
+                Nur bei leerer IPv4-Adresse. Die Suche übernimmt eindeutige
+                Treffer und richtet Ping ein.
+              </small>
+            </label>
+          )}
         <label>
           Dashboard-Meldungen
           <select name="alerts" defaultValue={d?.alerts}>

@@ -158,6 +158,9 @@ def install(app, changed):
                 with closing(sqlite3.connect(":memory:")) as stage:
                     checked(state, filename, stage)
                     with stage:
+                        stage.execute(
+                            "DELETE FROM preferences WHERE section='networkDiscovery'"
+                        )
                         stage.execute("DROP TABLE IF EXISTS remembered")
                         access.prepare_sessions(stage)
                         stage.execute("DELETE FROM accounts")

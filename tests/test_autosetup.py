@@ -112,6 +112,7 @@ def test_get_only(monkeypatch):
 
 
 def test_setup_api(tmp_path, monkeypatch):
+    monkeypatch.setenv("STAGEWATCH_DISABLE_DISCOVERY","1")
     path = tmp_path / "test.sqlite"
     monkeypatch.setenv("STAGEWATCH_DB", str(path))
     calls = []

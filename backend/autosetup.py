@@ -11,7 +11,7 @@ from ipaddress import IPv4Address
 import httpx
 from fastapi import HTTPException
 
-from . import local_apps
+from . import local_apps, discovery
 from .networks import connected_networks
 from .inventory import Device, Settings
 from .telemetry import Round, enabled
@@ -304,9 +304,63 @@ def plan(state, sources, notes, apps):
     return changes, dict(rows=rows, notes=notes)
 
 
-async def apply(db, pid, actor, authorize=lambda: True):
+def enabled_discovery(db, pid):
+    return (
+        db.execute(
+            "SELECT 1 FROM preferences WHERE pid=? AND section='networkDiscovery' AND value='true'",
+            (pid,),
+        ).fetchone()
+        is not None
+    )
+
+
+def set_discovery(db, pid, actor, active):
+    if active:
+        snapshot(db, pid)
+    with db:
+        db.execute(
+            "INSERT OR REPLACE INTO preferences(pid,section,value) VALUES(?, 'networkDiscovery', ?)",
+            (pid, json.dumps(active)),
+        )
+        db.execute(
+            "INSERT INTO audit(stamp,pid,action,actor) VALUES(?,?,?,?)",
+            (int(time.time()), pid, "Netzsuche " + ("ein" if active else "aus"), actor),
+        )
+
+
+async def apply(db, pid, actor, authorize=lambda: True, *, network_only=False):
     state = snapshot(db, pid)
-    changes, report = plan(state, *await collect(state[0]))
+    items = state[1]
+    if network_only:
+        hits, notes = await discovery.discover(items)
+        changes = {}
+        report = {"rows": [], "notes": []}
+    else:
+        results, (hits, notes) = await asyncio.gather(
+            collect(state[0]), discovery.discover(items)
+        )
+        changes, report = plan(state, *results)
+    report["notes"].extend(notes)
+    for i, (address, source) in hits.items():
+        if i in changes:
+            continue
+        d = Device.model_validate(items[i])
+        d.host = IPv4Address(address)
+        d.checks = ["Ping"]
+        changes[i] = d
+        row = dict(
+            id=i,
+            name=d.name,
+            detail=f"{source} · {address} · Ping",
+            changed=True,
+            group="ready",
+        )
+        if network_only:
+            report["rows"].append(row)
+        else:
+            next(x for x in report["rows"] if x["id"] == i).update(row)
+    if network_only and not enabled_discovery(db, pid):
+        raise HTTPException(409, "Netzsuche deaktiviert")
     if not authorize():
         raise HTTPException(403)
     with db:
