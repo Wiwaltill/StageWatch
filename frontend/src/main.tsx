@@ -30,6 +30,7 @@ import {
   Monitor,
 } from "lucide-react";
 import "./style.css";
+import Alarm from "./Alarm";
 import {
   Operations,
   AssessmentTag,
@@ -256,7 +257,7 @@ function App() {
   const events = s.incidents.filter((e) => e.production === p.id);
   const active = events.filter((e) => !e.end);
   const alerts = active.filter((e) => {
-    const a = ds.find((d) => d.id === e.device)?.alerts;
+    const a = ds.find((d) => d.id === e.device)?.alerts || "all";
     return (
       live &&
       !e.ack &&
@@ -484,12 +485,17 @@ function App() {
         </div>
       </header>
       <main>
-        {!live && (
-          <div role="alert">
-            Serververbindung verloren · Letzter Stand {time(s.now)} · Verbinde
-            erneut …
-          </div>
-        )}
+        <Alarm
+          p={p}
+          ds={ds}
+          s={s}
+          events={events}
+          live={live}
+          request={request}
+          open={(x) => {
+            if (!editor) edit({ kind: "devices", item: x });
+          }}
+        />
         <div className="heading">
           <div>
             <h1>{pages[page]}</h1>
@@ -927,6 +933,22 @@ function App() {
                 {active.length} aktive Störungen
               </h2>
             </div>
+            {alerts.length > 0 && (
+              <button
+                onClick={() => {
+                  if (
+                    confirm(
+                      "Alle angezeigten aktiven Meldungen global quittieren?",
+                    )
+                  )
+                    request("ack-all/" + p.id, {
+                      ids: alerts.map((x) => x.id),
+                    });
+                }}
+              >
+                Alle quittieren
+              </button>
+            )}
             {[...active, ...events.filter((e) => e.end)].map((e) =>
               incident(e),
             )}

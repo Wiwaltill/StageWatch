@@ -47,3 +47,9 @@ Akustische Hinweise sind standardmäßig aus. Nur auf einem dafür vorgesehenen 
 3. Unter **Phasen → Manuelle Prüfpunkte** Vorlagen mit Beschreibung, Verantwortlichen, Priorität und Zielphasen pflegen. Jeder Lauf erhält eigene offene Punkte. Status und Kommentar pro Punkt bestätigen. Überspringen erfordert eine Begründung.
 4. Sobald alle manuellen Punkte bearbeitet sind, den Lauf abschließen. Abschluss dokumentiert den Befund und erteilt keine Freigabe. Unter Historie abgeschlossene Läufe ansehen, als PDF exportieren oder eine neue Prüfung mit den aktuellen Regeln starten. Bei parallelen Änderungen „Neu laden“ verwenden.
 5. Die Karnevalsvorlage enthält 26 Vorabpunkte für Systemcheck, Einlass und Show sowie einen zusätzlichen Abschlussprüfpunkt. Zur Probe die separate Demo auswählen, die passende Phase wählen und das Szenario im Demo-Menü einstellen. „Automatisch“ kehrt zum wechselnden Demoablauf zurück.
+
+## Alarmierung ab 0.4
+
+Die Auswahl einer Produktion erteilt keine Netzwerkfreigabe. Unter Produktionen den Zustand Aktiv ausdrücklich bestätigen. Entwurf, Pausiert und Archiviert verhindern neue Prüfungen. Die Demo bleibt simuliert.
+
+Über Alarm rechts oben im Browser Ton nur nach Prüfung des Audio-Routings freigeben. Lautstärke, Stufen, statischer Rand, lokale Stummschaltung und Wiederholung gelten je Browser. Ein Test ändert keine Protokolle. Kritische Meldungen einzeln bearbeiten. Im Störungsprotokoll kann die angezeigte Auswahl global quittiert werden. Eskalationsfrist und Protokollierung von Hinweisen unter Phasen einstellen. Null Sekunden deaktivieren die Eskalation.

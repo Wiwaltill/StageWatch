@@ -69,6 +69,8 @@ class Phase(Model):
     base: int = Field(ge=0, le=6)
     level: Literal["info", "warning", "error", "critical"]
     sound: bool = False
+    escalate: int = Field(0, ge=0, le=86400)
+    logInfo: bool = True
     grace: int = Field(0, ge=0, le=3600)
     delay: int = Field(0, ge=0, le=3600)
     recovery: int = Field(0, ge=0, le=3600)
@@ -453,6 +455,21 @@ def alarm(db, d, p, o, now, pending):
     row = db.execute(
         "SELECT * FROM incidents WHERE device=? AND end IS NULL", (key,)
     ).fetchone()
+    if level == "info" and not p.get("logInfo", True):
+        level = None
+    if (
+        row
+        and level == "error"
+        and p.get("escalate")
+        and row["reason"] == reason
+        and (
+            row["level"] == "critical"
+            or (not row["ack"] and now - row["start"] >= p["escalate"])
+        )
+    ):
+        if row["level"] == "error":
+            db.execute("UPDATE incidents SET level='critical' WHERE id=?", (row["id"],))
+        return
     if (
         row
         and row["level"] == level

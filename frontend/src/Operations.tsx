@@ -20,6 +20,8 @@ type Phase = {
   base: number;
   level: string;
   sound: boolean;
+  escalate?: number;
+  logInfo?: boolean;
   delay: number;
   recovery: number;
   grace: number;
@@ -204,32 +206,6 @@ export function Operations(props: Props) {
     rev: number;
     items: Sample[];
   }>();
-  const [audio, audible] = useState<AudioContext>();
-  const heard = useRef(new Set<number>());
-  useEffect(() => {
-    if (!live || !current.sound || !audio) return;
-    const incoming = alerts.filter(
-      (e) =>
-        !heard.current.has(e.id) && ["critical", "error"].includes(e.level),
-    );
-    if (incoming.length) {
-      incoming.forEach((e) => heard.current.add(e.id));
-      const tone = audio.createOscillator(),
-        gain = audio.createGain();
-      tone.frequency.value = 740;
-      gain.gain.value = 0.04;
-      tone.connect(gain);
-      gain.connect(audio.destination);
-      tone.start();
-      tone.stop(audio.currentTime + 0.22);
-    }
-  }, [alerts, current.sound, audio, live]);
-  useEffect(
-    () => () => {
-      audio?.close();
-    },
-    [audio],
-  );
   const send = (action: string, data: object = {}) =>
     api("ops/" + p.id, { action, rev: o.rev, ...data });
   async function review(target: Phase) {
@@ -282,20 +258,6 @@ export function Operations(props: Props) {
         <button onClick={() => send("demand")}>
           Timecode-Bedarf {o.demand ? "an" : "aus"}
         </button>
-        {current.sound && (
-          <button
-            onClick={() => {
-              if (audio) audible(undefined);
-              else {
-                const ctx = new AudioContext();
-                ctx.resume();
-                audible(ctx);
-              }
-            }}
-          >
-            Alarmton {audio ? "an" : "aus"}
-          </button>
-        )}
         {!!p.demo && (
           <select
             aria-label="Demo-Szenario"
@@ -567,6 +529,23 @@ function Setup({ p }: Props) {
                 />
               </label>
             ))}
+            <label>
+              Fehler eskalieren nach (s, 0 = aus)
+              <input
+                type="number"
+                min={0}
+                value={x.escalate || 0}
+                onChange={(e) => change({ escalate: +e.target.value })}
+              />
+            </label>
+            <label>
+              Hinweise protokollieren
+              <input
+                type="checkbox"
+                checked={x.logInfo !== false}
+                onChange={(e) => change({ logInfo: e.target.checked })}
+              />
+            </label>
             <label>
               Ton zulassen
               <input

@@ -278,7 +278,7 @@ async def lifespan(app):
         state.db.close()
 
 
-app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.3.0")
+app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.4.0")
 
 
 def allowed(request):
@@ -576,6 +576,29 @@ async def remove_device(id: int):
         changed()
 
 
+@app.post("/api/ack-all/{pid}")
+async def ack_all(pid: int, body: dict, request: Request):
+    ids = body.get("ids", [])
+    require(isinstance(ids, list) and all(type(i) is int for i in ids))
+    db = app.state.db
+    now = int(time.time())
+    with db:
+        db.executemany(
+            "UPDATE incidents SET ack=? WHERE production=? AND id=? AND end IS NULL AND ack IS NULL",
+            [(now, pid, i) for i in ids],
+        )
+        db.execute(
+            "INSERT INTO audit(stamp,pid,action,actor) VALUES(?,?,?,?)",
+            (
+                now,
+                pid,
+                "Sammelquittierung " + json.dumps(ids),
+                getattr(request.state, "role", "local"),
+            ),
+        )
+    return True
+
+
 @app.post("/api/ack/{id}")
 async def acknowledge(id: int):
     db = app.state.db
@@ -777,7 +800,7 @@ async def mute(id: int, minutes: int):
     with db:
         require(
             db.execute(
-                "UPDATE incidents SET mute=? WHERE id=? AND end IS NULL",
+                "UPDATE incidents SET mute=? WHERE id=? AND (end IS NULL OR level='critical')",
                 (int(time.time()) + minutes * 60, id),
             ).rowcount
         )

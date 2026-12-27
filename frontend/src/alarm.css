@@ -1,0 +1,93 @@
+.alarmCtl {
+  float: right;
+  margin: 0 0 8px 8px;
+  position: relative;
+  z-index: 3;
+}
+.alarmCard {
+  display: grid;
+  gap: 15px;
+  max-height: 92dvh;
+  overflow: auto;
+  width: min(650px, 95vw);
+  padding: 24px;
+}
+.alarmCard pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.alarmCard button {
+  min-height: 44px;
+}
+.alarmCard .views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.alarmSettings,
+.criticalOverlay {
+  z-index: 50;
+}
+.criticalOverlay {
+  z-index: 60;
+}
+.criticalOverlay section {
+  border: 3px solid #ff545d;
+}
+.edge {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 80;
+  border: 6px solid transparent;
+}
+.edge.error {
+  border-color: #ff822e;
+}
+.edge.critical {
+  border-color: #ff4047;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .edge.critical:not(.static) {
+    animation: alarmPulse 3s ease-in-out infinite alternate;
+  }
+}
+@keyframes alarmPulse {
+  to {
+    opacity: 0.55;
+  }
+}
+.banner,
+.lost[role="alert"] {
+  position: sticky;
+  top: 0;
+  padding: 12px;
+  background: #242a33;
+  z-index: 12;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.banner.warning {
+  background: #ffcb54;
+  color: #271c06;
+}
+.banner.error {
+  background: #ff9b50;
+  color: #271c06;
+}
+.banner button {
+  color: white;
+}
+.lost[role="alert"] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #48161b;
+  font-size: clamp(20px, 3vw, 44px);
+  justify-content: center;
+  text-align: center;
+  padding: 8vw;
+}
