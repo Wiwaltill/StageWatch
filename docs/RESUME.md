@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Dashboard nach Variante A und horizontale Navigation umsetzen – Vier Statusfilter, Live-Widgets, Diagramme, Seiten, Desktop-Brücke und fensterbezogene Layoutauswahl ergänzt. Browserprüfung auf neun Größen einschließlich korrigierter iPad-Navigation bestanden.
+Menüleistenstatus und zentrale lokale Alarmierung integrieren – SQLite-Prüfung, privater Statuskanal, Popover, stille Mitteilungen und eine gemeinsame Audioausgabe. Sechs Python-Tests und verdeckter AppKit-Test bestanden.
 
 ## Aktuell bearbeitete Aufgabe
 
-Statusübermittlung und zentrale Alarmierung in die App integrieren.
+Fenster, Anwendungsmenüs und Einstellungen mit dem Server verbinden.
 
 ## Konkret nächste Schritte
 

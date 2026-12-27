@@ -11,6 +11,7 @@ import multiprocessing
 import os
 from pathlib import Path
 import socket
+import sqlite3
 import ssl
 import sys
 
@@ -20,6 +21,24 @@ import uvicorn
 LOOPBACK = "127.0.0.1"
 SUPPORT = Path.home() / "Library/Application Support/StageWatch"
 LOG_DIR = Path.home() / "Library/Logs/StageWatch"
+log = logging.getLogger("stagewatch.desktop")
+
+
+def check_database(path):
+    """Check an existing store under the server lock, before migration or serving."""
+    if not path.exists():
+        return
+    try:
+        # mode=rw permits SQLite's own hot-journal recovery after a crash.
+        with contextlib.closing(
+            sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True, timeout=1)
+        ) as db:
+            if db.execute("PRAGMA quick_check(1)").fetchone() != ("ok",):
+                raise sqlite3.DatabaseError()
+    except sqlite3.Error:
+        log.error("SQLite-Schnellprüfung fehlgeschlagen")
+        sys.exit(79)
+    log.debug("SQLite-Schnellprüfung erfolgreich")
 
 
 def local_addresses():
@@ -55,7 +74,7 @@ def configure():
 
 
 async def serve(hosts, port, tls, sockets):
-    from backend import main
+    from backend import desktop_status, main
 
     server = uvicorn.Server(
         uvicorn.Config(
@@ -78,12 +97,29 @@ async def serve(hosts, port, tls, sockets):
                 server.should_exit = True
                 break
             if server.started and not server.should_exit:
-                snapshot = main.health_data(main.app.state.db)
+                state = main.app.state
+                snapshot = main.health_data(state.db)
+                try:
+                    summary = desktop_status.snapshot(state) if snapshot["ok"] else {}
+                except Exception as exc:
+                    # A bad display value must not take down monitoring or the iPad.
+                    log.error("Menüleistenstatus nicht verfügbar (%s)", type(exc).__name__)
+                    snapshot.update(ok=False, show=True)
+                    summary = {}
+                snapshot.update(productions=[], audible=[])
+                snapshot.update(summary)
                 snapshot["lan"] = len(hosts) > 1 and hosts[
                     -1
                 ] in await asyncio.to_thread(local_addresses)
+                log.debug(
+                    "Status ok=%s LAN=%s Störungen=%s Clients=%s",
+                    snapshot["ok"], snapshot["lan"], snapshot["incidents"], snapshot["clients"],
+                )
                 try:
-                    print(json.dumps(snapshot, separators=(",", ":")), flush=True)
+                    # A busy parent reading the pipe must never block the scheduler.
+                    await asyncio.to_thread(
+                        print, json.dumps(snapshot, separators=(",", ":")), flush=True
+                    )
                 except BrokenPipeError:
                     server.should_exit = True
                     break
@@ -124,7 +160,11 @@ def run():
             ],
             format="%(asctime)s %(levelname)s %(name)s %(message)s",
         )
+        # Keep HTTP, WebSocket and third-party debug logging off, even in debug mode.
+        if os.getenv("STAGEWATCH_DEBUG") == "1":
+            log.setLevel(logging.DEBUG)
         hosts, port, tls = configure()
+        check_database(Path(os.environ["STAGEWATCH_DB"]))
         sockets = []
         for host in hosts:
             sock = stack.enter_context(socket.socket())

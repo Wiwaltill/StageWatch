@@ -1,0 +1,81 @@
+// Off-screen AppKit test. Does not launch a server, create a status item, send
+// notifications or modify the user's Dock, preferences or production data.
+import AppKit
+
+@main
+struct StatusTest {
+  @MainActor
+  static func main() throws {
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let status = DesktopStatus(install: false)
+    let view = status.popover.contentViewController!.view
+    var actions = [String]()
+    status.action = { actions.append($0) }
+    func descendants(_ view: NSView) -> [NSView] {
+      [view] + view.subviews.flatMap(descendants)
+    }
+    let controls = descendants(view)
+    let buttons = controls.compactMap { $0 as? NSButton }
+    func values() -> Set<String> {
+      Set(controls.compactMap { ($0 as? NSTextField)?.stringValue })
+    }
+    func click(_ title: String) {
+      guard let button = buttons.first(where: { $0.title.hasPrefix(title) }),
+        button.isEnabled, let action = button.action else { fatalError("Fehlende Aktion \(title)") }
+      precondition(NSApp.sendAction(action, to: button.target, from: button))
+    }
+    precondition(!status.popover.isShown && status.menuButton.image?.isTemplate == true)
+    precondition(status.badge == nil && values().contains("Server startet …"))
+    status.preferences(["menuRecording": true, "menuPhase": true, "menuWarnings": true])
+    let live: [String: Any] = [
+      "id": 2, "name": "Bühne", "phase": "Show", "mode": "active", "demo": false,
+      "total": 46, "online": 44, "warnings": 2, "errors": 0, "required": 3, "recording": 2,
+      "critical": 1, "firstCritical": 7, "alerts": [["id": 7, "level": "critical"]],
+    ]
+    var demo = live
+    demo["id"] = 1
+    demo["name"] = "Simulation"
+    demo["demo"] = true
+    demo["phase"] = "Probe"
+    demo["critical"] = 3
+    demo["alerts"] = []
+    let payload: [String: Any] = ["ok": true, "lan": true, "productions": [demo, live]]
+    let data = try JSONSerialization.data(withJSONObject: payload)
+    status.update(data)
+    status.update(data)
+    precondition(actions.isEmpty && !status.popover.isShown && status.badge == "1")
+    precondition(values().isSuperset(of: [
+      "Bühne", "Show", "Kritische Störung", "44 von 46", "2/3 bestätigt", "Lokal und LAN",
+    ]))
+    for segment in ["46 Geräte", "2 Warn.", "1 krit.", "REC 2/3", "Show"] {
+      precondition(status.menuButton.title.contains(segment))
+    }
+    view.layoutSubtreeIfNeeded()
+    precondition(view.frame.width >= 300 && view.frame.height >= 300)
+    for button in buttons {
+      precondition(button.frame.width > 0 && button.frame.height > 0)
+    }
+    click("1 kritisch")
+    click("Dashboard öffnen")
+    click("Monitoring-Fenster öffnen")
+    click("Einstellungen")
+    click("Diagnose")
+    precondition(actions == ["incidents:2:7", "dashboard", "monitor", "settings", "diagnostics"])
+    status.select(1)
+    precondition(values().contains("Demo · Simulation") && status.badge == "1")
+    status.select(2)
+    status.preferences(["menuCritical": false, "menuStatus": false])
+    precondition(status.menuButton.title.isEmpty)
+    var unhealthy = payload
+    unhealthy["ok"] = false
+    status.update(try JSONSerialization.data(withJSONObject: unhealthy))
+    precondition(status.badge == nil && !values().contains("2/3 bestätigt"))
+    precondition(values().contains("Überwachung gestört"))
+    status.update(data)
+    precondition(status.badge == "1")
+    status.offline("Server gestoppt")
+    precondition(status.badge == nil && values().contains("Server gestoppt"))
+    precondition(!values().contains("44 von 46") && !status.popover.isShown)
+    print("Menüleiste und Popover geprüft · \(view.frame.size) · offline und ohne Mitteilungen")
+  }
+}

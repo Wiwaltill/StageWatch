@@ -48,3 +48,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Desktopauftrag und Ausgangsstand für 1.1 sichern | Basis, Architektur, Vorarbeiten und Desktopauftrag geprüft und neuen Auftrag im Wortlaut übernommen. |
 | FOH-Messreihen und getrennte Demo-Signale bereitstellen | RX und TX je Zeitpunkt summiert, Lücken erhalten, getrennte Demo-Quellen für Recording, Timecode und Kurven sowie begrenzte Historie geprüft. |
 | Dashboard nach Variante A und horizontale Navigation umsetzen | Vier Statusfilter, Live-Widgets, Diagramme, Seiten, Desktop-Brücke und fensterbezogene Layoutauswahl ergänzt. Browserprüfung auf neun Größen einschließlich korrigierter iPad-Navigation bestanden. |
+| Menüleistenstatus und zentrale lokale Alarmierung integrieren | SQLite-Prüfung, privater Statuskanal, Popover, stille Mitteilungen und eine gemeinsame Audioausgabe. Sechs Python-Tests und verdeckter AppKit-Test bestanden. |
