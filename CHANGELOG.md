@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 1.1.0-rc.1 · macOS-Desktop
+
+- Dock-App mit AppKit-Menüs, WKWebView, getrennten Fensteransichten, Positionswiederherstellung, Vollbild und optionalem Hintergrundbetrieb.
+- Standarddashboard nach Variante A mit Statusfiltern, kompakter Geräteliste, Recording, Timecode, CPU- und Netzkurven. Neue horizontale Navigation, Layoutbearbeitung und Zugang zu den bisherigen Fachansichten im gemeinsamen React-Client.
+- Native Statusübersicht, zentrale lokale Alarmtöne, optionale stille Mitteilungen und Dock-Badge. Sechs Einstellungsbereiche. Überwachung im gemeinsamen Server, unverändertes SQLite-Schema 4 und bestehender iPad-Zugriff.
+- Apple-Silicon-Paket mit neuer Signalkurve, eingebettetem Handbuch und isolierten Tests für WebKit, Alarmplanung, Datenübernahme, Absturz und Beenden. Ad-hoc-Teststand ohne Freigabe für eine Vorstellung.
+
 ## 1.0.0-rc.1 · Kandidat für die Abnahme
 
 Teststand auf dem Entwicklungsbranch. Hardwarefreigabe, Apple-Notarisierung und Dauerprüfung stehen aus. Die folgenden Versionen bezeichnen Arbeitspakete. Einzelne Pakete wurden parallel integriert.

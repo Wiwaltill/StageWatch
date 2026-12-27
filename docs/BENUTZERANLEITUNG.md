@@ -2,9 +2,32 @@
 
 Für den Einstieg den [Schnellstart](SCHNELLSTART.md) verwenden. Die [erste Geräteprobe](FIRST_REAL_WORLD_TEST.md) beschreibt den Ablauf mit realer Technik. Die technische Leitung entscheidet über den Einsatz anhand der [Abnahme](ABNAHME.md).
 
+## Arbeitsfenster auf dem Mac
+
+Beim Start öffnet StageWatch ein eigenes Fenster. Am Haupt-Mac zuerst lokal anmelden. Die App startet den Server und prüft die Datenbank. Die Signalkurve links oben öffnet das Dashboard. Die vier Menüs teilen die Bedienung auf.
+
+| Bereich | Häufige Aufgaben |
+| --- | --- |
+| Übersicht · ⌘1 | Dashboard, Systemcheck, Störungen und Ereignisprotokoll |
+| Monitoring · ⌘2 | Systemperformance, Netzwerk und Topologie, Recording, Video und NDI, Audio und Funk, Licht und Timecode, Signalwege |
+| Produktion · ⌘3 | Produktionen, Geräte, Betriebsphasen, Erwartungsmatrix, Checklisten, Netzwerke und Integrationen |
+| System · ⌘4 | Konto, Benutzerverwaltung, Sicherungen, Diagnose und Versionsinfo |
+
+Mit **⌘N** oder dem Pfeilsymbol neben der Überschrift die Ansicht in einem eigenen Fenster öffnen. Das Fenster kann eine andere Seite oder ein anderes gespeichertes Layout anzeigen. **Fenster** listet die geöffneten Ansichten. **Ansicht → Im Vordergrund halten umschalten** nur bewusst für ein geeignetes Display wählen. Mit **⌃⌘F** in Vollbild wechseln. Der Monitoring-Modus blendet die Bedienleisten aus. Rotation erfolgt nur nach Aktivierung.
+
+**⌘W** schließt das Fenster. Im Standardbetrieb läuft der Server für die anderen Arbeitsplätze und die Alarmierung weiter. Per Dock oder Menüleistensymbol das Fenster wieder öffnen. **⌘Q** beendet auch die Überwachung. Bei aktiver Show oder unklarem Status verlangt StageWatch eine Bestätigung. Beim Neustart bleibt die zuletzt verwendete Ansicht erhalten, Vollbild und Vordergrund müssen bewusst erneut gewählt werden.
+
+**⌘,** öffnet die Mac-Einstellungen. Unter **Allgemein** Start und Wiederherstellung festlegen. Unter **Darstellung** Skalierung, Dichte, Diagrammzeitraum und Statuszeile wählen. **Alarmierung** enthält die systemweiten Einstellungen dieser Installation. **Netzwerk** zeigt Schnittstellen, TLS und den iPad-QR-Code bei aktiver Freigabe. **Daten** zeigt den Speicherort und die Aufbewahrung der komprimierten Systemmessungen im Arbeitsspeicher. **Erweitert** enthält Serveraktionen, Diagnose und den Zugang zu den Sicherungen. Für Konten und produktionsbezogene Daten gelten die Serverrollen.
+
+Ein Klick auf die Signalkurve in der macOS-Menüleiste zeigt die ausgewählte Produktion, den Zustand des Servers und die bestätigten Aufnahmen im Verhältnis zum Bedarf der Phase. Die kritische Gesamtzahl berücksichtigt alle aktiven realen Produktionen. Solange keine reale Produktion aktiv ist, sind Demo-Meldungen möglich. Mit Rechtsklick das Servermenü öffnen.
+
+### Alarmierung ohne Fokuswechsel
+
+Unter **Einstellungen → Alarmierung** native Mitteilungen, Dock-Aufmerksamkeit und Ton einzeln aktivieren. Der Ton ist anfangs ausgeschaltet. Erst das Audio-Routing prüfen. Ein Mac-Prozess spielt die lokalen Signale für alle Fenster ab. Browser auf anderen Arbeitsplätzen geben Töne nach ihrer jeweiligen Freigabe aus. Ein Klick auf eine Mitteilung öffnet die betreffende Störung, gegebenenfalls nach Anmeldung. Für einen Test im Zahnradmenü **Alarme und Test** aufrufen, einen Test wählen und wieder beenden. Ein freigeschalteter Testton kann auch in einer stillen Phase hörbar sein.
+
 ## Produktion und Arbeitsplatz vorbereiten
 
-Die Produktion oben auswählen. Der Browser merkt sich die Auswahl lokal. **Öffnen** wechselt die Ansicht. Über den Zustand unter **Produktionen** legt ein Administrator fest, welche Produktionen der Server tatsächlich überwacht.
+Die Produktion oben auswählen. Die Ansicht merkt sich die Auswahl lokal. **Öffnen** wechselt die Ansicht. Über den Zustand unter **Produktionen** legt ein Administrator fest, welche Produktionen der Server tatsächlich überwacht.
 
 | Zustand | Wirkung |
 | --- | --- |
@@ -21,6 +44,12 @@ Unter **Produktionen → Neue Produktion** einen Namen und bei Bedarf **Karneval
 Das erste Administratorkonto am Haupt-Mac einrichten. Administratoren konfigurieren die Produktion und sichern Daten. Operatoren können unter anderem Störungen quittieren, Betriebsphasen wechseln und Systemchecks bearbeiten. Die Rolle Anzeige dient dem Beobachten. Für eine dauerhafte Anzeige muss ein berechtigter Bedienplatz erreichbar sein. Vor der Generalprobe die [Anmeldung am iPad](ZUGRIFF.md) und die erneute Anmeldung nach Serverneustart oder Sitzungsablauf prüfen.
 
 ## Dashboard lesen
+
+Die vier Karten filtern die Tabelle. **Gesamt** enthält auch unbekannte, veraltete, nicht konfigurierte und gewartete Geräte. Jeder Eintrag wird nur einmal gezählt. Über den Sortierpfeil kritische Meldungen vorziehen. Die Überschriften öffnen die Fachansichten. Ein Strich steht für einen fehlenden Befund. Bei der Aufnahme auf Bestätigung, geschätzte Zeit (≈) und Quelle achten. Der Timecode zeigt den gemessenen Stand mit Quelle und Framerate. Empfang und Fortschritt getrennt prüfen.
+
+Die CPU- und Netzkurven zeigen in aktiven realen Produktionen die Messungen des Server-Mac. Empfang und Versand werden am selben Messzeitpunkt addiert. Die Standardkurven der Demo sind simuliert. **Monitoring → Systemperformance** zeigt den realen Host. Ein Klick auf den farbigen Phasennamen öffnet die Phasenauswahl einschließlich der Wechselvorschau. Die Glocke öffnet Störungen. Das Ereignisprotokoll fasst die jüngsten Phasenwechsel, Prüfläufe und Störungsverläufe zusammen.
+
+Mit dem Layoutsymbol neben **Dashboard** die Layoutleiste einblenden. Als Administrator **Layout bearbeiten** wählen. Nur bei sichtbarem Bearbeitungsrahmen lassen sich Widgets hinzufügen, anordnen, verbreitern oder entfernen. **Als Kopie** dupliziert ein Layout unter einem neuen Namen. **Zurücksetzen** und **Speichern** stellen das Standarddashboard wieder her. Sperre und gespeicherte Definitionen gelten für die gesamte Produktion.
 
 Oben Produktion, Betriebsphase, Uhrzeit und Serververbindung kontrollieren. Für den festen Bildschirm die gewünschten [Widgets und Layouts](WIDGETS.md) speichern und das Layout sperren. Vollbild und Lesbarkeit am Aufstellort prüfen. Bei Verbindungsverlust keine Entscheidungen auf Basis des letzten angezeigten grünen Zustands treffen.
 
@@ -75,7 +104,7 @@ Keine Kennwörter, Tokens oder Community-Strings in Namen, Freitext, Adressfelde
 
 Im Phasenstreifen stehen Symbol, Name, Dauer und Startzeit. Pfeile wählen benachbarte Phasen in der gespeicherten Reihenfolge. Das Menü öffnet die Vorschau jeder Zielphase. Neue Anforderungen, kritische Blocker und wegfallende Meldungen prüfen. **Wechsel ausdrücklich bestätigen** übernimmt das neue Soll. **Schließen** verwirft den Wechsel. Der Wechsel löst keine Gerätesteuerung aus. Nach einem Neustart bleibt die aktive Phase erhalten.
 
-Unter **Phasen** Name, Reihenfolge, Symbol, Farbe, Beschreibung, Standardverhalten, Alarmstufe, Ton und Verzögerungen bearbeiten. Änderungen speichern. Den gewünschten Start mit ★ markieren. Erst **Zur Startphase** und die anschließende Bestätigung wechseln den laufenden Betrieb. Vor dem Löschen einer aktiven oder als Start markierten Phase eine andere auswählen. Prüfpunkte neu zuordnen.
+Unter **Betriebsphasen** Name, Reihenfolge, Symbol, Farbe, Beschreibung, Standardverhalten, Alarmstufe, Ton und Verzögerungen bearbeiten. Änderungen speichern. Den gewünschten Start mit ★ markieren. Erst **Zur Startphase** und die anschließende Bestätigung wechseln den laufenden Betrieb. Vor dem Löschen einer aktiven oder als Start markierten Phase eine andere auswählen. Prüfpunkte neu zuordnen.
 
 | Eingebaute Phase | Orientierung bei unveränderten Regeln |
 | --- | --- |
@@ -91,7 +120,7 @@ Die Betriebsphase **Pause** kann weiterhin Aufnahmen verlangen. Der Produktionsz
 
 ## Erwartungen
 
-Über **Erwartungen** die Matrix öffnen. Spalten sind Phasen. Zeilen nach Gewerk oder Standort gruppieren und über Suche oder Gruppenfilter eingrenzen. Einzelne oder alle sichtbaren Zeilen auswählen. Eine Zelle der Auswahl öffnen. Im Panel zwischen Objekt, Gewerk, Phase und allgemeinen Regeln wählen. Für die Vorabprüfung die entsprechende Option markieren.
+Über **Erwartungsmatrix** die Matrix öffnen. Spalten sind Phasen. Zeilen nach Gewerk oder Standort gruppieren und über Suche oder Gruppenfilter eingrenzen. Einzelne oder alle sichtbaren Zeilen auswählen. Eine Zelle der Auswahl öffnen. Im Panel zwischen Objekt, Gewerk, Phase und allgemeinen Regeln wählen. Für die Vorabprüfung die entsprechende Option markieren.
 
 Pro Ebene ersetzt eine eigene Liste den geerbten Satz. Objektregeln haben Vorrang vor Gewerks-, Phasen- und allgemeinen Regeln. Fehlt auf einer Ebene eine Vorabregel, gilt dort die Betriebsregel. Ohne eigene Regeln gelten die eingebauten Vorgaben. Gruppenregeln setzen die nötigen Fähigkeiten voraus. Bei Mehrfachauswahl stehen gemeinsame Fähigkeiten zur Verfügung. ★ kennzeichnet Objektregeln. „Keine Vorgabe“ setzt die Liste bewusst leer. „Zurücksetzen“ entfernt die Überschreibung.
 
@@ -101,7 +130,7 @@ Pro Ebene ersetzt eine eigene Liste den geerbten Satz. Objektregeln haben Vorran
 
 1. **Systemcheck** öffnen und die Zielphase wählen. Die aktive Betriebsphase bleibt unverändert. **Vorabprüfung starten** bewertet die jüngsten verfügbaren Messwerte. Für Sony wird vor der Show standardmäßig Bereitschaft und während der Show laufende Aufnahme erwartet.
 2. Ergebnisse filtern, Zeitstempel prüfen und bei Bedarf **Abweichungen neu prüfen** wählen. Das verwendet die jüngsten Ergebnisse der regulären Prüfschleife und die gespeicherten Regeln des Laufs. Bereits bestandene Ergebnisse bleiben auf dem vorherigen Stand. Für eine vollständige aktuelle Prüfung einen neuen Lauf starten.
-3. Unter **Phasen → Manuelle Prüfpunkte** Vorlagen mit Beschreibung, Verantwortlichen, Priorität und Zielphasen pflegen. Jeder Lauf erhält eigene offene Punkte. Status und Kommentar pro Punkt bestätigen. Überspringen erfordert eine Begründung. Die Karnevalsvorlage enthält 26 Vorabpunkte für Systemcheck, Einlass und Show sowie einen zusätzlichen Abschlussprüfpunkt.
+3. Unter **Betriebsphasen → Manuelle Prüfpunkte** Vorlagen mit Beschreibung, Verantwortlichen, Priorität und Zielphasen pflegen. Jeder Lauf erhält eigene offene Punkte. Status und Kommentar pro Punkt bestätigen. Überspringen erfordert eine Begründung. Die Karnevalsvorlage enthält 26 Vorabpunkte für Systemcheck, Einlass und Show sowie einen zusätzlichen Abschlussprüfpunkt.
 4. Sobald alle manuellen Punkte bearbeitet sind, den Lauf abschließen. Abschluss dokumentiert den Befund. Offene Abweichungen und die Entscheidung der technischen Leitung gesondert festhalten.
 5. Unter **Historie und laufende Checks** abgeschlossene Läufe ansehen, als PDF sichern oder eine neue Prüfung mit den aktuellen Regeln starten. Bei parallelen Änderungen **Neu laden** verwenden. PDF und Kommentare können interne Angaben enthalten.
 

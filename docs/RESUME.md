@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Dashboardbearbeitung und gleichzeitige Tablet-Anzeige prüfen – Der Menüpunkt öffnet die Layoutbearbeitung, minimierte Fenster pausieren die Layoutabfrage. Ein zweiter Touch-Client mit Anzeigerolle übernahm das gespeicherte Layout ohne Bearbeitungsrechte.
+Mac-Handbuch und Updateanleitung für 1.1 ins Paket aufnehmen – Bedienung, Mehrfenster, Alarmton, Server, Datenübernahme und Rückkehr zum vorherigen Paket beschrieben.
 
 ## Aktuell bearbeitete Aufgabe
 
-Installationsdokumente, Bedienhinweise und Paketnachweise fertigstellen.
+Actions-Paket und lokale Endprüfung mit Apple Silicon ausführen.
 
 ## Konkret nächste Schritte
 
