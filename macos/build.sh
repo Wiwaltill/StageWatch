@@ -1,0 +1,83 @@
+#!/bin/bash
+# Build inside a new directory. Neither source data nor an existing app is modified.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[[ "$(uname -m)" == arm64 && "$(uname -s)" == Darwin ]] || { echo "Apple Silicon erforderlich"; exit 1; }
+[[ -f frontend/dist/index.html ]] || { echo "Zuerst im Frontend npm ci und npm run build ausführen"; exit 1; }
+mkdir -p dist
+dest=$(mktemp -d "$PWD/dist/macos.XXXXXX")
+echo "Ausgabe $dest"
+exec > "$dest/Build.log" 2>&1
+export MACOSX_DEPLOYMENT_TARGET=13.0
+export PYINSTALLER_CONFIG_DIR="$dest/.cache"
+export CLANG_MODULE_CACHE_PATH="$dest/.modules"
+version=$(python -c 'from backend.main import app; print(app.version)')
+echo "StageWatch $version / $(sw_vers -productVersion) arm64 / $(python -V)"
+identity=${STAGEWATCH_SIGN_IDENTITY:--}
+sign=(--force --sign "$identity")
+if [[ "$identity" != - ]]; then
+  sign+=(--options runtime --timestamp)
+fi
+mkdir "$dest/StageWatch.iconset"
+swiftc -target arm64-apple-macos13.0 macos/Icon.swift -o "$dest/icon"
+"$dest/icon" "$dest/StageWatch.iconset"
+iconutil -c icns "$dest/StageWatch.iconset"
+python -m PyInstaller --icon "$dest/StageWatch.icns" --clean --windowed --onedir --name StageWatch --target-arch arm64 \
+  --osx-bundle-identifier de.wiwaltill.StageWatch --codesign-identity "${STAGEWATCH_SIGN_IDENTITY:-}" \
+  --distpath "$dest" --specpath "$dest" --workpath "$dest/work" --paths "$PWD" \
+  --add-data "$PWD/frontend/dist:frontend/dist" --collect-submodules backend \
+  --collect-submodules uvicorn macos/server.py
+app="$dest/StageWatch.app"
+bin="$app/Contents/MacOS"
+mv "$bin/StageWatch" "$bin/StageWatchServer"
+swiftc -O -target arm64-apple-macos13.0 macos/Launcher.swift -o "$bin/StageWatch"
+swiftc -O -target arm64-apple-macos13.0 backend/StageWatchMTC.swift -o "$bin/StageWatchMTC"
+python - "$app/Contents/Info.plist" "$version" <<'PY'
+import os, plistlib, re, sys
+from pathlib import Path
+path, version = Path(sys.argv[1]), sys.argv[2]
+info = plistlib.loads(path.read_bytes())
+info.update(LSUIElement=True, LSMinimumSystemVersion="13.0", NSHighResolutionCapable=True,
+            CFBundleShortVersionString=re.match(r"\d+\.\d+\.\d+", version)[0],
+            CFBundleVersion=os.getenv("GITHUB_RUN_NUMBER", "1"), StageWatchVersion=version,
+            NSLocalNetworkUsageDescription="StageWatch benötigt Zugriff auf das lokale Techniknetz für die konfigurierten Leseprüfungen und das Dashboard auf dem iPad.")
+path.write_bytes(plistlib.dumps(info))
+PY
+codesign "${sign[@]}" "$bin/StageWatchServer"
+codesign "${sign[@]}" "$bin/StageWatchMTC"
+codesign "${sign[@]}" "$app"
+codesign --verify --deep --strict --verbose=2 "$app"
+"$bin/StageWatchMTC" --selftest
+python macos/smoke.py "$bin/StageWatchServer"
+notes="$dest/Release-Notes.md"
+echo "# StageWatch $version für Apple Silicon ab macOS 13" > "$notes"
+if [[ "$identity" == - ]]; then
+  echo "Lokaler Testbuild, ad hoc signiert. Keine Apple-Notarisierung." >> "$notes"
+elif [[ -z "${STAGEWATCH_NOTARY_PROFILE:-}" ]]; then
+  echo "Signiert, keine Apple-Notarisierung." >> "$notes"
+else
+  ditto -c -k --keepParent "$app" "$dest/notary.zip"
+  xcrun notarytool submit "$dest/notary.zip" --keychain-profile "$STAGEWATCH_NOTARY_PROFILE" --wait
+  xcrun stapler staple "$app"
+  echo "Signiert und durch Apple notarisiert." >> "$notes"
+fi
+echo >> "$notes"
+cat docs/INSTALLATION_MACOS.md CHANGELOG.md >> "$notes"
+ditto -c -k --keepParent "$app" "$dest/StageWatch-macOS-arm64.zip"
+mkdir "$dest/image"
+ditto "$app" "$dest/image/StageWatch.app"
+ln -s /Applications "$dest/image/Programme"
+cd "$dest"
+image=StageWatch-macOS-arm64.dmg
+hdiutil create -quiet -volname StageWatch -srcfolder image -format UDZO "$image"
+if [[ "$identity" != - ]]; then
+  codesign --force --timestamp --sign "$identity" "$image"
+  if [[ -n "${STAGEWATCH_NOTARY_PROFILE:-}" ]]; then
+    xcrun notarytool submit "$image" --keychain-profile "$STAGEWATCH_NOTARY_PROFILE" --wait
+    xcrun stapler staple "$image"
+  fi
+fi
+hdiutil verify "$image"
+shasum -a 256 "$image" StageWatch-macOS-arm64.zip > SHA256SUMS
+shasum -a 256 -c SHA256SUMS
+echo "Build geprüft in $dest"

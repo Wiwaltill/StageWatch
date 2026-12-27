@@ -1,0 +1,98 @@
+name: StageWatch macOS
+on:
+  push:
+    paths:
+      - "macos/**"
+      - "backend/**"
+      - "frontend/**"
+      - "requirements*.txt"
+      - ".github/workflows/macos.yml"
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Mit Developer ID signieren
+        type: boolean
+        default: false
+      notarize:
+        description: Signieren und bei Apple notarisieren
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.12'
+          architecture: arm64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Abhängigkeiten installieren und Frontend bauen
+        run: |
+          test "$(uname -m)" = arm64
+          python -m pip install -r macos/requirements-build.txt
+          npm ci --prefix frontend
+          npm run build --prefix frontend
+      - run: python -m pytest -q
+      - name: Optionales Signieren auf dem temporären Runner vorbereiten
+        if: github.event_name == 'workflow_dispatch' && (inputs.sign || inputs.notarize)
+        env:
+          P12_BASE64: ${{ secrets.MACOS_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MACOS_P12_PASSWORD }}
+          IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${P12_BASE64:?}" "${P12_PASSWORD:?}" "${IDENTITY:?}"
+          keychain="$RUNNER_TEMP/StageWatch.keychain-db"
+          pass="$(openssl rand -hex 32)"
+          echo "::add-mask::$pass"
+          printf '%s' "$P12_BASE64" | base64 -D > "$RUNNER_TEMP/id.p12"
+          security create-keychain -p "$pass" "$keychain"
+          security unlock-keychain -p "$pass" "$keychain"
+          security import "$RUNNER_TEMP/id.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pass" "$keychain"
+          security list-keychains -d user -s "$keychain"
+          security default-keychain -d user -s "$keychain"
+          echo "STAGEWATCH_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+      - name: Optionale Notarisierung vorbereiten
+        if: github.event_name == 'workflow_dispatch' && inputs.notarize
+        env:
+          APPLE_ID: ${{ secrets.MACOS_APPLE_ID }}
+          PASSWORD: ${{ secrets.MACOS_APP_PASSWORD }}
+          TEAM: ${{ secrets.MACOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          : "${APPLE_ID:?}" "${PASSWORD:?}" "${TEAM:?}"
+          xcrun notarytool store-credentials stagewatch --apple-id "$APPLE_ID" --team-id "$TEAM" --password "$PASSWORD"
+          echo "STAGEWATCH_NOTARY_PROFILE=stagewatch" >> "$GITHUB_ENV"
+      - name: App und DMG erstellen und prüfen
+        run: macos/build.sh
+      - name: Testpaket hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: StageWatch-macOS-arm64
+          if-no-files-found: error
+          path: |
+            dist/macos.*/StageWatch-macOS-arm64.dmg
+            dist/macos.*/StageWatch-macOS-arm64.zip
+            dist/macos.*/SHA256SUMS
+            dist/macos.*/Release-Notes.md
+      - name: Build-Protokoll
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: StageWatch-Build
+          path: dist/macos.*/Build.log

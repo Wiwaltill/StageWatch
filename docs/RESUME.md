@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.10.0 auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
-- Zuletzt abgeschlossene Aufgabe: Shure QLXD4 und Midas M32R mit lesender Diagnose und Funkübersicht
-- Aktuell bearbeitete Aufgabe: Standalone-App und Betriebsüberwachung
-- Konkret nächste Schritte: Standalone-App und Betriebsüberwachung umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Aktueller Entwicklungsstand: 0.12.0 auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: Native arm64-Menüleiste, gebündelter Server, DMG- und ZIP-Build samt Smoke-Test
+- Aktuell bearbeitete Aufgabe: Selbstüberwachung, Diagnose, Konfigurationstransfer
+- Konkret nächste Schritte: Selbstüberwachung, Diagnose, Konfigurationstransfer umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
 - Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
 - Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
-- Blockierte Funktionen: WWB-Koexistenz, Batterietypen und Konsolen-Firmware offen
+- Blockierte Funktionen: Developer ID, Notarisierung, GUI-App-Start auf zweitem Mac und LAN-Abnahme offen
 
 ## Sitzung fortsetzen
 
