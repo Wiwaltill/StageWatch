@@ -1,0 +1,11 @@
+# Fortschrittsprotokoll
+
+Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Hardwaretest ausstehend, Blockiert und Abgeschlossen. Die letzte Zeile pro Paket ist maßgeblich. Automatische Tests ersetzen keine Hardwareabnahme.
+
+| Paket | Stand | Nachweis oder nächster Schritt |
+|---|---|---|
+| 0.3 | Abgeschlossen | 32 Tests, bisheriger Hauptzweig 4f14aa7 |
+| 0.4 | In Bearbeitung | Aktivierungsgrenze, Alarmierung |
+| 0.5 bis 0.10 | In Bearbeitung | Geräte- und Systemadapter separat prüfen |
+| 0.11 bis 0.14 | Offen | Betriebssicherheit, App, Oberfläche und Lasttest |
+| 1.0 | Blockiert | Hardwareabnahme und ausdrückliche Freigabe fehlen |

@@ -13,3 +13,5 @@ Deutsche FOH-Oberfläche, offline auf Apple Silicon. Vor Änderungen README.md, 
 - backend/phases.py trennt die technische Telemetrie vom Phasensoll und besitzt Migration 3. backend/reports.py erzeugt lokale PDF-Protokolle aus gespeicherten Prüfdaten. Keine laufenden Daten in historische Berichte übernehmen.
 - frontend/src/Operations.tsx und operations.css enthalten Phasen, Matrix und Systemcheck. Änderungen revisionsgesichert speichern. Nie Demo-Szenarien in realen Produktionen aktivieren. Keine externen Steuerzugriffe oder automatischen Aktionen beim Phasenwechsel.
 - tests/test_operations.py prüft Migration, parallele Clients, Neustart, Vererbung, Alarmverhalten, Prüfhistorie, PDF und reale Companion-Statuskategorien mit simulierten Antworten.
+
+Ab 0.4 vor Arbeitsbeginn docs/RESUME.md und docs/MASTER_DEVELOPMENT_TASK.md lesen. Pro Integration oder Version getrennt committen. Nach jedem Arbeitspaket docs/IMPLEMENTATION_STATUS.md und docs/RESUME.md aktualisieren.
