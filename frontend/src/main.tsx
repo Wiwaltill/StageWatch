@@ -32,6 +32,8 @@ import {
 import "./style.css";
 
 const labels = {
+  unconfigured: "Nicht konfiguriert",
+  stale: "Veraltet",
   ok: "Funktionsfähig",
   warning: "Warnung",
   error: "Fehler",
@@ -41,6 +43,8 @@ const labels = {
 type Level = keyof typeof labels;
 const levels = Object.keys(labels) as Level[];
 const icons = {
+  unconfigured: CircleHelp,
+  stale: Clock3,
   ok: CheckCircle2,
   warning: TriangleAlert,
   error: CircleX,
@@ -54,17 +58,60 @@ const trades: Record<string, typeof Server> = {
   Netzwerk: Network,
 };
 const pages = ["Dashboard", "Geräte", "Produktionen", "Störungsprotokoll"];
-type Production = { id: number; name: string; demo: number };
+type Segment = {
+  name: string;
+  vlan: number | null;
+  interface: string;
+  local_ip: string | null;
+  routed: boolean;
+  anchor: number | null;
+};
+type Settings = {
+  networks: Segment[];
+  companion: string | null;
+  companion_port: number | null;
+  timer_port: number | null;
+};
+type Production = {
+  id: number;
+  name: string;
+  demo: number;
+  settings: Settings;
+};
+type Result = {
+  stamp: number;
+  metrics: Record<string, unknown>;
+  network: Level;
+  communication: Level;
+  operation: Level;
+  signal: Level;
+};
+
 type Device = {
   id: number;
   name: string;
   production: number;
   trade: string;
   location: string;
-  host: string;
+  host: string | null;
   port: number;
-  adapter: string;
-  dependency: number | null;
+  kind: string;
+  checks: string[];
+  dependencies: number[];
+  segment: string;
+  switch: number | null;
+  switch_port: string;
+  source: number | null;
+  instance: string;
+  expected: string;
+  variables: Record<string, string>;
+  profile: string;
+  results: Record<string, Result>;
+  success: number | null;
+  signal: Level;
+  blocked: string[];
+  outage: boolean;
+  stale: boolean;
   maintenance: boolean;
   alerts: string;
   status: Level;
@@ -90,6 +137,8 @@ type State = {
   incidents: EventRow[];
   now: number;
   adapters: string[];
+  kinds: string[];
+  variables: Record<string, string[]>;
 };
 type Editor =
   | { kind: "devices"; item?: Device }
@@ -108,6 +157,9 @@ function Badge({ level }: { level: Level }) {
   );
 }
 function App() {
+  const [settings, configure] = useState<Production>(),
+    [grouping, by] = useState<"trade" | "location" | "segment">("trade"),
+    [view, focusOn] = useState("Alle");
   const [s, set] = useState<State>(),
     [live, connect] = useState(false),
     [pid, select] = useState(Number(localStorage.production)),
@@ -124,10 +176,11 @@ function App() {
       retry: number;
     function open() {
       last = Date.now();
-      socket = new WebSocket("ws://" + window.location.host + "/ws");
+      socket = new WebSocket("ws://" + window.location.host + "/ws?v=2");
       socket.onmessage = (e) => {
         last = Date.now();
-        set(JSON.parse(e.data));
+        const delta = JSON.parse(e.data);
+        set((prev) => ({ ...prev, ...delta }));
         connect(true);
       };
       socket.onclose = () => {
@@ -152,7 +205,21 @@ function App() {
   }, []);
   if (!s) return <main>Verbindung zu StageWatch wird hergestellt …</main>;
   const p = s.productions.find((x) => x.id === pid) ?? s.productions[0];
-  const ds = s.devices.filter((d) => d.production === p.id);
+  const ds = s.devices
+    .filter((d) => d.production === p.id)
+    .map((d): Device =>
+      live || !d.checked
+        ? d
+        : {
+            ...d,
+            stale: true,
+            status: "stale",
+            network: "unknown",
+            communication: "unknown",
+            operation: "unknown",
+            signal: "unknown",
+          },
+    );
   const events = s.incidents.filter((e) => e.production === p.id);
   const active = events.filter((e) => !e.end);
   const alerts = active.filter((e) => {
@@ -161,8 +228,19 @@ function App() {
   });
   const unique = (k: "trade" | "location") =>
     Array.from(new Set(ds.map((d) => d[k])));
+  const views: Record<string, (x: Device) => boolean> = {
+    Alle: () => true,
+    Netzwerk: (x) => !!x.segment || x.trade === "Netzwerk",
+    Funktechnik: (x) => /QLXD|Wireless/.test(x.name),
+    Video: (x) => x.trade === "Video",
+    Recording: (x) => x.checks.includes("Sony"),
+    NDI: (x) => x.kind === "Netzwerkstream" || x.profile === "Decoder",
+    Timecode: (x) => x.kind === "Timecode-Signal",
+    Abhängigkeiten: (x) => !!(x.blocked.length || x.outage),
+  };
   const visible = ds.filter(
     (d) =>
+      views[view](d) &&
       (!filter || d.status === filter) &&
       (!trade || trade === d.trade) &&
       (!location || location === d.location) &&
@@ -171,7 +249,9 @@ function App() {
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
+  visible.sort((a, b) => a[grouping].localeCompare(b[grouping], "de"));
   function reset() {
+    focusOn("Alle");
     show("");
     search("");
     group("");
@@ -210,17 +290,34 @@ function App() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!editor) return;
-    const data = Object.fromEntries(new FormData(e.currentTarget));
+    const form = new FormData(e.currentTarget);
+    const data = Object.fromEntries(form);
+    const template = data.template;
+    delete data.template;
+    const mappings = String(data.variables || "")
+      .split("\n")
+      .filter((x) => x.trim())
+      .map((x) => x.split("=").map((y) => y.trim()));
+    if (mappings.some((x) => x.length !== 2 || !x[0] || !x[1]))
+      return alert("Pro Zeile Schlüssel=Variable eintragen");
+
     const id = editor.item?.id;
     const result = await request(
-      editor.kind + (id ? "?id=" + id : ""),
+      editor.kind +
+        (id ? "?id=" + id : template ? "?template=" + template : ""),
       editor.kind === "devices"
         ? {
             ...data,
             production: p.id,
             maintenance: !!data.maintenance,
             port: Number(data.port || 443),
-            dependency: Number(data.dependency) || null,
+            host: data.host || null,
+            checks: p.demo ? ["Demo"] : form.getAll("checks"),
+            dependencies: form.getAll("dependencies").map(Number),
+            switch: Number(data.switch) || null,
+            source: Number(data.source) || null,
+            variables: Object.fromEntries(mappings),
+            profile: editor.item?.profile || "",
           }
         : data,
     );
@@ -368,29 +465,69 @@ function App() {
         </div>
         {page === 0 && (
           <div className="cards">
-            {levels.map((l) => {
-              const Icon = icons[l],
-                n = ds.filter((x) => x.status === l).length;
-              return (
-                <button
-                  key={l}
-                  className={l + (filter === l ? " selected" : "")}
-                  onClick={() => show(filter === l ? "" : l)}
-                >
-                  <span>
-                    <Icon />
-                    {labels[l]}
-                  </span>
-                  <strong>{n}</strong>
-                  <div className="bar">
-                    <div
-                      style={{ width: (100 * n) / (ds.length || 1) + "%" }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
+            {levels
+              .filter(
+                (l) =>
+                  !["unconfigured", "stale"].includes(l) ||
+                  ds.some((x) => x.status === l),
+              )
+              .map((l) => {
+                const Icon = icons[l],
+                  n = ds.filter((x) => x.status === l).length;
+                return (
+                  <button
+                    key={l}
+                    className={l + (filter === l ? " selected" : "")}
+                    onClick={() => show(filter === l ? "" : l)}
+                  >
+                    <span>
+                      <Icon />
+                      {labels[l]}
+                    </span>
+                    <strong>{n}</strong>
+                    <div className="bar">
+                      <div
+                        style={{ width: (100 * n) / (ds.length || 1) + "%" }}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
           </div>
+        )}
+        {page < 2 && (
+          <>
+            <div className="views">
+              {Object.keys(views).map((k) => (
+                <button
+                  key={k}
+                  className={view === k ? "primary" : ""}
+                  onClick={() => {
+                    reset();
+                    focusOn(k);
+                  }}
+                >
+                  {k}
+                  {k === "Abhängigkeiten"
+                    ? " · " + ds.filter(views[k]).length
+                    : ""}
+                </button>
+              ))}
+              <div className="grow" />
+              {!p.demo && (
+                <button onClick={() => configure(p)}>
+                  <Network />
+                  Netze & Schnittstellen
+                </button>
+              )}
+            </div>
+            {page === 0 && !p.demo && (
+              <Overview
+                ds={ds}
+                open={(x) => edit({ kind: "devices", item: x })}
+              />
+            )}
+          </>
         )}
         {page < 2 && (
           <div className={page === 0 ? "grid" : ""}>
@@ -412,6 +549,15 @@ function App() {
                 </label>
               </div>
               <div className="filters">
+                <select
+                  aria-label="Gruppieren"
+                  value={grouping}
+                  onChange={(e) => by(e.target.value as typeof grouping)}
+                >
+                  <option value="trade">Nach Gewerk</option>
+                  <option value="location">Nach Standort</option>
+                  <option value="segment">Nach Netzwerk</option>
+                </select>
                 {(["trade", "location"] as const).map((k) => (
                   <select
                     key={k}
@@ -453,6 +599,7 @@ function App() {
                         "Netz",
                         "Komm.",
                         "Betrieb",
+                        "Signal",
                         "Status",
                         "",
                       ].map((k) => (
@@ -461,54 +608,93 @@ function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visible.map((x) => {
+                    {visible.map((x, index) => {
                       const Icon = trades[x.trade] || Monitor;
-                      const dep = ds.find((y) => y.id === x.dependency);
+                      const deps = ds.filter((y) =>
+                        [...x.dependencies, x.switch, x.source].includes(y.id),
+                      );
                       return (
-                        <tr
-                          key={x.id}
-                          onClick={() => edit({ kind: "devices", item: x })}
-                        >
-                          <td>
-                            <div className="row">
-                              <span className="deviceIcon">
-                                <Icon />
-                              </span>
-                              <div>
-                                <strong>{x.name}</strong>
-                                <small>{x.host}</small>
-                                {dep && (
-                                  <small className={dep.status}>
-                                    ↳ {dep.name} · {labels[dep.status]}
+                        <React.Fragment key={x.id}>
+                          {visible[index - 1]?.[grouping] !== x[grouping] && (
+                            <tr className="groupRow">
+                              <td colSpan={9}>
+                                {x[grouping] || "Ohne Netzwerk"}
+                              </td>
+                            </tr>
+                          )}
+                          <tr
+                            key={x.id}
+                            onClick={() => edit({ kind: "devices", item: x })}
+                          >
+                            <td>
+                              <div className="row">
+                                <span className="deviceIcon">
+                                  <Icon />
+                                </span>
+                                <div>
+                                  <strong>{x.name}</strong>
+                                  <small>
+                                    {[
+                                      x.host,
+                                      x.segment,
+                                      x.switch_port && "Port " + x.switch_port,
+                                    ]
+                                      .filter(Boolean)
+                                      .join(" · ") || x.kind}
                                   </small>
-                                )}
+                                  <small>
+                                    {x.success
+                                      ? "Aktualisiert " + time(x.success)
+                                      : "Kein erfolgreicher Abruf"}
+                                  </small>
+                                  {deps.map((dep) => (
+                                    <small key={dep.id} className={dep.status}>
+                                      ↳ {dep.name} · {labels[dep.status]}
+                                    </small>
+                                  ))}
+                                  {x.outage && (
+                                    <small className="warning">
+                                      Netzreferenz ausgefallen
+                                    </small>
+                                  )}
+                                  {x.blocked.length > 0 && (
+                                    <small className="warning">
+                                      Prüfen · {x.blocked.join(", ")}
+                                    </small>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          </td>
-                          <td>{x.trade}</td>
-                          <td>{x.location}</td>
-                          {(
-                            ["network", "communication", "operation"] as const
-                          ).map((k) => (
-                            <td key={k} className={"dot " + x[k]}>
-                              <i
-                                title={labels[x[k]]}
-                                aria-label={labels[x[k]]}
-                              />
                             </td>
-                          ))}
-                          <td>
-                            <Badge level={x.status} />
-                          </td>
-                          <td>
-                            <button
-                              className="plain"
-                              aria-label={x.name + " bearbeiten"}
-                            >
-                              <ChevronRight />
-                            </button>
-                          </td>
-                        </tr>
+                            <td>{x.trade}</td>
+                            <td>{x.location}</td>
+                            {(
+                              [
+                                "network",
+                                "communication",
+                                "operation",
+                                "signal",
+                              ] as const
+                            ).map((k) => (
+                              <td key={k} className={"dot " + x[k]}>
+                                <i
+                                  title={labels[x[k]]}
+                                  aria-label={labels[x[k]]}
+                                />
+                              </td>
+                            ))}
+                            <td>
+                              <Badge level={x.status} />
+                            </td>
+                            <td>
+                              <button
+                                className="plain"
+                                aria-label={x.name + " bearbeiten"}
+                              >
+                                <ChevronRight />
+                              </button>
+                            </td>
+                          </tr>
+                        </React.Fragment>
                       );
                     })}
                   </tbody>
@@ -621,9 +807,23 @@ function App() {
           </section>
         )}
       </main>
+      {settings && (
+        <Configure
+          p={settings}
+          ds={s.devices.filter((x) => x.production === settings.id)}
+          close={() => configure(undefined)}
+          save={async (c) => {
+            if ((await request("settings/" + settings.id, c)) !== false)
+              configure(undefined);
+          }}
+        />
+      )}
       {editor && (
         <div className="overlay">
-          <form onSubmit={submit}>
+          <form
+            onSubmit={submit}
+            className={editor.kind === "devices" ? "wide" : ""}
+          >
             <div className="row">
               <h2 className="grow">
                 {editor.kind === "devices" ? "Gerät" : "Produktion"}{" "}
@@ -642,6 +842,24 @@ function App() {
                 name="name"
               />
             </label>
+            {editor.kind === "productions" && !editor.item && (
+              <label>
+                Vorlage
+                <select
+                  name="template"
+                  onChange={(e) => {
+                    const input = e.target.form?.elements.namedItem(
+                      "name",
+                    ) as HTMLInputElement;
+                    if (!input.value && e.target.value)
+                      input.value = "Karneval 2027";
+                  }}
+                >
+                  <option value="">Leere Produktion</option>
+                  <option value="karneval">Karneval 2027 · 46 Objekte</option>
+                </select>
+              </label>
+            )}
             {editor.kind === "devices" && (
               <>
                 <div className="pair">
@@ -657,48 +875,8 @@ function App() {
                       defaultValue={d?.location}
                     />
                   </label>
-                  <label>
-                    IPv4-Adresse
-                    <input required name="host" defaultValue={d?.host} />
-                  </label>
-                  <label>
-                    TCP-Port
-                    <input
-                      name="port"
-                      type="number"
-                      min="1"
-                      max="65535"
-                      defaultValue={d?.port ?? 443}
-                    />
-                  </label>
                 </div>
-                <label>
-                  Prüfung
-                  <select name="adapter" defaultValue={d?.adapter}>
-                    {s.adapters
-                      .filter((a) => (a === "Demo") === !!p.demo)
-                      .map((a) => (
-                        <option key={a}>{a}</option>
-                      ))}
-                  </select>
-                </label>
-                <small>
-                  Ping prüft das Netz, TCP zusätzlich den Port. Der
-                  Betriebszustand bleibt ohne Gerätedaten unbekannt.
-                </small>
-                <label>
-                  Abhängig von
-                  <select name="dependency" defaultValue={d?.dependency ?? ""}>
-                    <option value="">Keinem Gerät</option>
-                    {ds
-                      .filter((x) => x.id !== d?.id)
-                      .map((x) => (
-                        <option key={x.id} value={x.id}>
-                          {x.name}
-                        </option>
-                      ))}
-                  </select>
-                </label>
+                <Fields p={p} ds={ds} d={d} s={s} />
                 <label>
                   Dashboard-Meldungen
                   <select name="alerts" defaultValue={d?.alerts}>
@@ -757,3 +935,446 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
+
+function Configure({
+  p,
+  ds,
+  close,
+  save,
+}: {
+  p: Production;
+  ds: Device[];
+  close: () => void;
+  save: (c: Settings) => void;
+}) {
+  const [nets, set] = useState(p.settings.networks);
+  return (
+    <div className="overlay">
+      <form
+        className="wide"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          save({
+            companion: String(f.get("host") || "") || null,
+            companion_port: Number(f.get("port")) || null,
+            timer_port: Number(f.get("timer")) || null,
+            networks: nets,
+          });
+        }}
+      >
+        <div className="row">
+          <h2 className="grow">Netze & Schnittstellen · {p.name}</h2>
+          <button type="button" onClick={close}>
+            <X />
+          </button>
+        </div>
+        <div className="pair">
+          <label>
+            Companion · IPv4
+            <input name="host" defaultValue={p.settings.companion || ""} />
+          </label>
+          <label>
+            HTTP-Port
+            <input
+              name="port"
+              type="number"
+              min="1"
+              max="65535"
+              defaultValue={p.settings.companion_port || ""}
+            />
+          </label>
+        </div>
+        <label>
+          Show-Timer · lokaler HTTP-Port
+          <input
+            type="number"
+            name="timer"
+            min="1"
+            max="65535"
+            defaultValue={p.settings.timer_port || ""}
+          />
+        </label>
+        <small>
+          Leere Felder deaktivieren die jeweilige Integration. Für Stream Decks
+          zusätzlich den Lesetoken am Server hinterlegen.
+        </small>
+        {nets.map((n, i) => {
+          const change = (v: Partial<Segment>) =>
+            set(nets.map((x, j) => (i === j ? { ...x, ...v } : x)));
+          return (
+            <fieldset key={i}>
+              <div className="pair">
+                <label>
+                  Netzwerk
+                  <input
+                    required
+                    value={n.name}
+                    onChange={(e) => change({ name: e.target.value })}
+                  />
+                </label>
+                <label>
+                  VLAN-ID
+                  <input
+                    type="number"
+                    min="1"
+                    max="4094"
+                    value={n.vlan || ""}
+                    onChange={(e) => change({ vlan: +e.target.value || null })}
+                  />
+                </label>
+                <label>
+                  Interface-Bezeichnung
+                  <input
+                    value={n.interface}
+                    onChange={(e) => change({ interface: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Lokale IPv4 für Ping und TCP
+                  <input
+                    value={n.local_ip || ""}
+                    onChange={(e) =>
+                      change({ local_ip: e.target.value || null })
+                    }
+                  />
+                </label>
+                <label>
+                  Netzreferenz
+                  <select
+                    value={n.anchor || ""}
+                    onChange={(e) =>
+                      change({ anchor: +e.target.value || null })
+                    }
+                  >
+                    <option value="">Keine</option>
+                    {ds
+                      .filter((x) => x.checks.includes("Ping"))
+                      .map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {x.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label className="row">
+                  <input
+                    type="checkbox"
+                    checked={n.routed}
+                    onChange={(e) => change({ routed: e.target.checked })}
+                  />
+                  Geroutet
+                </label>
+                <button
+                  type="button"
+                  onClick={() => set(nets.filter((_, j) => i !== j))}
+                >
+                  Netz entfernen
+                </button>
+              </div>
+            </fieldset>
+          );
+        })}
+        <div className="row">
+          <button
+            type="button"
+            onClick={() =>
+              set([
+                ...nets,
+                {
+                  name: "",
+                  interface: "",
+                  local_ip: null,
+                  anchor: null,
+                  routed: false,
+                  vlan: null,
+                },
+              ])
+            }
+          >
+            <Plus />
+            Netzwerk
+          </button>
+          <div className="grow" />
+          <button className="primary">Speichern</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+function Fields({
+  p,
+  ds,
+  d,
+  s,
+}: {
+  p: Production;
+  ds: Device[];
+  d?: Device;
+  s: State;
+}) {
+  const [checks, set] = useState(d?.checks || []);
+  const protectedDevice = ["Sony", "Hisense"].includes(d?.profile || "");
+  const indirect =
+    protectedDevice || checks.some((x) => ["Sony", "Hisense"].includes(x));
+  const others = ds.filter((x) => x.id !== d?.id);
+  const options = (xs: Device[]) =>
+    xs.map((x) => (
+      <option key={x.id} value={x.id}>
+        {x.name}
+      </option>
+    ));
+  const current = ds.find((x) => x.id === d?.id);
+  const clients = ds.flatMap(
+    (x) =>
+      (x.results["Show-Timer"]?.metrics.clients || []) as {
+        name: string;
+        id: string;
+      }[],
+  );
+  return (
+    <>
+      <div className="pair">
+        <label>
+          Objekttyp
+          <select name="kind" defaultValue={d?.kind}>
+            {s.kinds.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Netzwerk
+          <select name="segment" defaultValue={d?.segment}>
+            <option value="">Ohne Zuordnung</option>
+            {p.settings.networks.map((n) => (
+              <option key={n.name} value={n.name}>
+                {n.name} {n.vlan && "· VLAN " + n.vlan}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Switch
+          <select name="switch" defaultValue={d?.switch || ""}>
+            <option value="">Keine Zuordnung</option>
+            {options(others)}
+          </select>
+        </label>
+        <label>
+          Port am Switch
+          <input name="switch_port" defaultValue={d?.switch_port} />
+        </label>
+        {!indirect && (
+          <>
+            <label>
+              IPv4-Adresse
+              <input name="host" defaultValue={d?.host || ""} />
+            </label>
+            <label>
+              TCP-Port
+              <input
+                name="port"
+                type="number"
+                min="1"
+                max="65535"
+                defaultValue={d?.port ?? 443}
+              />
+            </label>
+          </>
+        )}
+      </div>
+      {!p.demo && (
+        <>
+          <fieldset>
+            <legend>Prüfungen</legend>
+            <div className="views">
+              {s.adapters
+                .filter(
+                  (x) =>
+                    x !== "Demo" &&
+                    (!protectedDevice || x === d?.profile || x === "Modul"),
+                )
+                .map((x) => (
+                  <label className="row" key={x}>
+                    <input
+                      name="checks"
+                      type="checkbox"
+                      value={x}
+                      checked={checks.includes(x)}
+                      onChange={(e) =>
+                        set(
+                          e.target.checked
+                            ? [...checks, x]
+                            : checks.filter((k) => k !== x),
+                        )
+                      }
+                    />
+                    {x}
+                  </label>
+                ))}
+            </div>
+            <small>
+              {indirect
+                ? "Daten ausschließlich über Companion."
+                : "Ping und TCP liefern keinen Betriebsnachweis."}
+            </small>
+          </fieldset>
+          <div className="pair">
+            <label>
+              Instanzlabel / Surface-ID / Client-ID
+              <input
+                name="instance"
+                list="clients"
+                defaultValue={d?.instance}
+              />
+              <datalist id="clients">
+                {clients.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </datalist>
+            </label>
+            <label>
+              Erwarteter HDMI-Eingang
+              <input
+                name="expected"
+                defaultValue={d?.expected}
+                placeholder="Name oder ID"
+              />
+            </label>
+          </div>
+          <label>
+            Companion-Zuordnung · Schlüssel=Variable
+            <textarea
+              name="variables"
+              defaultValue={Object.entries(d?.variables || {})
+                .map((x) => x.join("="))
+                .join("\n")}
+            />
+          </label>
+          <small>
+            {checks.includes("Modul") &&
+              "Für ein bestätigtes boolesches Signal die Zuordnung signal=Variablenname verwenden."}
+            {checks.flatMap((x) => s.variables[x] || []).join(", ")}
+          </small>
+        </>
+      )}
+      <label>
+        Signalquelle
+        <select name="source" defaultValue={d?.source || ""}>
+          <option value="">Nicht zugeordnet</option>
+          {options(
+            others.filter((x) =>
+              ["Netzwerkstream", "Timecode-Signal"].includes(x.kind),
+            ),
+          )}
+        </select>
+      </label>
+      <details>
+        <summary>Abhängigkeiten · Mehrfachauswahl</summary>
+        <div className="dependencies">
+          {others.map((x) => (
+            <label key={x.id} className="row">
+              <input
+                type="checkbox"
+                name="dependencies"
+                value={x.id}
+                defaultChecked={d?.dependencies.includes(x.id)}
+              />
+              {x.name}
+            </label>
+          ))}
+        </div>
+      </details>
+      {current &&
+        Object.entries(current.results).map(([name, r]) => (
+          <details key={name}>
+            <summary>
+              {current.stale ? "Veraltet · " : ""}
+              {name} ·{" "}
+              {r.stamp
+                ? new Date(r.stamp * 1000).toLocaleString("de-DE")
+                : "Zeitpunkt unbekannt"}
+            </summary>
+            <small>
+              Netz {labels[r.network]} · Kommunikation {labels[r.communication]}{" "}
+              · Betrieb {labels[r.operation]} · Signal {labels[r.signal]}
+            </small>
+            {Object.entries(r.metrics).map(([k, v]) => (
+              <p key={k}>
+                {k === "clients" && Array.isArray(v) ? (
+                  v.map((client) => (
+                    <span className="client" key={client.id}>
+                      {client.name} · {client.platform} ·{" "}
+                      {client.online ? "Online" : "Offline"}
+                      {client.needsReload || client.legacy
+                        ? " · Neu laden"
+                        : ""}
+                      <small>
+                        ID {client.id} ·{" "}
+                        {client.requestIntervalMs != null
+                          ? client.requestIntervalMs + " ms"
+                          : "Intervall unbekannt"}
+                      </small>
+                    </span>
+                  ))
+                ) : (
+                  <>
+                    {k} ·{" "}
+                    {Array.isArray(v) ? v.join(", ") : String(v ?? "Unbekannt")}
+                  </>
+                )}
+                {k.startsWith("recording_time") ? " (Schätzung)" : ""}
+              </p>
+            ))}
+          </details>
+        ))}
+    </>
+  );
+}
+function Overview({ ds, open }: { ds: Device[]; open: (d: Device) => void }) {
+  const groups: [string, Device[]][] = [
+    ["Recording", ds.filter((x) => x.checks.includes("Sony"))],
+    ["NDI", ds.filter((x) => x.kind === "Netzwerkstream")],
+    ["Timecode", ds.filter((x) => x.kind === "Timecode-Signal")],
+  ];
+  return (
+    <div className="overview">
+      {groups
+        .filter(([, xs]) => xs.length)
+        .map(([title, xs]) => (
+          <section key={title}>
+            <h2>{title}</h2>
+            {xs.map((x) => {
+              const m = x.results.Sony?.metrics;
+              const rec = m && x.communication === "ok" && !x.stale ? m : null;
+              return (
+                <button key={x.id} className="plain" onClick={() => open(x)}>
+                  <i className={x.status} />
+                  {x.name}
+                  <div className="grow" />
+                  <small>
+                    {rec
+                      ? String(
+                          rec.recording_status || rec.recording || "Unbekannt",
+                        ) +
+                        " · " +
+                        String(rec.recording_time || "–") +
+                        " (Schätzung)"
+                      : labels[x.status]}
+                    {title === "NDI"
+                      ? " · " +
+                        ds.filter((y) => y.source === x.id).length +
+                        " Ziele"
+                      : ""}
+                  </small>
+                </button>
+              );
+            })}
+          </section>
+        ))}
+    </div>
+  );
+}

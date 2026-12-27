@@ -572,3 +572,99 @@ input[type="checkbox"] {
     font-size: 24px;
   }
 }
+.unconfigured,
+.stale {
+  --c: #a7b3c5;
+  color: var(--c);
+}
+.stale {
+  --c: #f2ae54;
+}
+.cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 45%), 1fr));
+}
+.views,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.views {
+  margin-bottom: 16px;
+}
+.views button,
+.views label {
+  font-size: 13px;
+}
+.overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.overview section {
+  padding: 16px;
+}
+.overview h2 {
+  margin-bottom: 9px;
+}
+.overview button {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.overview small {
+  margin: 0;
+  text-align: right;
+}
+.groupRow td {
+  background: #1b2531;
+  color: #93dacd;
+  font-weight: 600;
+  cursor: default;
+}
+form.wide {
+  width: min(650px, 95vw);
+  grid-template-columns: 100%;
+}
+fieldset,
+textarea,
+details {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+textarea {
+  background: var(--bg);
+  color: white;
+  resize: vertical;
+}
+summary {
+  cursor: pointer;
+}
+.dependencies {
+  max-height: 200px;
+  overflow: auto;
+}
+.dependencies label {
+  padding: 6px;
+}
+details p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+td:first-child {
+  min-width: 165px;
+}
+[role="alert"] {
+  z-index: 4;
+}
+.client {
+  display: block;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}

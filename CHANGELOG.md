@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## 0.2.0 – 27.12.2026
+
+- Produktionsvorlage „Karneval 2027“ mit 46 Objekten, neun Objekttypen, mehreren Prüfungen, Signalketten und zyklusfreien Abhängigkeiten.
+- Lesende Companion-, Sony-, Hisense-, Stream-Deck- und Show-Timer-Abfragen mit konfigurierbaren Zuordnungen.
+- VLAN-Verwaltung, Ping-Referenz, Quelladresse und Switch-Port-Dokumentation.
+- Gruppierte Ansichten, Recording-, NDI- und Timecode-Übersicht, Zeitstempel und Erkennung veralteter Messungen.
+- SQLite-Migration mit Sicherung, gebündelte HTTP-Abfragen, reduzierte WebSocket-Nachrichten und zusätzliche Tests.
+
 ## 0.1.0 – 27.12.2026
 
 - Deutsches Live-Dashboard mit fünf Statusfarben, Filtern, Vollbild und Verbindungsüberwachung.
