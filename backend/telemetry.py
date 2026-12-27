@@ -315,7 +315,14 @@ def summarize(d, checks, now):
         "Fehlend" in x["metrics"] or "Hinweis" in x["metrics"] for x in checks.values()
     ):
         status = "unknown"
-    elif all(levels[k] == "ok" for k in ("network", "communication", "operation")) and (
+    elif (
+        levels["communication"] == levels["operation"] == "ok"
+        and (
+            levels["network"] == "ok"
+            # Sony and Hisense report via Companion without direct network probes.
+            or (d["checks"] in (["Sony"], ["Hisense"]) and checks.keys() == set(d["checks"]))
+        )
+    ) and (
         d["kind"] not in ("Netzwerkstream", "Timecode-Signal")
         or levels["signal"] == "ok"
     ):

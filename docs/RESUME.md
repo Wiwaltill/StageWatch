@@ -10,6 +10,7 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Sony und Hisense können über Companion bei aktueller, vollständiger Kommunikation und bestätigtem Betrieb grün werden. Die direkte Netzwerkerreichbarkeit bleibt ungeprüft. Lesender Abgleich aller 46 Einträge abgeschlossen. BirdDog-Modulstatus und fehlende Client-Zuordnungen weiter prüfen.
 - Navigation bleibt beim Scrollen oben. Dialoge überdecken die Infozeile und sperren das Scrollen im Hintergrund.
 - Lokale Netzsuche mit eindeutigem Namens- oder MAC-Abgleich und optionaler Wiederholung je Minute ergänzt. 135 Python-Tests, Statusprüfung, Frontend-Build und neun Browsergrößen bestanden.
 - Aktuelle Teilbefunde für Mac-Prozesse, Ping und Kommunikation in Dashboard und Geräteansicht anzeigen. Betriebsbewertung bleibt getrennt.

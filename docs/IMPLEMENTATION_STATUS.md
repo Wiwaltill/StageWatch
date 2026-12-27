@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 Companion-Betriebsstatus | Automatisch getestet | 138 Tests, Frontend und nativer Test bestanden. Sony live bestätigt, positiver Hisense-Fall simuliert. |
 | 0.3 | Abgeschlossen | 32 Tests, bisheriger Hauptzweig 4f14aa7 |
 | 0.4 | In Bearbeitung | Aktivierungsgrenze, Alarmierung |
 | 0.5 bis 0.10 | In Bearbeitung | Geräte- und Systemadapter separat prüfen |

@@ -248,3 +248,36 @@ def test_os_routing_even_with_legacy_binding(monkeypatch):
 
     result = asyncio.run(probe())
     assert result["network"] == "ok" and result["communication"] == "error"
+
+
+@pytest.mark.parametrize("name", ["Sony", "Hisense"])
+def test_companion_operating_evidence_without_direct_network(name):
+    from backend.telemetry import VARIABLES
+
+    values = dict.fromkeys(VARIABLES[name], "false")
+    values.update(
+        connected="true", temperature_status="normal", recording_available="true",
+        last_update=datetime.now(timezone.utc).isoformat(), power="on",
+        connection="connected",
+    )
+    d = dict(DEVICE, checks=[name], kind="Companion-Verbindung")
+    r = run(module(values), name, d=d)[0]
+    now = r["stamp"]
+    result = summarize(d, {name: r}, now)
+    assert result["status"] == "ok" and result["network"] == "unknown"
+    assert summarize(d, {name: r}, now + 31)["status"] == "stale"
+    assert summarize(dict(d, maintenance=True), {name: r}, now)["status"] == "maintenance"
+    for change, expected in [
+        (dict(communication="unknown"), "unknown"),
+        (dict(operation="unknown"), "unknown"),
+        (dict(metrics={"Fehlend": ["power"]}), "unknown"),
+        (dict(operation="warning"), "warning"),
+        (dict(communication="error"), "error"),
+    ]:
+        assert summarize(d, {name: dict(r, **change)}, now)["status"] == expected
+
+
+def test_partial_evidence_stays_unknown():
+    for name, r in [("Ping", sample("ok")), ("Modul", sample("unknown", "ok", "ok"))]:
+        d = dict(DEVICE, checks=[name])
+        assert summarize(d, {name: r}, r["stamp"])["status"] == "unknown"
