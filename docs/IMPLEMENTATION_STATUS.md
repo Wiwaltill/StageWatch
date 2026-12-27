@@ -61,3 +61,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | 1.1.0-rc.1 mit Screenshots und Paketnachweisen übergeben | Mac-Paket, 122 Python-Tests, Frontend, Browser, AppKit, WKWebView, Update und Wiederanlauf bestanden. [Mac-Build](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622), [Push-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315684) und [PR-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183319787) für den Paketstand erfolgreich. |
 | Anmeldung korrigiert | Formular innerhalb der Karte, Regressionstests für Chrome und WKWebView ergänzt. |
 | Angemeldet bleiben | 30 Tage optional, serverseitiger Widerruf, Neustart und Ablauf getestet. 123 Python-Tests und Chrome bestanden. |
+| Hinweisleiste unter dem Menü | Oberer Abstand folgt dem Seitenrand. Vollbild und Ansichten ohne Hinweis bleiben unverändert. |

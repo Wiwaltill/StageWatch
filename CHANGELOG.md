@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Hinweisleisten unter dem Menü erhalten oben denselben Abstand wie seitlich.
 - Optional 30 Tage angemeldet bleiben, auch über Serverneustarts hinweg.
 - Anmeldung und Ersteinrichtung ohne abgeschnittene Felder und doppelten Rahmen.
 

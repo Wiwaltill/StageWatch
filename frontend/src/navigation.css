@@ -371,6 +371,9 @@ main.workspace {
 main.workspace.dashboard {
   max-width: none;
 }
+main.workspace:not(.bigscreen) > .banner {
+  margin-top: var(--sw-gutter);
+}
 main.workspace.bigscreen {
   margin-top: var(--sw-gutter);
   --foh-height: calc(100dvh - 2 * var(--sw-gutter) - 6em);
