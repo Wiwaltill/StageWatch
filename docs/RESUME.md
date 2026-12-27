@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Anmeldeformular auf Kartenbreite begrenzt und Layoutprüfungen ergänzt. Vorher 1.1.0-rc.1 mit Screenshots und Paketnachweisen übergeben – Mac-Paket, 122 Python-Tests, Frontend, Browser, AppKit, WKWebView, Update und Wiederanlauf bestanden. [Mac-Build](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622), [Push-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315684) und [PR-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183319787) für den Paketstand erfolgreich.
+Option „Angemeldet bleiben“ für 30 Tage ergänzt. Anmeldeformular auf Kartenbreite begrenzt und Layoutprüfungen ergänzt. Vorher 1.1.0-rc.1 mit Screenshots und Paketnachweisen übergeben – Mac-Paket, 122 Python-Tests, Frontend, Browser, AppKit, WKWebView, Update und Wiederanlauf bestanden. [Mac-Build](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622), [Push-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315684) und [PR-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183319787) für den Paketstand erfolgreich.
 
 ## Aktuell bearbeitete Aufgabe
 
-Option „Angemeldet bleiben“ für die Anmeldung ergänzen und Neustart prüfen. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
+Anmeldung auf dem Zielgerät nach vollständigem Beenden und Wiederöffnen prüfen. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
 
 ## Konkret nächste Schritte
 

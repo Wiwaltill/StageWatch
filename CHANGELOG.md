@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Optional 30 Tage angemeldet bleiben, auch über Serverneustarts hinweg.
 - Anmeldung und Ersteinrichtung ohne abgeschnittene Felder und doppelten Rahmen.
 
 ## 1.1.0-rc.1 · macOS-Desktop

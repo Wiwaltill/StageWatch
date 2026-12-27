@@ -77,6 +77,12 @@ function Credentials({
           placeholder={action === "login" ? undefined : "Mindestens 12 Zeichen"}
         />
       </label>
+      {action === "login" && (
+        <label className="remember">
+          <input type="checkbox" name="remember" value="true" />
+          Angemeldet bleiben (30 Tage)
+        </label>
+      )}
       {action === "users" && (
         <label>
           Rolle

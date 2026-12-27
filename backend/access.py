@@ -27,11 +27,40 @@ class Credentials(BaseModel):
     role: Literal["admin", "operator", "view"] = "view"
 
 
+class Login(Credentials):
+    remember: bool = False
+
+
+REMEMBER_SECONDS = 30 * 86400
+
+
+def prepare_sessions(db):
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS remembered (token_hash BLOB PRIMARY KEY, "
+        "name TEXT NOT NULL, expires INTEGER NOT NULL)"
+    )
+    db.execute("DELETE FROM remembered WHERE expires <= ?", (time.time(),))
+
+
+def token_hash(key):
+    return hashlib.sha256(key.encode()).digest()
+
+
+def revoke(request):
+    state = request.app.state
+    key = request.cookies.get(COOKIE, "")
+    state.sessions.pop(key, None)
+    if key.startswith("r."):
+        with state.db:
+            state.db.execute("DELETE FROM remembered WHERE token_hash=?", (token_hash(key),))
+
+
 def initialize(state):
     state.sessions = {}
     state.failures = {}
     state.hash_slots = None
     with state.db:
+        prepare_sessions(state.db)
         state.db.execute(
             "CREATE TABLE IF NOT EXISTS accounts (name TEXT PRIMARY KEY, role TEXT NOT NULL, salt BLOB NOT NULL, digest BLOB NOT NULL)"
         )
@@ -63,6 +92,12 @@ def allowed(r):
 def identity(r):
     state = r.app.state
     key = r.cookies.get(COOKIE, "")
+    if key.startswith("r."):
+        row = state.db.execute(
+            "SELECT name,role,expires FROM remembered JOIN accounts USING(name) "
+            "WHERE token_hash=? AND expires>?", (token_hash(key), time.time())
+        ).fetchone()
+        return tuple(row) if row else None
     user = state.sessions.get(key)
     if user and user[2] > time.monotonic():
         return user
@@ -139,16 +174,25 @@ def install(app):
             "role": current[1] if current else None,
         }
 
-    def issue(request, response, name, role):
+    def issue(request, response, name, role, remember=False):
         now = time.monotonic()
         state.sessions = {k: v for k, v in state.sessions.items() if v[2] > now}
-        state.sessions.pop(request.cookies.get(COOKIE, ""), None)
+        revoke(request)
         key = secrets.token_urlsafe(32)
-        state.sessions[key] = (name, role, now + 43200)
+        if remember:
+            key = "r." + key
+            with state.db:
+                state.db.execute("DELETE FROM remembered WHERE expires<=?", (time.time(),))
+                state.db.execute(
+                    "INSERT INTO remembered VALUES(?,?,?)",
+                    (token_hash(key), name, int(time.time()) + REMEMBER_SECONDS),
+                )
+        else:
+            state.sessions[key] = (name, role, now + 43200)
         response.set_cookie(
             COOKIE,
             key,
-            max_age=43200,
+            max_age=REMEMBER_SECONDS if remember else None,
             secure=request.url.scheme == "https",
             httponly=True,
             samesite="strict",
@@ -171,7 +215,7 @@ def install(app):
         return issue(request, response, data.name, "admin")
 
     @app.post("/api/login")
-    async def login(data: Credentials, request: Request, response: Response):
+    async def login(data: Login, request: Request, response: Response):
         address = request.client.host
         now = time.monotonic()
         attempts = state.failures[address] = [
@@ -193,11 +237,11 @@ def install(app):
         if not row or not secrets.compare_digest(row[1], token) or row != lookup():
             raise HTTPException(401, "Anmeldung fehlgeschlagen")
         state.failures.pop(address, None)
-        return issue(request, response, data.name, row[2])
+        return issue(request, response, data.name, row[2], data.remember)
 
     @app.post("/api/logout")
     async def logout(request: Request, response: Response):
-        state.sessions.pop(request.cookies.get(COOKIE, ""), None)
+        revoke(request)
         response.delete_cookie(COOKIE)
         return True
 
@@ -227,6 +271,7 @@ def install(app):
         if name == request.state.name:
             raise HTTPException(400, "Eigenes Konto kann nicht entfernt werden")
         with state.db:
+            state.db.execute("DELETE FROM remembered WHERE name=?", (name,))
             state.db.execute("DELETE FROM accounts WHERE name=?", (name,))
         state.sessions = {k: v for k, v in state.sessions.items() if v[0] != name}
         return True

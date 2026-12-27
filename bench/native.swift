@@ -69,7 +69,7 @@ private struct NativeProbe {
     try await expect(
       web,
       """
-        Array.from(document.querySelectorAll('.gate input, .gate button.primary')).every(el => {
+        Array.from(document.querySelectorAll('.gate input:not([type=checkbox]), .gate button.primary')).every(el => {
           const card = el.closest('section').getBoundingClientRect()
           const box = el.getBoundingClientRect()
           const left = box.left - card.left
@@ -82,6 +82,7 @@ private struct NativeProbe {
       const form = document.querySelector('.credentials')
       form.elements.namedItem("name").value = 'probe'
       form.elements.namedItem("password").value = password
+      form.elements.namedItem("remember")?.click()
       form.requestSubmit()
       """, arguments: ["password": password], in: nil, contentWorld: .page)
     try await expect(web, "document.body.textContent.includes('Verbunden')")

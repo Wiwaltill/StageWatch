@@ -105,7 +105,7 @@ def verify(browser, address, output, server):
     for width in (320, 390, 1440):
         page.set_viewport_size({"width": width, "height": 800})
         assert page.evaluate("""document.documentElement.scrollWidth <= innerWidth &&
-        Array.from(document.querySelectorAll('.gate input, .gate button.primary')).every(el => {
+        Array.from(document.querySelectorAll('.gate input:not([type=checkbox]), .gate button.primary')).every(el => {
           const card = el.closest('section').getBoundingClientRect()
           const box = el.getBoundingClientRect()
           const left = box.left - card.left

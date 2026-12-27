@@ -158,6 +158,8 @@ def install(app, changed):
                 with closing(sqlite3.connect(":memory:")) as stage:
                     checked(state, filename, stage)
                     with stage:
+                        stage.execute("DROP TABLE IF EXISTS remembered")
+                        access.prepare_sessions(stage)
                         stage.execute("DELETE FROM accounts")
                         stage.executemany(
                             "INSERT INTO accounts VALUES(?,?,?,?)",

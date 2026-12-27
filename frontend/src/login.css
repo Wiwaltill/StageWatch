@@ -70,3 +70,15 @@
   border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
 }
+.credentials .remember {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.credentials .remember input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
