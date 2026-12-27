@@ -3,6 +3,10 @@ on:
   push:
     paths:
       - "macos/**"
+      - "bench/**"
+      - "docs/BENUTZERANLEITUNG.md"
+      - "docs/INSTALLATION_MACOS.md"
+      - "CHANGELOG.md"
       - "backend/**"
       - "frontend/**"
       - "requirements*.txt"
@@ -90,6 +94,13 @@ jobs:
             dist/macos.*/StageWatch-macOS-arm64.zip
             dist/macos.*/SHA256SUMS
             dist/macos.*/Release-Notes.md
+      - name: Native WebKit-Aufnahmen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WKWebView-Screenshots
+          path: dist/macos.*/native/*.png
+          retention-days: 14
       - name: Build-Protokoll
         if: always()
         uses: actions/upload-artifact@v4

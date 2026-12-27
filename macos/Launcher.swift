@@ -7,6 +7,7 @@ import ServiceManagement
 private struct Health: Decodable {
   let ok: Bool
   let incidents: Int
+  let audible: [Audible]
   let show: Bool
   let lan: Bool
 }
@@ -25,8 +26,13 @@ private final class FileButton: NSButton {
   weak var field: NSTextField?
 }
 
-private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate {
-  private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+@MainActor private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate {
+  private let windows = DesktopWindows()
+  private let preferencesModel = Preferences()
+  private let status = DesktopStatus()
+  private let menuBar = ApplicationMenu()
+  private let alarm = LocalAlarm()
+  private var lock: Int32 = -1
   private let menu = NSMenu()
   private let data = FileManager.default.homeDirectoryForCurrentUser
     .appendingPathComponent("Library/Application Support/StageWatch")
@@ -43,22 +49,49 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
   private var health: Health?
   private var lastHealth = Date.distantPast
   private var fresh: Bool { Date().timeIntervalSince(lastHealth) < 10 && health?.ok == true }
-  private var openOnce = true
+  private var accepting = false
   private var buffer = Data()
   private let path = NWPathMonitor()
   private var retry: Timer?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     umask(0o077)
+    NSApp.appearance = NSAppearance(named: .darkAqua)
+    NSWindow.allowsAutomaticWindowTabbing = false
+    menuBar.command = { [weak self] cmd in self?.handle(cmd) }
+    menuBar.install()
+    status.contextMenu = menu
+    status.action = { [weak self] cmd in
+      if cmd == "monitor" { self?.windows.openNew() }
+      self?.handle(cmd)
+    }
+    preferencesModel.action = { [weak self] cmd in self?.handle(cmd) }
+    preferencesModel.changed = { [weak self] in self?.applyPreferences() }
+    windows.onCommand = { [weak self] cmd in self?.handle(cmd) }
+    windows.onSelection = { [weak self] id in self?.status.select(id) }
+    windows.onLastClose = { [weak self] in
+      guard let self, !self.preferencesModel.enabled("background"), !self.quitting else { return }
+      DispatchQueue.main.async { if !self.windows.hasWindows { NSApp.terminate(nil) } }
+    }
+    applyPreferences()
     do {
       try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
+      lock = Darwin.open(data.appendingPathComponent("desktop.lock").path, O_CREAT | O_RDWR, 0o600)
+      guard lock >= 0, flock(lock, LOCK_EX | LOCK_NB) == 0 else {
+        failure("StageWatch ist bereits geöffnet oder der Datenordner ist gesperrt.")
+        NSApp.terminate(nil)
+        return
+      }
       if FileManager.default.fileExists(atPath: settingsURL.path) {
         config = try JSONDecoder().decode(Settings.self, from: Data(contentsOf: settingsURL))
       }
     } catch { failure("Einstellungen konnten nicht gelesen werden. Bitte prüfen.") }
     menu.delegate = self
     menu.autoenablesItems = false
-    item.menu = menu
+    accepting = true
+    if preferencesModel.enabled("open") {
+      windows.openMain(restore: preferencesModel.enabled("restore"))
+    }
     let notifications = NSWorkspace.shared.notificationCenter
     notifications.addObserver(
       self, selector: #selector(sleep), name: NSWorkspace.willSleepNotification, object: nil)
@@ -70,12 +103,64 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
       }
     }
     path.start(queue: DispatchQueue.main)
-    Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.refresh() }
-    start()
+    Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+      DispatchQueue.main.async { self?.refresh() }
+    }
+    if errorText == nil { start() } else { refresh() }
+  }
+
+  private func applyPreferences() {
+    let settings = preferencesModel.options
+    status.preferences(settings)
+    alarm.preferences(settings)
+    windows.setPreferences(settings)
+  }
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
+  {
+    guard accepting, !quitting else { return false }
+    windows.openMain(restore: preferencesModel.enabled("restore"))
+    return false
+  }
+  func applicationWillTerminate(_ notification: Notification) {
+    path.cancel()
+    retry?.invalidate()
+    windows.shutdown()
+    if lock >= 0 { Darwin.close(lock) }
+  }
+  private func handle(_ action: String) {
+    guard !quitting else { return }
+    switch action {
+    case "settings", "preferences", "refresh": preferences()
+    case "network": settings()
+    case "start", "retry": start()
+    case "stop": stop()
+    case "restart": relaunch()
+    case "folder": folder()
+    case "logs":
+      NSWorkspace.shared.open(
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
+          "Library/Logs/StageWatch"))
+    case "qr": if fresh && health?.lan == true { qr() }
+    case "login":
+      login()
+      preferencesModel.login = SMAppService.mainApp.status == .enabled
+    case "quit": quit()
+    case "about": about()
+    case "help":
+      if let url = Bundle.main.url(forResource: "Benutzerhandbuch", withExtension: "txt") {
+        NSWorkspace.shared.open(url)
+      }
+    case "new": windows.openNew()
+    case "fullscreen": windows.toggleFullScreen()
+    case "float": windows.toggleFloat()
+    case "testSound": alarm.play()
+    default:
+      if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
+      windows.action(action)
+    }
   }
 
   private func dialog(_ title: String, _ detail: String = "") -> NSAlert {
-    NSApp.activate(ignoringOtherApps: true)
     let alert = NSAlert()
     alert.messageText = title
     alert.informativeText = detail
@@ -84,7 +169,7 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
   private func failure(_ text: String) {
     errorText = text
     refresh()
-    dialog("StageWatch", text).runModal()
+    windows.offline(text)
   }
 
   private func row(_ title: String, _ selector: Selector? = nil, enabled: Bool = true) {
@@ -94,9 +179,17 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
   }
 
   private func refresh() {
-    let count = fresh ? health?.incidents ?? 0 : 0
-    item.button?.title = fresh ? (count == 0 ? "SW ✓" : "SW · \(count)") : "SW —"
-    item.button?.toolTip = "StageWatch"
+    let state =
+      fresh
+      ? (health?.show == true ? "Server aktiv · Show" : "Server aktiv")
+      : (errorText ?? (process == nil ? "Server gestoppt" : "Warte auf Server …"))
+    if !fresh { status.offline(state) }
+    preferencesModel.server = state
+    preferencesModel.lan = fresh && health?.lan == true
+    preferencesModel.network =
+      config.lan
+      ? "TLS · " + config.browserURL + (preferencesModel.lan ? "" : " · LAN nicht erreichbar")
+      : "Nur lokal · Port " + String(config.port)
   }
 
   func menuNeedsUpdate(_ menu: NSMenu) {
@@ -107,9 +200,9 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
       ? "\(health?.show == true ? "Show aktiv" : "Online") · Störungen \(health?.incidents ?? 0)"
       : errorText ?? (live ? "Warte auf Server …" : "Server gestoppt")
     row("StageWatch · " + summary)
-    row("Lokal  " + config.localURL, #selector(local), enabled: fresh)
+    row("Im Browser öffnen", #selector(local), enabled: fresh)
     if config.lan {
-      row("LAN  " + config.browserURL, #selector(dashboard), enabled: fresh && health?.lan == true)
+      row("LAN im Browser öffnen", #selector(lanBrowser), enabled: fresh && health?.lan == true)
       row("QR-Code für iPad …", #selector(qr), enabled: fresh && health?.lan == true)
     } else {
       row("LAN deaktiviert")
@@ -131,16 +224,18 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
     row("StageWatch beenden", #selector(quit))
   }
 
-  private func browse(_ suffix: String = "") {
-    let base = health?.lan == true ? config.browserURL : config.localURL
-    if let url = URL(string: base + suffix) { NSWorkspace.shared.open(url) }
-  }
   @objc private func local() {
     if let url = URL(string: config.localURL) { NSWorkspace.shared.open(url) }
   }
-  @objc private func dashboard() { browse() }
-  @objc private func preferences() { browse("/#settings") }
-  @objc private func export() { browse("/api/diagnostics.zip") }
+  @objc private func lanBrowser() {
+    if let url = URL(string: config.browserURL) { NSWorkspace.shared.open(url) }
+  }
+  @objc private func dashboard() { handle("dashboard") }
+  @objc private func preferences() {
+    NSApp.activate(ignoringOtherApps: true)
+    preferencesModel.open()
+  }
+  @objc private func export() { handle("diagnosticExport") }
   @objc private func folder() { NSWorkspace.shared.open(data) }
   @objc private func quit() { NSApp.terminate(nil) }
   @objc private func about() {
@@ -264,11 +359,21 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
     wanted = again
     restart = again
     waitForNetwork = false
-    if let child = process { child.terminate() } else if again { start() }
+    if let child = process {
+      child.terminate()
+      DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self, weak child] in
+        if let child, child === self?.process, child.isRunning {
+          kill(child.processIdentifier, SIGKILL)
+        }
+      }
+    } else if again {
+      start()
+    }
   }
   @objc private func sleep() { sleeping = true }
   @objc private func wake() {
     sleeping = false
+    windows.wake()
     lastHealth = .distantPast
     refresh()
     resumeNetwork()
@@ -289,6 +394,9 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
     child.executableURL = Bundle.main.executableURL?.deletingLastPathComponent()
       .appendingPathComponent("StageWatchServer")
     var environment = ProcessInfo.processInfo.environment
+    environment["STAGEWATCH_DEBUG"] = preferencesModel.enabled("debugLogging") ? "1" : "0"
+    environment["STAGEWATCH_HISTORY_DAYS"] = String(
+      preferencesModel.options["historyDays"] as? Int ?? 30)
     environment["STAGEWATCH_ADDRESS"] = config.host
     environment["STAGEWATCH_PORT"] = String(config.port)
     environment["STAGEWATCH_CERT"] = config.cert
@@ -326,31 +434,35 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
   private func receive(_ bytes: Data) {
     buffer.append(bytes)
     while let end = buffer.firstIndex(of: 10) {
-      let status = try? JSONDecoder().decode(Health.self, from: buffer.prefix(upTo: end))
+      let payload = Data(buffer.prefix(upTo: end))
+      let status = try? JSONDecoder().decode(Health.self, from: payload)
       buffer.removeSubrange(...end)
       guard let status else { continue }
       health = status
       lastHealth = Date()
       refresh()
-      if openOnce && fresh {
-        openOnce = false
-        dashboard()
+      if fresh && !quitting {
+        self.status.update(payload)
+        alarm.receive(status.audible)
+        windows.connect(config.localURL)
       }
     }
-    if buffer.count > 16_384 { buffer.removeAll() }
+    if buffer.count > 1_048_576 { buffer.removeAll() }
   }
 
   private func schedule() {
     retry?.invalidate()
     let delay = TimeInterval(2 << attempts)
     retry = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
-      guard let app = self, app.process == nil, app.wanted else { return }
-      if app.sleeping {
-        app.waitForNetwork = true
-        return
+      DispatchQueue.main.async {
+        guard let app = self, app.process == nil, app.wanted else { return }
+        if app.sleeping {
+          app.waitForNetwork = true
+          return
+        }
+        app.attempts += 1
+        app.launch()
       }
-      app.attempts += 1
-      app.launch()
     }
   }
 
@@ -358,6 +470,9 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
     guard child === process else { return }
     process = nil
     health = nil
+    if !quitting {
+      windows.offline(wanted ? "Verbindung unterbrochen · Warte auf Server …" : "Server gestoppt")
+    }
     refresh()
     if quitting {
       NSApp.reply(toApplicationShouldTerminate: true)
@@ -375,6 +490,7 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
       76: "TLS-Zertifikat und PEM-Schlüssel prüfen. LAN bleibt deaktiviert.",
       77: "LAN-Adresse nicht verfügbar. Netzwerk und Servereinstellungen prüfen.",
       78: "Serverstart fehlgeschlagen. Bitte Protokolle prüfen.",
+      79: "Datenbankprüfung fehlgeschlagen. Server bleibt gestoppt. Sicherung prüfen.",
     ]
     if let text = messages[child.terminationStatus] {
       if child.terminationStatus == 77 && attempts < 3 {
@@ -395,8 +511,20 @@ private final class StageWatch: NSObject, NSApplicationDelegate, NSMenuDelegate 
   }
 }
 
-let app = NSApplication.shared
-private let delegate = StageWatch()
-app.delegate = delegate
-app.setActivationPolicy(.accessory)
-app.run()
+@main
+struct DesktopApplication {
+  @MainActor static func main() {
+    let app = NSApplication.shared
+    if let id = Bundle.main.bundleIdentifier,
+      let existing = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+        .first(where: { $0.processIdentifier != getpid() && !$0.isTerminated })
+    {
+      existing.activate(options: [])
+      return
+    }
+    let delegate = StageWatch()
+    app.delegate = delegate
+    app.setActivationPolicy(.regular)
+    withExtendedLifetime(delegate) { app.run() }
+  }
+}

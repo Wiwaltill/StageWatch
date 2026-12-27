@@ -30,25 +30,32 @@ python -m PyInstaller --icon "$dest/StageWatch.icns" --clean --windowed --onedir
 app="$dest/StageWatch.app"
 bin="$app/Contents/MacOS"
 mv "$bin/StageWatch" "$bin/StageWatchServer"
-swiftc -O -target arm64-apple-macos13.0 macos/Launcher.swift -o "$bin/StageWatch"
+swiftc -O -target arm64-apple-macos13.0 macos/{Launcher,DesktopWindows,Status,Menu,Alarm,Preferences}.swift -o "$bin/StageWatch"
 swiftc -O -target arm64-apple-macos13.0 backend/StageWatchMTC.swift -o "$bin/StageWatchMTC"
 python - "$app/Contents/Info.plist" "$version" <<'PY'
 import os, plistlib, re, sys
 from pathlib import Path
 path, version = Path(sys.argv[1]), sys.argv[2]
 info = plistlib.loads(path.read_bytes())
-info.update(LSUIElement=True, LSMinimumSystemVersion="13.0", NSHighResolutionCapable=True,
+info.update(LSUIElement=False, NSPrincipalClass="NSApplication", NSRequiresAquaSystemAppearance=False, NSAppTransportSecurity={"NSAllowsLocalNetworking":True}, LSMinimumSystemVersion="13.0", NSHighResolutionCapable=True,
             CFBundleShortVersionString=re.match(r"\d+\.\d+\.\d+", version)[0],
             CFBundleVersion=os.getenv("GITHUB_RUN_NUMBER", "1"), StageWatchVersion=version,
             NSLocalNetworkUsageDescription="StageWatch benötigt Zugriff auf das lokale Techniknetz für die konfigurierten Leseprüfungen und das Dashboard auf dem iPad.")
 path.write_bytes(plistlib.dumps(info))
 PY
+cp docs/BENUTZERANLEITUNG.md "$app/Contents/Resources/Benutzerhandbuch.txt"
+test -s "$app/Contents/Resources/frontend/dist/index.html"
+test -s "$app/Contents/Resources/StageWatch.icns"
+lipo "$bin/StageWatch" -verify_arch arm64
+swiftc -target arm64-apple-macos13.0 macos/Status.swift bench/StatusTest.swift -o "$dest/StatusTest"
+"$dest/StatusTest"
 codesign "${sign[@]}" "$bin/StageWatchServer"
 codesign "${sign[@]}" "$bin/StageWatchMTC"
 codesign "${sign[@]}" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 "$bin/StageWatchMTC" --selftest
 python macos/smoke.py "$bin/StageWatchServer"
+python -m bench.native "$bin/StageWatchServer" --out "$dest/native"
 notes="$dest/Release-Notes.md"
 echo "# StageWatch $version für Apple Silicon ab macOS 13" > "$notes"
 if [[ "$identity" == - ]]; then
@@ -67,6 +74,8 @@ ditto -c -k --keepParent "$app" "$dest/StageWatch-macOS-arm64.zip"
 mkdir "$dest/image"
 ditto "$app" "$dest/image/StageWatch.app"
 ln -s /Applications "$dest/image/Programme"
+cp "$dest/StageWatch.icns" "$dest/image/.VolumeIcon.icns"
+xcrun SetFile -a C "$dest/image"
 cd "$dest"
 image=StageWatch-macOS-arm64.dmg
 hdiutil create -quiet -volname StageWatch -srcfolder image -format UDZO "$image"

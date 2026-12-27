@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Lokale WKWebView-Fenster und Wiederherstellung ergänzen – Mehrere Fenster, Navigation, Anmeldung, Wiederöffnung und Serverausfall in isoliertem WebKit mit Quellserver geprüft. Minimieren, Aufwachen und WebKit-Abbruch als Delegate-Ereignisse simuliert.
+Dock-App mit nativen Menüs und sechs Einstellungsbereichen bauen – Swift-Build und isolierte AppKit-Tests vorbereitet. Erster Paketlauf erreichte die Architekturprüfung. Argumentfolge für lipo korrigiert, arm64 verifiziert.
 
 ## Aktuell bearbeitete Aufgabe
 
-Nativen Start und Paketierung für Apple Silicon prüfen.
+Build mit eingebettetem Server, Last- und Aktualisierungstest durchführen. Installations- und Bedienhinweise anpassen.
 
 ## Konkret nächste Schritte
 

@@ -15,23 +15,24 @@ for size in [16, 32, 128, 256, 512] {
     let frame = NSBezierPath(
       roundedRect: CGRect(x: 96, y: 96, width: 832, height: 832),
       xRadius: 185, yRadius: 185)
-    NSColor(srgbRed: 0.06, green: 0.095, blue: 0.15, alpha: 1).setFill()
+    NSColor(srgbRed: 0.062, green: 0.078, blue: 0.106, alpha: 1).setFill()
     frame.fill()
-    NSColor(srgbRed: 0.23, green: 0.34, blue: 0.47, alpha: 1).setStroke()
+    NSColor(srgbRed: 0.17, green: 0.21, blue: 0.27, alpha: 1).setStroke()
     frame.lineWidth = 12
     frame.stroke()
     let signal = NSBezierPath()
-    signal.move(to: NSPoint(x: 214, y: 500))
-    for (x, y) in [(336, 500), (438, 744), (563, 280), (657, 500), (810, 500)] {
+    signal.move(to: NSPoint(x: 193, y: 484))
+    for (x, y) in [
+      (266, 484), (321, 558), (392, 385), (478, 760), (577, 262), (663, 612), (727, 484),
+      (831, 484),
+    ] {
       signal.line(to: NSPoint(x: x, y: y))
     }
     signal.lineCapStyle = .round
     signal.lineJoinStyle = .round
-    signal.lineWidth = 68
-    NSColor(srgbRed: 0.30, green: 0.85, blue: 0.93, alpha: 1).setStroke()
+    signal.lineWidth = side < 48 ? 68 : 56
+    NSColor(srgbRed: 0.337, green: 0.863, blue: 0.792, alpha: 1).setStroke()
     signal.stroke()
-    NSColor(srgbRed: 0.4, green: 0.9, blue: 0.62, alpha: 1).setFill()
-    NSBezierPath(ovalIn: NSRect(x: 710, y: 696, width: 100, height: 100)).fill()
     NSGraphicsContext.current = nil
     let name = "icon_\(size)x\(size)" + (scale == 2 ? "@2x" : "") + ".png"
     try image.representation(using: .png, properties: [:])!.write(
