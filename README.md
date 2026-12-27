@@ -10,7 +10,7 @@ Lokales, deutschsprachiges Monitoring für die technische Veranstaltungsleitung 
 | [Konten und iPad](docs/ZUGRIFF.md) · [Diagnose](docs/DIAGNOSE.md) | Rollen, TLS, Selbstüberwachung, ZIP |
 | [Sichern und Wiederherstellen](docs/SICHERUNG.md) · [Produktionstransfer](docs/TRANSFER.md) | Private Datenbankkopien und Austausch von Vorlagen |
 | [Erster Hardwaretest](docs/FIRST_REAL_WORLD_TEST.md) · [Gerätematrix](docs/HARDWARE_VALIDATION.md) | Prüfschritte, Voraussetzungen, Grenzen und Protokoll |
-| [Projekt übernehmen](docs/RESUME.md) · [Masterauftrag](docs/MASTER_DEVELOPMENT_TASK.md) | Branch, Paketstand und nächste Schritte |
+| [Bericht zum Kandidaten](docs/ABSCHLUSSBERICHT.md) · [Projekt übernehmen](docs/RESUME.md) · [Masterauftrag](docs/MASTER_DEVELOPMENT_TASK.md) | Branch, Paketstand und nächste Schritte |
 
 ## Integrationen
 

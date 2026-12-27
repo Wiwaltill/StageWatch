@@ -4,8 +4,8 @@ Diesen Ablauf vor der ersten Show mit der technischen Leitung und je einer Perso
 
 **Abbruchkriterien** sind unter anderem Audioaussetzer, verzögerte Cues, verlorene Frames, beeinträchtigte Steuerverbindungen oder unerwartete Netzlast. In diesem Fall die betreffende Prüfung in StageWatch aussetzen, gegebenenfalls die Produktion pausieren und die unabhängigen Anzeigen der Gewerke verwenden. Ursache und Rückkehr zum Ausgangszustand dokumentieren. Kritische Tests nie während einer öffentlichen Veranstaltung durchführen.
 
-**Prüfkopf**  
-Datum und Ort _____________________ · Showdatei und Testproduktion _____________________  
+**Prüfkopf**<br>
+Datum und Ort _____________________ · Showdatei und Testproduktion _____________________<br>
 Mac und StageWatch-Version _____________________ · Leitung und Gewerke _____________________
 
 ## 1. Installation auf dem Haupt-Mac
@@ -85,7 +85,7 @@ Mac und StageWatch-Version _____________________ · Leitung und Gewerke ________
 - [ ] Eine verifizierte [Sicherung](SICHERUNG.md) anlegen und geschützt separat aufbewahren. Wiederherstellung nur mit Testdaten auf einem isolierten System proben. Konten prüfen, erneut anmelden und zurückgespielte reale Entwürfe vor einer Aktivierung einzeln kontrollieren.
 - [ ] Zum Abschluss die Testproduktion pausieren. Bestätigen, dass sie keine Abfragen mehr erzeugt. Kritische Abweichungen, Ersatzverfahren, Zuständigkeiten und Nachtesttermin festhalten. Die technische Leitung entscheidet nach dokumentierter Hardwareprüfung ausdrücklich über den Einsatz.
 
-**Abschluss**  
-Offene Punkte und Referenz zum Protokoll ________________________________________________  
-Rückfallverfahren und Zuständige ______________________________________________________  
+**Abschluss**<br>
+Offene Punkte und Referenz zum Protokoll ________________________________________________<br>
+Rückfallverfahren und Zuständige ______________________________________________________<br>
 Datum und Entscheidung der technischen Leitung __________________________________________

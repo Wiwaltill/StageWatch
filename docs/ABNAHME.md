@@ -53,5 +53,5 @@
 - [ ] Einzelprotokolle und noch offene [Einschränkungen](KNOWN_LIMITATIONS.md) geprüft
 - [ ] Freigabeumfang, ausgenommene Funktionen und Rückfallverfahren festgelegt
 
-Entscheidung der technischen Leitung ____________________  
+Entscheidung der technischen Leitung ____________________<br>
 Name, Datum und Unterschrift ____________________
