@@ -65,3 +65,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Menü, Titelzeile, Hinweisleiste und Statuskarten verkleinert. | Frontend-Build, 123 Python-Tests und Browserprüfung in neun Größen bestanden. |
 | Kompakte Geräteliste mit Fehlerpriorität, Schnellerfassung und Vorschlägen für nummerierte Serien ergänzt. | Frontend-Build, 123 Python-Tests und Browserprüfung in neun Größen bestanden. |
 | Lokales Update 1b12acb | 123 Tests, Mac-Paket und Neustart bestanden. Frontend-Dateien identisch, SQLite geprüft. Update-Ablauf in AGENTS.md festgelegt. |
+| Automatische Einrichtung | Lokale Mac-Prozesse werden separat vom Betriebszustand erkannt. Fünf laufende Anwendungen im Abgleich gefunden. |

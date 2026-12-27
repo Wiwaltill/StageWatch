@@ -16,6 +16,7 @@ KINDS = [
     "Anwendungsclient",
 ]
 CHECKS = [
+    "Mac-Prozess",
     "Ping",
     "TCP",
     "Companion",

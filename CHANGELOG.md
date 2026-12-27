@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Lokale Mac-Prozesse werden separat vom Betriebszustand erkannt. Fünf laufende Anwendungen im Abgleich gefunden.
 - Kompakte Geräteliste mit Fehlerpriorität, Schnellerfassung und Vorschlägen für nummerierte Serien ergänzt.
 - Menü, Titelzeile, Hinweisleiste und Statuskarten verkleinert.
 - Hinweisleisten unter dem Menü erhalten oben denselben Abstand wie seitlich.

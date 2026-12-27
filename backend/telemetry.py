@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 import httpx
 from .adapters import check
+from . import local_apps
 from .inventory import parents
 from .extensions import ADAPTERS
 
@@ -19,6 +20,8 @@ VARIABLES = {
 
 
 def enabled(name, d, c):
+    if name == "Mac-Prozess":
+        return d.get("name") in local_apps.APPS and d["kind"] == "Lokale Anwendung"
     if name in ADAPTERS:
         opts = d.get("options", {})
         if name in ("ATEM", "ATEM ISO") or (
@@ -82,6 +85,22 @@ class Round:
 
     async def run(self, name, d, c):
         try:
+            if name == "Mac-Prozess":
+                if not enabled(name, d, c):
+                    return sample(Hinweis="Keine eindeutige lokale Anwendung")
+                if "mac_apps" not in self.cache:
+                    self.cache["mac_apps"] = asyncio.create_task(
+                        asyncio.to_thread(local_apps.detect)
+                    )
+                apps = await self.cache["mac_apps"]
+                app = apps.get(d["name"])
+                if not app:
+                    return sample(Hinweis="Anwendung nicht erkannt")
+                return sample(
+                    op="unknown" if app["running"] else "warning",
+                    Prozess="läuft" if app["running"] else "nicht gestartet",
+                    Hinweis="Prozessprüfung ohne Betriebsnachweis",
+                )
             if name in ADAPTERS:
                 return await ADAPTERS[name].probe(name, d, c, self)
             if name in ("Ping", "TCP", "Demo"):
