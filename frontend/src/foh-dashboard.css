@@ -5,7 +5,7 @@
   --foh-rows: 6;
   display: grid;
   grid-template-columns: minmax(0, 65.4fr) minmax(0, 34.6fr);
-  grid-template-rows: minmax(4.5em, 112fr) minmax(15em, 352fr) minmax(
+  grid-template-rows: minmax(3.55em, 74fr) minmax(15em, 352fr) minmax(
       11em,
       271fr
     );
@@ -364,7 +364,7 @@ html[data-density="Großzügig"] .foh {
     font-size: calc(clamp(14px, 1.95vw, 17px) * var(--foh-scale, 1));
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "cards" "devices" "show" "plots";
-    grid-template-rows: 5.2em 21em 10.5em 15em;
+    grid-template-rows: 4.4em 21em 10.5em 15em;
   }
   .foh-show {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -459,5 +459,11 @@ html[data-density="Großzügig"] .foh {
     padding-left: 2em;
     font-size: 0.865em;
     color: #c1ccda;
+  }
+}
+
+@media (min-width: 931px) {
+  .foh .foh-card {
+    font-size: 0.8em;
   }
 }

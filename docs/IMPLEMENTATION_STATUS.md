@@ -62,3 +62,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Anmeldung korrigiert | Formular innerhalb der Karte, Regressionstests für Chrome und WKWebView ergänzt. |
 | Angemeldet bleiben | 30 Tage optional, serverseitiger Widerruf, Neustart und Ablauf getestet. 123 Python-Tests und Chrome bestanden. |
 | Hinweisleiste unter dem Menü | Oberer Abstand folgt dem Seitenrand. Vollbild und Ansichten ohne Hinweis bleiben unverändert. |
+| Menü, Titelzeile, Hinweisleiste und Statuskarten verkleinert. | Frontend-Build, 123 Python-Tests und Browserprüfung in neun Größen bestanden. |

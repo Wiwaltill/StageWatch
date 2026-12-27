@@ -68,7 +68,7 @@ header.topline {
   font-size: clamp(17px, 1.3vw, 34px);
 }
 .monbar b {
-  font-size: 1.55em;
+  font-size: 1.34em;
   overflow-wrap: anywhere;
 }
 .monbar small {
@@ -220,7 +220,8 @@ main .overlay:not(.alarmSettings):not(.criticalOverlay) {
 main .banner {
   margin-bottom: 14px;
   border-radius: 6px;
-  padding: 10px 14px;
+  padding: 6px 12px;
+  font-size: 0.93rem;
 }
 .scroll > table {
   min-width: 670px;
@@ -241,8 +242,8 @@ main .banner {
   }
 }
 :root {
-  --sw-bar: clamp(54px, 6.6dvh, 118px);
-  --sw-head: clamp(68px, 9.3dvh, 168px);
+  --sw-bar: clamp(44px, 4.8dvh, 66px);
+  --sw-head: clamp(52px, 6dvh, 84px);
   --sw-gutter: clamp(12px, 1.3vw, 48px);
   --type-scale: 1;
   font-size: calc(14px * var(--type-scale));
@@ -268,11 +269,11 @@ header.topline {
   gap: 0;
   height: var(--sw-bar);
   padding: 0 calc(var(--sw-gutter) * 1.28);
-  font-size: calc(clamp(15px, 1.26vw, 38px) * var(--type-scale));
+  font-size: calc(clamp(14px, 1vw, 22px) * var(--type-scale));
 }
 header.topline .brand {
   justify-self: start;
-  font-size: 1.55em;
+  font-size: 1.34em;
   gap: 0.45em;
   letter-spacing: -0.03em;
 }
@@ -384,11 +385,11 @@ main.workspace.bigscreen {
   gap: 0.38em;
   justify-content: start;
   padding: 0 0.4em;
-  font-size: calc(clamp(15px, 1.29vw, 38px) * var(--type-scale));
+  font-size: calc(clamp(14px, 1vw, 22px) * var(--type-scale));
 }
 .workspace .heading h1 {
   margin: 0;
-  font-size: 1.94em;
+  font-size: 1.5em;
   font-weight: 710;
   letter-spacing: -0.035em;
 }
@@ -404,7 +405,7 @@ main.workspace.bigscreen {
   height: 0.96em;
 }
 .workspace .heading .selector {
-  gap: 1.24em;
+  gap: 0.85em;
 }
 .workspace .heading .picker {
   gap: 0.7em;
@@ -428,7 +429,7 @@ main.workspace.bigscreen {
   height: 1em;
 }
 .workspace .heading .clock {
-  font-size: 1.42em;
+  font-size: 1.17em;
   font-weight: 650;
   border-left: 1px solid #4d5969;
   padding-left: 1em;
