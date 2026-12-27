@@ -4,6 +4,15 @@
 2. README.md, CHANGELOG.md, docs/ARCHITEKTUR.md, docs/ARCHITECTURE_DECISIONS.md, docs/API.md, docs/SCHNITTSTELLEN.md, docs/BENUTZERANLEITUNG.md, docs/ABNAHME.md und die zu betroffenen Adaptern gehörenden Anleitungen lesen.
 3. Pro Version oder Integration getrennt committen. Nach jeder Phase und bei Kontextwechsel docs/RESUME.md und docs/IMPLEMENTATION_STATUS.md aktualisieren. Änderungen im CHANGELOG nachführen. Tests vor Push ausführen. Kein Force-Push, kein öffentliches Release. Erst nach dokumentierter Hardwareabnahme und ausdrücklicher Nutzerfreigabe eine stabile Version freigeben.
 
+## Automatisches lokales Update auf Tills Mac
+
+Nach jedem abgeschlossenen Änderungspaket mit Auswirkungen auf die App im lokalen Codex-Arbeitsablauf automatisch bauen, installieren und neu starten. Diese Nutzerpräferenz gilt für Tills Entwicklungs-Mac mit bestehender Installation, nicht für CI, fremde Rechner oder reine Dokumentationsänderungen. Mehrere zusammengehörige Commits nur einmal ausrollen. Kein Hintergrunddienst.
+
+1. Frontend frisch bauen, Tests ausführen, mit der Build-Umgebung aus der [Mac-Anleitung](docs/INSTALLATION_MACOS.md) `macos/build.sh` vollständig durchlaufen lassen. Nur das gerade geprüfte Paket verwenden.
+2. Aktive Phasen lokal lesend prüfen. Bei laufender Show oder unbekanntem Status Update vorbereiten und den Neustart zurückstellen. Niemals den Schutzdialog umgehen oder Prozesse erzwingen. Keine Betriebsmodi ändern.
+3. Neue App separat bereitstellen und Signatur prüfen. Installierte App regulär beenden, auf Serverende warten. Bisherige App und vollständigen Datenordner privat außerhalb des Repositories sichern. Nur `/Applications/StageWatch.app` austauschen und genau diesen Pfad öffnen.
+4. App- und Serverprozess, lokale Serverantwort, ausgelieferte Frontend-Dateien gegen den Build sowie Datenbankintegrität und Produktion prüfen. Ergebnis und etwaige Blockade melden. Bei Fehlern Sicherung erhalten, keine Datenbank ungefragt zurückspielen.
+
 ## Laufzeit und Sicherheit
 
 - Deutsche FOH-Oberfläche, offline auf Apple Silicon. Keine externen Laufzeitressourcen oder Telemetrie. Andere Repositories, Referenzprogramme und Geräte ausschließlich lesen. Keine automatische Installation von Plugins in produktiven Programmen. Keine unaufgeforderten Prüfungen realer Technik. Keine direkten Sony- oder Hisense-Verbindungen, keine zusätzlichen NDI-Streams.

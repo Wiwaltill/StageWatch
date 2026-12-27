@@ -4,9 +4,13 @@
 
 ## Aktueller Entwicklungsstand
 
+Nach Änderungen an der Anwendung auf Tills Mac den [lokalen Update-Ablauf](../AGENTS.md#automatisches-lokales-update-auf-tills-mac) automatisch durchführen.
+
 Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung. Der [Desktopbericht](DESKTOP_REPORT.md) enthält Aufnahmen, Ergebnisse, lokale Prüfsummen und die offenen Bereiche. Paketstand 7ac15ab als [Actions-Artefakt](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622/artifacts/18005407574) verfügbar. Dieses Paket liegt vor der Korrektur des Anmeldeformulars. Der [Entwurf PR 2](https://github.com/Wiwaltill/StageWatch/pull/2) bleibt offen.
 
 ## Zuletzt abgeschlossene Aufgabe
+
+App-Stand 1b12acb auf dem Entwicklungs-Mac installiert und neu gestartet. Server und ausgelieferte Dateien geprüft. Künftige lokale Updates gemäß AGENTS.md.
 
 Kompakte Geräteliste mit Fehlerpriorität, Schnellerfassung und Vorschlägen für nummerierte Serien ergänzt.
 

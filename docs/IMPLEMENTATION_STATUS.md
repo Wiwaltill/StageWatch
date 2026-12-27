@@ -64,3 +64,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Hinweisleiste unter dem Menü | Oberer Abstand folgt dem Seitenrand. Vollbild und Ansichten ohne Hinweis bleiben unverändert. |
 | Menü, Titelzeile, Hinweisleiste und Statuskarten verkleinert. | Frontend-Build, 123 Python-Tests und Browserprüfung in neun Größen bestanden. |
 | Kompakte Geräteliste mit Fehlerpriorität, Schnellerfassung und Vorschlägen für nummerierte Serien ergänzt. | Frontend-Build, 123 Python-Tests und Browserprüfung in neun Größen bestanden. |
+| Lokales Update 1b12acb | 123 Tests, Mac-Paket und Neustart bestanden. Frontend-Dateien identisch, SQLite geprüft. Update-Ablauf in AGENTS.md festgelegt. |
