@@ -1,55 +1,112 @@
 # StageWatch im Showbetrieb
 
-## Vor dem ersten Einsatz
+Für den Einstieg den [Schnellstart](SCHNELLSTART.md) verwenden. Die [erste Geräteprobe](FIRST_REAL_WORLD_TEST.md) beschreibt den Ablauf mit realer Technik. Die technische Leitung entscheidet über den Einsatz anhand der [Abnahme](ABNAHME.md).
 
-Oben die Produktion wählen. Der Browser merkt sich die Auswahl lokal. Der Server prüft alle Produktionen weiter. Nur eine ausdrücklich als Demo markierte Produktion simuliert Befunde. Für einen neuen Aufbau die Startphase mit ★ markieren und über „Zur Startphase“ auswählen. Die Auswahl der Startphase allein wechselt den laufenden Betrieb nicht.
+## Produktion und Arbeitsplatz vorbereiten
 
-Die technische Anzeige zeigt den letzten Gerätebefund. Darunter steht die Bewertung für die aktive Phase. Grau oder „Nicht konfiguriert“ bedeutet fehlende Evidenz. „Keine Prüfung eingerichtet“ bedeutet, dass für das Objekt aktuell kein Adapter ausgewählt ist. ATEM-Aufnahme, grandMA3-Showfile, QLXD-Funkzustand, QLab-Wiedergabe und tatsächliche NDI-Bilder müssen ohne geeignete Telemetrie manuell geprüft werden. Der Companion-Modulstatus allein bestätigt diese Funktionen nicht.
+Die Produktion oben auswählen. Der Browser merkt sich die Auswahl lokal. **Öffnen** wechselt die Ansicht. Über den Zustand unter **Produktionen** legt ein Administrator fest, welche Produktionen der Server tatsächlich überwacht.
 
-## Phasen wechseln
-
-Im festen Phasenstreifen stehen Symbol, Name, Dauer und Startzeit. Pfeile wählen benachbarte Phasen in der gespeicherten Reihenfolge. Das Menü öffnet jede Zielphase direkt. Die Vorschau zeigt neue Anforderungen und vorhandene Probleme. Details aufklappen, Ziel prüfen und ausdrücklich bestätigen. Schließen verwirft den Wechsel. Der Wechsel löst keine Gerätesteuerung aus. Nach einem Neustart bleibt die aktive Phase erhalten.
-
-Unter **Phasen** lassen sich Name, Symbol, Farbe, Beschreibung, Standardverhalten, Alarmstufe, Übergang sowie Auslöse- und Erholungszeit ändern. Die Reihenfolge mit den Pfeilen anpassen. Änderungen vor dem Verlassen speichern. Vor dem Löschen einer aktiven oder als Start markierten Phase eine andere auswählen. Verwaiste Prüfpunkte neu zuordnen oder entfernen.
-
-| Phase | Vorgabe |
+| Zustand | Wirkung |
 | --- | --- |
-| Aufbau | Technische Probleme informativ protokollieren |
+| Entwurf | Aufbau und Konfiguration ohne Geräteabfragen |
+| Aktiv | Die freigegebenen Prüfungen laufen serverseitig, auch wenn ein Browser geschlossen ist. |
+| Pausiert | Laufende Überwachung ausgesetzt, Konfiguration erhalten |
+| Archiviert | Keine Geräteabfragen, bisherige Produktion bleibt gespeichert |
+| Demo | Simulierte Geräte, keine Abfragen der eingetragenen Geräteadressen. Der Mac unter System ist der echte StageWatch-Server. |
+
+Mehrere reale Produktionen können parallel aktiv sein. Vor dem Aktivieren alle Ziele und mögliche Doppelabfragen prüfen. Das Öffnen einer anderen Produktion pausiert die bisherige Überwachung nicht. Die Alarmanzeige eines Browsers bezieht sich auf seine ausgewählte Produktion.
+
+Unter **Produktionen → Neue Produktion** einen Namen und bei Bedarf **Karneval 2027 · 46 Objekte** wählen. Die Vorlage enthält Geräte, Anwendungen und Signalquellen. Viele Einträge benötigen erst eine konkrete Prüfung und Zuordnung. Für weitere Veranstaltungen eine bestehende Produktion [kopieren oder als JSON übertragen](TRANSFER.md). Archivieren erhält den Bestand. Zum Löschen müssen zuerst die Geräte entfernt werden. Die letzte Produktion bleibt bestehen.
+
+Das erste Administratorkonto am Haupt-Mac einrichten. Administratoren konfigurieren die Produktion und sichern Daten. Operatoren können unter anderem Störungen quittieren, Betriebsphasen wechseln und Systemchecks bearbeiten. Die Rolle Anzeige dient dem Beobachten. Für eine dauerhafte Anzeige muss ein berechtigter Bedienplatz erreichbar sein. Vor der Generalprobe die [Anmeldung am iPad](ZUGRIFF.md) und die erneute Anmeldung nach Serverneustart oder Sitzungsablauf prüfen.
+
+## Dashboard lesen
+
+Oben Produktion, Betriebsphase, Uhrzeit und Serververbindung kontrollieren. Für den festen Bildschirm die gewünschten [Widgets und Layouts](WIDGETS.md) speichern und das Layout sperren. Vollbild und Lesbarkeit am Aufstellort prüfen. Bei Verbindungsverlust keine Entscheidungen auf Basis des letzten angezeigten grünen Zustands treffen.
+
+Die Geräteliste lässt sich nach Gewerk, Standort oder Netzwerk gruppieren. Suche und Filter grenzen die Liste ein. Für einen konkreten Befund die Gerätezeile und die letzte Messung öffnen. Die technische Bewertung ist von der Erwartung für die aktuelle Phase getrennt.
+
+| Technische Ebene | Was der Befund belegt |
+| --- | --- |
+| Netzwerk | Eine passende Antwort auf dem eingerichteten Weg, beispielsweise ICMP |
+| Kommunikation | Die geprüfte Protokollverbindung oder ein entsprechender Modulstatus |
+| Betrieb | Der vom Adapter tatsächlich unterstützte Gerätezustand |
+| Signal | Ein gesonderter Befund über Eingang, Sendefortschritt oder Datenfluss am jeweiligen Messpunkt |
+
+Ein erfolgreicher Ping allein ergibt keinen vollständigen Betriebsnachweis. Ein verbundener Companion und ein ausgewählter Eingang lassen Aufnahme und Bild offen. Bei indirekten Messungen kann der Zeitstempel den Abruf beim Modul bezeichnen. Die jeweilige Anleitung beschreibt die Zeitbasis.
+
+| Kennzeichnung | Bedeutung |
+| --- | --- |
+| Grün | Funktionsfähig gemäß den unterstützten Prüfungen |
+| Gelb | Warnung |
+| Rot | Fehler, darunter ein möglicher Ausfall |
+| Grau | Unbekannt, veraltet, unvollständig oder ohne konfigurierte Prüfung |
+| Blau | Wartungsmodus mit ausgesetzten Prüfungen |
+
+**Nicht erfüllt** bedeutet eine gemessene Abweichung. **Nicht überprüfbar** bedeutet fehlende belastbare Werte für die Regel. **Keine Anforderung** bedeutet, dass in dieser Phase keine wirksame Pflicht besteht. **Folgefehler** verweist auf eine mögliche übergeordnete Ursache. Bei **Veraltet** den Messzeitpunkt, den Adapter und die [Serverdiagnose](DIAGNOSE.md) prüfen.
+
+## Geräte, Netze und Abhängigkeiten
+
+1. **Geräte → Netze & Schnittstellen** in der realen Produktion öffnen. Für jedes Netz einen eindeutigen Namen angeben. VLAN-ID, Interface-Bezeichnung, Routing und lokale IPv4 gemäß Netzplan ergänzen. Die lokale IPv4 dient als Quelladresse für Ping und TCP. Die übrigen Angaben dokumentieren die Zuordnung. StageWatch ändert weder VLANs noch Betriebssystemrouten.
+2. Ein geeignetes Gerät mit bestätigter ICMP-Antwort als **Netzreferenz** eintragen. Fällt diese Referenz aus, wird ein gemeinsames Netzproblem berücksichtigt. Vorher mit der Netzwerkleitung klären, ob das Ziel ICMP zuverlässig beantwortet. Eine fehlende Antwort kann auch durch Filter verursacht werden.
+3. Über **Gerät hinzufügen** oder die Gerätezeile Namen, Typ, Gewerk, Standort und Netzwerk pflegen. Die passende Prüfung auswählen. Bei TCP muss der konkrete freigegebene Dienstport stimmen. Das Gerät zunächst einzeln kontrollieren, dann Abhängigkeiten setzen.
+4. **Switch**, **Port am Switch**, **Signalquelle** und weitere Abhängigkeiten nur für bekannte Verbindungen setzen. Als Signalquelle sind Netzwerkstreams und Timecode-Signale wählbar. Zyklen sind unzulässig. Vor dem Entfernen eines Geräts Verweise anderer Geräte und Netzreferenzen lösen. Ein Netz erst nach dem Umhängen der zugeordneten Geräte entfernen.
+5. Im Wartungsfall den **Wartungsmodus** für den betroffenen Eintrag aktivieren. Nach den Arbeiten wieder deaktivieren und eine neue Prüfung abwarten. Die Einstellung **Dashboard-Meldungen** steuert die Hervorhebung. Sie ersetzt keine Wartung.
+6. Bei einer **aktiven** Produktion wirken gespeicherte Änderungen auf die folgenden Prüfungen. Bei umfangreichem Umbau die Produktion vorher pausieren. Bestehende Überwachung und Alarmfolgen mit den Gewerken abstimmen.
+
+### Integrationen einrichten
+
+| Aufgabe | Einrichtung und Gegenprobe |
+| --- | --- |
+| Bitfocus Companion | Unter Netze & Schnittstellen Server-IPv4 und HTTP-Port eintragen. Das Instanzlabel exakt aus Companion übernehmen. Bei generischen Modulen je Zeile Schlüssel und Variablenname mit Gleichheitszeichen verbinden. Nur nachgewiesene Werte verwenden. |
+| Sony und Hisense | Ausschließlich das passende Companion-Modul zuordnen. Bei Sony aktuellen Kamerawert und REC-Rückmeldung prüfen. Beim TV gewünschten Eingang als Name oder ID eintragen und das Bild selbst prüfen. |
+| Stream Deck und Docks | Je Deck die tatsächliche Surface-ID eintragen. Am Server die Freigabe und den Lesetoken nach [Schnittstellen](SCHNITTSTELLEN.md) einrichten. Das Dock als separates Gerät zuordnen. |
+| Show-Timer | Lokalen HTTP-Port auf dem Haupt-Mac eintragen. Nach einem erfolgreichen Serverabruf die Client-IDs der drei iPads und des Apple TV einzeln vergleichen und die passende ID wählen. Anzeigen vor Ort gegenprüfen. |
+| Haupt-Mac | Unter [System](SYSTEM.md) CPU, Speicher, Datenträger, Prozesse, Netz und Verläufe prüfen. Prozessnamen und Grenzen je Produktion bestätigen. |
+| Netgear und Topologie | [M4250 und Topologie](SWITCHES.md) beschreibt das lokale SNMP-Profil, physische Portzuordnung und Sollports. |
+| ATEM und Recording | [Recording](RECORDING.md) erläutert M/E-Auswahl, vorhandene Companion-Verbindungen, REC-Soll, Restzeiten und Grenzen des ISO-Nachweises. |
+| Decoder und NDI | [Signalwege](VIDEO.md) beschreibt Magewell, BirdDog, vorhandene Multiview-Diagnose und manuelle Bildkontrolle. |
+| QLab, grandMA3 und Timecode | [Licht und Timecode](SHOW.md) erklärt OSC-Zugriff, lokale Ports, Eingangsauswahl, Konflikte und Messgrenzen. |
+| Funk und Mischpult | [Audio](AUDIO.md) beschreibt QLX-D, Batteriefelder, M32R, ausgewählte Kanäle und die Gegenprobe mit den vorhandenen Bedienprogrammen. |
+
+Keine Kennwörter, Tokens oder Community-Strings in Namen, Freitext, Adressfelder oder Variablenzuordnungen schreiben. Bei unklarer Zuordnung die Prüfung zunächst weglassen und die fehlende Bestätigung als manuellen Punkt führen.
+
+## Betriebsphasen wechseln
+
+Im Phasenstreifen stehen Symbol, Name, Dauer und Startzeit. Pfeile wählen benachbarte Phasen in der gespeicherten Reihenfolge. Das Menü öffnet die Vorschau jeder Zielphase. Neue Anforderungen, kritische Blocker und wegfallende Meldungen prüfen. **Wechsel ausdrücklich bestätigen** übernimmt das neue Soll. **Schließen** verwirft den Wechsel. Der Wechsel löst keine Gerätesteuerung aus. Nach einem Neustart bleibt die aktive Phase erhalten.
+
+Unter **Phasen** Name, Reihenfolge, Symbol, Farbe, Beschreibung, Standardverhalten, Alarmstufe, Ton und Verzögerungen bearbeiten. Änderungen speichern. Den gewünschten Start mit ★ markieren. Erst **Zur Startphase** und die anschließende Bestätigung wechseln den laufenden Betrieb. Vor dem Löschen einer aktiven oder als Start markierten Phase eine andere auswählen. Prüfpunkte neu zuordnen.
+
+| Eingebaute Phase | Orientierung bei unveränderten Regeln |
+| --- | --- |
+| Aufbau | Geräte weitgehend optional, technische Abweichungen informativ |
 | Systemcheck | Verfügbare Verbindungen und Betriebsbereitschaft prüfen |
-| Einlass | Aufnahmebereitschaft, Betrieb und Eingang prüfen |
+| Einlass | Aufnahmebereitschaft und vorgesehene Eingänge prüfen |
 | Show | Aufzeichnung und verfügbare Signalnachweise fordern |
-| Pause | Infrastruktur und Aufzeichnung weiter überwachen, QLXD standardmäßig optional |
-| Showende | Laufende Aufnahmen und Abschlusskontrolle beachten |
+| Pause | Infrastruktur und Aufzeichnung weiter überwachen, QLXD der Vorlage optional |
+| Showende | Ende der Aufnahmen und Abschlusskontrolle prüfen |
 | Abbau | Technische Befunde als Information erhalten |
 
-**Timecode-Bedarf** schaltet die bedingte Anforderung für die Produktion ein oder aus. Sie setzt einen gemappten booleschen Messwert running voraus. Ein eigener MIDI- oder Art-Net-Empfänger ist nicht enthalten.
+Die Betriebsphase **Pause** kann weiterhin Aufnahmen verlangen. Der Produktionszustand **Pausiert** stoppt die Überwachung. **Timecode-Bedarf** schaltet die bedingte Regel „Timecode bei Bedarf“ für die Produktion ein oder aus. Die Regel benötigt einen unterstützten Zeitcode-Empfänger oder eine geeignete boolesche Modulvariable. Ohne laufenden Zeitcode eine bedingte Anforderung erst dann einschalten, wenn tatsächlich Fortschritt erwartet wird.
 
 ## Erwartungen
 
-Über **Erwartungen** die Matrix öffnen. Spalten sind Phasen. Zeilen nach Gewerk oder Standort gruppieren und über Suche oder Gruppenfilter eingrenzen. Einzelne Zeilen oder alle sichtbaren Zeilen auswählen. Eine Zelle der Auswahl öffnen. Im Panel zwischen Objekten, Gewerk, Phase und allgemeinen Regeln wählen. Für die Vorabprüfung die entsprechende Option markieren.
+Über **Erwartungen** die Matrix öffnen. Spalten sind Phasen. Zeilen nach Gewerk oder Standort gruppieren und über Suche oder Gruppenfilter eingrenzen. Einzelne oder alle sichtbaren Zeilen auswählen. Eine Zelle der Auswahl öffnen. Im Panel zwischen Objekt, Gewerk, Phase und allgemeinen Regeln wählen. Für die Vorabprüfung die entsprechende Option markieren.
 
-Pro Ebene ersetzt eine eigene Liste den geerbten Satz. Objektregeln haben Vorrang vor Gewerks-, Phasen- und allgemeinen Regeln. Fehlt auf einer Ebene eine Vorabregel, gilt dort die Betriebsregel. Ohne eigene Regeln gelten die integrierten Voreinstellungen. Gruppenregeln gelten für Geräte mit dem gesamten benötigten Funktionsumfang. Der Editor leitet die möglichen Regeln vom angeklickten Objekt ab. Bei Mehrfachauswahl stehen gemeinsame Fähigkeiten zur Verfügung. ★ kennzeichnet Objektregeln. „Keine Vorgabe“ setzt die Liste bewusst leer. „Zurücksetzen“ entfernt die Überschreibung.
+Pro Ebene ersetzt eine eigene Liste den geerbten Satz. Objektregeln haben Vorrang vor Gewerks-, Phasen- und allgemeinen Regeln. Fehlt auf einer Ebene eine Vorabregel, gilt dort die Betriebsregel. Ohne eigene Regeln gelten die eingebauten Vorgaben. Gruppenregeln setzen die nötigen Fähigkeiten voraus. Bei Mehrfachauswahl stehen gemeinsame Fähigkeiten zur Verfügung. ★ kennzeichnet Objektregeln. „Keine Vorgabe“ setzt die Liste bewusst leer. „Zurücksetzen“ entfernt die Überschreibung.
 
-Über „Kopieren“ oder „Liste kopieren“ eine Regel oder Liste zwischenspeichern, das Panel schließen, Ziel öffnen und einfügen. Beim Kopieren einer Phase bleiben Ziel-ID und Name erhalten. Mit der Zuordnung signal, source oder running im generischen Companion-Modul nur tatsächlich vorhandene Variablen verwenden. Keine numerischen Grenzwerte für Textvariablen setzen.
-
-## Alarmierung
-
-Das Dashboard zeigt unerfüllte Erwartungen und kritische Blocker unmittelbar. Meldungen folgen nach Ablauf der Übergangs- und Auslösezeit. Die Erholungszeit verhindert ein sofortiges Schließen bei kurzen Unterbrechungen. Eine Störung pro Objekt bündelt gleichzeitige Abweichungen. Bei vorgelagerten Störungen zeigt StageWatch den Zusammenhang. Ein technischer Fehler kann während des Aufbaus rein informativ sein.
-
-Im Störungsprotokoll den Haken für die Quittierung verwenden. „Stumm“ unterdrückt die Meldung für 1 bis 1440 Minuten, 0 hebt die Unterdrückung auf. Beides gilt für die aktuelle Meldung. Beim Phasenwechsel werden offene Meldungen mit Vermerk beendet und für die Zielphase neu bewertet. Das Protokoll enthält den Wechsel und wegfallende Anforderungen.
-
-Akustische Hinweise sind standardmäßig aus. Nur auf einem dafür vorgesehenen Browser die Tonfreigabe der Phase und anschließend „Alarmton“ aktivieren. Der kurze Ton für Fehler und kritische Meldungen verwendet das Audioausgabegerät des Browsers. Vorab getrennt vom Showton testen. Ohne Browser laufen Messungen und Alarmbewertung weiter, ohne akustische Ausgabe.
+Über „Kopieren“ oder „Liste kopieren“ eine Regel oder Liste zwischenspeichern, das Panel schließen, Ziel öffnen und einfügen. Beim Kopieren einer Phase bleiben Ziel-ID und Name erhalten. Für numerische Grenzen Einheiten und fehlende Werte beachten. Ein Akkustand in Balken und eine Prozentangabe sind verschiedene Messwerte. Für ein Gerät mit bestätigtem REC, aber ohne messbare Aufnahmebereitschaft vor der Show eine passende manuelle Kontrollaufgabe vorsehen.
 
 ## Systemcheck
 
-1. **Systemcheck** öffnen und die Zielphase wählen. Die aktive Betriebsphase bleibt unverändert. „Vorabprüfung starten“ bewertet die jüngsten verfügbaren Messwerte. Für Sony wird vor der Show standardmäßig Bereitschaft und während der Show laufende Aufnahme erwartet.
-2. Ergebnisse filtern, Zeitstempel prüfen und bei Bedarf „Abweichungen neu prüfen“ wählen. Das verwendet die jüngsten Ergebnisse der regulären Prüfschleife. Bereits bestandene Ergebnisse bleiben auf dem vorherigen Stand. Für eine vollständige aktuelle Prüfung einen neuen Lauf starten.
-3. Unter **Phasen → Manuelle Prüfpunkte** Vorlagen mit Beschreibung, Verantwortlichen, Priorität und Zielphasen pflegen. Jeder Lauf erhält eigene offene Punkte. Status und Kommentar pro Punkt bestätigen. Überspringen erfordert eine Begründung.
-4. Sobald alle manuellen Punkte bearbeitet sind, den Lauf abschließen. Abschluss dokumentiert den Befund und erteilt keine Freigabe. Unter Historie abgeschlossene Läufe ansehen, als PDF exportieren oder eine neue Prüfung mit den aktuellen Regeln starten. Bei parallelen Änderungen „Neu laden“ verwenden.
-5. Die Karnevalsvorlage enthält 26 Vorabpunkte für Systemcheck, Einlass und Show sowie einen zusätzlichen Abschlussprüfpunkt. Zur Probe die separate Demo auswählen, die passende Phase wählen und das Szenario im Demo-Menü einstellen. „Automatisch“ kehrt zum wechselnden Demoablauf zurück.
+1. **Systemcheck** öffnen und die Zielphase wählen. Die aktive Betriebsphase bleibt unverändert. **Vorabprüfung starten** bewertet die jüngsten verfügbaren Messwerte. Für Sony wird vor der Show standardmäßig Bereitschaft und während der Show laufende Aufnahme erwartet.
+2. Ergebnisse filtern, Zeitstempel prüfen und bei Bedarf **Abweichungen neu prüfen** wählen. Das verwendet die jüngsten Ergebnisse der regulären Prüfschleife und die gespeicherten Regeln des Laufs. Bereits bestandene Ergebnisse bleiben auf dem vorherigen Stand. Für eine vollständige aktuelle Prüfung einen neuen Lauf starten.
+3. Unter **Phasen → Manuelle Prüfpunkte** Vorlagen mit Beschreibung, Verantwortlichen, Priorität und Zielphasen pflegen. Jeder Lauf erhält eigene offene Punkte. Status und Kommentar pro Punkt bestätigen. Überspringen erfordert eine Begründung. Die Karnevalsvorlage enthält 26 Vorabpunkte für Systemcheck, Einlass und Show sowie einen zusätzlichen Abschlussprüfpunkt.
+4. Sobald alle manuellen Punkte bearbeitet sind, den Lauf abschließen. Abschluss dokumentiert den Befund. Offene Abweichungen und die Entscheidung der technischen Leitung gesondert festhalten.
+5. Unter **Historie und laufende Checks** abgeschlossene Läufe ansehen, als PDF sichern oder eine neue Prüfung mit den aktuellen Regeln starten. Bei parallelen Änderungen **Neu laden** verwenden. PDF und Kommentare können interne Angaben enthalten.
 
-## Alarmierung ab 0.4
+## Störungen und Übergabe
 
-Die Auswahl einer Produktion erteilt keine Netzwerkfreigabe. Unter Produktionen den Zustand Aktiv ausdrücklich bestätigen. Entwurf, Pausiert und Archiviert verhindern neue Prüfungen. Die Demo bleibt simuliert.
+Bei einer Störung nach der [Alarmanleitung](ALARME.md) vorgehen. Die Quittierung bestätigt die Kenntnisnahme. Technische Fehler bleiben bis zur Erholung sichtbar. Bei einem Phasenwechsel werden bisherige Meldungen mit Vermerk beendet und die Anforderungen neu bewertet. Beendete kritische Meldungen gegebenenfalls im Dialog nachträglich quittieren.
 
-Über Alarm rechts oben im Browser Ton nur nach Prüfung des Audio-Routings freigeben. Lautstärke, Stufen, statischer Rand, lokale Stummschaltung und Wiederholung gelten je Browser. Ein Test ändert keine Protokolle. Kritische Meldungen einzeln bearbeiten. Im Störungsprotokoll kann die angezeigte Auswahl global quittiert werden. Eskalationsfrist und Protokollierung von Hinweisen unter Phasen einstellen. Null Sekunden deaktivieren die Eskalation.
+Nach Showende Aufnahmeabschluss, Dateibestand und Datensicherung durch die zuständigen Gewerke bestätigen lassen. Den abschließenden Systemcheck speichern, verbleibende Vorfälle mit Zeit und Ursache dokumentieren und die Produktion nach Ende der Überwachung pausieren oder archivieren. Eine [Datenbanksicherung](SICHERUNG.md) anlegen, prüfen und getrennt vom Haupt-Mac aufbewahren. Vor einem Update Wiederherstellung und lokale Zugangsdaten einplanen.

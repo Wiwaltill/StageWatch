@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.12.0 · Mac-CI auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
-- Zuletzt abgeschlossene Aufgabe: Python 3.12 aus dem verfügbaren arm64-Runnerbestand auswählen
-- Aktuell bearbeitete Aufgabe: CI und Lasttest auswerten, Dokumentation und RC-Prüfung
-- Konkret nächste Schritte: CI und Lasttest auswerten, Dokumentation und RC-Prüfung umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Aktueller Entwicklungsstand: Dokumentation · Betrieb auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: Schnellstart, Benutzerhandbuch, Alarm- und Bedienhinweise mit geprüften Verweisen
+- Aktuell bearbeitete Aufgabe: Technische Referenz und Hardwareprotokoll nachführen
+- Konkret nächste Schritte: Technische Referenz und Hardwareprotokoll nachführen umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
 - Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
 - Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
-- Blockierte Funktionen: CI-Paketierung erneut prüfen, Notarisierung ohne Apple-Zugang blockiert
+- Blockierte Funktionen: Eine technische Abnahme der Showumgebung steht aus
 
 ## Sitzung fortsetzen
 

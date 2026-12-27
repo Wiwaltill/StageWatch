@@ -1,15 +1,57 @@
 # Abnahme vor der Karnevalsproduktion
 
-Softwaretests und simulierte API-Antworten ersetzen keine Abnahme im Showaufbau. Folgende Punkte sind offen. Ausfälle nur in einer abgestimmten Probe herbeiführen.
+**Status offen.** Softwaretests, Demo und isolierte Paketprüfungen reichen für die Freigabe im Showaufbau allein nicht aus. Diese Liste gehört zur Übergabe an die technische Leitung. Für den Einzeltest den [Ablauf der ersten Hardwareprobe](FIRST_REAL_WORLD_TEST.md) verwenden. Pro physischem Gerät, Empfänger und Signalweg ein [Prüfblatt mit Firmware, Messwerten, Grenzen und Gegenprobe](HARDWARE_VALIDATION.md) ausfüllen.
 
-- [ ] Im isolierten Techniknetz Zugriff von Mac und iPad prüfen. Keine Anmeldung oder TLS in 0.2.0. Nur vertrauenswürdige Teilnehmer zulassen.
-- [ ] VLANs, Switch-Ports und lokale Quelladressen mit Netzwerkplan vergleichen. Referenz zuerst normal, dann bei unterbrochenem Routing und bei einzelnem Gerätedefekt prüfen. ICMP-Filter ausschließen.
-- [ ] Companion-Version, HTTP-Freigabe, Statusklassen, reale Variablennamen und Surface-IDs bestätigen. Alle vier Decks einzeln über USB und Docks trennen. Token-Rechte und Ablehnung bei falscher Freigabe prüfen.
-- [ ] Beide Sony-Kameras ausschließlich über Companion betreiben. Aufnahme, Zeitbasis, Akkustand, externe Versorgung, Kartenschacht, Temperaturanzeigen und Datenalter mit Companion vergleichen. Keine Überhitzung provozieren. Verbindung und Wiederanlauf prüfen.
-- [ ] Hisense mit Standby, HDMI-Wechsel, fehlender Quelle, getrenntem MQTT und gezogenem Bildkabel prüfen. Erwartet wird kein positives Signal allein durch die Eingangswahl.
-- [ ] Drei iPads und Apple TV anhand der tatsächlichen IDs zuordnen. Online, Offline, Intervall und Reload-Hinweis gegen Show-Timer prüfen. Keine Showdaten im WebSocket.
-- [ ] Alle fünf Decoder gegen die drei geplanten Quellen abgleichen. Bild und Timecode am Ziel manuell prüfen, solange keine bestätigten Messwerte vorliegen.
-- [ ] Mac unter paralleler Last von QLab, Show-Timer, Wireless Workbench, Companion, SuperTimeCode Converter und NDI-Multiview über eine volle Probendauer vergleichen. CPU, Speicher, Netzlast, Prüfalter, Audioaussetzer, Frameverluste und Cue-Timing mit und ohne StageWatch protokollieren. Bei Beeinträchtigung StageWatch stoppen.
-- [ ] WebSocket-Ausfall, Serverneustart, Sicherung und Wiederherstellung auf Ersatzgerät sowie manuelle Rückfallebene testen. Abnahme durch die technische Leitung dokumentieren.
-- [ ] Aufbau → Systemcheck → Einlass → Show → Pause → Show → Showende → Abbau mit zwei Browsern und am iPad durchspielen. Übergangszeiten, aktuelle Messwerte, Folgefehler, Quittierungen und Neustart überprüfen.
-- [ ] Akustische Ausgabe ausschließlich nach Prüfung des Audio-Routings aktivieren. PDF-Protokoll und Wiederholung ohne alte Bestätigungen kontrollieren.
+| Prüfkopf | Eintrag |
+| --- | --- |
+| Produktion, Datum, Ort | |
+| Verantwortliche Leitung und Gewerke | |
+| StageWatch-Version, Commit, Mac und macOS | |
+| Datenbanksicherung und geprüfter Rückweg | |
+| Netze, Clients und geplanter Betriebszeitraum | |
+| Position der Einzelprotokolle und PDFs | |
+
+## Rahmen und Zugänge
+
+- [ ] Geschützte lokale Installation und tatsächlichen Signierungsstatus prüfen. Server und Menüleiste nach Start, Neustart, Netzwerkwechsel und Aufwachen beobachten.
+- [ ] Getrennte Konten für Administration, Bedienung und Anzeige testen. Änderungen mit falscher Rolle müssen abgelehnt werden. Ablauf der Sitzung und erneute Anmeldung einplanen.
+- [ ] Lokales HTTPS und WSS im Techniknetz mit gültigem Zertifikat vom iPad prüfen. Keine Zertifikatswarnungen übergehen. Keine Erreichbarkeit aus fremden Netzen vorsehen. Internetzugang für den Betriebstest trennen.
+- [ ] Demo, Entwurf, Aktiv, Pausiert und Archiviert getrennt prüfen. Nur die autorisierte aktive reale Produktion darf ihre Geräte abfragen. Die Phase Pause bei laufender Aufzeichnung gesondert prüfen.
+- [ ] Auf dem Hauptmonitor und iPad die verwendeten Layouts, die Sperre, Lesbarkeit, Hoch- und Querformat, lange Namen, Alarmüberlagerungen und Vollbild prüfen. Bei Bedarf Smartphone als Reserveanzeige testen.
+
+## Geräte und Signalwege
+
+- [ ] Router, alle VLANs und lokalen Quelladressen gegen den Netzplan prüfen. Referenz zuerst normal, dann bei gestörter Route und bei einzelnem Gerätedefekt vergleichen. ICMP-Filter ausschließen.
+- [ ] Beide M4250 mit ihrem tatsächlichen Firmwarestand prüfen. SNMP-Leserechte, Zuordnung aller zwölf Ports, Uplinks, PoE, Zählerverlauf, Neustart und Ausfall eines Pflichtports kontrollieren. Managementoberfläche parallel beobachten.
+- [ ] Companion-Version, HTTP-Freigabe, Statusklassen, reale Variablennamen und eindeutige Surface-IDs bestätigen. Alle vier Decks und die drei Docks einzeln zuordnen. Ablehnung bei fehlender Freigabe prüfen.
+- [ ] Beide Sony-Kameras ausschließlich über Companion betreiben. Aufnahme, geschätzte Zeitbasis, Akkustand, externe Versorgung, Kartenschacht, Temperaturanzeigen und Datenalter mit Companion vergleichen. Keine Überhitzung provozieren. Verbindung und Wiederanlauf während REC prüfen.
+- [ ] ATEM Constellation und SDI Pro ISO getrennt abgleichen. Program und Preview beider Ebenen, fehlende SSD vor Aufnahmebeginn, globales REC, Stopp im Sollzeitraum, Restzeit und vollständige ISO-Dateien nach Abschluss überprüfen. Keine laufenden Medien abziehen.
+- [ ] Hisense mit Standby, HDMI-Wechsel, fehlender Quelle, getrenntem MQTT und tatsächlichem Bild vergleichen. Ein ausgewählter HDMI-Eingang genügt für den Bildnachweis nicht.
+- [ ] Drei iPads und Apple TV anhand der tatsächlichen Show-Timer-IDs zuordnen. Online, Offline, Intervall und Reload-Hinweis gegen den Timer prüfen. Bild und Verhalten nach WLAN-Wechsel vor Ort kontrollieren.
+- [ ] Drei NDI-Quellen und alle fünf Decoder namentlich zuordnen. Quellenausfall, falsche Auswahl, unpassendes Format und fehlende Ausgabe separat bewerten. Jeden Endbildschirm vor Ort prüfen. Keine zusätzlichen NDI-Empfänger durch StageWatch.
+- [ ] Sechs QLXD4 mit unterschiedlichen Sender- und Batteriezuständen parallel zu Wireless Workbench testen. M32R mit dem vorhandenen Bedienprogramm abgleichen. Audio- und Funkqualität separat kontrollieren.
+- [ ] QLab-Workspace, Cue-Liste, grandMA3-Rückmeldungen, Lichtausgabe sowie MIDI- und Art-Net-Timecode mit den Originalanzeigen vergleichen. Portkonflikt, Pause, Aussetzer, Sprung und Timecode-Bedarf prüfen. Fehlende Diagnose am DMX-Key und am Pult manuell ergänzen.
+
+## Betriebsprobe und Rückfall
+
+- [ ] Aufbau → Systemcheck → Einlass → Show → Pause → Show → Showende → Abbau mit zwei Browsern und am iPad durchspielen. Vorabregeln, fehlende Messwerte, Übergangszeiten, Folgefehler, Quittierungen und Neustart überprüfen.
+- [ ] Die sechs [lokalen Alarmtests](ALARME.md) ohne neue Einträge in der echten Störungshistorie durchführen. Audioausgabe erst nach Prüfung des Signalwegs freigeben. Bei gesperrtem Ton bleiben visuelle Hinweise erforderlich.
+- [ ] Reale Überwachungsereignisse im vereinbarten Probeaufbau prüfen. Anlass, Soll und Ist, Wiederholung, Eskalation, lokale und globale Stummschaltung, Mehrfachausfall, Erholung und erneuten Ausfall dokumentieren.
+- [ ] Haupt-Mac mit QLab, Show-Timer, Wireless Workbench, Companion, SuperTimeCode Converter und NDI-Multiview über eine volle Probendauer vergleichen. CPU, Speicher, Netzlast, Prüfalter, Audioaussetzer, Frameverluste und Cue-Timing mit und ohne StageWatch protokollieren. [Lasttest](LASTTEST.md) und tatsächliche Testdauer ergänzen.
+- [ ] WebSocket-Ausfall, fehlende Aktualisierung, Browser im Standby und Serverneustart testen. Letzten Stand und Wiederverbindung prüfen. Unabhängige Anzeigen der Gewerke als Rückfallebene vereinbaren.
+- [ ] PDF-Protokoll und Wiederholung ohne alte Bestätigungen kontrollieren. Sicherung auf einer isolierten Testinstallation wiederherstellen, Produktionszustände und Konten prüfen. Diagnoseexport vor Weitergabe sichten.
+
+**Abbruch und Nachtest.** Bei beeinträchtigter Wiedergabe, Steuerung oder Netzwerkstabilität die betreffende Prüfung aussetzen oder die Produktion pausieren. Betroffene Programme und die Rückkehr zum Ausgangszustand dokumentieren. Kritische Ausfälle ausschließlich in einer abgestimmten Probe nachstellen.
+
+## Entscheidung
+
+| Abweichung | Ersatzkontrolle | Verantwortlich | Nachtest und Ergebnis |
+| --- | --- | --- | --- |
+| | | | |
+| | | | |
+
+- [ ] Einzelprotokolle und noch offene [Einschränkungen](KNOWN_LIMITATIONS.md) geprüft
+- [ ] Freigabeumfang, ausgenommene Funktionen und Rückfallverfahren festgelegt
+
+Entscheidung der technischen Leitung ____________________  
+Name, Datum und Unterschrift ____________________
