@@ -25,7 +25,7 @@ from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
 from . import phases as ph
-from . import access, schema, extensions, system_metrics
+from . import backups, access, schema, extensions, system_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -260,6 +260,8 @@ async def lifespan(app):
         schema.backup(state.db, backup)
     initialize(state.db)
     access.initialize(state)
+    backups.initialize(state, path)
+    saver = asyncio.create_task(backups.schedule(state))
     state.pending = {}
     state.round_id = 0
     state.values = {}
@@ -270,6 +272,9 @@ async def lifespan(app):
     try:
         yield
     finally:
+        saver.cancel()
+        with suppress(asyncio.CancelledError):
+            await saver
         host.cancel()
         with suppress(asyncio.CancelledError):
             await host
@@ -827,6 +832,7 @@ async def mute(id: int, minutes: int):
         )
 
 
+backups.install(app, changed)
 system_metrics.install(app)
 extensions.install(app)
 app.mount(

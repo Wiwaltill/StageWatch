@@ -1,3 +1,4 @@
+import Backups from "./Backups";
 import Show, { Fields as ShowFields } from "./Show";
 import { Account, Login, type Session } from "./Login";
 import Recording, { Fields as RecordingFields } from "./Recording";
@@ -86,6 +87,7 @@ const pages = [
   "System",
   "Licht und Timecode",
   "Einstellungen",
+  "Sicherungen",
   "Recording",
   "Netzwerk",
 ];
@@ -916,6 +918,12 @@ function App({ session }: { session: Session }) {
         {page === pages.indexOf("Einstellungen") && (
           <Account session={session} />
         )}
+        {page === pages.indexOf("Sicherungen") &&
+          (session.role === "admin" ? (
+            <Backups />
+          ) : (
+            <p>Nur für Administratoren</p>
+          ))}
         {page === 7 && <System pid={p.id} />}
         {page === pages.indexOf("Licht und Timecode") && <Show p={p} ds={ds} />}
         {page === pages.indexOf("Recording") && <Recording p={p} ds={ds} />}

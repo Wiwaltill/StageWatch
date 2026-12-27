@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.9.0 auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
-- Zuletzt abgeschlossene Aufgabe: QLab-Lesezugriff, passive Zeitquellen und optionaler grandMA3-Heartbeat
-- Aktuell bearbeitete Aufgabe: Decoder, Funk und Sicherungen integrieren
-- Konkret nächste Schritte: Decoder, Funk und Sicherungen integrieren umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Aktueller Entwicklungsstand: 0.11.0 · Datenbank auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: SQLite-Sicherungen mit Integritätsprüfung, Rotation und geschützter Wiederherstellung
+- Aktuell bearbeitete Aufgabe: Decoder und Audio registrieren, Standalone-Build, Selbstüberwachung
+- Konkret nächste Schritte: Decoder und Audio registrieren, Standalone-Build, Selbstüberwachung umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
 - Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
 - Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
-- Blockierte Funktionen: grandMA3-Session und DMX-Key unbestätigt, echte Zeitquellen ausstehend
+- Blockierte Funktionen: Wiederherstellung großer Datenbanken außerhalb des Showbetriebs prüfen
 
 ## Sitzung fortsetzen
 
