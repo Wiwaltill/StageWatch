@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.14.0 · Lastmessung auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
-- Zuletzt abgeschlossene Aufgabe: Automatisierbarer Dauertest und zwei Messreihen bis 500 Objekte mit drei Browserclients
-- Aktuell bearbeitete Aufgabe: Betriebsgrenzen, Release-Prüfung und Kandidatenbuild
-- Konkret nächste Schritte: Betriebsgrenzen, Release-Prüfung und Kandidatenbuild umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Aktueller Entwicklungsstand: 0.4.0 · Alarmdialog auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: Geräteansicht direkt im kritischen Dialog ohne Überlagerung des Editors
+- Aktuell bearbeitete Aufgabe: Lange Historien und ungültige Messwerte absichern
+- Konkret nächste Schritte: Lange Historien und ungültige Messwerte absichern umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
 - Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
 - Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
-- Blockierte Funktionen: Mehrstündige Stabilität und reale WLAN- und Hardwarelast offen
+- Blockierte Funktionen: Audioausgang und Stimulus vor Ort prüfen
 
 ## Sitzung fortsetzen
 

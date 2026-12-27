@@ -67,6 +67,7 @@ export default function Alarm({
     [test, simulate] = useState(""),
     [index, select] = useState(0),
     [details, expand] = useState(false),
+    [deviceId, inspect] = useState<number>(),
     [seconds, tick] = useState(0),
     [sound, unlock] = useState("Aus");
   const audio = useRef<AudioContext | null>(null),
@@ -339,6 +340,40 @@ export default function Alarm({
                         erforderlich.
                       </p>
                     )}
+                    {device && deviceId === device.id && (
+                      <div className="alarmDevice">
+                        <strong>
+                          {device.name} · {device.kind}
+                        </strong>
+                        <p>
+                          {device.host || device.instance || "Keine Adresse"} ·{" "}
+                          {device.checks.join(", ")}
+                        </p>
+                        <p>
+                          {device.segment || "Kein Netzwerk"} ·{" "}
+                          {device.switch
+                            ? ds.find((x) => x.id === device.switch)?.name
+                            : "Kein Switch"}{" "}
+                          {device.switch_port}
+                        </p>
+                        <p>
+                          Abhängigkeiten ·{" "}
+                          {ds
+                            .filter((x) => device.dependencies.includes(x.id))
+                            .map((x) => x.name)
+                            .join(", ") || "Keine"}
+                        </p>
+                        {Object.entries(device.results).map(([name, r]) => (
+                          <div key={name}>
+                            {name} ·{" "}
+                            {r.stamp ? dt(r.stamp) : "Messzeit unbekannt"} ·{" "}
+                            {r.metrics.Hinweis
+                              ? String(r.metrics.Hinweis)
+                              : device.assessment.state}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     {details && (
                       <pre>{JSON.stringify(device?.results, null, 2)}</pre>
                     )}
@@ -351,7 +386,7 @@ export default function Alarm({
                         Quittieren
                       </button>
                       <button onClick={() => expand(!details)}>
-                        {details ? "Details schließen" : "Gerätedetails"}
+                        {details ? "Details schließen" : "Details"}
                       </button>
                       <button
                         disabled={viewOnly}
@@ -361,12 +396,18 @@ export default function Alarm({
                       >
                         5 min stumm
                       </button>
-                      {device && details && (
-                        <div>
-                          {device.kind} ·{" "}
-                          {device.host || device.instance || "Keine Adresse"} ·{" "}
-                          {device.checks.join(", ")}
-                        </div>
+                      {device && (
+                        <button
+                          onClick={() =>
+                            inspect(
+                              deviceId === device.id ? undefined : device.id,
+                            )
+                          }
+                        >
+                          {deviceId === device.id
+                            ? "Geräteansicht schließen"
+                            : "Geräteansicht"}
+                        </button>
                       )}
                       {critical.length > 1 && (
                         <button onClick={() => select(index + 1)}>
