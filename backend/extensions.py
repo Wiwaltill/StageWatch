@@ -2,7 +2,10 @@
 
 from . import switches
 
+from . import recording
+
 MODULES = [
+    recording,
     switches,
 ]
 ADAPTERS = {name: mod for mod in MODULES for name in mod.CHECKS}

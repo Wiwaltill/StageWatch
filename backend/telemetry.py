@@ -13,7 +13,7 @@ from .extensions import ADAPTERS
 
 TTL = 30
 VARIABLES = {
-    "Sony": "connected connection_status camera_name recording recording_status recording_time recording_time_seconds recording_available recording_pending battery external_power power_source temperature_status temperature_warning overheating active_card_slot last_update last_error".split(),
+    "Sony": "connected connection_status camera_name recording recording_status recording_time recording_time_seconds remaining_time_seconds remaining_slot recording_available recording_pending battery external_power power_source temperature_status temperature_warning overheating active_card_slot last_update last_error".split(),
     "Hisense": "connection power source_id source_name volume mute".split(),
 }
 

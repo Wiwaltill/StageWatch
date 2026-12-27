@@ -1,0 +1,84 @@
+.rec-page {
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.rec-summary,
+.rec-state,
+.rec-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rec-summary {
+  padding: 8px 0;
+}
+.rec-summary svg {
+  height: 28px;
+  width: 28px;
+  color: var(--muted);
+}
+.rec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+}
+.rec-grid section {
+  padding: 18px;
+}
+.rec-caption {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.rec-state {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 16px 0;
+  justify-content: space-between;
+}
+.rec-state b {
+  font-size: 24px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.rec-state strong {
+  font:
+    500 19px ui-monospace,
+    monospace;
+}
+.rec-on {
+  color: #ff696d;
+}
+.rec-on svg {
+  height: 22px;
+  width: 22px;
+}
+.rec-grid dl {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+.rec-grid dl div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.rec-grid dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.rec-grid dd {
+  margin: 0;
+  text-align: right;
+}
+.rec-page > h2 {
+  margin-top: 12px;
+}

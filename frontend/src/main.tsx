@@ -1,3 +1,4 @@
+import Recording, { Fields as RecordingFields } from "./Recording";
 import Switches, { Fields as SwitchesFields } from "./Switches";
 import System from "./System";
 import React, { useEffect, useState } from "react";
@@ -81,6 +82,7 @@ const pages = [
   "Erwartungen",
   "Phasen",
   "System",
+  "Recording",
   "Netzwerk",
 ];
 type Segment = {
@@ -894,6 +896,7 @@ function App() {
           </div>
         )}
         {page === 7 && <System pid={p.id} />}
+        {page === pages.indexOf("Recording") && <Recording p={p} ds={ds} />}
         {page === pages.indexOf("Netzwerk") && <Switches p={p} ds={ds} />}
         {page === 2 && (
           <section>
@@ -1357,6 +1360,7 @@ function Fields({
         <>
           <fieldset>
             <legend>Prüfungen</legend>
+            <RecordingFields d={d} checks={checks} />
             <SwitchesFields d={d} checks={checks} />
             <div className="views">
               {s.adapters

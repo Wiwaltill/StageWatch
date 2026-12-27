@@ -98,6 +98,7 @@ def camera():
 
 def test_expectations_and_preflight():
     d = camera()
+    d["results"]["Sony"]["stamp"] = 10
     plan = ph.defaults(True)
     p = plan["phases"][3]
     assert ph.evaluate(d, p, plan, 10)["state"] == "Nicht erfüllt"

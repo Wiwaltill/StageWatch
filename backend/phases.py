@@ -227,10 +227,13 @@ def capabilities(d):
         keys.append("link")
     if checks & {"Demo", "Show-Timer", "Companion", "Sony"}:
         keys.append("ready")
-    if "Sony" in checks or ("Demo" in checks and d["name"] == "Media Server A"):
+    if checks & {"Sony", "ATEM ISO"} or (
+        "Demo" in checks and d["name"] == "Media Server A"
+    ):
         keys += ["rec", "stop"]
         if "Sony" in checks:
-            metrics.update(["battery", "recording_time_seconds"])
+            metrics.add("battery")
+        metrics.update(["remaining_time_seconds", "recording_time_seconds"])
     if "Demo" in checks and d["name"] == "Stagebox A":
         metrics.add("battery")
     if "Hisense" in checks:
@@ -288,9 +291,9 @@ def resolve(d, p, plan, pre):
         elif "reach" in keys:
             req.append("reach")
         if "rec" in keys:
-            req.append(
-                "stop" if b == 5 else "rec" if b in (3, 4) and not pre else "ready"
-            )
+            key = "stop" if b == 5 else "rec" if b in (3, 4) and not pre else "ready"
+            if key in keys:
+                req.append(key)
         elif "ready" in keys:
             req.append("ready")
         if "on" in keys and b != 5:
@@ -310,6 +313,22 @@ def measure(d, r, now):
     if k not in capabilities(d)[0]:
         return None
     m = {k: v for x in d["results"].values() for k, v in x["metrics"].items()}
+    if k in ("rec", "stop", "ready") and set(d["checks"]) & {"Sony", "ATEM ISO"}:
+        from .telemetry import TTL
+
+        sources = [
+            d["results"].get(x) for x in d["checks"] if x in ("Sony", "ATEM ISO")
+        ]
+        if len(sources) != 1 or not sources[0]:
+            return None
+        src = sources[0]
+        if src["communication"] != "ok" or not 0 <= now - src["stamp"] <= TTL:
+            return None
+        m = src["metrics"]
+        if m.get("recording_pending") == "true":
+            return None
+    if d.get("stale") and k not in ("age", "reach", "link"):
+        return None
     value = r.get("value", "")
     if d["communication"] == "error" and k not in ("reach", "link", "age"):
         return None
