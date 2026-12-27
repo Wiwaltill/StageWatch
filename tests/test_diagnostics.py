@@ -4,6 +4,12 @@ from backend.main import app
 
 
 def test_watchdog_and_redaction(tmp_path, monkeypatch):
+    async def frozen(state):
+        import asyncio
+
+        await asyncio.sleep(1000)
+
+    monkeypatch.setattr("backend.main.monitor", frozen)
     monkeypatch.setenv("STAGEWATCH_DB", str(tmp_path / "db"))
     with TestClient(app) as c:
         secret = "PRIVATE-EXAMPLE"

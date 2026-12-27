@@ -171,8 +171,8 @@ def install(app, changed):
                             (int(time.time()),),
                         )
                     safety = save(state, "restore")
-                    changed()
                     stage.backup(state.db)
+                    changed()
                 for key in (
                     "sessions",
                     "values",

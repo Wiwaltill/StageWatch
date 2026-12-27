@@ -158,8 +158,7 @@ def annotate(state, items, configs, now):
     causes(items, configs)
 
 
-async def poll(state, client):
-    revision = state.revision
+def targets(state):
     ps = {p["id"]: p for p in productions(state.db) if p["mode"] == "active"}
     items = [
         d
@@ -169,16 +168,24 @@ async def poll(state, client):
     ]
     extensions.reconcile([d for d in items if not ps[d["production"]]["demo"]])
     configs = {k: p["settings"] for k, p in ps.items()}
+    return items, configs
+
+
+def schedule(state, client, items, configs):
+    revision = state.revision
     batch = Round(client)
+    batch.limit = state.transport
 
     async def probe(d):
         c = configs[d["production"]]
         names = [n for n in d["checks"] if not d["maintenance"] and enabled(n, d, c)]
         results = await asyncio.gather(
-            *(batch.run(n, d, c) for n in names), return_exceptions=True
+            *(asyncio.wait_for(batch.run(n, d, c), 12) for n in names),
+            return_exceptions=True,
         )
         for i, r in enumerate(results):
-            if isinstance(r, Exception):
+            if isinstance(r, BaseException):
+                state.logs.append([int(time.time()), names[i], type(r).__name__])
                 logging.warning(
                     "Prüfung %s fehlgeschlagen: %s", names[i], type(r).__name__
                 )
@@ -198,12 +205,75 @@ async def poll(state, client):
             min(r["stamp"] for r in results) if good else previous,
         )
 
-    readings = await asyncio.gather(*(probe(d) for d in items))
-    if revision != state.revision:
-        return
+    async def work(d):
+        key = d["id"]
+        try:
+            async with state.slots:
+                if revision != state.revision:
+                    return
+                state.busy += 1
+                try:
+                    value = await probe(d)
+                finally:
+                    state.busy -= 1
+                if revision != state.revision:
+                    return
+                state.values[key] = value
+                failed = any(
+                    "error" in (r["communication"], r["network"])
+                    or "Hinweis" in r["metrics"]
+                    for r in value[0].values()
+                )
+                retry = (
+                    min(3, state.failures_by_device.get(key, 0) + 1)
+                    if failed and "Demo" not in d["checks"]
+                    else 0
+                )
+                state.failures_by_device[key] = retry
+                state.due[key] = time.monotonic() + (5, 5, 10, 20)[retry]
+                state.last_update = int(time.time())
+                state.generation += 1
+        except Exception as exc:
+            state.logs.append([int(time.time()), "probe", type(exc).__name__])
+            state.due[key] = time.monotonic() + 10
+            logging.exception("Geräteprüfung abgebrochen")
+        finally:
+            if state.inflight.get(key) is asyncio.current_task():
+                state.inflight.pop(key, None)
+                state.job_times.pop(key, None)
+
+    now = time.monotonic()
+    for d in items:
+        key = d["id"]
+        if key not in state.inflight and now >= state.due.get(key, 0):
+            state.job_times[key] = now
+            state.inflight[key] = asyncio.create_task(work(d))
+
+
+def start_scheduler(state):
+    state.due = {}
+    state.inflight = {}
+    state.job_times = {}
+    state.slots = asyncio.Semaphore(20)
+    state.transport = asyncio.Semaphore(8)
+    state.failures_by_device = {}
+    state.busy = state.generation = 0
+    state.frames = {}
+    state.logs = getattr(state, "logs", [])
+
+
+async def poll(state, client):
+    """Single bounded sweep, also useful in isolated adapter tests."""
+    if not hasattr(state, "inflight"):
+        start_scheduler(state)
+    items, configs = targets(state)
+    state.due.clear()
+    schedule(state, client, items, configs)
+    await asyncio.gather(*state.inflight.values())
+    state.values = {
+        d["id"]: state.values[d["id"]] for d in items if d["id"] in state.values
+    }
     state.round_id += 1
-    state.values = {d["id"]: r for d, r in zip(items, readings)}
-    now = int(time.time())
     with state.db:
         evaluate_alarms(state)
 
@@ -239,15 +309,28 @@ async def monitor(state):
     async with httpx.AsyncClient(
         trust_env=False, timeout=2, follow_redirects=False
     ) as client:
-        while True:
-            try:
-                await poll(state, client)
-                state.last_loop = time.monotonic()
-                state.last_update = int(time.time())
-            except Exception:
-                state.logs.append([int(time.time()), "poll"])
-                logging.exception("Prüfrunde fehlgeschlagen")
-            await asyncio.sleep(5)
+        previous = -1
+        plan = None
+        try:
+            while True:
+                try:
+                    if plan is None or plan != state.revision:
+                        items, configs = targets(state)
+                        plan = state.revision
+                    schedule(state, client, items, configs)
+                    if state.generation != previous:
+                        state.round_id += 1
+                        previous = state.generation
+                    state.last_loop = time.monotonic()
+                except Exception:
+                    state.logs.append([int(time.time()), "poll"])
+                    logging.exception("Prüfplanung fehlgeschlagen")
+                await asyncio.sleep(0.5)
+        finally:
+            jobs = list(state.inflight.values())
+            for job in jobs:
+                job.cancel()
+            await asyncio.gather(*jobs, return_exceptions=True)
 
 
 @asynccontextmanager
@@ -267,6 +350,7 @@ async def lifespan(app):
     access.initialize(state)
     backups.initialize(state, path)
     diagnostics.initialize(state)
+    start_scheduler(state)
     saver = asyncio.create_task(backups.schedule(state))
     state.pending = {}
     state.round_id = 0
@@ -344,7 +428,10 @@ def snapshot(include_history=True):
         productions=ps,
         devices=items,
         incidents=(
-            rows(db, "SELECT * FROM incidents ORDER BY id DESC")
+            rows(
+                db,
+                "SELECT * FROM incidents WHERE end IS NULL OR id IN (SELECT id FROM incidents WHERE end IS NOT NULL ORDER BY id DESC LIMIT 1000) ORDER BY id DESC",
+            )
             if include_history
             else []
         ),
@@ -382,15 +469,25 @@ async def stream(ws: WebSocket):
                 pulse["healthy"] = health_data(state.db)["ok"]
             if key != previous or v not in ("2", "3"):
                 unchanged = previous and previous[1] == key[1] and v in ("2", "3")
-                data = snapshot(not unchanged)
-                if unchanged:
-                    data.pop("incidents")
-                await ws.send_json({**data, **pulse})
+                tag = (now, key, bool(unchanged), v, pulse.get("healthy"))
+                if tag not in state.frames:
+                    data = snapshot(not unchanged)
+                    if unchanged:
+                        data.pop("incidents")
+                    if len(state.frames) >= 4:
+                        state.frames.clear()
+                    state.frames[tag] = json.dumps(
+                        {**data, **pulse},
+                        ensure_ascii=False,
+                        separators=(",", ":"),
+                        allow_nan=False,
+                    )
+                await asyncio.wait_for(ws.send_text(state.frames[tag]), 4)
             else:
                 await ws.send_json(pulse)
             previous = key
             await asyncio.sleep(1)
-    except (WebSocketDisconnect, OSError):
+    except (WebSocketDisconnect, OSError, asyncio.TimeoutError):
         pass
     finally:
         app.state.clients -= 1
@@ -403,9 +500,14 @@ def require(condition, message="Eintrag fehlt"):
 
 def changed():
     app.state.revision += 1
-    extensions.reconcile([])
-    for task in getattr(app.state, "inflight", {}).values():
+    state = app.state
+    for task in state.inflight.values():
         task.cancel()
+    state.inflight.clear()
+    state.due.clear()
+    state.failures_by_device.clear()
+    state.job_times.clear()
+    targets(state)
 
 
 @app.post("/api/mode/{pid}")
@@ -478,6 +580,7 @@ async def remove_production(id: int):
     )
     with db:
         require(db.execute("DELETE FROM productions WHERE id=?", (id,)).rowcount)
+        changed()
 
 
 @app.post("/api/settings/{pid}")
