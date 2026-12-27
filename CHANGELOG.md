@@ -1,5 +1,54 @@
 # Änderungsprotokoll
 
+## 1.0.0-rc.1 · Kandidat für die Abnahme
+
+Teststand auf dem Entwicklungsbranch. Hardwarefreigabe, Apple-Notarisierung und Dauerprüfung stehen aus. Die folgenden Versionen bezeichnen Arbeitspakete. Einzelne Pakete wurden parallel integriert.
+
+### 0.14.0
+
+- Unabhängige Gerätejobs mit Zeitgrenzen und wachsendem Abstand bei Ausfällen, gemeinsamer WebSocket-Cache und begrenzte Live-Historie mit Nachladen. Fehlertests und Lastmessung für bis zu 500 Objekte und drei Browser.
+
+### 0.13.0
+
+- Gruppierte Navigation, achtzehn Widget-Typen und mehrere sperrbare Layouts je Produktion. Monitorbetrieb mit optionaler Rotation, Wake Lock und automatisierten Browserprüfungen.
+
+### 0.12.0
+
+- Native Menüleisten-App für Apple Silicon, eingebettetes Backend und lokale Weboberfläche, QR-Code und optionale TLS-Bindung. Eigener GitHub-Workflow für App, DMG und ZIP.
+
+### 0.11.0
+
+- Lokale Konten, drei Rollen, Sitzungskontrolle für HTTP und WebSockets. Diagnoseexport und Überwachung der Prüfschleifen.
+- Verifizierte Sicherungen und Wiederherstellung, Produktion als Vorlage duplizieren, versionierter Import und Export.
+
+### 0.10.0
+
+- Shure QLXD4 über TCP-GET und Midas M32R über lesende OSC-Abfragen.
+
+### 0.9.0
+
+- QLab-Leseabfragen, ArtTimeCode, CoreMIDI, Quellenvergleich und optionale grandMA3-Rückmeldung.
+
+### 0.8.0
+
+- Magewell- und BirdDog-Diagnose, manuelle Sichtprüfung und opt-in Multiview-Metadaten.
+
+### 0.7.0
+
+- ATEM und ATEM ISO über bestehende Companion-Instanzen. Gemeinsame Recording-Anzeige mit Sony und Phasenprüfung.
+
+### 0.6.0
+
+- M4250 mit SNMP-Leseprofil, Portstatus und editierbarer Topologie.
+
+### 0.5.0
+
+- Mac- und Prozessmessungen mit Verlauf und konfigurierbaren Grenzen.
+
+### 0.4.0
+
+- Alarmdialog, Eskalation, lokale akustische Freigabe und Alarmtest. Schema 4 mit expliziter Produktionsaktivierung. Bestehende reale Produktionen werden beim Update zu Entwürfen.
+
 ## 0.3.0 – 27.12.2026
 
 - Sieben editierbare Phasen pro Produktion mit Vorschau, Bestätigung und Wechselprotokoll.

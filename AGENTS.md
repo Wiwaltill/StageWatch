@@ -1,17 +1,23 @@
-# StageWatch 0.3.0
+# StageWatch · Fortsetzung
 
-Deutsche FOH-Oberfläche, offline auf Apple Silicon. Vor Änderungen README.md, CHANGELOG.md, docs/ARCHITEKTUR.md, docs/SCHNITTSTELLEN.md und docs/ABNAHME.md und docs/BENUTZERANLEITUNG.md lesen. Keine externen Laufzeitressourcen oder Telemetrie einführen.
+1. Zuerst docs/RESUME.md, docs/MASTER_DEVELOPMENT_TASK.md, docs/IMPLEMENTATION_STATUS.md und diese Datei lesen. Arbeitsbaum und Verlauf prüfen. Der Entwicklungszweig ist development/1.0-rc. Keine ungesicherten Änderungen verwerfen.
+2. README.md, CHANGELOG.md, docs/ARCHITEKTUR.md, docs/ARCHITECTURE_DECISIONS.md, docs/API.md, docs/SCHNITTSTELLEN.md, docs/BENUTZERANLEITUNG.md, docs/ABNAHME.md und die zu betroffenen Adaptern gehörenden Anleitungen lesen.
+3. Pro Version oder Integration getrennt committen. Nach jeder Phase und bei Kontextwechsel docs/RESUME.md und docs/IMPLEMENTATION_STATUS.md aktualisieren. Änderungen im CHANGELOG nachführen. Tests vor Push ausführen. Kein Force-Push, kein öffentliches Release. Erst nach dokumentierter Hardwareabnahme und ausdrücklicher Nutzerfreigabe auf 1.0.0 wechseln.
 
-- backend/main.py besitzt SQLite, FastAPI-Lebenszyklus, Prüfungen, HTTP-Schreibzugriffe und /ws. Nur ein Worker. /ws?v=2 sendet partielle Zustände. Frontend muss ausgelassene Felder behalten.
-- backend/inventory.py enthält Modelle, Migration und die Vorlage mit 46 Objekten. Schemaversion 3 nur mit getesteter Migration und Sicherung erhöhen. Keine erfundenen IPs oder Messwerte. Demo und reale Produktionen trennen.
-- backend/adapters.py enthält Ping, TCP und Demo. backend/telemetry.py bündelt HTTP-Abrufe, trennt Messdimensionen und prüft das Alter. Keine blockierenden SDK-Aufrufe im Event Loop. Steuerbefehle und direkte Sony- oder Hisense-Zugriffe sind ausgeschlossen. Niemals zusätzliche NDI-Streams zum Monitoring öffnen.
-- frontend/src/main.tsx und style.css enthalten die React-Oberfläche. Typen mit Backend abgleichen. Messwerte und ihr Alter verständlich ausweisen.
-- Tests in tests/ mit temporärer Datenbank und kontrollierten Adaptern. Vor jedem Push Python-Tests und Frontend-Build laut README ausführen. Für visuelle Änderungen Browser prüfen. CI läuft bei Push und Pull Request.
-- Änderungen in CHANGELOG.md nachführen. Keine Datenbanken, generierten Builds, Schlüssel oder Zugangsdaten einchecken. Referenzprojekte nur lesen.
-- Abnahme mit Hardware, Lasttest, Zugriffsschutz und DMG sind offen. Keine Einsatzfreigabe aus der Demo ableiten.
+## Laufzeit und Sicherheit
 
-- backend/phases.py trennt die technische Telemetrie vom Phasensoll und besitzt Migration 3. backend/reports.py erzeugt lokale PDF-Protokolle aus gespeicherten Prüfdaten. Keine laufenden Daten in historische Berichte übernehmen.
-- frontend/src/Operations.tsx und operations.css enthalten Phasen, Matrix und Systemcheck. Änderungen revisionsgesichert speichern. Nie Demo-Szenarien in realen Produktionen aktivieren. Keine externen Steuerzugriffe oder automatischen Aktionen beim Phasenwechsel.
-- tests/test_operations.py prüft Migration, parallele Clients, Neustart, Vererbung, Alarmverhalten, Prüfhistorie, PDF und reale Companion-Statuskategorien mit simulierten Antworten.
+- Deutsche FOH-Oberfläche, offline auf Apple Silicon. Keine externen Laufzeitressourcen oder Telemetrie. Andere Repositories, Referenzprogramme und Geräte ausschließlich lesen. Keine automatische Installation von Plugins in produktiven Programmen. Keine unaufgeforderten Prüfungen realer Technik. Keine direkten Sony- oder Hisense-Verbindungen, keine zusätzlichen NDI-Streams.
+- Ein Serverprozess für SQLite, Scheduler, Sitzungen und WebSockets. Nur ausdrücklich aktive reale Produktionen abfragen. Keine Netzwerkabfragen über Demo-Geräte und keine Steuerbefehle. Erreichbarkeit, Kommunikation, Betrieb und Signal trennen. Fehlende Werte unbekannt lassen.
+- Keine Passwörter, Token, Zertifikatsschlüssel, Datenbanken, Sicherungen, benutzerspezifischen Konfigurationen oder generierten Pakete in Git. Zugriffsrechte auf dem Server durchsetzen. Neue Exportfelder prüfen. Der Produktionsimport darf die Überwachung nicht freigeben.
+- Schema 4 nur mit Sicherung und getesteter Migration erweitern. Prüfberichte sind historische Snapshots. Geräteverweise, Regeln, Netzreferenzen, Topologie und Widgets beim Import umschreiben. Änderungen an Phasen, Prüfläufen und Layouts revisionsgesichert speichern.
 
-Ab 0.4 vor Arbeitsbeginn docs/RESUME.md und docs/MASTER_DEVELOPMENT_TASK.md lesen. Pro Integration oder Version getrennt committen. Nach jedem Arbeitspaket docs/IMPLEMENTATION_STATUS.md und docs/RESUME.md aktualisieren.
+## Zuständigkeiten
+
+- backend/main.py besitzt App-Lebenszyklus, Prüfplanung, HTTP-Schreibwege und WebSockets. inventory.py, schema.py und phases.py besitzen Modelle, Migration und Vorlagen. telemetry.py und extensions.py registrieren die lesenden Adapter. system_metrics.py erfasst den Host. reports.py erzeugt PDFs.
+- access.py schützt API und WebSockets. backups.py, transfer.py, diagnostics.py und widgets.py decken Sicherung, Austausch, Diagnose und Layouts ab. Die Integrationsmodule und ihre Tests folgen den Themen des Handbuchs.
+- frontend/src/main.tsx führt die Seiten zusammen. WebSocket v3 sendet partielle Zustände. Ausgelassene Felder beibehalten, bei fehlendem Puls oder unhealthy keine Live-Werte bestätigen. Navigation.tsx, Alarm.tsx, Widgets.tsx und Operations.tsx für die jeweiligen UI-Bereiche pflegen.
+- macos/ enthält Menüleisten-App, Serverstart, Smoke-Test und Paketierung. Der native Start hat einen eigenen Datenordner. Die Swift-CoreMIDI-Brücke liegt in backend/StageWatchMTC.swift.
+
+## Prüfen
+
+Python 3.12 und Node 22 verwenden. Befehle in README.md und docs/INSTALLATION_MACOS.md. Vor jedem Push mit temporären Datenbanken python -m pytest -q und im frontend npm run build ausführen. Für visuelle Änderungen Browser prüfen, python -m bench.browser laut docs/MONITOR.md. Lastmessung mit python -m bench.load laut docs/LASTTEST.md. Für Quellversuche STAGEWATCH_DB auf eine frische temporäre Datei setzen. Kein Test darf unbemerkt eine laufende Installation ansprechen. Nach Push beide Workflows prüfen. CI-Läufe, Fehlversuche, tatsächliche Messdauer, Einschränkungen und ausstehende Hardwaretests sachlich protokollieren.

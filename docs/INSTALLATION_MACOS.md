@@ -28,7 +28,7 @@ Vor einem Update Server und App kontrolliert beenden. Den vollständigen Datenor
 
 ## Build für Entwicklung und CI
 
-Auf dem Build-Mac werden die Xcode Command Line Tools mit Swift, ein arm64-Python 3.12.12 und Node 22 benötigt. Im Repository mit einer separaten virtuellen Umgebung ausführen.
+Auf dem Build-Mac werden die Xcode Command Line Tools mit Swift, ein arm64-Python 3.12 und Node 22 benötigt. Im Repository mit einer separaten virtuellen Umgebung ausführen.
 
 ```sh
 python3.12 -m venv .venv/macos

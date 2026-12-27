@@ -1,10 +1,24 @@
 # StageWatch
 
-Lokales Monitoring für die technische Veranstaltungsleitung. Version 0.3.0 ergänzt produktionsbezogene Betriebsphasen, Sollzustände und Systemchecks.
+Lokales, deutschsprachiges Monitoring für die technische Veranstaltungsleitung auf Apple Silicon. **Entwicklungskandidat 1.0.0-rc.1** für die Hardwareabnahme. Keine Freigabe für den Showbetrieb und kein öffentliches Release.
 
-[Benutzeranleitung für den Showbetrieb](docs/BENUTZERANLEITUNG.md)
+| Einstieg | Inhalt |
+|---|---|
+| [Installation auf macOS](docs/INSTALLATION_MACOS.md) · [Schnellstart](docs/SCHNELLSTART.md) | Testpaket, Ersteinrichtung ohne Standardkennwort, Demo |
+| [Handbuch](docs/BENUTZERANLEITUNG.md) · [Alarme](docs/ALARME.md) | Betriebsphasen, Sollzustände, Checklisten, Alarmierung und Quittierung |
+| [Dashboard](docs/WIDGETS.md) · [Monitor](docs/MONITOR.md) | Eigene Layouts, permanente Anzeige und Browserprüfung |
+| [Konten und iPad](docs/ZUGRIFF.md) · [Diagnose](docs/DIAGNOSE.md) | Rollen, TLS, Selbstüberwachung, ZIP |
+| [Sichern und Wiederherstellen](docs/SICHERUNG.md) · [Produktionstransfer](docs/TRANSFER.md) | Private Datenbankkopien und Austausch von Vorlagen |
+| [Erster Hardwaretest](docs/FIRST_REAL_WORLD_TEST.md) · [Gerätematrix](docs/HARDWARE_VALIDATION.md) | Prüfschritte, Voraussetzungen, Grenzen und Protokoll |
+| [Projekt übernehmen](docs/RESUME.md) · [Masterauftrag](docs/MASTER_DEVELOPMENT_TASK.md) | Branch, Paketstand und nächste Schritte |
 
-## Einrichtung
+## Integrationen
+
+[Haupt-Mac](docs/SYSTEM.md) · [Netgear und Topologie](docs/SWITCHES.md) · [Companion, Sony, Hisense, Show-Timer](docs/SCHNITTSTELLEN.md) · [ATEM und Recording](docs/RECORDING.md) · [Decoder und NDI](docs/VIDEO.md) · [QLab, grandMA3 und Timecode](docs/SHOW.md) · [Shure und Midas](docs/AUDIO.md)
+
+Nur Leseprüfungen an freigegebenen Zielen. StageWatch sendet keine Showbefehle und öffnet keine weiteren NDI-Videoabonnements. Alle Ressourcen für das Dashboard werden mitgeliefert. Im Betrieb sind keine Cloud-Dienste erforderlich.
+
+## Einrichtung für Entwicklung
 
 Für eine neue Installation empfehlen wir Python 3.12 und Node 22 ab 22.12 mit npm. Auf Apple Silicon nativ installieren. Einmalig mit Internetzugang im Projektverzeichnis ausführen.
 
@@ -20,12 +34,10 @@ cd ..
 ## Offline starten
 
 ```sh
-.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
+.venv/bin/python -m uvicorn backend.main:app --no-proxy-headers --host 127.0.0.1 --port 8765
 ```
 
-[Dashboard öffnen](http://127.0.0.1:8765). Mit Ctrl+C beenden. Im Betrieb werden weder Node noch externe Webdienste benötigt. Für ein iPad im isolierten Techniknetz beim Start 127.0.0.1 durch die LAN-Adresse des Macs ersetzen und diese auch im Browser verwenden. Ein einzelner Worker ist erforderlich.
-
-**Zugriff** – Version 0.3 hat weder Anmeldung noch TLS. Alle erreichbaren Clients können lesen, konfigurieren, quittieren und löschen. Nur in einem vertrauenswürdigen, abgeschotteten Netz betreiben. Keine Portweiterleitung ins Internet.
+[Dashboard öffnen](http://127.0.0.1:8765). Mit Ctrl+C beenden. Im Betrieb werden weder Node noch externe Webdienste benötigt. Einen einzelnen Worker betreiben. Zuerst lokal ein Administratorkonto einrichten. Für ein iPad den [geschützten LAN-Zugang](docs/ZUGRIFF.md) verwenden. Ausschließlich in einem vertrauenswürdigen, abgeschotteten Netz betreiben. Keine Portweiterleitung ins Internet.
 
 ## Karneval 2027
 
@@ -38,17 +50,19 @@ Unter **Produktionen → Neue Produktion → Vorlage** die Vorlage „Karneval 2
 5. Die Show-Timer-Zeile aufklappen und unter den Prüfergebnissen die registrierten Clients ansehen. Je Client die stabile ID im Feld „Instanzlabel / Surface-ID / Client-ID“ hinterlegen. Die vier Zuordnungen erfolgen manuell.
 6. Für Stream Decks die Surface-ID eintragen. Am Server die Umgebungsvariablen `STAGEWATCH_COMPANION_ORIGIN` mit dem exakten Ursprung nach dem Muster `http://<IPv4>:<Port>` ohne abschließenden Schrägstrich und `STAGEWATCH_SURFACE_TOKEN` mit einem Companion-Lesetoken setzen. Server neu starten. Token weder im Browser noch im Repository speichern. HTTP möglichst ausschließlich lokal nutzen.
 
-**Update von 0.1 oder 0.2** – Server stoppen, Python-Abhängigkeiten inklusive ReportLab aktualisieren, Frontend neu bauen und alle Browsertabs nach dem Start neu laden. Vor der Migration entsteht eine SQLite-Kopie mit Suffix `.before-v03-…`. Eine Rückkehr zur vorherigen Version erfordert deren Software und die Sicherung. Spätere Änderungen zuvor separat sichern.
+7. Erst nach Freigabe aller Ziele die Produktion in der Produktionsverwaltung auf **Aktiv** setzen. Die Aktivierung bleibt über Serverneustarts erhalten. Dazu ist keine offene Browserseite erforderlich.
+
+**Update von 0.1 bis 0.3** – Server kontrolliert beenden, Paketabhängigkeiten und Frontend erneut einrichten. Vor der Migration entsteht eine konsistente Kopie mit Suffix `.before-v04-…`. Reale Bestände werden zu Entwürfen, bis die technische Leitung sie aktiviert. Konfigurationen und Historie bleiben erhalten. Nach dem Start alle Browser neu laden und das lokale Administratorkonto einrichten. Für einen Rückweg Software und dazugehörige Kopie gemeinsam verwenden.
 
 [API-Nachweise und externe Anforderungen](docs/SCHNITTSTELLEN.md) · [Hardware-Abnahme](docs/ABNAHME.md)
 
 ## Bedienung
 
 1. Beim ersten Start erscheint „Winter Open Air 2027“ mit 16 simulierten Geräten. Die Demo erzeugt keine Netzwerkprüfungen. Statuskarten filtern die Tabelle. Ein zweiter Klick hebt den Filter auf.
-2. Unter „Produktionen“ eine reale Produktion anlegen. Unter „Geräte“ Name, Gewerk, Standort, IPv4-Adresse und Prüfung einstellen. TCP benötigt einen Port. Nur eigene, freigegebene Ziele eintragen. Alle Produktionen werden gleichzeitig geprüft. Die Auswahl im Browser steuert die Anzeige.
+2. Unter „Produktionen“ eine reale Produktion anlegen. Unter „Geräte“ Name, Gewerk, Standort, IPv4-Adresse und Prüfung einstellen. TCP benötigt einen Port. Nur eigene, freigegebene Ziele eintragen. Nur ausdrücklich aktive reale Produktionen werden abgefragt. Die Auswahl im Browser steuert die Anzeige.
 3. Eine Gerätezeile öffnet die Bearbeitung. Mehrere Abhängigkeiten, Switch und Signalquelle sind pro Objekt möglich. Ihr Zustand erscheint unter dem Gerätenamen. Wartung pausiert die Prüfung und beendet laufende Meldungen.
 4. Über das Häkchen quittieren. Die Störung bleibt bis zum Zustandswechsel aktiv. Die Einstellung „Dashboard-Meldungen“ bestimmt, ob Warnungen und Fehler, nur Fehler oder keine Meldungen angezeigt werden. Das Protokoll erfasst alle Warnungen und Fehler. Die Dauer läuft vom ersten Befund bis zum nächsten abweichenden Befund, zur Umkonfiguration des Prüfzieles oder zur Entfernung. Überwachungslücken während Serverstillstand können darin enthalten sein.
-5. Über die Schaltfläche rechts oben Vollbild aktivieren, sofern der Browser es unterstützt. Bei Verbindungsverlust bleibt der letzte Stand mit Warnhinweis sichtbar. „Verbunden“ bezeichnet die WebSocket-Verbindung zum Server.
+5. Über die Schaltfläche rechts oben Vollbild aktivieren, sofern der Browser es unterstützt. Bei Verbindungsverlust bleibt der letzte Stand mit Warnhinweis sichtbar. „Verbunden“ setzt eine aktuelle Verbindung und gesunde Prüf- und Alarmschleifen voraus.
 
 | Farbe | Bedeutung |
 | --- | --- |
@@ -63,8 +77,8 @@ Ping bestätigt nur Netzwerkerreichbarkeit. TCP bestätigt maximal den Verbindun
 
 ## Daten und Entwicklung
 
-SQLite liegt in `data/stagewatch.sqlite`. Alternativer Pfad über `STAGEWATCH_DB`. Für Sicherung oder Wiederherstellung den Server stoppen und die Datei kopieren bzw. aus der Sicherung ersetzen. Löschen einer leeren Produktion entfernt auch ihr Protokoll.
+Der Quellstart verwendet `data/stagewatch.sqlite`, überschreibbar über `STAGEWATCH_DB`. Die Menüleisten-App verwendet `~/Library/Application Support/StageWatch/stagewatch.sqlite`. Für den Wechsel die Produktion unter dem bisherigen Server exportieren und im neuen Bestand als Entwurf importieren. App und Quellstart nie parallel auf denselben Datenbestand richten. Löschen einer leeren Produktion entfernt auch ihre Vorfälle.
 
-Backend mit `.venv/bin/python -m pytest -q` testen. Nach Frontend-Änderungen in `frontend` erneut `npm run build` ausführen und die Seite neu laden. FastAPI dokumentiert die HTTP-Endpunkte unter [/docs](http://127.0.0.1:8765/docs).
+Backend mit `.venv/bin/python -m pytest -q` testen. Nach Frontend-Änderungen in `frontend` erneut `npm run build` ausführen und die Seite neu laden. [Browserprüfung](docs/MONITOR.md), [Last- und Dauertest](docs/LASTTEST.md), [Fehlerszenarien](docs/FEHLERSZENARIEN.md) und [bekannte Grenzen](docs/KNOWN_LIMITATIONS.md) beachten.
 
-[Architektur und Roadmap](docs/ARCHITEKTUR.md) · [Entwicklungshinweise](AGENTS.md) · [Änderungen](CHANGELOG.md) · [MIT-Lizenz](LICENSE)
+[API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Entwicklungshinweise](AGENTS.md) · [Änderungen](CHANGELOG.md) · [MIT-Lizenz](LICENSE)

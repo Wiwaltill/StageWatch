@@ -1,51 +1,25 @@
-# Architektur und Roadmap
+# StageWatch im Überblick
 
-Ausgangslage am 27.12.2026 war ein leeres Projekt mit MIT-Lizenz. Für den FOH-Rechner wählen wir einen einzelnen Uvicorn-Prozess. Er liefert die lokal gebaute React-Oberfläche und die API unter demselben Ursprung aus. Keine Cloud, externen Schriften oder CDN. SQLite speichert Konfiguration und Vorfälle lokal. Ein Prozess besitzt die Prüfschleife, damit Prüfungen und Vorfälle nicht doppelt laufen. Keine weiteren Worker starten.
+Der Haupt-Mac betreibt genau einen Uvicorn-Prozess. Swift startet in der Menüleisten-App den gebündelten Prozess und überwacht dessen Status über eine lokale Pipe. Beim Quellstart übernimmt das Terminal den Start. FastAPI liefert die gebauten React-Dateien und die API unter demselben Ursprung. SQLite bleibt auf dem Server. Browser und iPad benötigen keine direkte Verbindung zu den Geräten.
 
-Die API verwaltet Produktionen und Geräte. Adapter liefern unabhängig voneinander Netz, Kommunikation und Betrieb. Nur positive Werte aller drei Ebenen ergeben Grün. Wartung hat Vorrang, danach Fehler, Warnung und fehlende Messwerte. Abhängigkeiten erklären mögliche Ursachen, ohne Messwerte zu überschreiben. Der Browser erhält vollständige Zustände per WebSocket, sodass nach Wiederverbindung kein Ereignis nachgespielt werden muss. Für größere Installationen später Änderungen einzeln übertragen.
+## Datenfluss
 
-## Meilensteine
+1. Beim Start führt backend/main.py die Migrationen nach einer SQLite-Sicherung aus. Version 2 führte Produktionsnetze und Listen von Prüfungen und Abhängigkeiten ein, Version 3 Phasen und Prüfläufe, Version 4 Freigabezustand, Einstellungen und Audit. Die ergänzenden Tabellen für Konten, Sicherungen und Hostdaten entstehen beim Start. Vorhandene reale Bestände vor Schema 4 starten als Entwurf. Die Demo verwendet nur simulierte Geräteprüfungen. Lokale Systemdaten des Macs sind davon unabhängig.
+2. Die Planung wählt nur aktive Produktionen. Für reale Objekte ist der Adapter Demo ausgeschlossen. Bei Konfigurationswechsel werden laufende Jobs verworfen, die Revision erhöht und passive Quellen neu abgeglichen. Der Server arbeitet auch ohne Browser. Die Demo verwendet ausschließlich Demo-Prüfungen. Während der Wartung laufen keine Geräteprüfungen.
+3. Der Scheduler prüft alle 500 ms die Fälligkeit. Höchstens 20 Gerätejobs laufen gleichzeitig. Gemeinsame Ping-, TCP- und HTTP-Transporte haben acht Plätze. Einige Protokolladapter setzen eigene Limits. GET-Aufrufe desselben Batches teilen Antworten. Ein Adapter hat maximal zwölf Sekunden, untergeordnete Transporte kürzere Fristen. Die normale Pause beträgt fünf Sekunden nach Abschluss. Bei wiederholten Abruffehlern steigt sie auf zehn und zwanzig Sekunden. Ausnahmen bleiben auf den betroffenen Adapter begrenzt. Ergebnisse aus überholten Revisionen werden verworfen.
+4. backend/telemetry.py trennt Netzwerk, Kommunikation, Betrieb und Signal. Nach dreißig Sekunden oder bei Zeitstempeln in der Zukunft sind Daten veraltet. Grün erfordert positive Nachweise für alle erforderlichen Dimensionen. Wartung, Fehler und fehlende Nachweise bleiben unterscheidbar. Abhängigkeiten und VLAN-Referenzen liefern vermutete Ursachen. Quittierung verändert keinen Messwert.
+5. backend/phases.py bewertet das Phasensoll unabhängig von der technischen Diagnose jede Sekunde. Es verknüpft Objekt-, Gewerk- und Phasenregeln mit Übergangszeit, Verzögerung, Eskalation und Rückkehr. Laufende Verzögerungen beginnen nach Serverneustart neu. SQLite speichert Störungen, Phasenwechsel, Checklisten und Prüfläufe. Ein abgeschlossener Check ist unveränderlich. Das PDF wird aus seinem Snapshot generiert.
+6. Der WebSocket sendet anfänglich einen vollständigen Stand, danach die geänderten Zustandsbereiche und einen sekündlichen Puls für Verbindungs- und Schleifenstatus. Bis zu vier serialisierte Antworten liegen im Kurzzeitcache. Jeder Client verwirft den Live-Status bei fehlender Aktualisierung. Nach Wiederverbindung beginnt die Übertragung mit einem neuen vollständigen Stand.
+7. Konten, Sitzungen und Rollengrenzen liegen in backend/access.py. Die Browserfreigabe für akustische Alarme ist lokal. Globale Quittierungen sind serverseitig. backend/diagnostics.py erzeugt nur aus ausgewählten Feldern einen Diagnoseexport. Der ZIP-Export enthält keine Rohdaten.
 
-- Dezember 2026 – lokaler Kern, Demo, aktive Einzelprüfungen, Protokoll und CI.
-- Anfang Januar 2027 – Inventar der Vorlage mit dem Aufbau abgleichen, Herstelleradapter anhand dokumentierter Protokolle mit Testgeräten abnehmen. Produktionsnetz, Zugriffsrechte und Alarmwege klären.
-- Mitte Januar – Lasttest mit tatsächlicher Gerätezahl, Ausfallproben, Wiederanlauf, Backup-Restore und iPad-Test im Veranstaltungsnetz.
-- Vor der Produktion Ende Januar – Version einfrieren, Generalprobe, Ersatzrechner und manuelle Rückfallebene bereitstellen. Freigabe erst nach Abnahme.
-- Danach – signiertes und notarisiertes Apple-Silicon-DMG mit eingebettetem Python, lokalen Webassets und Daten unter Application Support.
+## Adapter ergänzen
 
-## Version 0.2.0
+Ein Modul unter backend mit CHECKS und einer asynchronen Funktion probe(name, d, c, batch) definieren. Ergebnis mit telemetry.sample erzeugen, nur nachgewiesene Dimensionen setzen und die Messzeit der Quelle berücksichtigen. Optionale Funktionen install(app) und reconcile(items) registrieren API-Lesewege bzw. schließen unbenutzte passive Quellen. Registrierung in backend/extensions.py, Voraussetzungen in telemetry.enabled und Phasenfähigkeiten in phases.capabilities ergänzen. Für neue Endpunkte die Rollen in access.py prüfen. Die JSON-Optionen im Geräteeditor und die Positivliste des Transfers gleichzeitig anpassen. Geheimnisse gehören in geschützte lokale Profile.
 
-SQLite-Schemaversion 2 erweitert Produktionen um Einstellungen und migriert den bisherigen Adapter sowie die optionale Abhängigkeit in Listen. Die Migration läuft transaktional. IDs und Vorfälle bleiben erhalten. Vorher wird die bestehende Datenbank per SQLite-Backup gesichert. Prüfergebnisse liegen im Arbeitsspeicher. Bei Neustart sind neue Messungen erforderlich.
+Bei jedem neuen Protokoll die tatsächlich unterstützte Version und dokumentierte Leseoperation belegen, simulierte Antworten und Fehlerfälle testen, UI und Geräteprüfblatt ergänzen. Keine Abfrage darf eine Tastenaktion, Wiedergabe, Aufnahme, Schaltung oder zusätzliche NDI-Videoverbindung auslösen. Keine blockierenden SDK-Funktionen im Event-Loop.
 
-Die Produktionsvorlage wird nur auf Anforderung in einer Transaktion instanziiert. Geräte referenzieren andere Objekte derselben Produktion über dependencies, switch und source. Alle drei Kantenarten werden gemeinsam auf Zyklen geprüft. Ein übergeordneter Fehler wird als möglicher Grund angezeigt. Bei ausgefallener Ping-Referenz und gleichzeitig fehlender eigener Erreichbarkeit stuft die Oberfläche einen potenziellen Folgefehler als unbekannt ein. Die Einzelmessungen bleiben sichtbar.
+## Betrieb und nächste Arbeiten
 
-Pro Runde teilen sich die Adapter einen HTTP-Client und identische GET-Anfragen. Maximal vier Prüfzugriffe gleichzeitig, höchstens drei Sekunden je Einzelabruf, danach fünf Sekunden Pause zwischen Runden. Viele langsame Ziele können die Rundendauer erhöhen. Nach 30 Sekunden verlieren Messwerte ihre Gültigkeit. Ein fehlender Betriebsnachweis verhindert Grün. Für Streams und Timecode ist zusätzlich ein positiver Signalnachweis erforderlich. Das gilt auch bei funktionierender Softwarequelle. Es gibt keine automatische Multicast-Suche und keine zusätzliche NDI-Decodierung.
+[Entscheidungen](ARCHITECTURE_DECISIONS.md) · [API](API.md) · [Testaufbau](LASTTEST.md) · [Letzte Übergabe](RESUME.md) · [Entwicklungsplan](DEVELOPMENT_PLAN.md) · [Hardwareprotokoll](HARDWARE_VALIDATION.md)
 
-POST /api/productions?template=karneval erzeugt die Vorlage. POST /api/settings/{pid} ersetzt Integrations- und Netzkonfiguration einer realen Produktion. POST /api/devices und /api/productions legen Einträge an oder bearbeiten sie mit Query-Parameter id. DELETE mit angehängter ID entfernt Einträge. POST /api/ack/{id} quittiert Vorfälle. /ws?v=2 beginnt mit einem vollständigen Zustand. Anschließend werden geänderte Felder auf oberster Ebene ersetzt. Zwischen Änderungen genügt die Serverzeit. Ohne v=2 bleiben vollständige Nachrichten erhalten. Das Protokoll wächst weiter unbegrenzt.
-
-## Nächste Adapter
-
-Für jede neue Prüfung einen eindeutigen Namen, Voraussetzungen in enabled, einen lesenden Adapter und simulierte Antworttests ergänzen. Ein Ergebnis enthält network, communication, operation, signal, stamp und typabhängige metrics. Nur explizit belegte Zustände setzen. Bei Push-Protokollen einen gemeinsamen lokalen Empfänger mit Ablaufzeit für alle Objekte verwenden. Keine Abfrage darf Steuerfunktionen, Discovery über VLAN-Grenzen oder Datenverkehr mit Sony-Kameras voraussetzen.
-
-| Geplant | Messziel und Voraussetzung |
-| --- | --- |
-| Netgear M4250 SNMP | Read-only Portstatus, Fehlerzähler und PoE nach MIB-Prüfung |
-| Shure QLXD4 TCP | Empfängerstatus, Funkpegel und Batterie nach Protokollprüfung |
-| Midas M32R OSC, QLab OSC | Nur bestätigte Statusantworten, ohne Cue- oder Mischbefehle |
-| Blackmagic ATEM, Magewell Pro Convert, BirdDog PLAY | Eingang, ausgewählte Quelle und Signal-Lock getrennt auswerten |
-| grandMA3 Lua und OSC | Freigegebener lokaler Zustands- und Heartbeat-Export |
-| Art-Net- und MIDI-Timecode | Fortschritt, Framerate, Pause und Verlust pro gerouteter Quelle |
-| macOS-Agent und NDI-Multiview | Lokale Prozess-, Last- und Senderdaten ohne Videodecodierung |
-
-Vor einer breiteren LAN-Freigabe Anmeldung, Rollen, Transportverschlüsselung, Archivierung und Laufzeitmessungen ergänzen. Siehe [externe Anforderungen](SCHNITTSTELLEN.md) und [Abnahmeliste](ABNAHME.md).
-
-## Version 0.3.0
-
-Schema 3 ergänzt operations für Phasenplan, aktive Phase, Startzeit, Revision, Timecode-Bedarf und Demo-Szenario. transitions speichert Wechsel mit damaligen Namen. runs enthält pro Lauf einen eigenen Snapshot mit Messwerten, Sollregeln, Prüfzeitpunkten, Meldungen und manuellen Ergebnissen. Historische Läufe bleiben bei einer Änderung der Produktion erhalten. Die reguläre WebSocket-Nachricht enthält nur Laufmetadaten. incidents erhält Phase, Unterdrückungsende und Abschlussvermerk. Vor der Migration sichert SQLite die Datenbank.
-
-Die bestehende Prüfschleife beschafft Messwerte. Eine zusätzliche sekündliche Auswertung arbeitet ausschließlich mit lokalen Daten. Sie wertet Alter, Abhängigkeiten und Regeln aus und verwaltet pro Objekt einen ausstehenden Zustandswechsel. Offene Meldungen, Quittierungen und Unterdrückungen liegen in SQLite. Noch nicht abgelaufene Verzögerungen beginnen nach Serverneustart neu. Die technische Diagnose bleibt separat sichtbar. Akustische Ausgabe ist eine lokale Browseroption.
-
-POST /api/ops/{pid} verwendet die Revision für Konfiguration, Szenario, Bedarf, Vorschau, bestätigten Wechsel und Checkstart. Eine veraltete Revision wird abgewiesen. Der Einzelprozess führt den Schreibabschnitt ohne asynchrone Unterbrechung in einer SQLite-Transaktion aus. GET und POST /api/runs/{id} lesen bzw. versionieren einen offenen Lauf. Ein abgeschlossener Lauf kann nicht mehr geändert werden. GET /api/runs/{id}/pdf erstellt das Protokoll außerhalb der Ereignisschleife. POST /api/mute/{id} setzt die Ablaufzeit einer offenen Meldung.
-
-## Weitere Roadmap
-
-Vor der Generalprobe die Mehrbrowser-Bedienung und den Ton auf getrennten Ausgängen testen. Rollen, Sicherungsrotation und Archivierung der wachsenden Prüfprotokolle vor einem breiteren LAN-Einsatz ergänzen. Die native Erfassung von Funk-, Timecode-, Recorder- und NDI-Messwerten bleibt von den jeweiligen bestätigten Schnittstellen abhängig.
+Vor einer stabilen Version vollständige Generalprobe, mehrstündige Lastmessung, Prüfung von Energiemanagement und iPad sowie ausdrückliche Freigabe der technischen Leitung einholen.

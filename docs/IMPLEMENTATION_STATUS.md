@@ -33,3 +33,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | 0.14.0 · Lastmessung | Automatisch getestet | Automatisierbarer Dauertest und zwei Messreihen bis 500 Objekte mit drei Browserclients |
 | 0.4.0 · Alarmdialog | Automatisch getestet | Geräteansicht direkt im kritischen Dialog ohne Überlagerung des Editors |
 | 0.14.0 · Robustheit | Automatisch getestet | Ungültige Zahlen isolieren, älteren Verlauf abrufen und unquittierte kritische Fälle erhalten |
+| Dokumentation · Architektur | Automatisch getestet | Betrieb, Migrationsweg, technische Entscheidungen und Anweisungen zur Fortsetzung aktualisieren |

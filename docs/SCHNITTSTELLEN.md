@@ -2,6 +2,10 @@
 
 Stand 27.12.2026. Die vier Wiwaltill-Referenzdateien wurden anhand ihrer Git-Blobs mit dem jeweiligen GitHub-Standardbranch abgeglichen. Die externen Projekte blieben unverändert. Alle HTTP-Adapter verwenden GET ohne Redirects oder Systemproxy.
 
+## Erweiterungen ab 0.4
+
+Die folgenden Referenzen beschreiben die ursprüngliche Analyse und Anforderungen. Neuere Nachweise haben Vorrang. [Recording](RECORDING.md), [Signalwege](VIDEO.md), [Multiview-Lesezugang](external-integrations/NDI-Multiview.md), [Netgear](SWITCHES.md), [Funk und Audio](AUDIO.md) sowie [Licht und Timecode](SHOW.md) dokumentieren die implementierten Adapter. Siehe auch [Eigene HTTP-API](API.md).
+
 ## Companion
 
 Geprüft wurden der Tag v5.1.0 und die lokal installierte Version 5.1.5 (Build 10077, 16804076de, Source Maps). Die konkrete Live-Konfiguration ist noch abzunehmen.
@@ -18,7 +22,7 @@ Die Oberfläche bestätigt die Verbindung zu Companion. USB-Zustand, Dock-Link u
 
 ## Sony Alpha und Hisense
 
-[Sony-Modul](https://github.com/Wiwaltill/companion-module-sony-alpha/blob/4ce7ab6/src/main.ts) und [Aufnahmetimer](https://github.com/Wiwaltill/companion-module-sony-alpha/blob/4ce7ab6/src/timer.ts) veröffentlichen die in backend/telemetry.py aufgeführten 18 Variablen. Beide Laufzeiten bleiben Schätzungen. last_update ist ein UTC-Zeitstempel. Ein expliziter aktueller Verbindungsabbruch bleibt sichtbar, auch wenn der letzte Kamerawert alt ist. Ein fehlender oder veralteter Zeitstempel erlaubt keine positive Betriebsanzeige. Das Kameraprofil akzeptiert keine direkte Geräte-IP. Keine zweite Steuerverbindung, keine Sony-Bibliothek, keine Aufnahmebefehle.
+[Sony-Modul](https://github.com/Wiwaltill/companion-module-sony-alpha/blob/4ce7ab6/src/main.ts) und [Aufnahmetimer](https://github.com/Wiwaltill/companion-module-sony-alpha/blob/4ce7ab6/src/timer.ts) veröffentlichen die in backend/telemetry.py aufgeführten Variablen einschließlich remaining_time_seconds und remaining_slot. Beide Laufzeiten bleiben Schätzungen. last_update ist ein UTC-Zeitstempel. Ein expliziter aktueller Verbindungsabbruch bleibt sichtbar, auch wenn der letzte Kamerawert alt ist. Ein fehlender oder veralteter Zeitstempel erlaubt keine positive Betriebsanzeige. Das Kameraprofil akzeptiert keine direkte Geräte-IP. Keine zweite Steuerverbindung, keine Sony-Bibliothek, keine Aufnahmebefehle.
 
 [Hisense-Modul](https://github.com/Wiwaltill/Hisense-Companion-Module/blob/4a4f9ee/src/main.js) trennt MQTT-Verbindung, power, source_id, source_name, volume und mute. Bei eingeschaltetem Gerät und bekannter abweichender Quelle wird gewarnt. Der gewählte Eingang bestätigt kein Bildsignal. last_message enthält eine Nutzlast ohne verlässliche Messzeit und wird nicht abgerufen. **Anforderung** an das Modul für eine spätere Version sind UTC-Zeitstempel je Wertgruppe, Invalidierung bei Disconnect und ein separater Signal-Lock nur bei nachweisbarer Geräteunterstützung. Bis dahin zeigt StageWatch das Abrufalter bei Companion. Alte Werte im Modul selbst sind damit nicht sicher erkennbar.
 
