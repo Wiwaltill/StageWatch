@@ -87,7 +87,7 @@ def parents(d):
 
 def migrate(db):
     version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version > 2:
+    if version > 3:
         raise RuntimeError("Neuere StageWatch-Datenbank")
     if version < 2:
         with db:

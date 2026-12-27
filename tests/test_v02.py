@@ -44,7 +44,7 @@ def test_migration():
     assert devices(db)[1]["dependencies"] == [1]
     assert devices(db)[1]["checks"] == ["TCP"]
     assert db.execute("SELECT ack FROM incidents").fetchone()[0] == 15
-    assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+    assert db.execute("PRAGMA user_version").fetchone()[0] == 3
     db.close()
 
 

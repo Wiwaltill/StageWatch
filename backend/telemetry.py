@@ -166,11 +166,17 @@ class Round:
         category = status.get("category")
         comm = (
             "ok"
-            if category == "ok" and module.get("enabled", True)
+            if category in ("ok", "good") and module.get("enabled", True)
             else (
                 "error"
-                if status.get("level") == "error" or not module.get("enabled", True)
-                else "warning" if status.get("level") == "warning" else "unknown"
+                if category == "error"
+                or status.get("level") == "error"
+                or not module.get("enabled", True)
+                else (
+                    "warning"
+                    if category == "warning" or status.get("level") == "warning"
+                    else "unknown"
+                )
             )
         )
         values = {"Modulstatus": category}

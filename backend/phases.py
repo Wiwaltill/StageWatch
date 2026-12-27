@@ -1,0 +1,601 @@
+"""Production-scoped expectations. Pure evaluation never sends device commands."""
+
+import json
+import time
+from pydantic import BaseModel, Field, ConfigDict
+from typing import Optional, Literal
+
+LEVELS = ["info", "warning", "error", "critical"]
+NAMES = ["Aufbau", "Systemcheck", "Einlass", "Show", "Pause", "Showende", "Abbau"]
+SCENES = [
+    "Automatisch",
+    "Aufbau",
+    "Check bestanden",
+    "Check fehlgeschlagen",
+    "Einlass",
+    "Showbeginn",
+    "Aufnahme gestoppt",
+    "Switch-Ausfall",
+    "Batterie niedrig",
+    "Pause",
+    "Showende mit Aufnahme",
+    "Abbau",
+]
+TASKS = {
+    "Licht": "Showfile geladen|Backup vorhanden|DMX-Ausgabe geprüft|Lampentest durchgeführt|Timecode-Test durchgeführt",
+    "Audio": "Funkmikrofone getestet|Batterien kontrolliert|Frequenzkoordination geprüft|Zuspielwege geprüft|PA-Funktion geprüft",
+    "Video": "Kamerabilder kontrolliert|Kameras korrekt ausgerichtet|Speicherkarten kontrolliert|ISO-Aufnahme getestet|SSD-Kapazität kontrolliert|NDI-Signalwege geprüft|LED-Wand kontrolliert|FOH-Multiview kontrolliert",
+    "Show-Control": "QLab-Workspace geladen|Show-Timer geprüft|Alle Anzeigen kontrolliert|Stream Decks getestet|Ablaufplan aktuell",
+    "Infrastruktur": "Netzwerkverbindungen geprüft|Switch-Uplinks geprüft|Stromversorgung kontrolliert",
+}
+LABELS = {
+    "optional": "Optional",
+    "reach": "Erreichbar",
+    "link": "Verbunden",
+    "ready": "Betriebsbereit",
+    "on": "Eingeschaltet",
+    "off": "Ausgeschaltet",
+    "rec": "Aufnahme läuft",
+    "stop": "Aufnahme beendet",
+    "input": "Signalempfang",
+    "output": "Signalausgabe",
+    "source": "Signalquelle",
+    "hdmi": "HDMI-Eingang",
+    "running": "Timecode läuft",
+    "demand": "Timecode bei Bedarf",
+    "min": "Minimum",
+    "max": "Maximum",
+    "age": "Max. Alter (s)",
+}
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class Rule(Model):
+    key: str
+    metric: str = ""
+    value: str = ""
+    severity: Optional[Literal["info", "warning", "error", "critical"]] = None
+
+
+class Phase(Model):
+    id: str = Field(min_length=1)
+    name: str = Field(min_length=1, max_length=64)
+    symbol: str = Field(min_length=1, max_length=8)
+    color: str = Field(pattern=r"^#[a-fA-F0-9]{6}$")
+    description: str = ""
+    base: int = Field(ge=0, le=6)
+    level: Literal["info", "warning", "error", "critical"]
+    sound: bool = False
+    grace: int = Field(0, ge=0, le=3600)
+    delay: int = Field(0, ge=0, le=3600)
+    recovery: int = Field(0, ge=0, le=3600)
+    rules: dict[str, list[Rule]] = {}
+
+
+class Task(Model):
+    id: str
+    title: str = Field(min_length=1)
+    trade: str = Field(min_length=1)
+    description: str = ""
+    owner: str = ""
+    priority: Literal["info", "warning", "error", "critical"] = "error"
+    targets: list[str] = Field(min_length=1)
+
+
+class Plan(Model):
+    phases: list[Phase] = Field(min_length=1)
+    start: str
+    tasks: list[Task] = []
+    general: dict[str, list[Rule]] = {}
+
+
+def defaults(carnival):
+    desc = [
+        "Fehlende Geräte als Hinweis",
+        "Alle erforderlichen Funktionen prüfen",
+        "Aufnahmebereitschaft prüfen",
+        "Aufnahme und Signale überwachen",
+        "Infrastruktur und Recording überwachen",
+        "Aufnahmen beenden und kontrollieren",
+        "Zustände ohne reguläre Alarmierung erfassen",
+    ]
+    phases = [
+        Phase(
+            id=str(i),
+            name=n,
+            symbol="⚒✓⇥▶Ⅱ■⇤"[i],
+            color=[
+                "#82adc9",
+                "#74ccde",
+                "#8bdcab",
+                "#fbb95a",
+                "#ac9cff",
+                "#6dd4c4",
+                "#aab4c2",
+            ][i],
+            description=desc[i],
+            base=i,
+            level=["info", "error", "error", "critical", "error", "warning", "info"][i],
+            grace=10 if i in (2, 3, 4) else 0,
+            delay=3 if i in (2, 3, 4) else 0,
+            recovery=3 if i in (2, 3, 4) else 0,
+        )
+        for i, n in enumerate(NAMES)
+    ]
+    tasks = []
+    if carnival:
+        for trade, titles in TASKS.items():
+            for title in titles.split("|"):
+                tasks.append(
+                    Task(
+                        id=str(len(tasks)),
+                        title=title,
+                        trade=trade,
+                        targets=["1", "2", "3"],
+                    )
+                )
+        tasks.append(
+            Task(
+                id="end",
+                title="Aufnahmen und Dateisicherung kontrolliert",
+                trade="Video",
+                targets=["5"],
+            )
+        )
+    return Plan(phases=phases, start="0", tasks=tasks).model_dump()
+
+
+def migrate(db):
+    if db.execute("pragma user_version").fetchone()[0] < 3:
+        with db:
+            db.execute("BEGIN")
+            db.execute(
+                "CREATE TABLE operations(pid INTEGER PRIMARY KEY REFERENCES productions(id) ON DELETE CASCADE, plan TEXT, active TEXT, since INTEGER, rev INTEGER DEFAULT 0, scene INTEGER DEFAULT 0,demand INTEGER DEFAULT 0)"
+            )
+            db.execute(
+                "CREATE TABLE transitions(id INTEGER PRIMARY KEY,pid INTEGER,stamp INTEGER,previous TEXT,target TEXT,note TEXT)"
+            )
+            db.execute(
+                "CREATE TABLE runs(id INTEGER PRIMARY KEY,pid INTEGER,started INTEGER,finished INTEGER,version INTEGER DEFAULT 0,data TEXT)"
+            )
+            for col in ["mute INTEGER", "closure TEXT", "phase TEXT"]:
+                db.execute("ALTER TABLE incidents ADD COLUMN " + col)
+            db.execute("PRAGMA user_version=3")
+
+
+def ensure(db, pid, carnival=False):
+    if not db.execute("SELECT 1 FROM operations WHERE pid=?", (pid,)).fetchone():
+        plan = defaults(carnival)
+        db.execute(
+            "INSERT INTO operations(pid,plan,active,since) VALUES(?,?,?,?)",
+            (pid, json.dumps(plan), plan["start"], int(time.time())),
+        )
+
+
+def load(db, pid):
+    o = dict(db.execute("SELECT * FROM operations WHERE pid=?", (pid,)).fetchone())
+    o["plan"] = json.loads(o["plan"])
+    return o
+
+
+def simulate(d, scene):
+    if not scene or d["maintenance"] or d["checks"] != ["Demo"]:
+        return
+    from .telemetry import sample
+
+    name = d["name"]
+    r = sample("ok", "ok", "ok")
+    if name == "Media Server A":
+        r["metrics"] = {
+            "recording": str(scene in (5, 9, 10)).lower(),
+            "recording_available": "true",
+        }
+    if name == "Stagebox A":
+        r["metrics"] = {"battery": "8" if scene == 8 else "95"}
+    if (scene in (1, 3, 11) and name in ("Stagebox B", "Dimmer Rack")) or (
+        scene == 7
+        and name in ("Core Switch", "Stagebox A", "Stagebox B", "LED Prozessor")
+    ):
+        r = sample("error")
+    d["results"] = {"Demo": r}
+    d["checked"] = r["stamp"]
+    if r["network"] == "ok":
+        d["success"] = r["stamp"]
+    d.update(
+        {k: r[k] for k in ("network", "communication", "operation", "signal")},
+        status=r["network"],
+        stale=False,
+    )
+    if scene == 7 and name in ("Stagebox A", "Stagebox B", "LED Prozessor"):
+        d["blocked"] = ["Core Switch"]
+
+
+def capabilities(d):
+    checks = set(d["checks"])
+    keys = ["optional"]
+    metrics = set()
+    if checks:
+        keys.append("age")
+    if checks & {"Ping", "TCP", "Demo", "Show-Timer", "Companion"}:
+        keys.append("reach")
+    if checks - {"Ping"}:
+        keys.append("link")
+    if checks & {"Demo", "Show-Timer", "Companion", "Sony"}:
+        keys.append("ready")
+    if "Sony" in checks or ("Demo" in checks and d["name"] == "Media Server A"):
+        keys += ["rec", "stop"]
+        if "Sony" in checks:
+            metrics.update(["battery", "recording_time_seconds"])
+    if "Demo" in checks and d["name"] == "Stagebox A":
+        metrics.add("battery")
+    if "Hisense" in checks:
+        keys += ["on", "off", "hdmi"]
+        metrics.add("volume")
+    if "Timer-Client" in checks:
+        metrics.add("requestIntervalMs")
+    if "Modul" in checks:
+        metrics.update(d["variables"])
+        if "signal" in metrics:
+            keys += ["input", "output"]
+        if "source" in metrics:
+            keys.append("source")
+        if "running" in metrics and d["kind"] == "Timecode-Signal":
+            keys += ["running", "demand"]
+    if metrics:
+        keys += ["min", "max"]
+    return keys, sorted(metrics)
+
+
+def resolve(d, p, plan, pre):
+    keys, _ = capabilities(d)
+    scopes = ["*", "g:" + d["trade"], "d:" + str(d["id"])]
+
+    def supports(rules):
+        return all(
+            r["key"] in keys
+            and (r["key"] not in ("min", "max") or r["metric"] in capabilities(d)[1])
+            for r in rules
+        )
+
+    for scope in reversed(scopes):
+        for prefix in (["pre:", ""] if pre else [""]):
+            if prefix + scope in p["rules"] and (
+                scope.startswith("d:") or supports(p["rules"][prefix + scope])
+            ):
+                return p["rules"][prefix + scope], {
+                    "*": "Phase",
+                    scopes[1]: "Gewerk",
+                    scopes[2]: "Objekt",
+                }[scope] + (" · Vorab" if prefix else "")
+    if "*" in plan["general"] and supports(plan["general"]["*"]):
+        return plan["general"]["*"], "Allgemein"
+    b = p["base"]
+    req = []
+    if b in (0, 6):
+        req = ["optional"]
+    elif d["kind"] == "Timecode-Signal":
+        req = ["demand"] if "demand" in keys else []
+    elif b == 4 and "QLXD" in d["name"]:
+        req = ["optional"]
+    else:
+        if "link" in keys:
+            req.append("link")
+        elif "reach" in keys:
+            req.append("reach")
+        if "rec" in keys:
+            req.append(
+                "stop" if b == 5 else "rec" if b in (3, 4) and not pre else "ready"
+            )
+        elif "ready" in keys:
+            req.append("ready")
+        if "on" in keys and b != 5:
+            req.append("on")
+        if "input" in keys and b == 3:
+            req.append("output" if d["kind"] == "Netzwerkstream" else "input")
+    rules = [dict(key=k) for k in req]
+    if "hdmi" in keys and d["expected"] and b in (1, 2, 3, 4):
+        rules.append(dict(key="hdmi", value=d["expected"]))
+    if "Demo" in d["checks"] and d["name"] == "Stagebox A" and b in (1, 2, 3, 4):
+        rules.append(dict(key="min", metric="battery", value="20", severity="warning"))
+    return rules, "Standard"
+
+
+def measure(d, r, now):
+    k = r["key"]
+    if k not in capabilities(d)[0]:
+        return None
+    m = {k: v for x in d["results"].values() for k, v in x["metrics"].items()}
+    value = r.get("value", "")
+    if d["communication"] == "error" and k not in ("reach", "link", "age"):
+        return None
+    if k == "age":
+        if any(
+            "Hinweis" in x["metrics"]
+            or x["communication"] == "error"
+            or x["network"] == "error"
+            for x in d["results"].values()
+        ):
+            return None
+        stamps = [x["stamp"] for x in d["results"].values()]
+        return now - min(stamps) <= float(value) if stamps and min(stamps) > 0 else None
+    if k in ("min", "max"):
+        try:
+            a = float(m[r["metric"]])
+            return a >= float(value) if k == "min" else a <= float(value)
+        except (ValueError, TypeError, KeyError):
+            return None
+    if k in ("hdmi", "source"):
+        sources = [
+            str(m.get(x, "")).casefold()
+            for x in (["source_name", "source_id"] if k == "hdmi" else ["source"])
+        ]
+        return (
+            value.casefold() in sources
+            if any(x not in ("", "unknown", "none") for x in sources)
+            else None
+        )
+    if (
+        k in ("on", "off", "rec", "stop", "running", "demand")
+        or k == "ready"
+        and "rec" in capabilities(d)[0]
+    ):
+        field, expected = {
+            "on": ("power", "on"),
+            "off": ("power", "off"),
+            "rec": ("recording", "true"),
+            "stop": ("recording", "false"),
+            "ready": ("recording_available", "true"),
+            "running": ("running", "true"),
+            "demand": ("running", "true"),
+        }[k]
+        v = m.get(field)
+        return (
+            v == expected
+            if v in (("on", "off") if field == "power" else ("true", "false"))
+            else None
+        )
+    field = {
+        "reach": "network",
+        "link": "communication",
+        "ready": "operation",
+        "input": "signal",
+        "output": "signal",
+    }.get(k)
+    return {"ok": True, "error": False, "warning": False}.get(d.get(field))
+
+
+def evaluate(d, p, plan, now, pre=False, demand=False):
+    rules, origin = resolve(d, p, plan, pre)
+    required = [
+        r for r in rules if r["key"] != "optional" and (r["key"] != "demand" or demand)
+    ]
+    level = p["level"]
+    failed = []
+    unknown = []
+    levels = []
+    if d["maintenance"]:
+        state = "Wartung"
+    elif d["status"] == "unconfigured":
+        state = "Nicht konfiguriert"
+    elif not required:
+        state = "Keine Anforderung"
+    elif d["blocked"] or d["outage"]:
+        state = "Folgefehler"
+    elif d["stale"]:
+        state = "Veraltet"
+    else:
+        for r in required:
+            verdict = measure(d, r, now)
+            if verdict is not True:
+                (unknown if verdict is None else failed).append(
+                    LABELS[r["key"]] + " " + r.get("metric", "")
+                )
+                levels.append(r.get("severity") or level)
+        state = (
+            "Nicht erfüllt" if failed else "Nicht überprüfbar" if unknown else "Erfüllt"
+        )
+    if levels:
+        level = max(levels, key=LEVELS.index)
+    return dict(
+        state=state,
+        level=level,
+        rules=rules,
+        origin=origin,
+        required=bool(required),
+        detail=", ".join(failed + unknown),
+    )
+
+
+def alarm(db, d, p, o, now, pending):
+    a = d["assessment"]
+    technical = d["status"] in ("error", "warning")
+    problem = a["state"] in (
+        "Nicht erfüllt",
+        "Veraltet",
+        "Nicht überprüfbar",
+        "Folgefehler",
+    )
+    if d["status"] == "unknown" and not d.get("checked") and "checked" in d:
+        return
+    level = None
+    if problem or technical:
+        level = a["level"]
+        if (
+            a["state"] in ("Keine Anforderung", "Folgefehler")
+            or d["blocked"]
+            or d["outage"]
+        ):
+            level = "info"
+        if (
+            a["state"] == "Erfüllt"
+            and d["status"] == "warning"
+            and not d["blocked"]
+            and not d["outage"]
+        ):
+            level = "info" if any(r["key"] == "off" for r in a["rules"]) else "warning"
+    reason = a["detail"] or (a["state"] if problem else "Technischer Zustand")
+    if technical and not problem:
+        reason = next(
+            (
+                title
+                for k, title in zip(
+                    ["network", "communication", "operation", "signal"],
+                    ["Netzwerk", "Kommunikation", "Betrieb", "Signal"],
+                )
+                if d.get(k) == d["status"]
+            ),
+            reason,
+        )
+    key = d["id"]
+    row = db.execute(
+        "SELECT * FROM incidents WHERE device=? AND end IS NULL", (key,)
+    ).fetchone()
+    if (
+        row
+        and row["level"] == level
+        and row["reason"] == reason
+        or not row
+        and not level
+    ):
+        pending.pop(key, None)
+        return
+    target = (level, reason if level else "", p["id"])
+    if pending.get(key, (None,))[0] != target:
+        pending[key] = (target, now)
+    if now - pending[key][1] < (p["delay"] if level else p["recovery"]):
+        return
+    if level and now - o["since"] < p["grace"]:
+        return
+    pending.pop(key, None)
+    if row:
+        db.execute(
+            "UPDATE incidents SET end=?,closure=? WHERE id=?",
+            (now, "Bewertung geändert" if level else "Erholt", row["id"]),
+        )
+    if level:
+        db.execute(
+            "INSERT INTO incidents(production,device,name,level,reason,start,phase) VALUES(?,?,?,?,?,?,?)",
+            (d["production"], key, d["name"], level, reason, now, p["name"]),
+        )
+
+
+def phase(o, key=None):
+    return next(
+        (p for p in o["plan"]["phases"] if p["id"] == (key or o["active"])), None
+    )
+
+
+def enrich(db, items, now):
+    ops = {row[0]: load(db, row[0]) for row in db.execute("SELECT pid FROM operations")}
+    for d in items:
+        o = ops[d["production"]]
+        simulate(d, o["scene"])
+        d["capabilities"], d["metrics"] = capabilities(d)
+        d["assessment"] = evaluate(d, phase(o), o["plan"], now, demand=o["demand"])
+    return ops
+
+
+def validate_plan(plan, active):
+    import math
+
+    ids = {p.id for p in plan.phases}
+    if (
+        len(ids) != len(plan.phases)
+        or active not in ids
+        or plan.start not in ids
+        or len({p.name for p in plan.phases}) != len(ids)
+    ):
+        return False
+    if len(set(t.id for t in plan.tasks)) != len(plan.tasks) or any(
+        set(t.targets) - ids for t in plan.tasks
+    ):
+        return False
+    for group in [plan.general] + [p.rules for p in plan.phases]:
+        for rules in group.values():
+            for r in rules:
+                if r.key not in LABELS:
+                    return False
+                if r.key in ("min", "max", "age"):
+                    try:
+                        if (
+                            not math.isfinite(float(r.value))
+                            or r.key == "age"
+                            and float(r.value) < 0
+                        ):
+                            return False
+                    except ValueError:
+                        return False
+                if r.key in ("min", "max") and not r.metric:
+                    return False
+                if r.key in ("source", "hdmi") and not r.value:
+                    return False
+    return True
+
+
+def describe(db, o, items, now):
+    pid = o["pid"]
+    o["changes"] = [
+        dict(r)
+        for r in db.execute(
+            "SELECT * FROM transitions WHERE pid=? ORDER BY id DESC", (pid,)
+        )
+    ]
+    o["history"] = [
+        dict(r)
+        for r in db.execute(
+            "SELECT id,version,started,finished,json_extract(data,'$.target.name') target,json_extract(data,'$.summary') summary FROM runs WHERE pid=? ORDER BY id DESC",
+            (pid,),
+        )
+    ]
+    phases = o["plan"]["phases"]
+    nxt = phases[(phases.index(phase(o)) + 1) % len(phases)]
+    o["next"] = nxt["id"]
+    o["missing"] = sum(
+        evaluate(d, nxt, o["plan"], now, True, o["demand"])["state"]
+        not in ("Erfüllt", "Keine Anforderung", "Wartung")
+        for d in items
+    )
+    o["manual"] = sum(nxt["id"] in t["targets"] for t in o["plan"]["tasks"])
+    latest = next((r for r in o["history"] if not r["finished"]), None)
+    if latest:
+        tasks = json.loads(
+            db.execute("SELECT data FROM runs WHERE id=?", (latest["id"],)).fetchone()[
+                0
+            ]
+        )["manual"]
+        o["openManual"] = sum(t["status"] == "Offen" for t in tasks)
+    else:
+        o["openManual"] = 0
+    for d in items:
+        d["previews"] = [resolve(d, p, o["plan"], True) for p in phases]
+    o["matrix"] = {
+        d["id"]: [resolve(d, p, o["plan"], False) for p in phases] for d in items
+    }
+
+
+def capture(d, p, o, now, pre=True):
+    return dict(
+        id=d["id"],
+        name=d["name"],
+        trade=d["trade"],
+        status=d["status"],
+        assessment=evaluate(d, p, o["plan"], now, pre, o["demand"]),
+        results=d["results"],
+        blocked=d["blocked"],
+        at=now,
+    )
+
+
+def summary(data):
+    bad = sum(
+        x["assessment"]["state"] not in ("Erfüllt", "Keine Anforderung", "Wartung")
+        for x in data["auto"]
+    )
+    bad += sum(
+        t["status"] in ("Offen", "Fehlgeschlagen", "Übersprungen")
+        for t in data["manual"]
+    )
+    return f"{bad} ungeklärt" if bad else "Ohne Abweichung"

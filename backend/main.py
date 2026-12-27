@@ -24,6 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
+from . import phases as ph
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -93,6 +94,11 @@ def initialize(db):
                     db.execute(
                         "INSERT INTO devices(config) VALUES(?)", (d.model_dump_json(),)
                     )
+
+    ph.migrate(db)
+    with db:
+        for row in db.execute("SELECT id,name FROM productions"):
+            ph.ensure(db, row["id"], row["name"] == "Karneval 2027")
 
 
 def record(db, d, reading, now):
@@ -189,10 +195,28 @@ async def poll(state, client):
     state.round_id += 1
     state.values = {d["id"]: r for d, r in zip(items, readings)}
     now = int(time.time())
-    annotate(state, items, configs, now)
     with state.db:
-        for d in items:
-            record(state.db, d, None, now)
+        evaluate_alarms(state)
+
+
+def evaluate_alarms(state):
+    items = devices(state.db)
+    now = int(time.time())
+    annotate(state, items, {p["id"]: p["settings"] for p in productions(state.db)}, now)
+    ops = ph.enrich(state.db, items, now)
+    for d in items:
+        o = ops[d["production"]]
+        ph.alarm(state.db, d, ph.phase(o), o, now, state.pending)
+
+
+async def tick(state):
+    while True:
+        await asyncio.sleep(1)
+        try:
+            with state.db:
+                evaluate_alarms(state)
+        except Exception:
+            logging.exception("Alarmbewertung fehlgeschlagen")
 
 
 async def monitor(state):
@@ -214,29 +238,34 @@ async def lifespan(app):
     state = app.state
     state.db = sqlite3.connect(path)
     if (
-        state.db.execute("PRAGMA user_version").fetchone()[0] == 0
+        state.db.execute("PRAGMA user_version").fetchone()[0] < 3
         and path.exists()
         and path.stat().st_size
     ):
-        backup = path.with_name(path.name + ".before-v02-" + str(time.time_ns()))
+        backup = path.with_name(path.name + ".before-v03-" + str(time.time_ns()))
         with sqlite3.connect(backup) as copy:
             state.db.backup(copy)
         copy.close()
     initialize(state.db)
+    state.pending = {}
     state.round_id = 0
     state.values = {}
     state.revision = 0
     task = asyncio.create_task(monitor(state))
+    timer = asyncio.create_task(tick(state))
     try:
         yield
     finally:
+        timer.cancel()
+        with suppress(asyncio.CancelledError):
+            await timer
         task.cancel()
         with suppress(asyncio.CancelledError):
             await task
         state.db.close()
 
 
-app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.2.0")
+app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.3.0")
 
 
 def allowed(request):
@@ -260,7 +289,14 @@ def snapshot(include_history=True):
     ps = productions(db)
     now = int(time.time())
     annotate(state, items, {p["id"]: p["settings"] for p in ps}, now)
+    ops = ph.enrich(db, items, now)
+    for p in ps:
+        o = ops[p["id"]]
+        ph.describe(db, o, [d for d in items if d["production"] == p["id"]], now)
+        p["ops"] = o
     return dict(
+        labels=ph.LABELS,
+        scenes=ph.SCENES,
         productions=ps,
         devices=items,
         incidents=(
@@ -326,6 +362,7 @@ async def production(p: Production, id: Optional[int] = None, template: str = ""
                 ).lastrowid
                 if template == "karneval":
                     carnival(db, pid)
+                ph.ensure(db, pid, template == "karneval")
                 return pid
             require(
                 db.execute(
@@ -489,6 +526,201 @@ async def acknowledge(id: int):
             db.execute(
                 "UPDATE incidents SET ack=? WHERE id=? AND ack IS NULL",
                 (int(time.time()), id),
+            ).rowcount
+        )
+
+
+def context(pid):
+    db = app.state.db
+    prod = next((x for x in productions(db) if x["id"] == pid), None)
+    require(prod)
+    items = [x for x in devices(db) if x["production"] == pid]
+    now = int(time.time())
+    annotate(app.state, items, {pid: prod["settings"]}, now)
+    o = ph.enrich(db, items, now)[pid]
+    return db, prod, o, items, now
+
+
+@app.post("/api/ops/{pid}")
+async def operate(pid: int, body: dict):
+    db, prod, o, items, now = context(pid)
+    require(body.get("rev") == o["rev"], "Stand geändert. Bitte neu öffnen.")
+    action = body.get("action")
+    target = ph.phase(o, body.get("target"))
+    require(target, "Zielphase fehlt")
+    if action == "preview":
+        return [ph.capture(d, target, o, now, False) for d in items]
+    with db:
+        if action == "plan":
+            try:
+                plan = ph.Plan.model_validate(body.get("plan"))
+            except ValueError:
+                raise HTTPException(400, "Phasendaten prüfen")
+            require(
+                ph.validate_plan(plan, o["active"]),
+                "Aktive Phase, Startphase, Prüfpunkte und Regeln prüfen",
+            )
+            db.execute(
+                "UPDATE operations SET plan=? WHERE pid=?",
+                (plan.model_dump_json(), pid),
+            )
+        elif action == "switch":
+            require(body.get("confirm") is True and target["id"] != o["active"])
+            previous = ph.phase(o)["name"]
+            note = []
+            for d in items:
+                old = d["assessment"]
+                new = ph.evaluate(d, target, o["plan"], now, demand=o["demand"])
+                if old["state"] not in ("Keine Anforderung", "Erfüllt") and (
+                    new["state"] in ("Keine Anforderung", "Erfüllt")
+                    or new["level"] == "info"
+                ):
+                    note.append(d["name"] + " nicht mehr alarmrelevant")
+            db.execute(
+                "INSERT INTO transitions(pid,stamp,previous,target,note) VALUES(?,?,?,?,?)",
+                (pid, now, previous, target["name"], ", ".join(note)),
+            )
+            db.execute(
+                "UPDATE operations SET active=?,since=? WHERE pid=?",
+                (target["id"], now, pid),
+            )
+            db.execute(
+                "UPDATE incidents SET end=?,closure=? WHERE production=? AND end IS NULL",
+                (now, "Phasenwechsel zu " + target["name"] + " · neu bewertet", pid),
+            )
+        elif action == "scene":
+            require(
+                prod["demo"]
+                and type(body.get("scene")) is int
+                and body.get("scene") in range(len(ph.SCENES))
+            )
+            db.execute(
+                "UPDATE operations SET scene=? WHERE pid=?", (body["scene"], pid)
+            )
+        elif action == "demand":
+            db.execute("UPDATE operations SET demand=1-demand WHERE pid=?", (pid,))
+        elif action == "start":
+            data = dict(
+                production=prod["name"],
+                demo=prod["demo"],
+                target=target,
+                demand=o["demand"],
+                issues=rows(
+                    db,
+                    "SELECT name,level,reason,start,ack FROM incidents WHERE production=? AND end IS NULL",
+                    pid,
+                ),
+                auto=[ph.capture(d, target, o, now) for d in items],
+                manual=[
+                    dict(t, status="Offen", comment="", stamp=None)
+                    for t in o["plan"]["tasks"]
+                    if target["id"] in t["targets"]
+                ],
+            )
+            return db.execute(
+                "INSERT INTO runs(pid,started,data) VALUES(?,?,?)",
+                (pid, now, json.dumps(data)),
+            ).lastrowid
+        else:
+            raise HTTPException(400, "Unbekannte Aktion")
+        db.execute("UPDATE operations SET rev=rev+1 WHERE pid=?", (pid,))
+        for d in items:
+            app.state.pending.pop(d["id"], None)
+        evaluate_alarms(app.state)
+    return True
+
+
+def get_run(id):
+    row = app.state.db.execute("SELECT * FROM runs WHERE id=?", (id,)).fetchone()
+    require(row)
+    return dict(dict(row), data=json.loads(row["data"]))
+
+
+@app.get("/api/runs/{id}")
+async def read_run(id: int):
+    return get_run(id)
+
+
+@app.get("/api/runs/{id}/pdf")
+async def report(id: int):
+    from .reports import pdf
+    from fastapi.responses import Response
+
+    run = get_run(id)
+    require(run["finished"])
+    return Response(
+        await asyncio.to_thread(pdf, run),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="StageWatch-{id}.pdf"'},
+    )
+
+
+@app.post("/api/runs/{id}")
+async def update_run(id: int, body: dict):
+    run = get_run(id)
+    require(
+        not run["finished"] and body.get("version") == run["version"],
+        "Prüflauf geändert. Neu laden.",
+    )
+    db, prod, o, items, now = context(run["pid"])
+    data = run["data"]
+    action = body.get("action")
+    if action == "manual":
+        t = next((t for t in data["manual"] if t["id"] == body.get("task")), None)
+        require(
+            t
+            and body.get("status")
+            in [
+                "Offen",
+                "Bestanden",
+                "Fehlgeschlagen",
+                "Nicht zutreffend",
+                "Übersprungen",
+            ]
+        )
+        comment = str(body.get("comment", "")).strip()
+        require(body["status"] != "Übersprungen" or comment, "Begründung fehlt")
+        t.update(status=body["status"], comment=comment, stamp=now)
+    elif action == "retry":
+        for x in data["auto"]:
+            if x["assessment"]["state"] in ("Erfüllt", "Keine Anforderung"):
+                continue
+            d = next((d for d in items if d["id"] == x["id"]), None)
+            if d:
+                frozen = dict(o, plan={"general": {}}, demand=data.get("demand", 0))
+                target = dict(
+                    data["target"],
+                    rules={"d:" + str(d["id"]): x["assessment"]["rules"]},
+                )
+                origin = x["assessment"]["origin"]
+                x.update(ph.capture(d, target, frozen, now))
+                x["assessment"]["origin"] = origin
+    elif action == "finish":
+        require(
+            not any(t["status"] == "Offen" for t in data["manual"]),
+            "Manuelle Prüfungen offen",
+        )
+        run["finished"] = now
+    else:
+        raise HTTPException(400, "Unbekannte Aktion")
+    data["summary"] = ph.summary(data)
+    with db:
+        db.execute(
+            "UPDATE runs SET version=version+1,finished=?,data=? WHERE id=?",
+            (run["finished"], json.dumps(data), id),
+        )
+    return get_run(id)
+
+
+@app.post("/api/mute/{id}")
+async def mute(id: int, minutes: int):
+    require(0 <= minutes <= 1440)
+    db = app.state.db
+    with db:
+        require(
+            db.execute(
+                "UPDATE incidents SET mute=? WHERE id=? AND end IS NULL",
+                (int(time.time()) + minutes * 60, id),
             ).rowcount
         )
 
