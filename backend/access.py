@@ -15,7 +15,7 @@ from fastapi.exceptions import RequestValidationError
 
 COOKIE = "sw_session"
 PUBLIC = {"/api/session", "/api/setup", "/api/login", "/api/logout"}
-READ = re.compile(r"/api/(?:system/(?:apps|\d+)|runs/\d+(?:/pdf)?|health)")
+READ = re.compile(r"/api/(?:system/(?:apps|\d+)|runs/\d+(?:/pdf)?|show/(?:timecode/\d+|midi)|health)")
 OPERATE = re.compile(r"/api/(?:ack|ack-all|runs|mute|ops)/\d+")
 
 

@@ -1,0 +1,69 @@
+.swShow {
+  display: grid;
+  gap: 16px;
+}
+.swShow h2 {
+  margin-top: 12px;
+}
+.swShow p,
+.swShow small {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
+}
+.showGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr));
+  gap: 16px;
+}
+.showGrid article {
+  min-width: 0;
+  border-radius: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.showGrid h3 {
+  margin: 6px 0 14px;
+}
+.showGrid output {
+  display: block;
+  font:
+    600 clamp(24px, 14cqw, 76px)/1.4 ui-monospace,
+    Menlo,
+    monospace;
+  letter-spacing: -0.03em;
+  overflow-wrap: normal;
+}
+.showGrid dl {
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+}
+.showLine,
+.showGrid dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+}
+.showGrid dt {
+  color: var(--muted);
+}
+.showGrid dd {
+  margin: 0;
+}
+.showDiff {
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.showDiff strong {
+  display: block;
+  color: var(--accent);
+  margin: 5px 0;
+  font-size: 17px;
+}

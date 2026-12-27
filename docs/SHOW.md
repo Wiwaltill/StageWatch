@@ -1,0 +1,35 @@
+# Show & Timecode · 0.9.0
+
+Pro Signal oder Gerät die Prüfung in der Geräteverwaltung wählen. Nur aktive reale Produktionen außerhalb der Wartung empfangen Daten. Keine automatische Einrichtung von Sendern oder MIDI-Routen. Die Live-Seite ruft zweimal pro Sekunde ausschließlich die letzten Empfängerdaten beim StageWatch-Server ab. Das Alarmmodell nutzt die normalen Prüfrunden und erkennt deshalb keine beliebig kurzen Aussetzer.
+
+## QLab 5
+
+Geräteadresse des Macs, TCP-Port (Standard 53000) und optional exakten Workspace-Anzeigenamen oder ID eintragen. Das [QLab OSC Dictionary](https://qlab.app/docs/v5/scripting/osc-dictionary-v5/) beschreibt den SLIP-Transport und die folgenden Abfragen ohne Argumente. StageWatch liest zuerst `/workspaces`. Nur bei genau einem Treffer und syntaktisch zulässiger ID folgen unter `/workspace/{id}` die Abfragen `/currentCueList`, `/runningCues/shallow`, `/cue/playhead/number` und `/cue/playhead/name`. Die Antworten müssen zur Anfrage passen. Keine Authentifizierungsversuche, Steuerung oder Abonnements.
+
+Die Nummer der aktuellen Liste bzw. des Carts, bis zu 24 parallel laufende Cues und die am Playhead bereitstehende Cue beschreiben den beobachteten Zustand. Eine leere Liste laufender Cues beweist weder einen Fehler noch einen komplett gestoppten Workspace. Ein abweichender erwarteter Workspace löst eine Warnung aus. Ein verweigerter Zugriff bleibt sichtbar. Keine automatische Aussage über Cue-Fehler, Pausezustand oder Ausgabequalität. Bei Passcodeschutz kann nur die Workspace-Liste lesbar sein. Zugriffsschutz beibehalten.
+
+## ArtTimeCode
+
+Als Geräteadresse die IPv4 des konfigurierten Senders, als lokale Adresse eine freie IPv4 des StageWatch-Servers und optional Stream-ID (Standard 0) wählen. Für die Abnahme Unicast auf diese Adresse verwenden. Die Bindung an eine einzelne IPv4 erfasst je nach System keine Broadcasts. Auf einem Rechner mit produktivem Art-Net-Empfänger einen getrennten Empfangsrechner bevorzugen. Kein Wildcard-Bind, kein Port-Sharing, kein Versand. Ein bereits belegter UDP-Port 6454 wird gemeldet. Die Prüfung deaktivieren, bevor eine andere Anwendung dieselbe Adresse benötigt. Maximal zwölf aktive Empfangskonfigurationen einschließlich MIDI und grandMA3.
+
+Ausgewertet werden 19-Byte-Pakete gemäß [Art-Net 4, ArtTimeCode](https://art-net.org.uk/downloads/art-net.pdf#page=65). Unpassende Absender, Stream-IDs und ungültige Zeitwerte werden verworfen. Unterstützt sind 24, 25, 29,97 Drop-Frame und 30 fps. Die Zuordnung der lokalen IPv4 zur Netzwerkschnittstelle erfolgt über macOS. Der Adapter bestimmt keinen physischen Eingangsport.
+
+## CoreMIDI
+
+Im Quellbetrieb auf macOS mit Xcode Command Line Tools aus dem Repository ausführen.
+
+```sh
+swiftc -O backend/StageWatchMTC.swift -o .venv/StageWatchMTC
+.venv/StageWatchMTC --selftest
+```
+
+Der Selbsttest arbeitet ohne MIDI-Verbindung. Alternativer Pfad über die Servervariable `STAGEWATCH_MTC_HELPER`. In der Prüfung „MIDI-Timecode“ Quellen auf dem **Server-Mac** laden und die bereits vorhandene QLab-Quelle per UID auswählen. Das [CoreMIDI](https://developer.apple.com/documentation/coremidi)-Hilfsprogramm öffnet nur einen Eingang für diese Quelle. MIDI-1.0-Gruppe 0, acht zusammenhängende Quarter Frames in Vorwärts- oder Rückwärtsreihenfolge und vollständige MTC-Full-Frame-SysEx-Meldungen. Bei Quellverlust wird ein Neustart frühestens 30 s nach dem letzten Start versucht. Bei fehlender Quelle oder fehlendem Helfer bleibt der Zustand unbekannt. Das MIDI-Routing bleibt unverändert.
+
+## Vergleich, Fortschritt und Abnahme
+
+1. Zwei **verschiedenen** Quellen derselben Timeline dieselbe frei gewählte Vergleichsgruppe geben. Ohne Gruppe nur Einzelanzeige. Die erste laufende Quelle ist Referenz, eine positive Abweichung bedeutet Vorsprung. Nur gleiche Bildrate, gleicher Drop-Modus, Empfangsabstand höchstens 200 ms und Vorwärtslauf erlauben den Vergleich.
+2. Angezeigt wird der Rohwert. Für die Rechnung werden die [MTC Quarter Frames](https://www.rfc-editor.org/rfc/rfc6295.html#appendix-B.4.2) gemäß [MIDI-Spezifikation](https://educypedia.karadimov.info/library/The_MIDI_Specification.pdf#page=138) um zwei Frames in Laufrichtung korrigiert. Differenz in Frames abzüglich Empfangszeitversatz mal Bildrate. Systemzeit am StageWatch-Eingang, keine Hardware-Zeitstempel. Schwankende Netzlaufzeit, MIDI-Puffer, Abtastung und Uhrkorrekturen bleiben unkalibriert. Die Anzeige dient der Orientierung.
+3. Zeitbereiche 01, 10 und 11 Stunden sowie Titelwechsel und Rücksprung prüfen. Negative Schritte oder mehr als vier zusätzliche Frames gegenüber dem erwarteten Fortschritt gelten als Sprung. Vergleiche pausieren danach mindestens 500 ms. Bei über 500 ms Paketabstand wird eine Lücke gezählt. Nach einer Sekunde ohne Werte ist der Empfang unterbrochen. Bei fortlaufend identischen Paketen ab 250 ms Stillstand, bei ausbleibenden Paketen kein nachgewiesener Stillstand.
+4. Über „Timecode bei Bedarf“ und den Schalter „Timecode-Bedarf“ die Erwartung gezielt während der Show aktivieren. Vor geplanten Pausen ausschalten. Sprünge sind Hinweise, keine eigenen Alarme. Gegen einen Referenzmonitor prüfen. An der realen Hardware stehen Laufzeitmessung, Portkonflikte und Langzeittest noch aus.
+
+Für grandMA3 siehe [separate Installation und Test](grandma3/README.md).

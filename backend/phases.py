@@ -236,6 +236,8 @@ def capabilities(d):
         metrics.update(["remaining_time_seconds", "recording_time_seconds"])
     if "Demo" in checks and d["name"] == "Stagebox A":
         metrics.add("battery")
+    if checks & {"ArtTimeCode", "MIDI-Timecode"}:
+        keys += ["running", "demand"]
     if "Hisense" in checks:
         keys += ["on", "off", "hdmi"]
         metrics.add("volume")

@@ -4,7 +4,10 @@ from . import switches
 
 from . import recording
 
+from . import show
+
 MODULES = [
+    show,
     recording,
     switches,
 ]

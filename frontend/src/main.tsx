@@ -1,3 +1,4 @@
+import Show, { Fields as ShowFields } from "./Show";
 import { Account, Login, type Session } from "./Login";
 import Recording, { Fields as RecordingFields } from "./Recording";
 import Switches, { Fields as SwitchesFields } from "./Switches";
@@ -83,6 +84,7 @@ const pages = [
   "Erwartungen",
   "Phasen",
   "System",
+  "Licht und Timecode",
   "Einstellungen",
   "Recording",
   "Netzwerk",
@@ -915,6 +917,7 @@ function App({ session }: { session: Session }) {
           <Account session={session} />
         )}
         {page === 7 && <System pid={p.id} />}
+        {page === pages.indexOf("Licht und Timecode") && <Show p={p} ds={ds} />}
         {page === pages.indexOf("Recording") && <Recording p={p} ds={ds} />}
         {page === pages.indexOf("Netzwerk") && <Switches p={p} ds={ds} />}
         {page === 2 && (
@@ -1381,6 +1384,7 @@ function Fields({
         <>
           <fieldset>
             <legend>Prüfungen</legend>
+            <ShowFields d={d} checks={checks} />
             <RecordingFields d={d} checks={checks} />
             <SwitchesFields d={d} checks={checks} />
             <div className="views">

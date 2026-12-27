@@ -15,3 +15,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | 0.6.0 | Automatisch getestet | M4250 SNMP-GET mit Profilbindung, Portzähler und Topologie |
 | 0.7.0 | Automatisch getestet | ATEM und Sony über Companion mit Recording-Übersicht und belastbaren REC-Regeln |
 | 0.11.0 · Zugriff | Automatisch getestet | Lokale Ersteinrichtung, Konten, Rollen und Sitzungen für HTTP und WebSocket |
+| 0.9.0 | Automatisch getestet | QLab-Lesezugriff, passive Zeitquellen und optionaler grandMA3-Heartbeat |
