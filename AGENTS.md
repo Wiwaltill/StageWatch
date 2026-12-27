@@ -1,6 +1,6 @@
 # StageWatch · Fortsetzung
 
-1. Zuerst docs/RESUME.md, docs/MASTER_DEVELOPMENT_TASK.md, docs/IMPLEMENTATION_STATUS.md und diese Datei lesen. Arbeitsbaum und Verlauf prüfen. Der Entwicklungszweig ist development/1.0-rc. Keine ungesicherten Änderungen verwerfen.
+1. Zuerst docs/RESUME.md, docs/MASTER_DEVELOPMENT_TASK.md, docs/IMPLEMENTATION_STATUS.md und diese Datei lesen. Arbeitsbaum und Verlauf prüfen. Den aktuellen Desktopauftrag in docs/DESKTOP_DEVELOPMENT_TASK.md beachten. Der Entwicklungszweig ist development/1.1-desktop. Keine ungesicherten Änderungen verwerfen.
 2. README.md, CHANGELOG.md, docs/ARCHITEKTUR.md, docs/ARCHITECTURE_DECISIONS.md, docs/API.md, docs/SCHNITTSTELLEN.md, docs/BENUTZERANLEITUNG.md, docs/ABNAHME.md und die zu betroffenen Adaptern gehörenden Anleitungen lesen.
 3. Pro Version oder Integration getrennt committen. Nach jeder Phase und bei Kontextwechsel docs/RESUME.md und docs/IMPLEMENTATION_STATUS.md aktualisieren. Änderungen im CHANGELOG nachführen. Tests vor Push ausführen. Kein Force-Push, kein öffentliches Release. Erst nach dokumentierter Hardwareabnahme und ausdrücklicher Nutzerfreigabe auf 1.0.0 wechseln.
 

@@ -40,3 +40,9 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Dokumentation und Übergabe | Abgeschlossen | [Bericht und Einzelnachweise](ABSCHLUSSBERICHT.md), [Entwurf PR 1](https://github.com/Wiwaltill/StageWatch/pull/1) |
 | 1.0.0-rc.1 | Hardwaretest ausstehend | 112 Tests, Typprüfung, Build, Browser- und Lastmessungen abgeschlossen. Mac- und Browser-CI für 01e931c erfolgreich |
 | 1.0.0 | Blockiert | Erst nach dokumentierter Generalprobe, Hardwareabnahme und ausdrücklicher Freigabe des Benutzers |
+
+## 1.1.0-rc.1 · Desktop
+
+| Arbeitspaket | Stand und Nachweise |
+| --- | --- |
+| Desktopauftrag und Ausgangsstand für 1.1 sichern | Basis, Architektur, Vorarbeiten und Desktopauftrag geprüft und neuen Auftrag im Wortlaut übernommen. |
