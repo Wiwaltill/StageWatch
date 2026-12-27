@@ -5,6 +5,7 @@ import ctypes
 import functools
 import json
 import logging
+import math
 import os
 import re
 import socket
@@ -396,11 +397,17 @@ class History:
 
     def __init__(self):
         self.raw = deque(maxlen=720)
-        self.archive = deque(maxlen=30 * 24 * 12)
+        days = os.getenv("STAGEWATCH_HISTORY_DAYS", "30")
+        retention = int(days) if days in {"1", "3", "7", "14", "30"} else 30
+        self.archive = deque(maxlen=retention * 24 * 12)
         self.peaks = {}
 
     def append(self, s):
         point = {"stamp": s["stamp"], **{k: s[k] for k in ("cpu", "gpu", "ram", "net")}}
+        # Sum simultaneous measurements before downsampling. RX and TX may
+        # peak at different times in one bucket. Missing is distinct from 0.
+        if s.get("rx") is not None and s.get("tx") is not None:
+            point["throughput"] = round(s["rx"] + s["tx"], 4)
         if len(self.raw) == self.raw.maxlen:
             old = self.raw[0]
             bucket = old["stamp"] // 300 * 300
@@ -429,6 +436,40 @@ def merge(out, sample):
     for k, v in sample.items():
         if k != "stamp" and v is not None:
             out[k] = max(v, out.get(k, v))
+
+
+def demo_series(minutes, now):
+    """Deterministic example curves shared by demo windows, never archived."""
+    end = int(now // INTERVAL) * INTERVAL
+    span = min(max(minutes, 1), 360) * 60
+    step = INTERVAL * math.ceil(span / (359 * INTERVAL))
+
+    def point(t):
+        cpu = 32 + 5 * math.sin(t / 85) + 2 * math.sin(t / 9) + 1.6 * math.sin(t)
+        rate = 575 + 75 * math.sin(t / 42) + 35 * math.cos(t / 8) + 17 * math.cos(t)
+        return dict(stamp=t, cpu=round(cpu, 1), throughput=round(rate, 1))
+
+    return [point(t) for t in reversed(range(end, end - span - 1, -step))]
+
+
+def dashboard_data(state, pid, minutes):
+    """The dashboard needs no settings, process names or interface details."""
+    now = int(time.time())
+    demo, mode = state.db.execute(
+        "SELECT demo,mode FROM productions WHERE id=?", (pid,)
+    ).fetchone()
+    chart, sample = [], None
+    if mode == "active":
+        if demo:
+            chart = demo_series(minutes, now)
+            sample = chart[-1]
+        else:
+            history = state.host_history.get(pid)
+            if history and history.raw:
+                # The last bucket may contain a peak, not the current reading.
+                chart = history.series(minutes)
+                sample = history.raw[-1]
+    return dict(demo=bool(demo), now=now, chart=chart, sample=sample)
 
 
 class Trigger:
@@ -596,11 +637,13 @@ def install(app):
         return await asyncio.to_thread(candidates)
 
     @app.get("/api/system/{pid}")
-    async def read(pid: int, minutes: int = 5):
+    async def read(pid: int, minutes: int = 5, dashboard: bool = False):
         validate(pid)
         state = app.state
         if not hasattr(state, "host_latest"):
             raise HTTPException(503, "Systemmessung startet")
+        if dashboard:
+            return dashboard_data(state, pid, minutes)
         settings = config(state.db, pid)
         active = pid in active_ids(state.db)
         snapshot = state.host_latest.copy()

@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, Literal
 
 LEVELS = ["info", "warning", "error", "critical"]
+DEMO_RECORDERS = ("Media Server A", "Media Server B", "Videomischer")
 NAMES = ["Aufbau", "Systemcheck", "Einlass", "Show", "Pause", "Showende", "Abbau"]
 SCENES = [
     "Automatisch",
@@ -183,20 +184,45 @@ def load(db, pid):
     return o
 
 
+def demo_metrics(name, scene, stamp):
+    """Synthetic readings only for the existing simulated devices."""
+    if name in DEMO_RECORDERS:
+        active = scene in (0, 5, 9, 10)
+        metrics = dict(recording=str(active).lower(), recording_available="true")
+        if active:
+            metrics["recording_time_seconds"] = str(stamp % 10800)
+        return metrics
+    if name == "Lichtpult":
+        t = time.time()
+        return dict(
+            timecode=time.strftime("%H:%M:%S", time.gmtime(t))
+            + f":{int(t * 25) % 25:02}",
+            fps=25,
+            running="true",
+            source="Art-Net",
+        )
+    if name == "Stagebox A":
+        return dict(battery="8" if scene == 8 else "95")
+    return {}
+
+
 def simulate(d, scene):
-    if not scene or d["maintenance"] or d["checks"] != ["Demo"]:
+    if d["maintenance"] or d["checks"] != ["Demo"]:
         return
     from .telemetry import sample
 
     name = d["name"]
+    if not scene:
+        # Preserve the automatic adapter's actual failure cycle, timestamps and
+        # cached readings. Never supply metrics for a lost or stale connection.
+        r = d["results"].get("Demo")
+        if r and not d["stale"] and r["communication"] == "ok":
+            extra = demo_metrics(name, scene, r["stamp"])
+            if extra:
+                d["results"] = {"Demo": dict(r, metrics={**extra, **r["metrics"]})}
+        return
     r = sample("ok", "ok", "ok")
-    if name == "Media Server A":
-        r["metrics"] = {
-            "recording": str(scene in (5, 9, 10)).lower(),
-            "recording_available": "true",
-        }
-    if name == "Stagebox A":
-        r["metrics"] = {"battery": "8" if scene == 8 else "95"}
+    r["metrics"] = demo_metrics(name, scene, r["stamp"])
     if (scene in (1, 3, 11) and name in ("Stagebox B", "Dimmer Rack")) or (
         scene == 7
         and name in ("Core Switch", "Stagebox A", "Stagebox B", "LED Prozessor")
@@ -228,7 +254,7 @@ def capabilities(d):
     if checks & {"Demo", "Show-Timer", "Companion", "Sony"}:
         keys.append("ready")
     if checks & {"Sony", "ATEM ISO"} or (
-        "Demo" in checks and d["name"] == "Media Server A"
+        "Demo" in checks and d["name"] in DEMO_RECORDERS
     ):
         keys += ["rec", "stop"]
         if "Sony" in checks:
@@ -540,9 +566,16 @@ def phase(o, key=None):
 
 def enrich(db, items, now):
     ops = {row[0]: load(db, row[0]) for row in db.execute("SELECT pid FROM operations")}
+    demo = {
+        row[0]
+        for row in db.execute(
+            "SELECT id FROM productions WHERE demo=1 AND mode='active'"
+        )
+    }
     for d in items:
         o = ops[d["production"]]
-        simulate(d, o["scene"])
+        if d["production"] in demo:
+            simulate(d, o["scene"])
         d["capabilities"], d["metrics"] = capabilities(d)
         d["assessment"] = evaluate(d, phase(o), o["plan"], now, demand=o["demand"])
     return ops

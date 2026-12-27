@@ -46,3 +46,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Arbeitspaket | Stand und Nachweise |
 | --- | --- |
 | Desktopauftrag und Ausgangsstand für 1.1 sichern | Basis, Architektur, Vorarbeiten und Desktopauftrag geprüft und neuen Auftrag im Wortlaut übernommen. |
+| FOH-Messreihen und getrennte Demo-Signale bereitstellen | RX und TX je Zeitpunkt summiert, Lücken erhalten, getrennte Demo-Quellen für Recording, Timecode und Kurven sowie begrenzte Historie geprüft. |

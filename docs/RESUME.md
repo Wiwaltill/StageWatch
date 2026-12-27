@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Desktopauftrag und Ausgangsstand für 1.1 sichern – Basis, Architektur, Vorarbeiten und Desktopauftrag geprüft und neuen Auftrag im Wortlaut übernommen.
+FOH-Messreihen und getrennte Demo-Signale bereitstellen – RX und TX je Zeitpunkt summiert, Lücken erhalten, getrennte Demo-Quellen für Recording, Timecode und Kurven sowie begrenzte Historie geprüft.
 
 ## Aktuell bearbeitete Aufgabe
 
-Gemeinsame Navigation, Standarddashboard und eigenständige Fenster mit AppKit und WKWebView entwickeln. Danach Paket, Testmatrix, Handbuch und PR abschließen.
+Dashboard und Unterseiten im gemeinsamen Frontend fertigstellen.
 
 ## Konkret nächste Schritte
 
