@@ -418,7 +418,7 @@ function App({ session }: { session: Session }) {
   }, [highlight]);
   useEffect(() => {
     if (!intent || !selected) return;
-    if (intent === "lock") {
+    if (intent === "lock" || intent === "layouts") {
       return;
     }
     if (intent === "import" || intent === "export") {
@@ -656,6 +656,17 @@ function App({ session }: { session: Session }) {
     );
   }
   const phase = p.ops.plan.phases.find((x) => x.id === p.ops.active);
+  const rgb = phase?.color
+    ?.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i)
+    ?.slice(1)
+    .map((hex) => parseInt(hex, 16) / 255)
+    .map((v) =>
+      v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4),
+    );
+  const phaseText =
+    rgb && rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722 < 0.18
+      ? "white"
+      : "#071417";
   const d = editor?.kind === "devices" ? editor.item : undefined;
   return (
     <>
@@ -758,7 +769,7 @@ function App({ session }: { session: Session }) {
               aria-expanded={phaseOpen}
               title="Betriebsphase auswählen"
               onClick={() => phaseToggle(!phaseOpen)}
-              style={{ backgroundColor: phase?.color }}
+              style={{ backgroundColor: phase?.color, color: phaseText }}
             >
               {phase?.name}
             </button>
@@ -803,6 +814,8 @@ function App({ session }: { session: Session }) {
             selected={layout}
             choose={chooseLayout}
             lockRequested={intent === "lock"}
+            editRequested={intent === "layouts"}
+            visible={rendering}
             handled={() => signal("")}
             onConfigured={setConfigured}
           />

@@ -137,6 +137,18 @@ def verify(browser, address, output, server):
                     capture(f"{title}-{w}", w == 1440)
             button("StageWatch").click()
             heading("Dashboard").wait_for()
+    viewer = {"name": "ipad", "password": secrets.token_urlsafe(24), "role": "view"}
+    assert page.request.post(address + "/api/users", data=viewer).ok
+    tablet = browser.new_page(
+        viewport={"width": 1180, "height": 820}, has_touch=True, is_mobile=True
+    )
+    tablet.on("pageerror", lambda e: errors.append(str(e)))
+    assert tablet.request.post(address + "/api/login", data=viewer).ok
+    tablet.goto(address)
+    expect(tablet.locator("main[data-role=view] .foh-card")).to_have_count(4)
+    expect(tablet.locator(".foh-trace")).to_have_count(2)
+    assert tablet.evaluate("typeof window.stagewatchDesktop") == "undefined"
+    tablet.screenshot(path=output / "tablet-client-1180.png")
     button("Dashboard anpassen").click()
     button("Layout bearbeiten").click()
     button("Widget hinzufügen").click()
@@ -145,6 +157,9 @@ def verify(browser, address, output, server):
     page.reload()
     expect(page.locator(".sw-grid")).to_be_visible()
     capture("widget")
+    expect(tablet.locator(".sw-grid")).to_be_visible(timeout=16000)
+    assert not tablet.locator(".sw-edit").count()
+    tablet.close()
     button("StageWatch").click()
     page.set_viewport_size(dict(width=1180, height=820))
     button("Produktion").click()

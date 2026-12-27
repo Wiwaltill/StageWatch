@@ -70,6 +70,8 @@ type Props = {
   selected: string;
   choose: (x: string) => void;
   lockRequested: boolean;
+  editRequested: boolean;
+  visible: boolean;
   handled: () => void;
   onConfigured?: (yes: boolean) => void;
 };
@@ -480,14 +482,25 @@ function Dashboard(props: Props) {
       ? { ...saved, active: props.selected }
       : saved);
   useEffect(() => {
-    if (!saved || draft) return;
+    if (!saved) return;
+    if (props.editRequested) {
+      props.handled();
+      if (!draft && admin && !saved.locked) edit(settings);
+    }
+    if (draft) {
+      if (props.lockRequested) {
+        props.handled();
+        inform("Änderungen vor dem Sperren speichern oder abbrechen.");
+      }
+      return;
+    }
     if (props.lockRequested) {
       props.handled();
       if (admin && !saved.locked) void save({ ...saved, locked: true });
     }
     if (desktop && !saved.layouts.some((l) => l.name === props.selected))
       props.choose(saved.active);
-  }, [saved, props.lockRequested, draft]);
+  }, [saved, props.lockRequested, props.editRequested, draft]);
 
   const current = settings?.layouts.find((x) => x.name === settings.active);
   const list = current?.widgets ?? [];
@@ -495,7 +508,7 @@ function Dashboard(props: Props) {
   const changing = !!draft;
   useEffect(() => onConfigured?.(custom), [custom, onConfigured]);
   useEffect(() => {
-    if (changing || busy) return;
+    if (changing || busy || !props.visible) return;
     let valid = true,
       timer: number;
     async function read() {
@@ -515,7 +528,7 @@ function Dashboard(props: Props) {
       valid = false;
       clearTimeout(timer);
     };
-  }, [p.id, changing, busy]);
+  }, [p.id, changing, busy, props.visible]);
   useEffect(() => {
     if (monitor || !admin) edit(undefined);
   }, [admin, monitor]);

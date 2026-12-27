@@ -186,6 +186,11 @@ private struct NativeProbe {
       second,
       "stagewatchDesktop.primary === false && document.body.textContent.includes('Verbunden')")
     try check(views.count == 2, "Anzahl Fenster")
+    desktop.action("layouts")
+    try await expect(second, "document.querySelector('.sw-widgets.editing')")
+    _ = try await second.evaluateJavaScript(
+      "[...document.querySelectorAll('.sw-controls button')].find(x => x.textContent.includes('Abbrechen')).click()"
+    )
     desktop.action("incidents")
     try await expect(second, "document.querySelector('h1')?.textContent === 'Störungen'")
     try await expect(first, "document.querySelector('h1')?.textContent === 'Dashboard'")

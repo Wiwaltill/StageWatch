@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-AppKit-Beendigung nach Serverabsturz absichern und Updatetest aufnehmen – Die modale Beenden-Schleife erhielt die Rückmeldung des Servers zuvor zu spät. Testlauf vom 1.0-Paket auf 1.1 mit separatem Konto und 46 Vorlagenobjekten, echtem Testserverabsturz und sauberem Ende bestanden. Stummschaltung, Eskalation und Wiederholung ohne Tonausgabe geprüft.
+Dashboardbearbeitung und gleichzeitige Tablet-Anzeige prüfen – Der Menüpunkt öffnet die Layoutbearbeitung, minimierte Fenster pausieren die Layoutabfrage. Ein zweiter Touch-Client mit Anzeigerolle übernahm das gespeicherte Layout ohne Bearbeitungsrechte.
 
 ## Aktuell bearbeitete Aufgabe
 
-Handbuch und Installation aktualisieren, anschließend Paket und Actions erneut vollständig prüfen.
+Installationsdokumente, Bedienhinweise und Paketnachweise fertigstellen.
 
 ## Konkret nächste Schritte
 
