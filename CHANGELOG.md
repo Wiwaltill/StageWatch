@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Kompakte Geräteliste mit Fehlerpriorität, Schnellerfassung und Vorschlägen für nummerierte Serien ergänzt.
 - Menü, Titelzeile, Hinweisleiste und Statuskarten verkleinert.
 - Hinweisleisten unter dem Menü erhalten oben denselben Abstand wie seitlich.
 - Optional 30 Tage angemeldet bleiben, auch über Serverneustarts hinweg.

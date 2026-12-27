@@ -25,6 +25,12 @@ Ein Klick auf die Signalkurve in der macOS-Menüleiste zeigt die ausgewählte Pr
 
 Unter **Einstellungen → Alarmierung** native Mitteilungen, Dock-Aufmerksamkeit und Ton einzeln aktivieren. Der Ton ist anfangs ausgeschaltet. Erst das Audio-Routing prüfen. Ein Mac-Prozess spielt die lokalen Signale für alle Fenster ab. Browser auf anderen Arbeitsplätzen geben Töne nach ihrer jeweiligen Freigabe aus. Ein Klick auf eine Mitteilung öffnet die betreffende Störung, gegebenenfalls nach Anmeldung. Für einen Test im Zahnradmenü **Alarme und Test** aufrufen, einen Test wählen und wieder beenden. Ein freigeschalteter Testton kann auch in einer stillen Phase hörbar sein.
 
+## Geräte schnell finden und anlegen
+
+Unter **Produktion → Geräte** stehen Fehler zuerst. **Auffällig** filtert die Liste. Die Suche findet Namen, IP-Adressen, Gewerke und Standorte. **Technische Ansicht** öffnet die Gruppierung, Netzzuordnung und getrennten Zustände für Netzwerk, Kommunikation, Betrieb und Signal.
+
+Zum Anlegen reicht der Name. Bei nummerierten Serien wie „BirdDog PLAY 3“ übernimmt das Formular Gewerk und Standort aus gleichnamigen Vorgängern, wenn der jeweilige Wert eindeutig ist. Vorschläge vor dem Speichern prüfen. IP-Adressen und Prüfungen werden nie aus der Serie kopiert. Ohne Prüfung gibt es keinen Betriebsnachweis. Bei Bedarf nach Eingabe der IP Ping auswählen und speichern. Im Entwurf bleiben Abfragen aus. Weitere Optionen finden sich unter **Prüfungen, Meldungen und Wartung**.
+
 ## Produktion und Arbeitsplatz vorbereiten
 
 Die Produktion oben auswählen. Die Ansicht merkt sich die Auswahl lokal. **Öffnen** wechselt die Ansicht. Über den Zustand unter **Produktionen** legt ein Administrator fest, welche Produktionen der Server tatsächlich überwacht.
