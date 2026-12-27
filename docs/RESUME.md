@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.13.0 · Dashboard auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
-- Zuletzt abgeschlossene Aufgabe: 18 Widget-Typen, Layouts je Produktion, Sperre und Netzwerkdurchsatz
-- Aktuell bearbeitete Aufgabe: Navigation, Monitor und Browserprüfung
-- Konkret nächste Schritte: Navigation, Monitor und Browserprüfung umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Aktueller Entwicklungsstand: 0.14.0 · Fehlerszenarien auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: Simulierte Ausfälle, konkurrierende Quittierungen und wiederholte Phasenwechsel
+- Aktuell bearbeitete Aufgabe: Automatisierte Bildschirm- und Bedientests abschließen
+- Konkret nächste Schritte: Automatisierte Bildschirm- und Bedientests abschließen umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
 - Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
 - Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
-- Blockierte Funktionen: Sichtprüfung am realen iPad und FOH-Monitor noch ausstehend
+- Blockierte Funktionen: Physische Netztrennung und realistischer Standby noch offen
 
 ## Sitzung fortsetzen
 
