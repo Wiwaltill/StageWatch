@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.11.0 · Selbstüberwachung auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
-- Zuletzt abgeschlossene Aufgabe: Prüfschleifen überwachen, Datenbanksperren erkennen und Diagnose ohne Rohdaten exportieren
-- Aktuell bearbeitete Aufgabe: Versionierter Import und Export, Widgets und Navigation
-- Konkret nächste Schritte: Versionierter Import und Export, Widgets und Navigation umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Aktueller Entwicklungsstand: 0.11.0 · Produktionstransfer auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: Versionierte Produktionsexporte, Duplikate und validierter Import mit neuen Referenzen
+- Aktuell bearbeitete Aufgabe: Unabhängige Prüfplanung, Dashboard-Layouts und Monitorbetrieb
+- Konkret nächste Schritte: Unabhängige Prüfplanung, Dashboard-Layouts und Monitorbetrieb umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
 - Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
 - Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
-- Blockierte Funktionen: Externer Verbindungsverlust und Sleep-Wake real prüfen
+- Blockierte Funktionen: Produktivimporte immer als Entwurf prüfen, Dashboard-Modul folgt
 
 ## Sitzung fortsetzen
 

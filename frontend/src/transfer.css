@@ -1,0 +1,42 @@
+.swTransfer {
+  background: var(--panel);
+  margin: 14px 0;
+  padding: 16px;
+}
+.swTransfer summary {
+  font-weight: 600;
+}
+.swTransfer > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 20px;
+}
+.transferActions {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.transferActions h3 {
+  font-size: 15px;
+  margin: 4px 0;
+}
+.transferActions label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.transferActions small {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.transferActions input:not([type="checkbox"]) {
+  flex: 1 1 175px;
+  min-width: 0;
+  max-width: 100%;
+}
+.transferActions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

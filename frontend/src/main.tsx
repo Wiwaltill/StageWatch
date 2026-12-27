@@ -1,3 +1,4 @@
+import Transfer from "./Transfer";
 import Diagnostics from "./Diagnostics";
 import RadioPage, { Fields as AudioFields } from "./Audio";
 import Video, { Fields as VideoFields } from "./Video";
@@ -943,6 +944,9 @@ function App({ session }: { session: Session }) {
         {page === pages.indexOf("Licht und Timecode") && <Show p={p} ds={ds} />}
         {page === pages.indexOf("Recording") && <Recording p={p} ds={ds} />}
         {page === pages.indexOf("Netzwerk") && <Switches p={p} ds={ds} />}
+        {page === 2 && session.role === "admin" && (
+          <Transfer p={p} key={p.id} />
+        )}
         {page === 2 && (
           <section>
             {s.productions.map((x) => (

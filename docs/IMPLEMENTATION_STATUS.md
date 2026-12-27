@@ -21,3 +21,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | 0.10.0 | Automatisch getestet | Shure QLXD4 und Midas M32R mit lesender Diagnose und Funkübersicht |
 | 0.12.0 | Automatisch getestet | Native arm64-Menüleiste, gebündelter Server, DMG- und ZIP-Build samt Smoke-Test |
 | 0.11.0 · Selbstüberwachung | Automatisch getestet | Prüfschleifen überwachen, Datenbanksperren erkennen und Diagnose ohne Rohdaten exportieren |
+| 0.11.0 · Produktionstransfer | Automatisch getestet | Versionierte Produktionsexporte, Duplikate und validierter Import mit neuen Referenzen |

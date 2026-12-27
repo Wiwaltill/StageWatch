@@ -25,7 +25,7 @@ from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
 from . import phases as ph
-from . import diagnostics, backups, access, schema, extensions, system_metrics
+from . import transfer, diagnostics, backups, access, schema, extensions, system_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -850,6 +850,7 @@ async def mute(id: int, minutes: int):
         )
 
 
+transfer.install(app)
 diagnostics.install(app, health_data)
 backups.install(app, changed)
 system_metrics.install(app)
