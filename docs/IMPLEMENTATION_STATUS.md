@@ -28,3 +28,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | 0.13.0 · Monitor | Automatisch getestet | Gruppierte Navigation, Monitorbetrieb und responsive Browserprüfung mit Serverausfall |
 | 0.12.0 · Mac-CI | Automatisch getestet | Python 3.12 aus dem verfügbaren arm64-Runnerbestand auswählen |
 | Dokumentation · Betrieb | Automatisch getestet | Schnellstart, Benutzerhandbuch, Alarm- und Bedienhinweise mit geprüften Verweisen |
+| Dokumentation · Hardware | Automatisch getestet | Gerätematrix und zwölfstufiger Ablauf für die erste Hardwareabnahme |
