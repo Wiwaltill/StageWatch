@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## Unveröffentlicht
+
+- Anmeldung und Ersteinrichtung ohne abgeschnittene Felder und doppelten Rahmen.
+
 ## 1.1.0-rc.1 · macOS-Desktop
 
 - Dock-App mit AppKit-Menüs, WKWebView, getrennten Fensteransichten, Positionswiederherstellung, Vollbild und optionalem Hintergrundbetrieb.

@@ -65,6 +65,18 @@ private struct NativeProbe {
       web,
       "document.querySelector('.credentials') && document.querySelector('h1')?.textContent === '\(heading)' && window.stagewatchDesktop"
     )
+    if !setup { try await snapshot(web, 820, 720, "Anmeldung") }
+    try await expect(
+      web,
+      """
+        Array.from(document.querySelectorAll('.gate input, .gate button.primary')).every(el => {
+          const card = el.closest('section').getBoundingClientRect()
+          const box = el.getBoundingClientRect()
+          const left = box.left - card.left
+          const right = card.right - box.right
+          return left >= 20 && Math.abs(left - right) < 1
+        })
+      """)
     _ = try await web.callAsyncJavaScript(
       """
       const form = document.querySelector('.credentials')

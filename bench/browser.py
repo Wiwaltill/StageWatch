@@ -101,6 +101,18 @@ def verify(browser, address, output, server):
 
     page.goto(address)
     heading("Ersteinrichtung").wait_for()
+    original_size = page.viewport_size
+    for width in (320, 390, 1440):
+        page.set_viewport_size({"width": width, "height": 800})
+        assert page.evaluate("""document.documentElement.scrollWidth <= innerWidth &&
+        Array.from(document.querySelectorAll('.gate input, .gate button.primary')).every(el => {
+          const card = el.closest('section').getBoundingClientRect()
+          const box = el.getBoundingClientRect()
+          const left = box.left - card.left
+          const right = card.right - box.right
+          return left >= 20 && Math.abs(left - right) < 1
+        })""")
+    page.set_viewport_size(original_size)
     capture("start")
     page.get_by_label("Benutzername").fill("probe")
     page.get_by_label("Passwort").fill(secrets.token_urlsafe(24))

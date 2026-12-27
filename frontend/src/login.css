@@ -1,6 +1,7 @@
 .gate {
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 20px;
   background: radial-gradient(ellipse at 50% 0%, #14292c, transparent 58%);
@@ -27,12 +28,23 @@
 .gate h1 {
   font-size: 24px;
 }
+.gate .credentials {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
 .credentials {
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 18px;
   margin-top: 24px;
 }
 .credentials label {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 8px;
   font-size: 14px;
