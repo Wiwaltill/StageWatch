@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import httpx
 import pytest
-from fastapi.testclient import TestClient
+from tests.client import TestClient
 
 from backend.inventory import Device
 from backend.main import app, devices, initialize

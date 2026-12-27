@@ -2,7 +2,7 @@ import asyncio
 import sqlite3
 
 import pytest
-from fastapi.testclient import TestClient
+from tests.client import TestClient
 
 from backend.adapters import ADAPTERS, Reading, check, status
 from backend.main import app, devices, initialize, record, rows

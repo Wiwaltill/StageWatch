@@ -1,0 +1,60 @@
+.gate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at 50% 0%, #14292c, transparent 58%);
+}
+.gate section,
+.account {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(20px, 4vw, 36px);
+  width: min(100%, 420px);
+}
+.gate .brand {
+  margin-bottom: 40px;
+}
+.gate .brand svg,
+.account svg {
+  color: var(--accent);
+}
+.gate p {
+  color: #b4c0ce;
+  line-height: 1.55;
+}
+.gate h1 {
+  font-size: 24px;
+}
+.credentials {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+.credentials label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: #cad3e2;
+}
+.credentials input,
+.credentials button,
+.credentials select {
+  height: 46px;
+  width: 100%;
+  font-size: 16px;
+  justify-content: center;
+}
+.account {
+  width: min(100%, 660px);
+  margin: 18px 0;
+}
+.account h2 {
+  margin: 18px 0;
+}
+.account .sectionTitle {
+  min-height: 50px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}

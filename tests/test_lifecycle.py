@@ -45,7 +45,7 @@ def test_explicit_activity_and_demo_isolation(monkeypatch):
 
 def test_escalate_and_ack(monkeypatch, tmp_path):
     import time
-    from fastapi.testclient import TestClient
+    from tests.client import TestClient
     from backend.main import app
     from backend.phases import alarm
 

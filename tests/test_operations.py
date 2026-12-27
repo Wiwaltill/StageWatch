@@ -2,7 +2,7 @@ import io
 import sqlite3
 
 import pytest
-from fastapi.testclient import TestClient
+from tests.client import TestClient
 from pypdf import PdfReader
 
 from backend import phases as ph

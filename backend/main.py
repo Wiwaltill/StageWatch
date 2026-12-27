@@ -25,7 +25,7 @@ from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
 from . import phases as ph
-from . import schema, extensions, system_metrics
+from . import access, schema, extensions, system_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -259,6 +259,7 @@ async def lifespan(app):
         backup = path.with_name(path.name + ".before-v04-" + str(time.time_ns()))
         schema.backup(state.db, backup)
     initialize(state.db)
+    access.initialize(state)
     state.pending = {}
     state.round_id = 0
     state.values = {}
@@ -285,18 +286,23 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.7.0")
 
 
-def allowed(request):
-    origin = request.headers.get("origin")
-    return not origin or origin == "http://" + request.headers["host"]
+access.install(app)
 
 
-@app.middleware("http")
-async def same_origin(request: Request, call_next):
-    if request.method != "GET" and not allowed(request):
-        from fastapi.responses import Response
+def health_data(db):
+    count = db.execute("SELECT COUNT(*) FROM incidents WHERE end IS NULL").fetchone()[0]
+    show = any(
+        ph.phase(dict(active=r[0], plan=json.loads(r[1])))["base"] == 3
+        for r in db.execute(
+            "SELECT active,plan FROM operations JOIN productions ON pid=id WHERE mode='active'"
+        )
+    )
+    return dict(ok=True, incidents=count, show=show)
 
-        return Response(status_code=403)
-    return await call_next(request)
+
+@app.get("/api/health")
+async def health():
+    return health_data(app.state.db)
 
 
 def snapshot(include_history=True):
@@ -331,13 +337,16 @@ def snapshot(include_history=True):
 
 @app.websocket("/ws")
 async def stream(ws: WebSocket):
-    if not allowed(ws):
+    if not access.allowed(ws) or not access.identity(ws):
         await ws.close()
         return
     await ws.accept()
     previous = None
     try:
         while True:
+            if not access.identity(ws):
+                await ws.close(code=4401)
+                return
             state = app.state
             now = int(time.time())
             expired = sum(
@@ -598,7 +607,7 @@ async def ack_all(pid: int, body: dict, request: Request):
                 now,
                 pid,
                 "Sammelquittierung " + json.dumps(ids),
-                getattr(request.state, "role", "local"),
+                request.state.name,
             ),
         )
     return True
@@ -628,7 +637,14 @@ def context(pid):
 
 
 @app.post("/api/ops/{pid}")
-async def operate(pid: int, body: dict):
+async def operate(pid: int, body: dict, request: Request):
+    if request.state.role != "admin" and body.get("action") not in (
+        "start",
+        "switch",
+        "preview",
+        "demand",
+    ):
+        raise HTTPException(403)
     db, prod, o, items, now = context(pid)
     require(body.get("rev") == o["rev"], "Stand geändert. Bitte neu öffnen.")
     action = body.get("action")

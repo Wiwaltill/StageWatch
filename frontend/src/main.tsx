@@ -1,3 +1,4 @@
+import { Account, Login, type Session } from "./Login";
 import Recording, { Fields as RecordingFields } from "./Recording";
 import Switches, { Fields as SwitchesFields } from "./Switches";
 import System from "./System";
@@ -82,6 +83,7 @@ const pages = [
   "Erwartungen",
   "Phasen",
   "System",
+  "Einstellungen",
   "Recording",
   "Netzwerk",
 ];
@@ -196,14 +198,16 @@ function Badge({ level }: { level: Level }) {
     </span>
   );
 }
-function App() {
+function App({ session }: { session: Session }) {
   const [settings, configure] = useState<Production>(),
     [grouping, by] = useState<"trade" | "location" | "segment">("trade"),
     [view, focusOn] = useState("Alle");
   const [s, set] = useState<State>(),
     [live, connect] = useState(false),
     [pid, select] = useState(Number(localStorage.production)),
-    [page, go] = useState(0),
+    [page, go] = useState(
+      window.location.hash === "#settings" ? pages.indexOf("Einstellungen") : 0,
+    ),
     [filter, show] = useState(""),
     [query, search] = useState(""),
     [trade, group] = useState(""),
@@ -216,7 +220,11 @@ function App() {
       retry: number;
     function open() {
       last = Date.now();
-      socket = new WebSocket("ws://" + window.location.host + "/ws?v=2");
+      socket = new WebSocket(
+        (window.location.protocol === "https:" ? "wss://" : "ws://") +
+          window.location.host +
+          "/ws?v=2",
+      );
       socket.onmessage = (e) => {
         last = Date.now();
         const delta = JSON.parse(e.data);
@@ -224,6 +232,13 @@ function App() {
         connect(true);
       };
       socket.onclose = () => {
+        fetch("/api/session")
+          .then((r) => r.json())
+          .then((j) => {
+            if (!j.role || j.name !== session.name || j.role !== session.role)
+              window.location.reload();
+          })
+          .catch(() => {});
         connect(false);
         retry = window.setTimeout(open, 1500);
       };
@@ -566,7 +581,8 @@ function App() {
               </small>
             </div>
           ) : (
-            page < 3 && (
+            page < 3 &&
+            session.role === "admin" && (
               <button
                 className="primary"
                 onClick={() =>
@@ -895,6 +911,9 @@ function App() {
             )}
           </div>
         )}
+        {page === pages.indexOf("Einstellungen") && (
+          <Account session={session} />
+        )}
         {page === 7 && <System pid={p.id} />}
         {page === pages.indexOf("Recording") && <Recording p={p} ds={ds} />}
         {page === pages.indexOf("Netzwerk") && <Switches p={p} ds={ds} />}
@@ -1106,7 +1125,9 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <Login>{(session) => <App session={session} />}</Login>,
+);
 
 function Configure({
   p,
