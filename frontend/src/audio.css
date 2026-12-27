@@ -1,0 +1,113 @@
+.radioPage {
+  display: grid;
+  gap: 14px;
+}
+.radioPage p,
+.radioPage small {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+}
+.radioPage h2 {
+  margin-top: 10px;
+}
+.radioGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(306px, 100%), 1fr));
+  gap: 14px;
+}
+@media (min-width: 1120px) {
+  .radioPage .radioGrid:first-of-type {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.radioGrid article {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.radioGrid h3 {
+  margin: 5px 0;
+  font-size: 18px;
+}
+.radioTitle,
+.radioGrid dl div,
+.radioState,
+.audioStrips > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.radioTitle span {
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 650;
+}
+.radioGrid dl {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.radioGrid dt,
+.radioCell > span {
+  color: var(--muted);
+}
+.radioGrid dd {
+  margin: 0;
+}
+.radioState {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 13px;
+}
+.radioCell {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 10px;
+}
+.radioCell > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.radioMeter {
+  display: flex;
+  gap: 3px;
+}
+.radioMeter i {
+  height: 15px;
+  width: 10px;
+  background: var(--line);
+  border-radius: 2px;
+}
+.radioMeter .radioLit {
+  background: var(--accent);
+}
+.audioStrips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 10px;
+}
+.audioStrips > div {
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 10px;
+}
+.radioGrid .radioVacant {
+  color: var(--muted);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  border-style: dashed;
+  min-height: 110px;
+  text-align: center;
+}

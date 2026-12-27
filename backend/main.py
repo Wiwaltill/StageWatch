@@ -288,7 +288,7 @@ async def lifespan(app):
         state.db.close()
 
 
-app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.9.0")
+app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.10.0")
 
 
 access.install(app)

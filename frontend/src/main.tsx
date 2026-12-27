@@ -1,3 +1,4 @@
+import RadioPage, { Fields as AudioFields } from "./Audio";
 import Video, { Fields as VideoFields } from "./Video";
 import Backups from "./Backups";
 import Show, { Fields as ShowFields } from "./Show";
@@ -86,6 +87,7 @@ const pages = [
   "Erwartungen",
   "Phasen",
   "System",
+  "Funk und Audio",
   "Signalwege",
   "Licht und Timecode",
   "Einstellungen",
@@ -927,6 +929,9 @@ function App({ session }: { session: Session }) {
             <p>Nur für Administratoren</p>
           ))}
         {page === 7 && <System pid={p.id} />}
+        {page === pages.indexOf("Funk und Audio") && (
+          <RadioPage p={p} ds={ds} events={events} />
+        )}
         {page === pages.indexOf("Signalwege") && <Video p={p} ds={ds} />}
         {page === pages.indexOf("Licht und Timecode") && <Show p={p} ds={ds} />}
         {page === pages.indexOf("Recording") && <Recording p={p} ds={ds} />}
@@ -1395,6 +1400,7 @@ function Fields({
         <>
           <fieldset>
             <legend>Prüfungen</legend>
+            <AudioFields d={d} checks={checks} />
             <VideoFields d={d} checks={checks} />
             <ShowFields d={d} checks={checks} />
             <RecordingFields d={d} checks={checks} />

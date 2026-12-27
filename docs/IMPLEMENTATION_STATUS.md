@@ -18,3 +18,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | 0.9.0 | Automatisch getestet | QLab-Lesezugriff, passive Zeitquellen und optionaler grandMA3-Heartbeat |
 | 0.11.0 · Datenbank | Automatisch getestet | SQLite-Sicherungen mit Integritätsprüfung, Rotation und geschützter Wiederherstellung |
 | 0.8.0 | Automatisch getestet | Magewell, BirdDog und lokale Multiview-Diagnose ohne NDI-Abonnement |
+| 0.10.0 | Automatisch getestet | Shure QLXD4 und Midas M32R mit lesender Diagnose und Funkübersicht |

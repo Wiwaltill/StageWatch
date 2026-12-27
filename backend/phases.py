@@ -248,6 +248,8 @@ def capabilities(d):
         metrics.update(["fps", "temperature", "rxKbps"])
     if "NDI-Multiview" in checks:
         keys.append("output")
+    if "Shure QLXD4" in checks:
+        metrics.update(["battery_bars", "battery_percent", "battery_minutes"])
     if "Hisense" in checks:
         keys += ["on", "off", "hdmi"]
         metrics.add("volume")
