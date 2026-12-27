@@ -209,6 +209,8 @@ function Badge({ level }: { level: Level }) {
   );
 }
 function App({ session }: { session: Session }) {
+  const [older, more] = useState<EventRow[]>([]),
+    [finished, done] = useState(false);
   const [settings, configure] = useState<Production>(),
     [grouping, by] = useState<"trade" | "location" | "segment">("trade"),
     [view, focusOn] = useState("Alle");
@@ -339,12 +341,16 @@ function App({ session }: { session: Session }) {
     locate("");
   }
   function change(id: number) {
+    more([]);
+    done(false);
     localStorage.production = id;
     select(id);
     reset();
     edit(undefined);
   }
   function navigate(n: number) {
+    more([]);
+    done(false);
     go(n);
     reset();
   }
@@ -435,7 +441,7 @@ function App({ session }: { session: Session }) {
             {duration((e.end ?? s!.now) - e.start)}
           </small>
         </div>
-        {!compact && !e.end && (
+        {!compact && session.role !== "view" && !e.end && (
           <button
             onClick={() => {
               const m = prompt(
@@ -452,6 +458,7 @@ function App({ session }: { session: Session }) {
           <small>Quittiert {time(e.ack)}</small>
         ) : !e.end ? (
           <button
+            disabled={session.role === "view"}
             title="Quittieren"
             aria-label={"Quittieren " + e.name}
             onClick={() => request("ack/" + e.id)}
@@ -980,7 +987,7 @@ function App({ session }: { session: Session }) {
                 {active.length} aktive Störungen
               </h2>
             </div>
-            {alerts.length > 0 && (
+            {session.role !== "view" && alerts.length > 0 && (
               <button
                 onClick={() => {
                   if (
@@ -999,7 +1006,43 @@ function App({ session }: { session: Session }) {
             {[...active, ...events.filter((e) => e.end)].map((e) =>
               incident(e),
             )}
-            {!events.length && <p>Keine Störungen erfasst.</p>}
+            {older
+              .filter(
+                (x) =>
+                  x.production === p.id && !events.some((e) => e.id === x.id),
+              )
+              .map((e) => incident(e))}
+            {!events.length && !older.length && (
+              <p>Keine aktuellen Störungen erfasst.</p>
+            )}
+            {!finished && s.incidents.filter((e) => e.end).length >= 1000 && (
+              <button
+                onClick={async () => {
+                  const cursor =
+                    older.at(-1)?.id ??
+                    s.incidents
+                      .filter((e) => e.end)
+                      .slice(0, 1000)
+                      .at(-1)?.id;
+                  try {
+                    const r = await fetch(
+                      "/api/history/" + p.id + "?before=" + cursor,
+                    );
+                    if (!r.ok) throw Error();
+                    const list: EventRow[] = await r.json();
+                    more((prev) => [
+                      ...prev,
+                      ...list.filter((x) => !prev.some((y) => y.id === x.id)),
+                    ]);
+                    done(list.length < 100);
+                  } catch {
+                    alert("Verlauf nicht erreichbar");
+                  }
+                }}
+              >
+                Ältere Störungen laden
+              </button>
+            )}
           </section>
         )}
       </main>

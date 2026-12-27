@@ -193,6 +193,26 @@ def schedule(state, client, items, configs):
             return_exceptions=True,
         )
         for i, r in enumerate(results):
+            if not isinstance(r, BaseException):
+                try:
+                    if (
+                        not isinstance(r.get("metrics"), dict)
+                        or not isinstance(r["stamp"], int)
+                        or not all(
+                            r[k] in ("ok", "warning", "error", "unknown")
+                            for k in ("network", "communication", "operation", "signal")
+                        )
+                    ):
+                        raise ValueError()
+                    json.dumps(r, allow_nan=False, ensure_ascii=False).encode("utf-8")
+                except (
+                    KeyError,
+                    ValueError,
+                    TypeError,
+                    AttributeError,
+                    RecursionError,
+                ):
+                    r = ValueError("Ungültige Adapterantwort")
             if isinstance(r, BaseException):
                 state.logs.append([int(time.time()), names[i], type(r).__name__])
                 logging.warning(
@@ -240,7 +260,8 @@ def schedule(state, client, items, configs):
                 )
                 state.failures_by_device[key] = retry
                 state.due[key] = time.monotonic() + (5, 5, 10, 20)[retry]
-                state.last_update = int(time.time())
+                if value[1]:
+                    state.last_update = int(time.time())
                 state.generation += 1
         except Exception as exc:
             state.logs.append([int(time.time()), "probe", type(exc).__name__])
@@ -387,7 +408,14 @@ async def lifespan(app):
         state.db.close()
 
 
-app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.14.0")
+app = FastAPI(
+    lifespan=lifespan,
+    title="StageWatch",
+    version="0.14.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
+)
 
 
 access.install(app)
@@ -439,7 +467,7 @@ def snapshot(include_history=True):
         incidents=(
             rows(
                 db,
-                "SELECT * FROM incidents WHERE end IS NULL OR id IN (SELECT id FROM incidents WHERE end IS NOT NULL ORDER BY id DESC LIMIT 1000) ORDER BY id DESC",
+                "SELECT * FROM incidents WHERE end IS NULL OR (level='critical' AND ack IS NULL) OR id IN (SELECT id FROM incidents WHERE end IS NOT NULL ORDER BY id DESC LIMIT 1000) ORDER BY id DESC",
             )
             if include_history
             else []
@@ -496,6 +524,8 @@ async def stream(ws: WebSocket):
                 await ws.send_json(pulse)
             previous = key
             await asyncio.sleep(1)
+    except sqlite3.Error:
+        await ws.close(code=1013)
     except (WebSocketDisconnect, OSError, asyncio.TimeoutError):
         pass
     finally:
@@ -723,6 +753,16 @@ async def remove_device(id: int):
         require(db.execute("DELETE FROM devices WHERE id=?", (id,)).rowcount)
         invalidate(db, id)
         changed()
+
+
+@app.get("/api/history/{pid}")
+async def history(pid: int, before: Optional[int] = None):
+    return rows(
+        app.state.db,
+        "SELECT * FROM incidents WHERE production=? AND end IS NOT NULL AND id<? ORDER BY id DESC LIMIT 100",
+        pid,
+        before if before is not None else 2**63 - 1,
+    )
 
 
 @app.post("/api/ack-all/{pid}")

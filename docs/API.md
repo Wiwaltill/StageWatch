@@ -1,0 +1,33 @@
+# HTTP- und WebSocket-API
+
+Gleicher Ursprung wie das Dashboard, nur ein Serverprozess. Lokal standardmäßig http://127.0.0.1:8765, im LAN HTTPS mit der eingerichteten IPv4. JSON in UTF-8, Unix-Sekunden als Zeitbasis, Kalenderanzeige im Browser. Der angemeldete Administrator kann das vollständige maschinenlesbare Schema lokal unter `/api/openapi.json` abrufen. Keine interaktive Dokumentation mit CDN-Abhängigkeiten. In den folgenden Pfaden ist `pid` die numerische Produktions-ID, `id` die ID der jeweiligen Ressource. Sämtliche Spalten gelten relativ zu `/api/`.
+
+| Methode und Pfad | Wirkung | Berechtigung |
+|---|---|---|
+| GET session | Ersteinrichtung, lokaler Zugriff, aktuelles Konto und Rolle | öffentlich |
+| POST setup, login, logout | Ersteinrichtung mit name und password nur bei leerer Kontentabelle auf Loopback. Anmeldung setzt HttpOnly-Cookie. Abmelden widerruft die Sitzung | öffentlich |
+| GET und POST users, DELETE users/{name} | Konten und Rollen admin, operator, view. Eigenes Konto kann nicht entfernt werden | Admin |
+| POST productions, devices | Anlegen, mit Query-Parameter id bearbeiten. Vorlage über template=karneval | Admin |
+| DELETE productions/{id}, devices/{id} | Löschen, sofern keine blockierenden Zuordnungen bestehen | Admin |
+| POST mode/{pid}?value=draft | Produktionszustand draft, active, paused oder archived | Admin |
+| POST settings/{pid}, layout/{pid} | Geräteschnittstellen und Netze bzw. Positionen der Switch-Topologie | Admin |
+| GET widgets/{pid}, POST widgets/{pid} | Layouts und Revision. POST prüft Revision und Sperre | Lesen alle, Schreiben Admin |
+| GET system/apps, GET system/{pid}?minutes=5, POST system/{pid} | Prozessauswahl nur auf dem Host, Mac-Verlauf und Grenzwerte | Lesen angemeldet, Schreiben Admin |
+| GET show/timecode/{pid}, show/midi | Zeitquellen und MIDI-Auswahl | angemeldet |
+| GET health | Serverstatus und Arbeitsvorrat | angemeldet |
+| POST ack/{id}, ack-all/{pid}, mute/{id}?minutes=5 | Quittieren, mehrere mit Liste ids quittieren oder stummschalten | ab Operator |
+| GET history/{pid}?before=123 | Bis zu 100 abgeschlossene Vorfälle mit kleinerer ID, absteigend | angemeldet |
+| POST ops/{pid} | rev und action, z. B. preview, switch mit target und confirm, start, demand. plan und scene nur Admin | ab Operator |
+| GET runs/{id}, runs/{id}/pdf, POST runs/{id} | Prüflauf abrufen, PDF erzeugen, offenen Lauf versioniert ändern | Lesen angemeldet, Schreiben ab Operator |
+| GET transfer/{pid}?history=true, POST transfer/import?name=…, POST transfer/{pid}/copy?name=… | Einzelproduktion herunterladen, validiert neu anlegen oder duplizieren | Admin |
+| GET backups, POST backups, POST backups/policy | Kopien anzeigen, manuell sichern, hours und keep einstellen | Admin |
+| POST backups/{filename}/check, backups/{filename}/restore | Nur gespeicherte lokale Kopien. Restore verlangt confirm gleich Dateiname und replace gleich true | Admin |
+| GET diagnostics.zip | Bereinigte Zustandsdaten als ZIP | Admin |
+
+Anfragen ohne gültige Sitzung erhalten 401. Rollengrenzen und fremde Origins führen zu 403. Konflikte und ungültige Daten können 400, 409 oder 422 auslösen. In einer laufenden Ansicht nach einem Konflikt den neuen Stand laden und Änderungen erneut prüfen. Kein automatisches Wiederholen schreibender Anfragen. Ein API-Schreibzugriff verändert ausschließlich den lokalen StageWatch-Bestand.
+
+## Live-Verbindung
+
+`/ws?v=3` verwendet dieselbe Sitzung und denselben Ursprung. Erster Zustand mit productions, devices, incidents, system, adapters, kinds, variables, labels, scenes, now und healthy. Danach höchstens einmal pro Sekunde oberste Felder einzeln ersetzen, ausgelassene Felder beibehalten. Auch ohne Änderungen kommen now und healthy. Daten bei falschem healthy oder ausbleibendem Puls als unsicher behandeln. Nach Abmeldung oder Ablauf wird der Kanal beendet. Nach Wiederverbindung erneut mit einem vollständigen Zustand beginnen. v2 liefert einen einfachen Zeitpuls, der ältere Kanal ohne Versionsparameter vollständige Zustände. Auch Altclients benötigen eine gültige Anmeldung.
+
+Für die Live-Historie liefert der Server aktive und unquittierte kritische Einträge sowie die neuesten 1000 abgeschlossenen Ereignisse über alle Produktionen. Ältere abgeschlossene Einträge sind über history abrufbar. Die Datenbank bewahrt den übrigen Verlauf. status, network, communication, operation, signal und assessment getrennt auswerten. Nur tatsächliche Messwerte dürfen einen positiven Status begründen.

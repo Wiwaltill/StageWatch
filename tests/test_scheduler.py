@@ -66,3 +66,26 @@ def test_offline_backoff_and_recovery(monkeypatch):
             assert delay - 1 < state.due[2] - time.monotonic() <= delay
 
     asyncio.run(run())
+
+
+def test_invalid_values_do_not_kill_stream(monkeypatch):
+    async def run():
+        state = SimpleNamespace(values={}, revision=0)
+        main.start_scheduler(state)
+        d = {
+            "production": 1,
+            "id": 2,
+            "host": "127.0.0.1",
+            "checks": ["Ping"],
+            "maintenance": False,
+        }
+
+        async def fake(n, d, c):
+            return main.sample("ok", value=float("nan"))
+
+        monkeypatch.setattr(main.Round, "run", staticmethod(fake))
+        main.schedule(state, None, [d], {1: {}})
+        await state.inflight[2]
+        assert state.values[2][0]["Ping"]["network"] == "unknown"
+
+    asyncio.run(run())

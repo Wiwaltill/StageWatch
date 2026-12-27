@@ -39,3 +39,28 @@ def test_database_busy_recovers(tmp_path, monkeypatch):
         lock.rollback()
         lock.close()
         assert c.get("/api/health").json()["database"] is True
+
+
+def test_long_history_and_openapi(monkeypatch, tmp_path):
+    import sqlite3
+
+    path = tmp_path / "history"
+    monkeypatch.setenv("STAGEWATCH_DB", str(path))
+    with TestClient(app) as c:
+        db = sqlite3.connect(path)
+        with db:
+            db.execute(
+                "INSERT INTO incidents(production,level,start,end) VALUES(1,'critical',1,2)"
+            )
+            db.executemany(
+                "INSERT INTO incidents(production,level,start,end) VALUES(1,'warning',1,?)",
+                [(n,) for n in range(2, 1102)],
+            )
+        db.close()
+        with c.websocket_connect("/ws?v=3") as ws:
+            events = ws.receive_json()["incidents"]
+            assert any(r["id"] == 1 for r in events)
+            assert len([r for r in events if r["end"]]) == 1001
+        assert len(c.get("/api/history/1?before=102").json()) == 100
+        assert c.get("/api/history/2").json() == []
+        assert "/api/health" in c.get("/api/openapi.json").json()["paths"]

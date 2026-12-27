@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.4.0 · Alarmdialog auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
-- Zuletzt abgeschlossene Aufgabe: Geräteansicht direkt im kritischen Dialog ohne Überlagerung des Editors
-- Aktuell bearbeitete Aufgabe: Lange Historien und ungültige Messwerte absichern
-- Konkret nächste Schritte: Lange Historien und ungültige Messwerte absichern umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Aktueller Entwicklungsstand: 0.14.0 · Robustheit auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: Ungültige Zahlen isolieren, älteren Verlauf abrufen und unquittierte kritische Fälle erhalten
+- Aktuell bearbeitete Aufgabe: Dokumentation und Testbuild für den ersten Kandidaten
+- Konkret nächste Schritte: Dokumentation und Testbuild für den ersten Kandidaten umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
 - Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
 - Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
-- Blockierte Funktionen: Audioausgang und Stimulus vor Ort prüfen
+- Blockierte Funktionen: Mac-Runner steht noch aus, lokale Testpakete noch einmal bauen
 
 ## Sitzung fortsetzen
 
