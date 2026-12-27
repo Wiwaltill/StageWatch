@@ -96,6 +96,7 @@ type Props = {
   ds: Device[];
   s: State;
   page: number;
+  expanded: boolean;
   go: (n: number) => void;
   alerts: EventRow[];
   live: boolean;
@@ -222,81 +223,94 @@ export function Operations(props: Props) {
       x.assessment.level === "critical",
   );
   return (
-    <div className="ops">
-      <div className="phasebar">
-        <button
-          disabled={phases.length === 1}
-          title={"Zurück · " + previous.name}
-          onClick={() => review(previous)}
-        >
-          ‹
-        </button>
-        <select
-          aria-label="Aktive Phase"
-          style={{ color: current.color }}
-          value={current.id}
-          onChange={(e) => review(phases.find((x) => x.id === e.target.value)!)}
-        >
-          {phases.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.symbol} {x.name}
-            </option>
-          ))}
-        </select>
-        <button
-          disabled={phases.length === 1}
-          title={"Weiter · " + next.name}
-          onClick={() => review(next)}
-        >
-          ›
-        </button>
-        <div>
-          {elapsed(s.now - o.since)}
-          <small>Seit {dates(o.since)}</small>
-        </div>
-        <div className="grow" />
-        <button onClick={() => send("demand")}>
-          Timecode-Bedarf {o.demand ? "an" : "aus"}
-        </button>
-        {!!p.demo && (
-          <select
-            aria-label="Demo-Szenario"
-            value={o.scene}
-            onChange={(e) => send("scene", { scene: +e.target.value })}
-          >
-            {s.scenes.map((x, j) => (
-              <option key={x} value={j}>
-                Demo · {x}
-              </option>
-            ))}
-          </select>
-        )}
-        {o.active !== o.plan.start && (
-          <button
-            onClick={() => review(phases.find((x) => x.id === o.plan.start)!)}
-          >
-            Zur Startphase
-          </button>
-        )}
-        <button onClick={() => go(5)}>Erwartungen</button>
-        <button onClick={() => go(6)}>Phasen</button>
-      </div>
-      {page === 0 && (
-        <div className="phaseStats">
-          <button onClick={() => go(4)}>
-            {next.name} · {o.missing} ungeklärt · {o.manual} manuell
-          </button>
-          <span>
-            ✕ {failed.length} unerfüllt · {o.openManual} manuell offen
-          </span>
-          <strong className={blockers.length ? "critical" : ""}>
-            ⚠ {blockers.length} kritisch
-          </strong>
-          <button onClick={() => go(4)}>
-            Letzter Check · {last ? last.target + " · " + last.summary : "–"}
-          </button>
-        </div>
-      )}
+    <div
+      className="ops"
+      hidden={!props.expanded && ![3, 4, 5, 6].includes(page)}
+    >
+      {" "}
+      {props.expanded && (
+        <>
+          <div className="phasebar">
+            <button
+              disabled={phases.length === 1}
+              title={"Zurück · " + previous.name}
+              onClick={() => review(previous)}
+            >
+              ‹
+            </button>
+            <select
+              aria-label="Aktive Phase"
+              style={{ color: current.color }}
+              value={current.id}
+              onChange={(e) =>
+                review(phases.find((x) => x.id === e.target.value)!)
+              }
+            >
+              {phases.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.symbol} {x.name}
+                </option>
+              ))}
+            </select>
+            <button
+              disabled={phases.length === 1}
+              title={"Weiter · " + next.name}
+              onClick={() => review(next)}
+            >
+              ›
+            </button>
+            <div>
+              {elapsed(s.now - o.since)}
+              <small>Seit {dates(o.since)}</small>
+            </div>
+            <div className="grow" />
+            <button onClick={() => send("demand")}>
+              Timecode-Bedarf {o.demand ? "an" : "aus"}
+            </button>
+            {!!p.demo && (
+              <select
+                aria-label="Demo-Szenario"
+                value={o.scene}
+                onChange={(e) => send("scene", { scene: +e.target.value })}
+              >
+                {s.scenes.map((x, j) => (
+                  <option key={x} value={j}>
+                    Demo · {x}
+                  </option>
+                ))}
+              </select>
+            )}
+            {o.active !== o.plan.start && (
+              <button
+                onClick={() =>
+                  review(phases.find((x) => x.id === o.plan.start)!)
+                }
+              >
+                Zur Startphase
+              </button>
+            )}
+            <button onClick={() => go(5)}>Erwartungen</button>
+            <button onClick={() => go(6)}>Phasen</button>
+          </div>
+          {page === 0 && (
+            <div className="phaseStats">
+              <button onClick={() => go(4)}>
+                {next.name} · {o.missing} ungeklärt · {o.manual} manuell
+              </button>
+              <span>
+                ✕ {failed.length} unerfüllt · {o.openManual} manuell offen
+              </span>
+              <strong className={blockers.length ? "critical" : ""}>
+                ⚠ {blockers.length} kritisch
+              </strong>
+              <button onClick={() => go(4)}>
+                Letzter Check ·{" "}
+                {last ? last.target + " · " + last.summary : "–"}
+              </button>
+            </div>
+          )}
+        </>
+      )}{" "}
       {preview && (
         <Modal
           title={current.name + " → " + preview.target.name}
@@ -1022,7 +1036,12 @@ function Checks({ p, s, live }: Props) {
             ))}
           </select>
         </label>
-        <button disabled={!live} className="primary" onClick={() => start(id)}>
+        <button
+          id="start-check"
+          disabled={!live}
+          className="primary"
+          onClick={() => start(id)}
+        >
           Vorabprüfung starten
         </button>
         <select

@@ -240,3 +240,379 @@ main .banner {
     display: none;
   }
 }
+:root {
+  --sw-bar: clamp(54px, 6.6dvh, 118px);
+  --sw-head: clamp(68px, 9.3dvh, 168px);
+  --sw-gutter: clamp(12px, 1.3vw, 48px);
+  --type-scale: 1;
+  font-size: calc(14px * var(--type-scale));
+}
+html[data-animations="false"] * {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-subtle="true"] .edge {
+  border-width: 2px;
+}
+html[data-density="Kompakt"] td,
+html[data-density="Kompakt"] .event {
+  padding-block: 5px;
+}
+html[data-density="Großzügig"] td,
+html[data-density="Großzügig"] .event {
+  padding-block: 16px;
+}
+header.topline {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0;
+  height: var(--sw-bar);
+  padding: 0 calc(var(--sw-gutter) * 1.28);
+  font-size: calc(clamp(15px, 1.26vw, 38px) * var(--type-scale));
+}
+header.topline .brand {
+  justify-self: start;
+  font-size: 1.55em;
+  gap: 0.45em;
+  letter-spacing: -0.03em;
+}
+header.topline .brand svg {
+  width: 1.48em;
+  height: 1.18em;
+}
+header.topline .menuGroup > button {
+  font-size: inherit;
+  padding-inline: 1.12em;
+  color: #c2cddb;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+header.topline nav {
+  order: initial;
+  gap: 0.55em;
+}
+header.topline .menuGroup > button.current,
+header.topline .menuGroup > button[aria-expanded="true"] {
+  border-bottom-color: var(--accent);
+  color: #fff;
+}
+header.topline .tools {
+  gap: 0.3em;
+  font-size: 0.94em;
+  position: relative;
+  height: 100%;
+}
+header.topline .tools > span {
+  margin-right: 0.5em;
+  gap: 0.62em;
+  color: inherit;
+}
+header.topline .tools .ok i {
+  background: var(--c);
+}
+header.topline .tools i {
+  height: 0.72em;
+  width: 0.72em;
+  box-shadow: none;
+}
+header.topline .tools > button {
+  background: transparent;
+  color: #bfccdb;
+  border: 0;
+  padding: 0.4em;
+  position: relative;
+}
+header.topline .tools > button svg {
+  width: 1.04em;
+  height: 1.04em;
+  display: block;
+}
+header.topline .tools > button:hover,
+.workspace .heading .subtle:hover {
+  background: #202a35;
+  color: var(--accent);
+}
+header.topline .tools .menuOptions {
+  right: 0;
+  left: auto;
+}
+header.topline .menuOptions {
+  max-height: 70dvh;
+  overflow: auto;
+  min-width: min(17em, 90vw);
+  font-size: max(14px, 0.9em);
+}
+header.topline .menuOptions button {
+  background: transparent;
+  border: 0;
+  padding-inline: 0.9em;
+  white-space: nowrap;
+}
+header.topline .menuOptions button:hover {
+  background: #24303f;
+}
+header.topline .tools b {
+  position: absolute;
+  background: var(--c, #ffbd55);
+  color: #131820;
+  right: -0.2em;
+  top: -0.25em;
+  padding: 1px 5px;
+}
+main.workspace {
+  margin: 0 auto;
+  width: calc(100% - var(--sw-gutter) * 2);
+  padding-bottom: var(--sw-gutter);
+  max-width: 2160px;
+  --foh-height: calc(
+    100dvh - var(--sw-head) - var(--sw-bar) - var(--sw-gutter)
+  );
+}
+main.workspace.dashboard {
+  max-width: none;
+}
+main.workspace.bigscreen {
+  margin-top: var(--sw-gutter);
+  --foh-height: calc(100dvh - 2 * var(--sw-gutter) - 6em);
+}
+.workspace .heading {
+  margin: 0;
+  min-height: var(--sw-head);
+  gap: 0.38em;
+  justify-content: start;
+  padding: 0 0.4em;
+  font-size: calc(clamp(15px, 1.29vw, 38px) * var(--type-scale));
+}
+.workspace .heading h1 {
+  margin: 0;
+  font-size: 1.94em;
+  font-weight: 710;
+  letter-spacing: -0.035em;
+}
+.workspace .heading .subtle {
+  color: var(--muted);
+  padding: 0.38em;
+}
+.workspace .heading .subtle[aria-expanded="true"] {
+  color: var(--accent);
+}
+.workspace .heading .subtle svg {
+  width: 0.96em;
+  height: 0.96em;
+}
+.workspace .heading .selector {
+  gap: 1.24em;
+}
+.workspace .heading .picker {
+  gap: 0.7em;
+  color: #eef3fa;
+}
+.workspace .heading .picker span::after {
+  content: ":";
+}
+.workspace .heading .picker select {
+  max-width: 27vw;
+  width: 15em;
+  background: var(--panel);
+  border: 1px solid #394655;
+  padding: 0.46em 2em 0.46em 0.83em;
+  border-radius: 0.56em;
+  text-overflow: ellipsis;
+}
+.workspace .heading .picker svg {
+  right: 0.63em;
+  width: 1em;
+  height: 1em;
+}
+.workspace .heading .clock {
+  font-size: 1.42em;
+  font-weight: 650;
+  border-left: 1px solid #4d5969;
+  padding-left: 1em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+}
+.workspace .phaseChoice {
+  color: #071417;
+  border-radius: 20em;
+  padding: 0.35em 1.1em;
+  background: var(--accent);
+  border: 0;
+  font-weight: 700;
+  max-width: 14em;
+  overflow-wrap: anywhere;
+}
+.workspace .selector em,
+.workspace .inactive {
+  font-size: 0.72em;
+}
+.workspace .selector em {
+  padding: 0.37em 0.6em;
+}
+.workspace .ops[hidden],
+.workspace .ops:empty {
+  display: none;
+}
+.workspace .ops:has(> .phasebar) {
+  margin-bottom: 14px;
+}
+.workspace .sw-widgets.editing {
+  padding: 1em;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  margin-bottom: 1em;
+}
+.workspace .sw-widgets.editing .sw-bar strong {
+  color: var(--accent);
+}
+.workspace .trades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.workspace .extra {
+  padding: 1.25em;
+}
+.workspace .extra details {
+  padding: 1em;
+  border-bottom: 1px solid var(--line);
+}
+.workspace .extra summary {
+  cursor: pointer;
+}
+.workspace .selectedIncident {
+  background: #523937;
+  outline: 1px solid var(--c, #ff686e);
+}
+@media (max-width: 1250px) {
+  header.topline .menuGroup > button {
+    padding-inline: 0.75em;
+  }
+  header.topline .tools {
+    gap: 0.05em;
+  }
+  .workspace .heading .selector {
+    gap: 0.7em;
+  }
+  .workspace .heading .picker select {
+    width: 12em;
+  }
+}
+@media (max-width: 1100px) {
+  header.topline {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  header.topline nav {
+    order: initial;
+    width: auto;
+    height: 100%;
+    margin: 0;
+    gap: 0;
+  }
+  header.topline .tools {
+    margin-left: 0;
+  }
+  .workspace .heading {
+    flex-wrap: wrap;
+    padding-block: 0.5em;
+  }
+  .workspace .heading .picker span {
+    display: none;
+  }
+}
+@media (max-width: 930px) {
+  header.topline {
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 0.45em;
+  }
+  header.topline nav {
+    order: 3;
+    flex: 0 0 100%;
+    height: 44px;
+  }
+  header.topline .tools {
+    height: 42px;
+  }
+  .workspace .heading {
+    gap: 6px;
+  }
+  .workspace .heading h1 {
+    font-size: 1.6em;
+  }
+  .workspace .heading .selector {
+    flex-wrap: wrap;
+    gap: 0.45em;
+  }
+  .workspace .heading .picker select {
+    width: 11em;
+    max-width: 50vw;
+  }
+  .workspace .heading .clock {
+    font-size: 1.1em;
+    padding-left: 0.6em;
+  }
+  main.workspace {
+    --foh-height: auto;
+  }
+}
+@media (max-width: 620px) {
+  header.topline .brand {
+    font-size: 1.2em;
+  }
+  header.topline .menuGroup > button {
+    font-size: clamp(11px, 3.35vw, 15px);
+    padding-inline: 0.25em;
+  }
+  header.topline .tools {
+    font-size: 0.82em;
+  }
+  header.topline .tools > button {
+    padding: 0.28em;
+  }
+  .workspace .heading .selector {
+    width: 100%;
+    font-size: 0.89em;
+  }
+  .workspace .heading .selector .picker {
+    flex: 1;
+  }
+  .workspace .heading .picker select {
+    width: 100%;
+    max-width: 100%;
+  }
+  .workspace .heading .clock {
+    display: none;
+  }
+  .workspace .extra .event {
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 1101px) and (max-width: 1250px) {
+  .workspace .heading .picker select {
+    width: 14em;
+  }
+}
+@media (min-width: 931px) {
+  .workspace .banner {
+    margin-bottom: 0;
+  }
+  header.topline nav {
+    order: initial;
+    width: auto;
+    margin: 0;
+  }
+}
+@media (min-width: 930px) and (max-width: 1150px) {
+  header.topline .brand {
+    font-size: 1.35em;
+  }
+  header.topline .menuGroup > button {
+    padding-inline: 0.56em;
+  }
+}

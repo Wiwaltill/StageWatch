@@ -132,20 +132,6 @@
 .ops .task summary {
   color: #c3e9e4;
 }
-@media (max-width: 1180px) {
-  header {
-    height: auto;
-    flex-wrap: wrap;
-    padding: 14px 3% 0;
-  }
-  nav {
-    order: 3;
-    width: 100%;
-    overflow: auto;
-    height: 50px;
-    justify-content: space-between;
-  }
-}
 @media print {
   header,
   .phasebar,

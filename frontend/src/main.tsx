@@ -1,3 +1,14 @@
+import FohDashboard from "./FohDashboard";
+import {
+  useCommand,
+  desktop,
+  useDesktop,
+  native,
+  localAction,
+} from "./Desktop";
+import { ExternalLink, PanelsTopLeft } from "lucide-react";
+import { MapView } from "./Switches";
+import Extras from "./Extras";
 import Navigation from "./Navigation";
 import Widgets from "./Widgets";
 import Transfer from "./Transfer";
@@ -81,12 +92,12 @@ const pages = [
   "Dashboard",
   "Geräte",
   "Produktionen",
-  "Störungsprotokoll",
+  "Störungen",
   "Systemcheck",
-  "Erwartungen",
-  "Phasen",
-  "System",
-  "Funk und Audio",
+  "Erwartungsmatrix",
+  "Betriebsphasen",
+  "Systemperformance",
+  "Audio und Funk",
   "Signalwege",
   "Licht und Timecode",
   "Einstellungen",
@@ -94,6 +105,14 @@ const pages = [
   "Diagnose",
   "Recording",
   "Netzwerk",
+  "Netzwerktopologie",
+  "Video und NDI",
+  "Checklisten",
+  "Netzwerke",
+  "Integrationen",
+  "Benutzerverwaltung",
+  "Über StageWatch",
+  "Ereignisprotokoll",
 ];
 type Segment = {
   name: string;
@@ -209,6 +228,12 @@ function Badge({ level }: { level: Level }) {
   );
 }
 function App({ session }: { session: Session }) {
+  const { active: rendering, prefs } = useDesktop();
+  const [phaseOpen, phaseToggle] = useState(false),
+    [tools, toolbar] = useState(false),
+    [intent, signal] = useState(""),
+    [highlight, point] = useState(0);
+  const [layout, chooseLayout] = useState(desktop?.layout || "");
   const [older, more] = useState<EventRow[]>([]),
     [finished, done] = useState(false);
   const [settings, configure] = useState<Production>(),
@@ -216,9 +241,20 @@ function App({ session }: { session: Session }) {
     [view, focusOn] = useState("Alle");
   const [s, set] = useState<State>(),
     [live, connect] = useState(false),
-    [pid, select] = useState(Number(localStorage.production)),
+    [pid, select] = useState(
+      desktop
+        ? desktop.production ||
+            (desktop.preferences?.loadLastProduction === false
+              ? 0
+              : Number(localStorage.production))
+        : Number(localStorage.production),
+    ),
     [page, go] = useState(
-      window.location.hash === "#settings" ? pages.indexOf("Einstellungen") : 0,
+      desktop && pages[desktop.page]
+        ? desktop.page
+        : window.location.hash === "#settings"
+          ? 11
+          : 0,
     ),
     [filter, show] = useState(""),
     [query, search] = useState(""),
@@ -256,6 +292,10 @@ function App({ session }: { session: Session }) {
         retry = window.setTimeout(open, 1500);
       };
     }
+    if (!rendering) {
+      connect(false);
+      return;
+    }
     open();
     const timer = setInterval(() => {
       if (last && Date.now() - last > 4500) {
@@ -263,14 +303,171 @@ function App({ session }: { session: Session }) {
         socket.close();
       }
     }, 1000);
-    document.onfullscreenchange = () => expand(!!document.fullscreenElement);
+    document.onfullscreenchange = () => {
+      if (!desktop && !document.fullscreenElement) expand(false);
+    };
+    function wake() {
+      if (Date.now() - last > 4500) {
+        connect(false);
+        socket.close();
+      }
+    }
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("stagewatch-wake", wake);
     return () => {
+      document.onfullscreenchange = null;
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("stagewatch-wake", wake);
       clearInterval(timer);
       clearTimeout(retry);
       socket.onclose = null;
       socket.close();
     };
-  }, []);
+  }, [rendering]);
+  // Account for active incident banners and the variable monitor header.
+  React.useLayoutEffect(() => {
+    const grid = document.querySelector<HTMLElement>("main.dashboard .foh");
+    if (!grid) return;
+    function fit() {
+      if (!grid) return;
+      const top = grid.getBoundingClientRect().top + window.scrollY;
+      if (window.innerWidth <= 930 || phaseOpen || tools)
+        grid.style.removeProperty("--foh-height");
+      else
+        grid.style.setProperty(
+          "--foh-height",
+          "calc(100dvh - " + Math.ceil(top) + "px - var(--sw-gutter))",
+        );
+    }
+    const resize = new ResizeObserver(fit);
+    for (const node of document.querySelectorAll(
+      "main.dashboard > :not(.foh),.monbar,.topline",
+    ))
+      resize.observe(node);
+    fit();
+    window.addEventListener("resize", fit);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [page, !!s, full, phaseOpen, tools, configured, s?.incidents, live, pid]);
+  const selected =
+    s?.productions.find((x) => x.id === pid) ?? s?.productions[0];
+  useCommand((a) => {
+    if (a === "wake") {
+      window.dispatchEvent(new Event("stagewatch-wake"));
+      return;
+    }
+    if (!selected) return;
+    if (a === "monitor") {
+      expand(!full);
+      return;
+    }
+    if (a === "phase") {
+      expand(false);
+      phaseToggle(true);
+      window.requestAnimationFrame(() =>
+        document.querySelector<HTMLSelectElement>(".phasebar select")?.focus(),
+      );
+      return;
+    }
+    if (a === "alarm") return;
+    const routes: Record<string, number> = {
+      dashboard: 0,
+      monitoring: 7,
+      production: 2,
+      account: 11,
+      diagnostics: 13,
+      backups: 12,
+      incidents: 3,
+      check: 4,
+      import: 2,
+      export: 2,
+      backup: 12,
+      newProduction: 2,
+      layouts: 0,
+      lock: 0,
+      resources: 7,
+      diagnosticExport: 13,
+    };
+    if (/^incidents:\d+:\d+$/.test(a)) {
+      const [, id, eid] = a.split(":");
+      if (!s?.productions.some((x) => x.id === +id)) return;
+      change(+id);
+      navigate(3);
+      point(+eid);
+      expand(false);
+      return;
+    }
+    if (!Object.hasOwn(routes, a)) return;
+    if (
+      [
+        "import",
+        "export",
+        "newProduction",
+        "backup",
+        "backups",
+        "diagnosticExport",
+        "lock",
+      ].includes(a) &&
+      session.role !== "admin"
+    ) {
+      alert("Administratorrechte erforderlich.");
+      return;
+    }
+    if (a === "check" && session.role === "view") {
+      alert("Bedienrechte erforderlich.");
+      return;
+    }
+    expand(false);
+    navigate(routes[a]);
+    if (a === "newProduction") edit({ kind: "productions" });
+    if (a === "layouts" || a === "lock") toolbar(true);
+    signal(a);
+  });
+  useEffect(() => {
+    if (!selected) return;
+    native("view", {
+      production: selected.id,
+      page,
+      layout,
+      pageTitle: pages[page] + " · " + selected.name,
+    });
+  }, [selected?.id, selected?.name, page, layout]);
+  useEffect(() => {
+    if (selected) native("ready");
+  }, [!!selected]);
+  useEffect(() => {
+    if (highlight)
+      document
+        .getElementById("incident-" + highlight)
+        ?.scrollIntoView({ block: "center" });
+  }, [highlight]);
+  useEffect(() => {
+    if (!intent || !selected) return;
+    if (intent === "lock") {
+      return;
+    }
+    if (intent === "import" || intent === "export") {
+      const el = document.querySelector<HTMLDetailsElement>(".swTransfer");
+      if (el) {
+        el.open = true;
+        el.querySelector<HTMLElement>(
+          intent === "import" ? "input[type=file]" : ".transferActions button",
+        )?.focus();
+      }
+    }
+    if (intent === "diagnosticExport")
+      (() => {
+        const a = document.createElement("a");
+        a.href = "/api/diagnostics.zip";
+        a.download = "StageWatch-Diagnose.zip";
+        a.click();
+      })();
+    if (intent === "check") document.getElementById("start-check")?.click();
+    signal("");
+  }, [intent, selected?.id]);
+
   if (!s) return <main>Verbindung zu StageWatch wird hergestellt …</main>;
   const p = s.productions.find((x) => x.id === pid) ?? s.productions[0];
   const ds = s.devices
@@ -345,6 +542,11 @@ function App({ session }: { session: Session }) {
     done(false);
     localStorage.production = id;
     select(id);
+    chooseLayout("");
+    setConfigured(false);
+    phaseToggle(false);
+    toolbar(false);
+    point(0);
     reset();
     edit(undefined);
   }
@@ -352,6 +554,11 @@ function App({ session }: { session: Session }) {
     more([]);
     done(false);
     go(n);
+    phaseToggle(false);
+    toolbar(false);
+    signal("");
+    point(0);
+    window.scrollTo(0, 0);
     reset();
   }
   async function request(url: string, body?: object, remove = false) {
@@ -426,7 +633,11 @@ function App({ session }: { session: Session }) {
   function incident(e: EventRow, compact = false) {
     const Icon = icons[e.level];
     return (
-      <div key={e.id} className="event">
+      <div
+        key={e.id}
+        id={"incident-" + e.id}
+        className={"event" + (highlight === e.id ? " selectedIncident" : "")}
+      >
         <Icon size={18} className={e.level} />
         <div className="grow">
           <strong>{e.name}</strong>
@@ -471,6 +682,7 @@ function App({ session }: { session: Session }) {
       </div>
     );
   }
+  const phase = p.ops.plan.phases.find((x) => x.id === p.ops.active);
   const d = editor?.kind === "devices" ? editor.item : undefined;
   return (
     <>
@@ -489,15 +701,21 @@ function App({ session }: { session: Session }) {
           if (full) {
             expand(false);
             if (document.fullscreenElement) void document.exitFullscreen();
-            navigate(0);
           } else {
-            navigate(0);
             expand(true);
-            document.documentElement.requestFullscreen?.().catch(() => {});
+            if (!desktop)
+              document.documentElement.requestFullscreen?.().catch(() => {});
           }
         }}
       />
-      <main className={full ? "bigscreen" : ""} data-role={session.role}>
+      <main
+        className={
+          "workspace " +
+          (full ? "bigscreen " : "") +
+          (page === 0 ? "dashboard" : "")
+        }
+        data-role={session.role}
+      >
         <Alarm
           p={p}
           ds={ds}
@@ -508,73 +726,86 @@ function App({ session }: { session: Session }) {
           viewOnly={session.role === "view"}
         />
         <div className="heading">
-          <div>
-            <h1>{pages[page]}</h1>
-            <div className="row">
-              <label className="picker">
-                <Layers />
-                <select
-                  aria-label="Aktive Produktion"
-                  value={p.id}
-                  onChange={(e) => change(+e.target.value)}
-                >
-                  {s.productions.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-              {!!p.demo && <em>DEMO</em>}
-              {!p.demo && (
-                <button onClick={() => navigate(2)}>
-                  {
-                    (
-                      {
-                        draft: "Entwurf",
-                        active: "Aktiv",
-                        paused: "Pausiert",
-                        archived: "Archiviert",
-                      } as Record<string, string>
-                    )[p.mode]
-                  }
-                  {p.mode !== "active" ? " · Keine Abfragen" : ""}
-                </button>
-              )}
-            </div>
-          </div>
-          {page === 0 ? (
-            <div className="clock">
-              {time(s.now)}
-              <small>
-                {new Date(s.now * 1000).toLocaleDateString("de-DE", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </small>
-            </div>
-          ) : (
-            page < 3 &&
-            session.role === "admin" && (
-              <button
-                className="primary"
-                onClick={() =>
-                  edit(
-                    page === 1 ? { kind: "devices" } : { kind: "productions" },
-                  )
-                }
-              >
-                <Plus />
-                {page === 1 ? "Gerät hinzufügen" : "Neue Produktion"}
+          <h1>{pages[page]}</h1>
+          {desktop && (
+            <button
+              className="plain subtle"
+              aria-label="In neuem Fenster öffnen"
+              title="In neuem Fenster öffnen"
+              onClick={() => native("new", { page, production: p.id, layout })}
+            >
+              <ExternalLink />
+            </button>
+          )}
+          {page === 0 && (
+            <button
+              className="plain subtle"
+              aria-label="Dashboard anpassen"
+              title="Dashboard-Layouts"
+              aria-expanded={tools}
+              onClick={() => toolbar(!tools)}
+            >
+              <PanelsTopLeft />
+            </button>
+          )}
+          <div className="grow" />
+          <div className="row selector">
+            {!!p.demo && <em>DEMO</em>}
+            {!p.demo && p.mode !== "active" && (
+              <button className="inactive" onClick={() => navigate(2)}>
+                {
+                  (
+                    {
+                      draft: "Entwurf",
+                      paused: "Pausiert",
+                      archived: "Archiviert",
+                    } as Record<string, string>
+                  )[p.mode]
+                }{" "}
+                · Keine Abfragen
               </button>
-            )
+            )}
+            <label className="picker">
+              <span>Produktion</span>
+              <select
+                aria-label="Aktive Produktion"
+                value={p.id}
+                onChange={(e) => change(+e.target.value)}
+              >
+                {s.productions.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </label>
+            <button
+              className="phaseChoice"
+              aria-expanded={phaseOpen}
+              title="Betriebsphase auswählen"
+              onClick={() => phaseToggle(!phaseOpen)}
+              style={{ backgroundColor: phase?.color }}
+            >
+              {phase?.name}
+            </button>
+            {page === 0 && <div className="clock">{time(s.now)}</div>}
+          </div>
+          {(page === 1 || page === 2) && session.role === "admin" && (
+            <button
+              className="primary"
+              onClick={() =>
+                edit(page === 1 ? { kind: "devices" } : { kind: "productions" })
+              }
+            >
+              <Plus />
+              {page === 1 ? "Gerät hinzufügen" : "Neue Produktion"}
+            </button>
           )}
         </div>
         {!full && (
           <Operations
+            expanded={phaseOpen || [4, 5, 6].includes(page)}
             key={"ops-" + p.id}
             p={p}
             ds={ds}
@@ -595,42 +826,28 @@ function App({ session }: { session: Session }) {
             monitor={full}
             live={live}
             admin={session.role === "admin"}
+            tools={tools}
+            selected={layout}
+            choose={chooseLayout}
+            lockRequested={intent === "lock"}
+            handled={() => signal("")}
             onConfigured={setConfigured}
           />
         )}
         {page === 0 && !configured && (
-          <div className="cards">
-            {levels
-              .filter(
-                (l) =>
-                  !["unconfigured", "stale"].includes(l) ||
-                  ds.some((x) => x.status === l),
-              )
-              .map((l) => {
-                const Icon = icons[l],
-                  n = ds.filter((x) => x.status === l).length;
-                return (
-                  <button
-                    key={l}
-                    className={l + (filter === l ? " selected" : "")}
-                    onClick={() => show(filter === l ? "" : l)}
-                  >
-                    <span>
-                      <Icon />
-                      {labels[l]}
-                    </span>
-                    <strong>{n}</strong>
-                    <div className="bar">
-                      <div
-                        style={{ width: (100 * n) / (ds.length || 1) + "%" }}
-                      />
-                    </div>
-                  </button>
-                );
-              })}
-          </div>
+          <FohDashboard
+            visible={rendering}
+            p={p}
+            ds={ds}
+            s={s}
+            events={events}
+            live={live}
+            open={(item: Device) => edit({ kind: "devices", item })}
+            go={navigate}
+            minutes={prefs.minutes || 10}
+          />
         )}
-        {(page === 1 || (page === 0 && !configured)) && (
+        {page === 1 && (
           <>
             <div className="views">
               {Object.keys(views).map((k) => (
@@ -656,7 +873,7 @@ function App({ session }: { session: Session }) {
                 </button>
               )}
             </div>
-            {page === 0 && !p.demo && (
+            {!p.demo && (
               <Overview
                 ds={ds}
                 open={(x) => edit({ kind: "devices", item: x })}
@@ -664,8 +881,8 @@ function App({ session }: { session: Session }) {
             )}
           </>
         )}
-        {(page === 1 || (page === 0 && !configured)) && (
-          <div className={page === 0 ? "grid" : ""}>
+        {page === 1 && (
+          <div>
             <section>
               <div className="sectionTitle">
                 <h2>
@@ -848,8 +1065,8 @@ function App({ session }: { session: Session }) {
                 </p>
               )}
             </section>
-            {page === 0 && (
-              <aside>
+            {!full && (
+              <aside className="trades">
                 <section>
                   <div className="sectionTitle">
                     <h2>
@@ -902,12 +1119,42 @@ function App({ session }: { session: Session }) {
             )}
           </div>
         )}
-        {page === pages.indexOf("Einstellungen") && (
-          <Account session={session} />
+        {(page === 11 || page === 21) && (
+          <Account session={session} usersPage={page === 21} />
+        )}
+        {page === 11 && (
+          <div className="views">
+            {desktop && (
+              <button onClick={() => native("preferences")}>
+                Mac-Einstellungen
+              </button>
+            )}
+            <button onClick={() => localAction("alarm")}>
+              Alarme und Test
+            </button>
+            {session.role === "admin" && (
+              <button onClick={() => navigate(21)}>Benutzerverwaltung</button>
+            )}
+          </div>
+        )}
+        {page === 16 && <MapView p={p} ds={ds} />}
+        {page === 17 && <Video p={p} ds={ds} sourcesOnly />}
+        {[18, 19, 20, 22, 23].includes(page) && (
+          <Extras
+            page={page}
+            p={p}
+            ds={ds}
+            events={events}
+            s={s}
+            go={navigate}
+            admin={session.role === "admin"}
+            configure={() => configure(p)}
+            open={(item) => edit({ kind: "devices", item })}
+          />
         )}
         {page === pages.indexOf("Sicherungen") &&
           (session.role === "admin" ? (
-            <Backups />
+            <Backups create={intent === "backup"} />
           ) : (
             <p>Nur für Administratoren</p>
           ))}
@@ -915,9 +1162,7 @@ function App({ session }: { session: Session }) {
           <Diagnostics admin={session.role === "admin"} />
         )}
         {page === 7 && <System pid={p.id} />}
-        {page === pages.indexOf("Funk und Audio") && (
-          <RadioPage p={p} ds={ds} events={events} />
-        )}
+        {page === 8 && <RadioPage p={p} ds={ds} events={events} />}
         {page === pages.indexOf("Signalwege") && <Video p={p} ds={ds} />}
         {page === pages.indexOf("Licht und Timecode") && <Show p={p} ds={ds} />}
         {page === pages.indexOf("Recording") && <Recording p={p} ds={ds} />}

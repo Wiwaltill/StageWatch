@@ -1,48 +1,25 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Activity,
-  LayoutDashboard,
-  SlidersHorizontal,
-  Radio,
-  Settings,
-  ChevronDown,
+  Bell,
+  Check,
   Monitor,
+  Maximize,
   Minimize,
   Sun,
   RefreshCw,
-  Check,
+  Settings,
+  PanelsTopLeft,
+  ExternalLink,
 } from "lucide-react";
+import { desktop, native, localAction } from "./Desktop";
 import type { Production } from "./main";
 import "./navigation.css";
 
 const groups = [
-  {
-    label: "Übersicht",
-    icon: LayoutDashboard,
-    items: ["Dashboard", "Systemcheck", "Störungsprotokoll"],
-  },
-  {
-    label: "Monitoring",
-    icon: Radio,
-    items: [
-      "System",
-      "Netzwerk",
-      "Recording",
-      "Signalwege",
-      "Funk und Audio",
-      "Licht und Timecode",
-    ],
-  },
-  {
-    label: "Konfiguration",
-    icon: SlidersHorizontal,
-    items: ["Produktionen", "Geräte", "Phasen", "Erwartungen"],
-  },
-  {
-    label: "System",
-    icon: Settings,
-    items: ["Einstellungen", "Sicherungen", "Diagnose"],
-  },
+  { label: "Übersicht", items: [0, 4, 3, 23] },
+  { label: "Monitoring", items: [7, 15, 16, 14, 17, 8, 10, 9] },
+  { label: "Produktion", items: [2, 1, 6, 5, 18, 19, 20] },
+  { label: "System", items: [11, 21, 12, 13, 22] },
 ];
 type Props = {
   pages: string[];
@@ -122,14 +99,9 @@ export default function Navigation({
   }, [monitor]);
   useEffect(() => {
     if (!monitor || !rotation || halt || !live) return;
-    const sequence = ["Dashboard", ...groups[1].items];
+    const sequence = [0, ...groups[1].items];
     const t = setTimeout(
-      () =>
-        go(
-          pages.indexOf(
-            sequence[(sequence.indexOf(pages[page]) + 1) % sequence.length],
-          ),
-        ),
+      () => go(sequence[(sequence.indexOf(page) + 1) % sequence.length]),
       20000,
     );
     return () => clearTimeout(t);
@@ -184,7 +156,7 @@ export default function Navigation({
       </div>
     );
   return (
-    <header className="topline">
+    <header className="topline" ref={root}>
       <button
         className="brand plain"
         onClick={() => {
@@ -192,39 +164,45 @@ export default function Navigation({
           go(0);
         }}
       >
-        <Activity size={29} strokeWidth={2.6} />
+        <svg
+          viewBox="0 0 42 36"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3.3"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M1 21h5l3-5 5 10 5-23 6 30 5-20 4 8h7" />
+        </svg>
         StageWatch
       </button>
-      <nav ref={root} aria-label="Hauptnavigation">
-        {groups.map(({ label, items, icon: Icon }) => (
+      <nav aria-label="Hauptnavigation">
+        {groups.map(({ label, items }) => (
           <div key={label} className="menuGroup">
             <button
-              className={items.includes(pages[page]) ? "current" : ""}
+              className={items.includes(page) ? "current" : ""}
               aria-expanded={open === label}
               onClick={() => show(open === label ? "" : label)}
             >
-              <Icon />
               {label}
-              <ChevronDown size={14} />
             </button>
             {open === label && (
               <div className="menuOptions">
                 {items
-                  .filter((t) => admin || t !== "Sicherungen")
-                  .map((title) => (
+                  .filter((n) => admin || (n !== 12 && n !== 21))
+                  .map((n) => (
                     <button
-                      key={title}
-                      aria-current={pages[page] === title ? "page" : undefined}
+                      key={n}
+                      aria-label={pages[n]}
+                      aria-current={page === n ? "page" : undefined}
                       onClick={() => {
                         show("");
-                        go(pages.indexOf(title));
+                        go(n);
                       }}
                     >
-                      {title}
-                      {title === "Störungsprotokoll" && alertCount > 0 && (
-                        <b>{alertCount}</b>
-                      )}
-                      {pages[page] === title && <Check size={16} />}
+                      {pages[n]}
+                      {n === 3 && alertCount > 0 && <b>{alertCount}</b>}
+                      {page === n && <Check />}
                     </button>
                   ))}
               </div>
@@ -235,16 +213,69 @@ export default function Navigation({
       <div className="tools">
         {status}
         <button
-          aria-label="Vollbild"
-          title="Monitoring-Modus"
+          className="notify"
+          aria-label="Benachrichtigungen"
+          title="Störungen anzeigen"
           onClick={() => {
             show("");
-            toggle();
+            go(3);
           }}
         >
-          <Monitor size={18} />
-          Monitor
+          <Bell />
+          {alertCount > 0 && <b>{alertCount}</b>}
         </button>
+        <button
+          aria-label="Vollbild"
+          title="Vollbild"
+          onClick={() => {
+            show("");
+            if (desktop) native("fullscreen");
+            else toggle();
+          }}
+        >
+          <Maximize />
+        </button>
+        <button
+          aria-label="Benutzermenü"
+          aria-expanded={open === "user"}
+          title="Konto, Darstellung und Alarme"
+          onClick={() => show(open === "user" ? "" : "user")}
+        >
+          <Settings />
+        </button>
+        {open === "user" && (
+          <div className="menuOptions" onClick={() => show("")}>
+            <button onClick={() => go(11)}>Mein Konto</button>
+            {desktop && (
+              <button onClick={() => native("preferences")}>
+                Mac-Einstellungen
+              </button>
+            )}
+            <button onClick={() => localAction("alarm")}>
+              <Bell />
+              Alarme und Test
+            </button>
+            <button
+              onClick={() => {
+                go(0);
+                localAction("layouts");
+              }}
+            >
+              <PanelsTopLeft />
+              Dashboard anpassen
+            </button>
+            <button onClick={toggle}>
+              <Monitor />
+              Monitoring-Modus
+            </button>
+            {desktop && (
+              <button onClick={() => native("new")}>
+                <ExternalLink />
+                In neuem Fenster öffnen
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );

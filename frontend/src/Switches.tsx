@@ -277,7 +277,7 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
   );
 }
 
-function MapView({ p, ds }: Props) {
+export function MapView({ p, ds }: Props) {
   const layout = (p.settings as { layout?: Position }).layout;
   const [positions, locate] = useState<Position>(layout || {}),
     [scale, zoom] = useState(1),

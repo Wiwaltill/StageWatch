@@ -5,7 +5,7 @@ type Index = {
   files: FileInfo[];
   error?: string;
 };
-export default function Backups() {
+export default function Backups({ create = false }: { create?: boolean }) {
   const [index, set] = useState<Index>(),
     [message, notify] = useState(""),
     [busy, wait] = useState(false);
@@ -44,6 +44,9 @@ export default function Backups() {
   useEffect(() => {
     void run();
   }, []);
+  useEffect(() => {
+    if (create) void run("", {});
+  }, [create]);
   return (
     <section className="account">
       <h2>Lokale Datenbank</h2>

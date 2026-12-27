@@ -11,6 +11,8 @@ import uvicorn
 from playwright.sync_api import sync_playwright, expect
 
 SIZES = [
+    (1512, 982),
+    (1728, 1117),
     (1920, 1080),
     (2560, 1440),
     (3840, 2160),
@@ -20,17 +22,33 @@ SIZES = [
     (390, 844),
 ]
 PAGES = {
-    "Übersicht": ["Systemcheck", "Störungsprotokoll"],
+    "Übersicht": ["Systemcheck", "Störungen", "Ereignisprotokoll"],
     "Monitoring": [
-        "System",
+        "Systemperformance",
+        "Netzwerktopologie",
+        "Video und NDI",
         "Netzwerk",
         "Recording",
         "Signalwege",
-        "Funk und Audio",
+        "Audio und Funk",
         "Licht und Timecode",
     ],
-    "Konfiguration": ["Produktionen", "Geräte", "Phasen", "Erwartungen"],
-    "System": ["Einstellungen", "Sicherungen", "Diagnose"],
+    "Produktion": [
+        "Produktionen",
+        "Geräte",
+        "Betriebsphasen",
+        "Erwartungsmatrix",
+        "Checklisten",
+        "Netzwerke",
+        "Integrationen",
+    ],
+    "System": [
+        "Einstellungen",
+        "Benutzerverwaltung",
+        "Sicherungen",
+        "Diagnose",
+        "Über StageWatch",
+    ],
 }
 
 
@@ -55,9 +73,16 @@ def verify(browser, address, output, server):
           if(document.querySelectorAll("header.topline,.monbar").length>1)issues.push("Mehrfache Navigation");
           if(document.documentElement.scrollWidth>innerWidth+2)
             issues.push("Überbreite "+document.documentElement.scrollWidth);
-          for (const n of document.querySelectorAll('nav button,header button,main .cards button')) {
+          for (const n of document.querySelectorAll('nav button,header button,main .foh-card')) {
             if(n.offsetWidth>0 && n.scrollWidth > n.clientWidth+3) issues.push(n.innerText.slice(0,40));
           }
+          const chart=document.querySelector(".foh-performance");
+          if(innerWidth>=1024 && chart && document.querySelector(".topline") &&
+             !document.querySelector(".phasebar") && !document.querySelector(".sw-controls") && chart.getBoundingClientRect().bottom>innerHeight+1)
+             issues.push("Diagramme abgeschnitten");
+          if(innerWidth>=1024 && document.querySelector("nav") && document.querySelector(".tools") &&
+            document.querySelector("nav").getBoundingClientRect().right>document.querySelector(".tools").getBoundingClientRect().left+2)
+             issues.push("Position der Navigation");
           return issues
         }"""
         )
@@ -78,8 +103,17 @@ def verify(browser, address, output, server):
     button("Administrator anlegen").click()
     heading("Dashboard").wait_for()
     expect(page.get_by_text("Verbunden", exact=True)).to_be_visible()
+    expect(page.locator(".foh-card")).to_have_count(4)
+    expect(page.locator(".foh-chart svg")).to_have_count(2)
+    for label in ("Online", "Warnungen", "Fehler", "Gesamt"):
+        button(label).click()
+        expect(button(label)).to_have_attribute("aria-pressed", "true")
+    page.locator(".phaseChoice").click()
+    expect(page.get_by_label("Aktive Phase")).to_be_visible()
+    page.locator(".phaseChoice").click()
     for w, h in SIZES:
         page.set_viewport_size(dict(width=w, height=h))
+        expect(page.locator(".foh-chart svg")).to_have_count(2)
         capture(f"dashboard-{w}")
         button("Vollbild").click()
         button("Monitor beenden").wait_for()
@@ -93,13 +127,14 @@ def verify(browser, address, output, server):
                         "button", name=group, exact=True
                     ).click()
                     page.locator(".menuOptions").get_by_role(
-                        "button", name=title
+                        "button", name=title, exact=True
                     ).click()
                     heading(title).wait_for()
                     capture(f"{title}-{w}", w == 1440)
             button("StageWatch").click()
             heading("Dashboard").wait_for()
     button("Dashboard anpassen").click()
+    button("Layout bearbeiten").click()
     button("Widget hinzufügen").click()
     button("Speichern").click()
     expect(page.locator(".sw-grid")).to_be_visible()
@@ -108,7 +143,7 @@ def verify(browser, address, output, server):
     capture("widget")
     button("StageWatch").click()
     page.set_viewport_size(dict(width=1180, height=820))
-    button("Konfiguration").click()
+    button("Produktion").click()
     button("Produktionen").click()
     button("Neue Produktion").click()
     page.locator("select[name=template]").select_option("karneval")

@@ -1,3 +1,4 @@
+import { useCommand } from "./Desktop";
 import React, { useEffect, useState } from "react";
 import { Activity, UserRound, LogOut, ArrowRight } from "lucide-react";
 import "./login.css";
@@ -104,14 +105,20 @@ function Credentials({
     </form>
   );
 }
-export function Account({ session }: { session: Session }) {
+export function Account({
+  session,
+  usersPage = false,
+}: {
+  session: Session;
+  usersPage?: boolean;
+}) {
   const [users, set] = useState<Session[]>([]);
   const load = () => {
     call("users").then(set).catch(alert);
   };
   useEffect(() => {
-    if (session.role === "admin") load();
-  }, []);
+    if (usersPage && session.role === "admin") load();
+  }, [usersPage]);
   return (
     <section className="account">
       <div className="sectionTitle">
@@ -129,7 +136,7 @@ export function Account({ session }: { session: Session }) {
           Abmelden
         </button>
       </div>
-      {session.role === "admin" && (
+      {usersPage && session.role === "admin" && (
         <>
           <h2>Benutzerverwaltung</h2>
           {users.map((u) => (
@@ -180,6 +187,9 @@ export function Login({
   useEffect(() => {
     check();
   }, []);
+  useCommand((action) => {
+    if (action === "session" && !s?.role) check();
+  });
   if (s?.role) return children(s);
   return (
     <div className="gate">

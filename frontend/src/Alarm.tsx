@@ -1,3 +1,4 @@
+import { desktop, native, useCommand } from "./Desktop";
 import { useEffect, useRef, useState } from "react";
 import type { Device, Production, State, EventRow } from "./main";
 import "./alarm.css";
@@ -70,6 +71,9 @@ export default function Alarm({
     [deviceId, inspect] = useState<number>(),
     [seconds, tick] = useState(0),
     [sound, unlock] = useState("Aus");
+  useCommand((a) => {
+    if (a === "alarm") change(true);
+  });
   const audio = useRef<AudioContext | null>(null),
     played = useRef(new Map<number, number>());
   useEffect(
@@ -135,7 +139,7 @@ export default function Alarm({
   const device = ds.find((x) => x.id === current?.device);
   const muted = cfg.quiet || !phase.sound || !live;
   useEffect(() => {
-    if (muted || !audio.current || sound !== "Freigegeben") return;
+    if (desktop || muted || !audio.current || sound !== "Freigegeben") return;
     const due = sorted.filter(
       (x) =>
         cfg.levels.includes(x.level) &&
@@ -155,94 +159,103 @@ export default function Alarm({
   const quit = () => simulate("");
   return (
     <>
-      <button
-        className={"alarmCtl " + (count ? "critical" : "")}
-        onClick={() => change(true)}
-      >
-        Alarm · {sound}
-        {cfg.quiet ? " · stumm" : ""}
-        {count ? " · " + count + " kritisch" : ""}
-      </button>
       {settings && (
         <div className="overlay alarmSettings">
           <section className="alarmCard">
             <div className="row">
-              <h2 className="grow">Alarme dieses Browsers</h2>
+              <h2 className="grow">
+                {desktop ? "Alarme dieses Mac" : "Alarme dieses Browsers"}
+              </h2>
               <button onClick={() => change(false)}>Schließen</button>
             </div>
             <small>
               Phase {phase.name} · Töne{" "}
-              {phase.sound ? "erlaubt" : "deaktiviert"} · Audio {sound}
+              {phase.sound ? "erlaubt" : "deaktiviert"}{" "}
+              {!desktop && " · Audio " + sound}
             </small>
-            <div className="views">
-              <button onClick={enable}>Ton freigeben</button>
+            {desktop ? (
               <button
                 onClick={() => {
-                  audio.current?.close();
-                  audio.current = null;
-                  unlock("Aus");
+                  change(false);
+                  native("preferences");
                 }}
               >
-                Ton aus
+                Ton und Darstellung in den Mac-Einstellungen
               </button>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={cfg.quiet}
-                  onChange={(e) => set({ ...cfg, quiet: e.target.checked })}
-                />{" "}
-                Lokal stumm
-              </label>
-            </div>
-            <label>
-              Lautstärke {Math.round(cfg.volume * 100)} %{" "}
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step=".01"
-                value={cfg.volume}
-                onChange={(e) => set({ ...cfg, volume: +e.target.value })}
-              />
-            </label>
-            <div className="views">
-              {rank.map((k) => (
-                <label key={k}>
+            ) : (
+              <>
+                {" "}
+                <div className="views">
+                  <button onClick={enable}>Ton freigeben</button>
+                  <button
+                    onClick={() => {
+                      audio.current?.close();
+                      audio.current = null;
+                      unlock("Aus");
+                    }}
+                  >
+                    Ton aus
+                  </button>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={cfg.quiet}
+                      onChange={(e) => set({ ...cfg, quiet: e.target.checked })}
+                    />{" "}
+                    Lokal stumm
+                  </label>
+                </div>
+                <label>
+                  Lautstärke {Math.round(cfg.volume * 100)} %{" "}
                   <input
-                    type="checkbox"
-                    checked={cfg.levels.includes(k)}
+                    type="range"
+                    min="0"
+                    max="1"
+                    step=".01"
+                    value={cfg.volume}
+                    onChange={(e) => set({ ...cfg, volume: +e.target.value })}
+                  />
+                </label>
+                <div className="views">
+                  {rank.map((k) => (
+                    <label key={k}>
+                      <input
+                        type="checkbox"
+                        checked={cfg.levels.includes(k)}
+                        onChange={(e) =>
+                          set({
+                            ...cfg,
+                            levels: e.target.checked
+                              ? [...cfg.levels, k]
+                              : cfg.levels.filter((x) => x !== k),
+                          })
+                        }
+                      />
+                      {names[k]}
+                    </label>
+                  ))}
+                </div>
+                <label>
+                  Kritisch wiederholen (s, 0 = aus){" "}
+                  <input
+                    type="number"
+                    min={0}
+                    value={cfg.repeat}
                     onChange={(e) =>
-                      set({
-                        ...cfg,
-                        levels: e.target.checked
-                          ? [...cfg.levels, k]
-                          : cfg.levels.filter((x) => x !== k),
-                      })
+                      set({ ...cfg, repeat: Math.max(0, +e.target.value) })
                     }
                   />
-                  {names[k]}
                 </label>
-              ))}
-            </div>
-            <label>
-              Kritisch wiederholen (s, 0 = aus){" "}
-              <input
-                type="number"
-                min={0}
-                value={cfg.repeat}
-                onChange={(e) =>
-                  set({ ...cfg, repeat: Math.max(0, +e.target.value) })
-                }
-              />
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={cfg.static}
-                onChange={(e) => set({ ...cfg, static: e.target.checked })}
-              />{" "}
-              Statischer Rand
-            </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={cfg.static}
+                    onChange={(e) => set({ ...cfg, static: e.target.checked })}
+                  />{" "}
+                  Statischer Rand
+                </label>
+              </>
+            )}
             <h2>Lokaler Test · ohne Protokoll</h2>
             <small>
               Test gibt bei freigegebenem Ton auch außerhalb der Phase ein
@@ -255,7 +268,12 @@ export default function Alarm({
                   onClick={() => {
                     simulate(k);
                     change(false);
-                    if (sound === "Freigegeben" && !cfg.quiet && audio.current)
+                    if (desktop) native("testSound");
+                    else if (
+                      sound === "Freigegeben" &&
+                      !cfg.quiet &&
+                      audio.current
+                    )
                       beep(audio.current, k, cfg.volume);
                   }}
                 >

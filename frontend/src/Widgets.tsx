@@ -1,3 +1,4 @@
+import { desktop, native } from "./Desktop";
 import React, { useEffect, useState } from "react";
 import {
   Activity,
@@ -65,6 +66,11 @@ type Props = {
   monitor: boolean;
   admin: boolean;
   live?: boolean;
+  tools: boolean;
+  selected: string;
+  choose: (x: string) => void;
+  lockRequested: boolean;
+  handled: () => void;
   onConfigured?: (yes: boolean) => void;
 };
 type Readout = { value: string | number; detail: string; level?: string };
@@ -467,7 +473,22 @@ function Dashboard(props: Props) {
     [busy, wait] = useState(false),
     [error, inform] = useState("");
   const [name, type] = useState("");
-  const settings = draft || data?.settings;
+  const saved = data?.settings;
+  const settings =
+    draft ||
+    (saved?.layouts.some((x) => x.name === props.selected)
+      ? { ...saved, active: props.selected }
+      : saved);
+  useEffect(() => {
+    if (!saved || draft) return;
+    if (props.lockRequested) {
+      props.handled();
+      if (admin && !saved.locked) void save({ ...saved, locked: true });
+    }
+    if (desktop && !saved.layouts.some((l) => l.name === props.selected))
+      props.choose(saved.active);
+  }, [saved, props.lockRequested, draft]);
+
   const current = settings?.layouts.find((x) => x.name === settings.active);
   const list = current?.widgets ?? [];
   const custom = !!list.length;
@@ -508,6 +529,7 @@ function Dashboard(props: Props) {
     try {
       const result = await request(p.id, { settings: next, revision: rev });
       set(result);
+      props.choose(result.settings.active);
       edit(undefined);
       inform("");
     } catch (e) {
@@ -555,18 +577,31 @@ function Dashboard(props: Props) {
   }
   const editor = !!draft && admin && !monitor;
   return (
-    <div className="sw-widgets">
-      {!monitor && admin && (
+    <div className={"sw-widgets" + (editor ? " editing" : "")}>
+      {!monitor && !admin && props.tools && (
+        <div className="views">
+          {cfg.layouts.map((l) => (
+            <button key={l.name} onClick={() => props.choose(l.name)}>
+              {l.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {!monitor && admin && (props.tools || editor) && (
         <fieldset className="sw-controls" disabled={busy}>
           <div className="sw-bar">
             {cfg.layouts.length > 1 && (
               <select
                 aria-label="Dashboard-Layout"
-                disabled={cfg.locked}
+                disabled={cfg.locked && !desktop}
                 value={cfg.active}
                 onChange={(e) => {
                   const next = { ...cfg, active: e.target.value };
-                  editor ? edit(next) : save(next);
+                  editor
+                    ? edit(next)
+                    : desktop
+                      ? props.choose(next.active)
+                      : save(next);
                 }}
               >
                 {cfg.layouts.map((l) => (
@@ -574,8 +609,22 @@ function Dashboard(props: Props) {
                 ))}
               </select>
             )}
+            {desktop && !editor && (
+              <button
+                onClick={() =>
+                  native("new", {
+                    page: 0,
+                    production: p.id,
+                    layout: cfg.active,
+                  })
+                }
+              >
+                Layout in neuem Fenster öffnen
+              </button>
+            )}
             {editor ? (
               <>
+                <strong>Layout bearbeiten · {cfg.active}</strong>
                 <button className="primary" onClick={() => save(cfg)}>
                   <Check />
                   Speichern
@@ -613,14 +662,14 @@ function Dashboard(props: Props) {
               <>
                 <button onClick={() => edit(cfg)}>
                   <Settings2 />
-                  Dashboard anpassen
+                  Layout bearbeiten
                 </button>
-                {(custom || cfg.layouts.length > 1) && (
+                {
                   <button onClick={() => save({ ...cfg, locked: true })}>
                     <LockOpen />
                     Layout sperren
                   </button>
-                )}
+                }
               </>
             )}
           </div>

@@ -1,0 +1,173 @@
+import type { Device, State, Production, EventRow } from "./main";
+import { desktop, native } from "./Desktop";
+
+type Props = {
+  p: Production;
+  ds: Device[];
+  s: State;
+  events: EventRow[];
+  page: number;
+  go: (n: number) => void;
+  admin: boolean;
+  configure: () => void;
+  open: (d: Device) => void;
+};
+export default function Extras({
+  page,
+  p,
+  ds,
+  events,
+  s,
+  go,
+  admin,
+  configure,
+  open,
+}: Props) {
+  const ops = p.ops;
+  const lines = [
+    ...ops.changes.map(
+      (x) =>
+        [
+          x.stamp,
+          "Phase",
+          x.previous + " → " + x.target + " " + x.note,
+        ] as const,
+    ),
+    ...ops.history.map(
+      (x) =>
+        [
+          x.finished ?? x.started,
+          "Systemcheck",
+          x.target + " · " + (x.finished ? x.summary : "Gestartet"),
+        ] as const,
+    ),
+    ...events.flatMap(
+      (e) =>
+        [
+          [e.start, "Störung", e.name + " · " + e.reason],
+          [e.ack, "Quittiert", e.name],
+          [e.end, "Beendet", e.name + " · " + e.closure],
+        ] as const,
+    ),
+  ]
+    .filter((x) => x[0] != null)
+    .sort((a, b) => b[0]! - a[0]!);
+  return (
+    <section className="extra">
+      {page === 18 && (
+        <>
+          <div className="views">
+            <button onClick={() => go(4)}>
+              Checkliste im Systemcheck ausfüllen
+            </button>
+            {admin && (
+              <button onClick={() => go(6)}>Aufgaben bearbeiten</button>
+            )}
+          </div>
+          {ops.plan.tasks.map((x) => (
+            <div className="event" key={x.id}>
+              <div>
+                <strong>{x.title}</strong>
+                <small>
+                  {x.trade} · {x.owner} ·{" "}
+                  {ops.plan.phases
+                    .filter((y) => x.targets.includes(y.id))
+                    .map((y) => y.name)
+                    .join(", ")}
+                </small>
+                {x.description}
+              </div>
+            </div>
+          ))}
+          {!ops.plan.tasks.length && (
+            <p>Noch keine manuellen Aufgaben angelegt.</p>
+          )}
+        </>
+      )}
+      {page === 19 && (
+        <>
+          {admin && !p.demo && (
+            <button onClick={configure}>Netzwerke bearbeiten</button>
+          )}
+          {p.settings.networks.map((x) => (
+            <div key={x.name} className="event">
+              <strong>{x.name}</strong>VLAN {x.vlan ?? "–"} · {x.interface} ·{" "}
+              {x.local_ip || "keine lokale Adresse"} ·{" "}
+              {ds.filter((d) => d.segment === x.name).length} Geräte
+            </div>
+          ))}
+          {!p.settings.networks.length && (
+            <p>Keine Produktionsnetze eingerichtet.</p>
+          )}
+          <button onClick={() => go(16)}>Zur Netzwerktopologie</button>
+        </>
+      )}
+      {page === 20 && (
+        <>
+          {!p.demo && admin && (
+            <button onClick={configure}>
+              Companion und Show-Timer konfigurieren
+            </button>
+          )}
+          {(p.demo ? ["Demo"] : s.adapters.filter((x) => x !== "Demo")).map(
+            (c) => {
+              const used = ds.filter((d) => d.checks.includes(c));
+              return (
+                <details key={c}>
+                  <summary>
+                    {c} · {used.length} Geräte
+                  </summary>
+                  <div className="views">
+                    {used.map((x) => (
+                      <button key={x.id} onClick={() => open(x)}>
+                        {x.name}
+                      </button>
+                    ))}
+                    {!used.length && (
+                      <button onClick={() => go(1)}>
+                        Zur Geräteverwaltung
+                      </button>
+                    )}
+                  </div>
+                </details>
+              );
+            },
+          )}
+        </>
+      )}
+      {page === 22 && (
+        <>
+          <h2>StageWatch 1.1.0-rc.1</h2>
+          <p>Lokales FOH-Monitoring · Entwicklungskandidat für Apple Silicon</p>
+          <p>
+            Online setzt einen bestätigten Betriebszustand voraus.
+            Erreichbarkeit, Kommunikation, Betriebszustand und Signal lassen
+            sich in der Geräteverwaltung getrennt prüfen.
+          </p>
+          {desktop && (
+            <button onClick={() => native("help")}>
+              Benutzerhandbuch öffnen
+            </button>
+          )}
+        </>
+      )}
+      {page === 23 && (
+        <>
+          <h2>Letzte Änderungen in {p.name}</h2>
+          <p>
+            Phasen, Systemchecks und Störungsverlauf aus dem aktuellen
+            Datenbestand. Ältere Störungen sind unter „Störungen“ abrufbar.
+          </p>
+          {lines.slice(0, 500).map(([time, title, body], i) => (
+            <div className="event" key={i}>
+              <small>{new Date(time! * 1000).toLocaleString("de-DE")}</small>
+              <strong>{title}</strong>
+              {body}
+            </div>
+          ))}
+          {!lines.length && <p>Noch keine Ereignisse.</p>}
+        </>
+      )}
+    </section>
+  );
+}

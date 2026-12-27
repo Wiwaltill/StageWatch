@@ -386,7 +386,15 @@ function Route({
     </section>
   );
 }
-export default function Video({ p, ds }: { p: Production; ds: Device[] }) {
+export default function Video({
+  p,
+  ds,
+  sourcesOnly = false,
+}: {
+  p: Production;
+  ds: Device[];
+  sourcesOnly?: boolean;
+}) {
   const sources = ds.filter(
     (d) => d.kind === "Netzwerkstream" || d.checks.includes("NDI-Multiview"),
   );
@@ -414,24 +422,29 @@ export default function Video({ p, ds }: { p: Production; ds: Device[] }) {
           anlegen.
         </small>
       )}
-      <h2>
-        Signalwege <small>{receivers.length}</small>
-      </h2>
-      <small>
-        Die Signalquelle am Empfänger zuordnen. Sichtbarkeit und Frames in
-        Multiview gelten ausschließlich für diesen Beobachtungspunkt. StageWatch
-        öffnet keine weiteren Streams.
-      </small>
-      {receivers.map((d) => (
-        <Route key={d.id} {...{ d, ds, p, visibility }} />
-      ))}
-      {receivers.length > 0 && (
-        <small>
-          Für die Sichtprüfung das Zielgerät hinterlegen. Die manuelle
-          Bestätigung gilt nur in dieser Ansicht für maximal zehn Minuten und
-          endet bei Phasenwechsel.
-        </small>
-      )}
+      {!sourcesOnly && (
+        <>
+          {" "}
+          <h2>
+            Signalwege <small>{receivers.length}</small>
+          </h2>
+          <small>
+            Die Signalquelle am Empfänger zuordnen. Sichtbarkeit und Frames in
+            Multiview gelten ausschließlich für diesen Beobachtungspunkt.
+            StageWatch öffnet keine weiteren Streams.
+          </small>
+          {receivers.map((d) => (
+            <Route key={d.id} {...{ d, ds, p, visibility }} />
+          ))}
+          {receivers.length > 0 && (
+            <small>
+              Für die Sichtprüfung das Zielgerät hinterlegen. Die manuelle
+              Bestätigung gilt nur in dieser Ansicht für maximal zehn Minuten
+              und endet bei Phasenwechsel.
+            </small>
+          )}
+        </>
+      )}{" "}
     </div>
   );
 }

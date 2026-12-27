@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-FOH-Messreihen und getrennte Demo-Signale bereitstellen – RX und TX je Zeitpunkt summiert, Lücken erhalten, getrennte Demo-Quellen für Recording, Timecode und Kurven sowie begrenzte Historie geprüft.
+Dashboard nach Variante A und horizontale Navigation umsetzen – Vier Statusfilter, Live-Widgets, Diagramme, Seiten, Desktop-Brücke und fensterbezogene Layoutauswahl ergänzt. Browserprüfung auf neun Größen einschließlich korrigierter iPad-Navigation bestanden.
 
 ## Aktuell bearbeitete Aufgabe
 
-Dashboard und Unterseiten im gemeinsamen Frontend fertigstellen.
+Statusübermittlung und zentrale Alarmierung in die App integrieren.
 
 ## Konkret nächste Schritte
 
