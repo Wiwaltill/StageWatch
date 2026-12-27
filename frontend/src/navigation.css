@@ -616,3 +616,28 @@ main.workspace.bigscreen {
     padding-inline: 0.56em;
   }
 }
+
+/* Fit the grid below variable alarm and page headers in the same layout pass. */
+@media (min-width: 931px) {
+  #root:has(> main.workspace.dashboard) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  #root:has(> main.dashboard) > :is(header, .monbar) {
+    flex-shrink: 0;
+  }
+  main.workspace.dashboard {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    margin-bottom: 0;
+  }
+  main.workspace.dashboard > .foh {
+    height: auto;
+    flex: 1 0 0px;
+  }
+  main.workspace.dashboard > :not(.foh) {
+    flex-shrink: 0;
+  }
+}

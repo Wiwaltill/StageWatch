@@ -324,33 +324,6 @@ function App({ session }: { session: Session }) {
       socket.close();
     };
   }, [rendering]);
-  // Account for active incident banners and the variable monitor header.
-  React.useLayoutEffect(() => {
-    const grid = document.querySelector<HTMLElement>("main.dashboard .foh");
-    if (!grid) return;
-    function fit() {
-      if (!grid) return;
-      const top = grid.getBoundingClientRect().top + window.scrollY;
-      if (window.innerWidth <= 930 || phaseOpen || tools)
-        grid.style.removeProperty("--foh-height");
-      else
-        grid.style.setProperty(
-          "--foh-height",
-          "calc(100dvh - " + Math.ceil(top) + "px - var(--sw-gutter))",
-        );
-    }
-    const resize = new ResizeObserver(fit);
-    for (const node of document.querySelectorAll(
-      "main.dashboard > :not(.foh),.monbar,.topline",
-    ))
-      resize.observe(node);
-    fit();
-    window.addEventListener("resize", fit);
-    return () => {
-      resize.disconnect();
-      window.removeEventListener("resize", fit);
-    };
-  }, [page, !!s, full, phaseOpen, tools, configured, s?.incidents, live, pid]);
   const selected =
     s?.productions.find((x) => x.id === pid) ?? s?.productions[0];
   useCommand((a) => {

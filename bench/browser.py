@@ -65,6 +65,10 @@ def verify(browser, address, output, server):
     heading = lambda text: page.get_by_role("heading", name=text, exact=True, level=1)
 
     def capture(name, save=True):
+        # Match the first complete frame after a viewport/fullscreen change.
+        page.evaluate(
+            "() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))"
+        )
         failures = page.evaluate(
             """() => {
           let issues=[];
@@ -79,7 +83,7 @@ def verify(browser, address, output, server):
           const chart=document.querySelector(".foh-performance");
           if(innerWidth>=1024 && chart && document.querySelector(".topline") &&
              !document.querySelector(".phasebar") && !document.querySelector(".sw-controls") && chart.getBoundingClientRect().bottom>innerHeight+1)
-             issues.push("Diagramme abgeschnitten");
+             issues.push("Diagramme abgeschnitten bei "+chart.getBoundingClientRect().bottom+" von "+innerHeight);
           if(innerWidth>=1024 && document.querySelector("nav") && document.querySelector(".tools") &&
             document.querySelector("nav").getBoundingClientRect().right>document.querySelector(".tools").getBoundingClientRect().left+2)
              issues.push("Position der Navigation");

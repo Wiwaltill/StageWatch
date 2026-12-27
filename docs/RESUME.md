@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Dock-App mit nativen Menüs und sechs Einstellungsbereichen bauen – Swift-Build und isolierte AppKit-Tests vorbereitet. Erster Paketlauf erreichte die Architekturprüfung. Argumentfolge für lipo korrigiert, arm64 verifiziert.
+Dashboardhöhe bei Alarmen und 4K ohne nachträgliche Größenmessung berechnen – Push-CI meldete einmal eine abgeschnittene Diagrammfläche bei 3840 × 2160. Der flexible Container berechnet die verfügbare Höhe direkt, der Test prüft den fertig gezeichneten Frame. Alle neun Browsergrößen lokal erneut bestanden.
 
 ## Aktuell bearbeitete Aufgabe
 
-Build mit eingebettetem Server, Last- und Aktualisierungstest durchführen. Installations- und Bedienhinweise anpassen.
+Lebenszyklus und Update in der Paketprüfung verankern.
 
 ## Konkret nächste Schritte
 
