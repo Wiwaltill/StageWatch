@@ -1,0 +1,116 @@
+.sw-widgets {
+  container-type: inline-size;
+}
+.sw-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.sw-grid section {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.sw-title,
+.sw-bar,
+.sw-add,
+.sw-edit,
+.sw-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sw-title {
+  color: #d5dde9;
+  font-weight: 550;
+}
+.sw-title svg {
+  color: var(--accent);
+}
+.sw-value {
+  font-size: clamp(23px, 2.4vw, 36px);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  margin: 10px 0 5px;
+}
+.sw-grid small {
+  line-height: 1.55;
+}
+.sw-size-2 {
+  grid-column: span 2;
+}
+.sw-size-3 {
+  grid-column: span 3;
+}
+.sw-size-4 {
+  grid-column: 1/-1;
+}
+.sw-controls {
+  justify-content: space-between;
+  margin: 0 0 14px;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.sw-controls select,
+.sw-controls input {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+.sw-controls button,
+.sw-controls select,
+.sw-controls input,
+.sw-edit button,
+.sw-edit select {
+  font-size: 13px;
+  padding: 8px 10px;
+  min-height: 36px;
+}
+.sw-controls svg,
+.sw-edit svg {
+  width: 16px;
+  height: 16px;
+}
+.sw-edit {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.sw-edit select {
+  width: auto;
+}
+.sw-edit button:last-child {
+  margin-left: auto;
+  color: #ff9092;
+}
+.sw-add {
+  width: 100%;
+  padding: 12px;
+  background: var(--panel);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.sw-widgets button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@container (max-width:980px) {
+  .sw-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sw-size-2,
+  .sw-size-3,
+  .sw-size-4 {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:490px) {
+  .sw-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

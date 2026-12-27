@@ -25,7 +25,16 @@ from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
 from . import phases as ph
-from . import transfer, diagnostics, backups, access, schema, extensions, system_metrics
+from . import (
+    widgets,
+    transfer,
+    diagnostics,
+    backups,
+    access,
+    schema,
+    extensions,
+    system_metrics,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -378,7 +387,7 @@ async def lifespan(app):
         state.db.close()
 
 
-app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.12.0")
+app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.13.0")
 
 
 access.install(app)
@@ -953,6 +962,7 @@ async def mute(id: int, minutes: int):
         )
 
 
+widgets.install(app)
 transfer.install(app)
 diagnostics.install(app, health_data)
 backups.install(app, changed)

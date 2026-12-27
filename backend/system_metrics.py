@@ -211,6 +211,17 @@ def links(previous, counters, stats, addresses, seconds):
     return result
 
 
+def throughput(interfaces, direction):
+    """Total Mbit/s over active hardware links, excluding virtual duplicates."""
+    rates = [
+        i[direction]
+        for i in interfaces
+        if i["up"] and re.fullmatch(r"en\d+|en[opsx]\w+|eth\d+|wl\w+", i["name"])
+    ]
+    if rates and None not in rates:
+        return round(sum(rates), 4)
+
+
 class Processes:
     def __init__(self):
         self.previous = {}
@@ -364,6 +375,8 @@ class LocalCollector:
             thermal=optional(thermal),
             boot=optional(psutil.boot_time),
             links=nets,
+            rx=throughput(nets, "rx"),
+            tx=throughput(nets, "tx"),
             net=max(usages, default=None),
             apps=optional(self.processes.read, names, dt, now),
         )
@@ -528,7 +541,9 @@ async def monitor(state):
             if db is not state.db:
                 continue
             state.host_latest = sample
-            state.system_summary = {k: sample[k] for k in ("stamp", *SIGNALS)}
+            state.system_summary = {
+                k: sample.get(k) for k in ("stamp", *SIGNALS, "rx", "tx")
+            }
             # Closed productions keep their past charts, but receive no new points.
             valid = active & active_ids(db)
             with db:

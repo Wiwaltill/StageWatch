@@ -1,3 +1,4 @@
+import Widgets from "./Widgets";
 import Transfer from "./Transfer";
 import Diagnostics from "./Diagnostics";
 import RadioPage, { Fields as AudioFields } from "./Audio";
@@ -226,6 +227,7 @@ function App({ session }: { session: Session }) {
     [trade, group] = useState(""),
     [location, locate] = useState(""),
     [editor, edit] = useState<Editor>(),
+    [configured, setConfigured] = useState(false),
     [full, expand] = useState(false);
   useEffect(() => {
     let socket: WebSocket,
@@ -621,6 +623,19 @@ function App({ session }: { session: Session }) {
           live={live}
         />
         {page === 0 && (
+          <Widgets
+            key={p.id}
+            p={p}
+            ds={ds}
+            s={s}
+            events={events}
+            monitor={full}
+            live={live}
+            admin={session.role === "admin"}
+            onConfigured={setConfigured}
+          />
+        )}
+        {page === 0 && !configured && (
           <div className="cards">
             {levels
               .filter(
@@ -652,7 +667,7 @@ function App({ session }: { session: Session }) {
               })}
           </div>
         )}
-        {page < 2 && (
+        {(page === 1 || (page === 0 && !configured)) && (
           <>
             <div className="views">
               {Object.keys(views).map((k) => (
@@ -686,7 +701,7 @@ function App({ session }: { session: Session }) {
             )}
           </>
         )}
-        {page < 2 && (
+        {(page === 1 || (page === 0 && !configured)) && (
           <div className={page === 0 ? "grid" : ""}>
             <section>
               <div className="sectionTitle">

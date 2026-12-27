@@ -21,6 +21,11 @@ def test_rates_and_unknown_link():
     assert result(0)["rxPct"] is None
     assert result(100)["rxPct"] == 80
     assert result(100)["txPct"] == 40
+    active = result(100)
+    assert host.throughput([active, dict(active, name="lo0")], "rx") == 80
+    assert host.throughput([active, dict(active, name="en1")], "tx") == 80
+    assert host.throughput([dict(active, up=False)], "tx") is None
+    assert host.throughput([dict(active, rx=None)], "rx") is None
 
 
 def test_threshold_hysteresis():
