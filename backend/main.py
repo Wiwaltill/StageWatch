@@ -25,7 +25,7 @@ from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
 from . import phases as ph
-from . import schema, extensions
+from . import schema, extensions, system_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -265,9 +265,13 @@ async def lifespan(app):
     state.revision = 0
     task = asyncio.create_task(monitor(state))
     timer = asyncio.create_task(tick(state))
+    host = asyncio.create_task(system_metrics.monitor(state))
     try:
         yield
     finally:
+        host.cancel()
+        with suppress(asyncio.CancelledError):
+            await host
         timer.cancel()
         with suppress(asyncio.CancelledError):
             await timer
@@ -278,7 +282,7 @@ async def lifespan(app):
         state.db.close()
 
 
-app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.4.0")
+app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.5.0")
 
 
 def allowed(request):
@@ -308,6 +312,7 @@ def snapshot(include_history=True):
         ph.describe(db, o, [d for d in items if d["production"] == p["id"]], now)
         p["ops"] = o
     return dict(
+        system=getattr(state, "system_summary", {}),
         labels=ph.LABELS,
         scenes=ph.SCENES,
         productions=ps,
@@ -806,6 +811,7 @@ async def mute(id: int, minutes: int):
         )
 
 
+system_metrics.install(app)
 extensions.install(app)
 app.mount(
     "/", StaticFiles(directory=ROOT / "frontend/dist", html=True, check_dir=False)

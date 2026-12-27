@@ -1,0 +1,55 @@
+.mac-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.mac-metrics section {
+  padding: 18px;
+}
+.mac-metrics .views {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.mac-metrics .views button {
+  font-size: 13px;
+}
+.mac-metrics .mac-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+  gap: 12px;
+}
+.mac-metrics .mac-cards strong {
+  display: block;
+  font-size: 26px;
+  margin: 12px 0;
+}
+.mac-metrics .mac-cards h2 {
+  color: #bdcada;
+  font-size: 14px;
+}
+.mac-metrics .mac-cards b {
+  display: block;
+  margin-top: 8px;
+}
+.mac-metrics .trend svg {
+  width: 100%;
+  height: 166px;
+}
+.mac-metrics .settings input[type="number"] {
+  width: 100px;
+}
+.mac-metrics .settings .scroll {
+  margin-bottom: 20px;
+}
+.mac-metrics table tr {
+  cursor: default;
+}
+.mac-metrics td {
+  white-space: nowrap;
+}
+.mac-metrics p {
+  margin: 12px 0;
+}

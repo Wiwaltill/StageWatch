@@ -1,3 +1,4 @@
+import System from "./System";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -78,6 +79,7 @@ const pages = [
   "Systemcheck",
   "Erwartungen",
   "Phasen",
+  "System",
 ];
 type Segment = {
   name: string;
@@ -483,6 +485,20 @@ function App() {
             {full ? <Minimize /> : <Maximize />}
           </button>
         </div>
+        <select
+          aria-label="Monitoring"
+          value={page >= 7 ? page : ""}
+          onChange={(e) => navigate(+e.target.value)}
+        >
+          <option value="" disabled>
+            Monitoring
+          </option>
+          {pages.slice(7).map((title, i) => (
+            <option key={i} value={i + 7}>
+              {title}
+            </option>
+          ))}
+        </select>
       </header>
       <main>
         <Alarm
@@ -875,6 +891,7 @@ function App() {
             )}
           </div>
         )}
+        {page === 7 && <System pid={p.id} />}
         {page === 2 && (
           <section>
             {s.productions.map((x) => (
