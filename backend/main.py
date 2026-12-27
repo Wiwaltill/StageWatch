@@ -282,7 +282,7 @@ async def lifespan(app):
         state.db.close()
 
 
-app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.5.0")
+app = FastAPI(lifespan=lifespan, title="StageWatch", version="0.6.0")
 
 
 def allowed(request):

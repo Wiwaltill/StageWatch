@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.5.0 auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
-- Zuletzt abgeschlossene Aufgabe: Mac-Messwerte, Prozessauswahl, Verläufe und Grenzwerte
-- Aktuell bearbeitete Aufgabe: 0.6 Netzwerk
-- Konkret nächste Schritte: 0.6 Netzwerk umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Aktueller Entwicklungsstand: 0.6.0 auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: M4250 SNMP-GET mit Profilbindung, Portzähler und Topologie
+- Aktuell bearbeitete Aufgabe: 0.7 Recording und 0.11 Zugriffsrechte
+- Konkret nächste Schritte: 0.7 Recording und 0.11 Zugriffsrechte umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
 - Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
 - Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
-- Blockierte Funktionen: GPU abhängig vom System, kein Remote-Agent, Lastprobe ausstehend
+- Blockierte Funktionen: Firmware und Portlayout prüfen, private OIDs und PoE je Port offen
 
 ## Sitzung fortsetzen
 

@@ -1,6 +1,10 @@
 """Static adapter registry. Only code shipped with StageWatch can register."""
 
-MODULES = []
+from . import switches
+
+MODULES = [
+    switches,
+]
 ADAPTERS = {name: mod for mod in MODULES for name in mod.CHECKS}
 
 

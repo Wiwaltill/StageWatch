@@ -1,0 +1,221 @@
+"""Small bounded SNMP reads. Net-SNMP handles USM and reads host-pinned local credentials."""
+
+import asyncio
+import os
+import time
+from functools import lru_cache
+from ipaddress import IPv4Address
+from pathlib import Path
+from stat import S_ISREG
+
+CHECKS = ["M4250"]
+MIB = ".1.3.6.1.2.1."
+SYSTEM = {"description": "1.1.0", "uptime": "1.3.0", "name": "1.5.0"}
+IF = {
+    "indexName": "31.1.1.1.1",
+    "alias": "31.1.1.1.18",
+    "speed": "31.1.1.1.15",
+    "admin": "2.2.1.7",
+    "link": "2.2.1.8",
+    "changed": "2.2.1.9",
+    "duplex": "10.7.2.1.19",
+    "rxBytes": "31.1.1.1.6",
+    "txBytes": "31.1.1.1.10",
+    "reset": "31.1.1.1.19",
+    "rxErrors": "2.2.1.14",
+    "txErrors": "2.2.1.20",
+    "rxDrops": "2.2.1.13",
+    "txDrops": "2.2.1.19",
+}
+POE = {"poeBudget": "105.1.3.1.1.2.1", "poeUse": "105.1.3.1.1.4.1"}
+TEXT = {"description", "name", "indexName", "alias"}
+
+
+def profile(host):
+    directory = Path.home() / ".stagewatch" / "snmp" / host
+    conf = directory / "snmp.conf"
+    for path in (directory.parent.parent, directory.parent, directory, conf):
+        entry = path.lstat()
+        if path.is_symlink() or entry.st_uid != os.getuid() or entry.st_mode & 0o077:
+            raise PermissionError()
+    if not S_ISREG(entry.st_mode):
+        raise PermissionError()
+    return directory
+
+
+async def get(host, version, oids):
+    directory = profile(host)
+    args = ["/usr/bin/snmpget", "-v", version, "-OnQetU", "-t", "1", "-r", "0"]
+    if version == "3":
+        args.extend(["-l", "authPriv"])
+    proc = await asyncio.create_subprocess_exec(
+        *args,
+        f"udp:{host}:161",
+        *(MIB + oid for oid in oids),
+        env={
+            "SNMPCONFPATH": str(directory),
+            "MIBS": "",
+            "LC_ALL": "C",
+            "SNMP_PERSISTENT_DIR": str(directory),
+        },
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
+    )
+    try:
+        out, _ = await asyncio.wait_for(proc.communicate(), 1.8)
+    finally:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+    if proc.returncode:
+        raise ConnectionError()
+    result = {}
+    for line in out.decode("utf8", "replace").splitlines():
+        key, sep, value = line.partition(" = ")
+        if (
+            sep
+            and key.startswith(MIB)
+            and key[len(MIB) :] in oids
+            and not value.startswith(("No Such", "No more variables"))
+        ):
+            result[key[len(MIB) :]] = value.strip('"')[:180]
+    return result
+
+
+def decode(raw, table):
+    return {
+        k: raw[oid] if k in TEXT else int(raw[oid])
+        for k, oid in table.items()
+        if oid in raw and (k in TEXT or raw[oid].isdigit())
+    }
+
+
+def utilization(port, prev, seconds):
+    """Restart, discontinuity, changed link or counter wrap discards exactly one interval."""
+    if (
+        not prev
+        or seconds <= 0
+        or seconds > 90
+        or port.get("link") != 1
+        or prev.get("link") != 1
+    ):
+        return
+    if any(
+        prev.get(k) != port.get(k) for k in ("changed", "reset", "speed", "ifIndex")
+    ):
+        return
+    for direction in ("rx", "tx"):
+        key = direction + "Bytes"
+        if key not in port or key not in prev or port[key] < prev[key]:
+            continue
+        rate = 8 * (port[key] - prev[key]) / seconds / 1_000_000
+        if port.get("speed") and rate > port["speed"] * 1.05:
+            continue
+        port[direction] = round(rate, 3)
+        if port.get("speed"):
+            port[direction + "Pct"] = round(rate * 100 / port["speed"], 2)
+
+
+@lru_cache(maxsize=32)
+def state(key):
+    return {}
+
+
+async def collect(host, version, indices, poe):
+    system = {**SYSTEM, **(POE if poe else {})}
+    raw = await get(host, version, list(system.values()))
+    head = decode(raw, system)
+    if "uptime" not in head:
+        raise ConnectionError()
+    if "poeBudget" in head and "poeUse" in head:
+        head["poeFree"] = head["poeBudget"] - head["poeUse"]
+    tables = []
+    for number, index in enumerate(indices, 1):
+        table = {k: f"{oid}.{index}" for k, oid in IF.items()}
+        if poe and number <= 8:
+            table["poe"] = f"105.1.1.1.6.1.{number}"
+        tables.append(table)
+    queries = [oid for table in tables for oid in table.values()]
+    for start in range(0, len(queries), 28):
+        raw.update(await get(host, version, queries[start : start + 28]))
+    head["ports"] = [
+        dict(number=i + 1, ifIndex=indices[i], **decode(raw, t))
+        for i, t in enumerate(tables)
+    ]
+    return head
+
+
+async def probe(name, d, c, batch):
+    from .telemetry import sample
+
+    options = d.get("options", {})
+    host = str(IPv4Address(d["host"]))
+    version = options.get("snmpVersion") or "3"
+    try:
+        if version not in ("3", "2c"):
+            raise ValueError()
+        interval = int(options.get("snmpInterval") or 10)
+        if not 5 <= interval <= 25:
+            raise ValueError()
+        indices = tuple(int(x) for x in (options.get("ifIndices") or "").split(","))
+        if (
+            len(set(indices)) != 12
+            or len(indices) != 12
+            or not all(0 < x <= 2147483647 for x in indices)
+        ):
+            raise ValueError()
+        required = {
+            int(x) for x in options.get("linkRequired", "").split(",") if x.strip()
+        }
+        if not required <= set(range(1, 13)):
+            raise ValueError()
+    except ValueError:
+        return sample(
+            Hinweis="12 eindeutige ifIndex-Werte, Pflichtports und Intervall prüfen"
+        )
+    poe = options.get("snmpPoe") == "1"
+    memory = state(
+        (
+            d["production"],
+            d["id"],
+            host,
+            version,
+            indices,
+            poe,
+            interval,
+            tuple(sorted(required)),
+        )
+    )
+    if time.monotonic() < memory.get("next", 0):
+        return memory["result"]
+    try:
+        async with batch.limit:
+            head = await asyncio.wait_for(collect(host, version, indices, poe), 4)
+        previous = memory.get("head", {})
+        if previous.get("uptime", 0) > head["uptime"]:
+            previous = {}
+        elapsed = (head["uptime"] - previous.get("uptime", 0)) / 100
+        for port, old in zip(head["ports"], previous.get("ports", [])):
+            utilization(port, old, elapsed)
+        memory["head"] = head
+        missing = [
+            x["number"]
+            for x in head["ports"]
+            if x.get("link") in (2, 6, 7) and x["number"] in required
+        ]
+        head["linkLoss"] = missing
+        if not any("link" in x for x in head["ports"]):
+            head["Hinweis"] = "Keine Portstatusdaten. ifIndex und SNMP-Sicht prüfen."
+        result = sample("ok", "ok", "error" if missing else "unknown", **head)
+    except (PermissionError, FileNotFoundError):
+        result = sample(
+            Hinweis="Lokales Net-SNMP-Profil, Dateirechte und /usr/bin/snmpget prüfen"
+        )
+    except (OSError, asyncio.TimeoutError):
+        result = sample(
+            "unknown",
+            "error",
+            Hinweis="SNMP ohne gültige Antwort. Routing, Leserechte und Profil prüfen.",
+        )
+    memory.update(result=result, next=time.monotonic() + interval)
+    return result

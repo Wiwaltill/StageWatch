@@ -12,3 +12,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Produktionsfreigabe | Automatisch getestet | Schema 4, Aktivierung und Demo-Isolation mit separatem Regressionstest |
 | 0.4.0 | Automatisch getestet | Lokale Alarmtöne und Testalarme, Eskalation, quittierbare Dialoge und Verbindungswarnung |
 | 0.5.0 | Automatisch getestet | Mac-Messwerte, Prozessauswahl, Verläufe und Grenzwerte |
+| 0.6.0 | Automatisch getestet | M4250 SNMP-GET mit Profilbindung, Portzähler und Topologie |

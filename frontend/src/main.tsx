@@ -1,3 +1,4 @@
+import Switches, { Fields as SwitchesFields } from "./Switches";
 import System from "./System";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -80,6 +81,7 @@ const pages = [
   "Erwartungen",
   "Phasen",
   "System",
+  "Netzwerk",
 ];
 type Segment = {
   name: string;
@@ -892,6 +894,7 @@ function App() {
           </div>
         )}
         {page === 7 && <System pid={p.id} />}
+        {page === pages.indexOf("Netzwerk") && <Switches p={p} ds={ds} />}
         {page === 2 && (
           <section>
             {s.productions.map((x) => (
@@ -1354,6 +1357,7 @@ function Fields({
         <>
           <fieldset>
             <legend>Prüfungen</legend>
+            <SwitchesFields d={d} checks={checks} />
             <div className="views">
               {s.adapters
                 .filter(

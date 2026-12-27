@@ -1,0 +1,75 @@
+.rack {
+  padding: 18px;
+  margin: 12px 0;
+}
+.rack p {
+  margin: 12px 0;
+}
+.rack .views {
+  margin: 14px 0;
+}
+.jackStrip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(90px, 1fr));
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  gap: 6px;
+  overflow: auto;
+  background: #0b0f15;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 16px 0;
+}
+.jackStrip button {
+  display: block;
+  border-top: 4px solid currentColor;
+  font-size: 12px;
+}
+.jackStrip button[aria-pressed="true"] {
+  outline: 1px solid white;
+}
+.jackStrip b {
+  margin-right: 8px;
+}
+.portHistory {
+  height: 60px;
+  background: #0b0f15;
+  display: flex;
+  gap: 4px;
+  align-items: end;
+}
+.portHistory > div {
+  flex: 1;
+  display: flex;
+  height: 100%;
+  align-items: end;
+}
+.portHistory span {
+  background: #65dbc8;
+  width: 50%;
+}
+.portHistory span + span {
+  background: #6792dd;
+}
+.netmap {
+  background: #0d1219;
+  overflow: auto;
+  height: clamp(280px, 54vh, 760px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.netnode {
+  position: absolute;
+  background: #202733;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 10px;
+  width: 210px;
+  overflow-wrap: anywhere;
+  cursor: move;
+  font-size: 13px;
+}
+.netnode small {
+  font-size: 11px;
+}
