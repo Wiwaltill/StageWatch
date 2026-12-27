@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.13.0 · Browser-CI auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
-- Zuletzt abgeschlossene Aufgabe: Playwright-Prüfung auf unterstütztem Ubuntu 24.04 ausführen
-- Aktuell bearbeitete Aufgabe: Lastbericht übernehmen, CI und Paketierung prüfen
-- Konkret nächste Schritte: Lastbericht übernehmen, CI und Paketierung prüfen umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Aktueller Entwicklungsstand: 0.14.0 · Lastmessung auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: Automatisierbarer Dauertest und zwei Messreihen bis 500 Objekte mit drei Browserclients
+- Aktuell bearbeitete Aufgabe: Betriebsgrenzen, Release-Prüfung und Kandidatenbuild
+- Konkret nächste Schritte: Betriebsgrenzen, Release-Prüfung und Kandidatenbuild umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
 - Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
 - Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
-- Blockierte Funktionen: Ubuntu 26.04 vom gewählten Chromium-Paket nicht unterstützt, Folgelauf ausstehend
+- Blockierte Funktionen: Mehrstündige Stabilität und reale WLAN- und Hardwarelast offen
 
 ## Sitzung fortsetzen
 

@@ -30,3 +30,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Dokumentation · Betrieb | Automatisch getestet | Schnellstart, Benutzerhandbuch, Alarm- und Bedienhinweise mit geprüften Verweisen |
 | Dokumentation · Hardware | Automatisch getestet | Gerätematrix und zwölfstufiger Ablauf für die erste Hardwareabnahme |
 | 0.13.0 · Browser-CI | Automatisch getestet | Playwright-Prüfung auf unterstütztem Ubuntu 24.04 ausführen |
+| 0.14.0 · Lastmessung | Automatisch getestet | Automatisierbarer Dauertest und zwei Messreihen bis 500 Objekte mit drei Browserclients |
