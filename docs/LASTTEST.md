@@ -62,3 +62,18 @@ Nach dem Scheduler-Umbau wurde derselbe Test mit dem aktualisierten Frontend und
 | 500 | 21,52 | 27,01 | 149 | 1295,62 | 1,14 | 941,87 | 85,95 |
 
 Alle vier Größen erreichten die erwarteten Geräteanzahlen auf allen drei Clients. Der neu geladene Browser erhielt wieder Gerätedaten. Es wurden keine unbehandelten JavaScript-Fehler gemeldet. Die Ergebnisse beziehen sich auf die Demo-Transporte und lokale Browser. Für Funk-, SNMP-, Video- und Timecode-Protokolle mit unterschiedlichen Antwortzeiten, geteiltes WLAN und Langzeitstabilität sind gesonderte Versuche erforderlich. Messdauer und Zeitabstände der Geräteaktualisierungen unterscheiden sich vom ersten Durchlauf. Das schränkt direkte Vergleiche der Einzelwerte ein.
+
+## Desktopentwicklung 1.1.0-rc.1
+
+Lokaler Browserlasttest mit dem neuen Standarddashboard und temporärem Server. Jeweils drei Chrome-Kontexte (158.0.8127.110), 30 Sekunden nach dem Erstaufbau, insgesamt 120 Sekunden Messzeit. Die Probe im Entwicklungsverlauf lief zeitweise parallel zu Paketarbeiten. Alle Lastwerte betreffen den Testserver bzw. die angegebenen Browser, keine echten Geräte. Die absichtlich simulierten Ausfälle sind Teil des Szenarios.
+
+| Objekte | CPU Ø / Spitze | RSS Start / Spitze in MiB | Prüfungen / simulierte Ausfälle | HTTP P95 ms | Browser P95 ms | WS-Pause max. s | Neuaufbau ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 50 | 2,33 / 9,60 % | 62,61 / 70,95 | 326 / 10 | 3,10 | 18,91 | 1,04 | 23,38 |
+| 100 | 2,61 / 9,00 % | 63,66 / 75,44 | 683 / 20 | 3,91 | 20,29 | 1,02 | 26,20 |
+| 250 | 3,94 / 13,30 % | 70,67 / 91,36 | 1554 / 50 | 7,00 | 21,21 | 1,05 | 36,24 |
+| 500 | 7,45 / 25,40 % | 79,17 / 133,62 | 3000 / 100 | 10,94 | 38,81 | 1,10 | 128,09 |
+
+Alle Clients erreichten den vollständigen Gerätestand. Pro Szenario waren maximal acht Prüfungen parallel aktiv. Keine gemeldeten JavaScript-Fehler. Die Datenbank wuchs bei 500 Objekten um 8 KiB, sonst blieb die Größe unverändert. Die Speicherwerte am Ende entsprechen in allen vier kurzen Läufen dem Maximum. Eine Beurteilung über mehrere Stunden im Veranstaltungsbetrieb steht aus.
+
+Im anschließenden Kontrolllauf mit dem Paket-Frontend von 7ac15ab, drei Chrome-Fenstern und 250 Objekten wurden weitere 120 Sekunden gemessen. 6000 Prüfungen, darunter 200 simulierte Ausfälle, maximal acht parallel. Server-CPU im Mittel 4,97 %, Spitze 14,2 %. RSS 66,08 MiB am Anfang, 112,17 MiB maximal und 110,00 MiB am Ende. HTTP P95 6,94 ms, Browser P95 24,40 ms, längste WebSocket-Pause 1,11 s. Neuaufbau nach 39,93 ms, keine JavaScript-Fehler. Zusammen mit den vier kurzen Läufen ergeben sich 240 Sekunden Netto-Messzeit.

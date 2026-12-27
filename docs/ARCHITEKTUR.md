@@ -1,6 +1,18 @@
 # StageWatch im Überblick
 
-Der Haupt-Mac betreibt genau einen Uvicorn-Prozess. Swift startet in der Menüleisten-App den gebündelten Prozess und überwacht dessen Status über eine lokale Pipe. Beim Quellstart übernimmt das Terminal den Start. FastAPI liefert die gebauten React-Dateien und die API unter demselben Ursprung. SQLite bleibt auf dem Server. Browser und iPad benötigen keine direkte Verbindung zu den Geräten.
+Der Haupt-Mac betreibt genau einen Uvicorn-Prozess. Swift startet in der Desktop-App den gebündelten Prozess und überwacht dessen Status über eine lokale Pipe. Beim Quellstart übernimmt das Terminal den Start. FastAPI liefert die gebauten React-Dateien und die API unter demselben Ursprung. SQLite bleibt auf dem Server. Browser und iPad benötigen keine direkte Verbindung zu den Geräten.
+
+## Native Schicht ab 1.1
+
+`macos/Launcher.swift` steuert eine reguläre Dock-App, den eingebetteten Server und dessen begrenzte Wiederanläufe. Launch Services, eine exklusive Dateisperre und der unabhängige Server-Lock schützen vor doppelt laufenden Instanzen. `server.py` prüft die SQLite-Datei vor der Migration und kontrolliert fortlaufend die Elternprozess-ID. Er bindet an Loopback, bei konfiguriertem TLS zusätzlich an die ausgewählte lokale IPv4. Er akzeptiert keine Statusdaten aus dem LAN für die native Anzeige.
+
+`DesktopWindows.swift` öffnet beim Start den Statusbildschirm und lädt erst nach der Bereitschaftsmeldung aus der privaten Pipe. Pro Fenster gibt es eine WKWebView mit gemeinsamem Cookie-Speicher. Jedes sichtbare Fenster hat eine eigene WebSocket-Sitzung am gemeinsamen Server. Bei Minimierung wird sie geschlossen. Gerätejobs bleiben serverseitig unverändert. Bildschirm-ID, sichtbarer Rahmen, Produktion, Ansicht und Layout liegen in UserDefaults. Nicht mehr verfügbare Bildschirme werden auf den sichtbaren Arbeitsbereich zurückgeführt. Vollbild und die schwebende Fensterebene erfordern bewusste Auswahl.
+
+`frontend/src/Desktop.ts` verbindet lokale Ereignisse mit einer kleinen Liste von Befehlen. WebKit prüft das zugehörige Fenster, das Hauptdokument, Schema, Loopback-Adresse und Port. Die Navigation ist auf die Startseite begrenzt. PDF, JSON und Diagnose-ZIP haben getrennte Downloadregeln mit Speicherdialog. Externe GitHub-Dokumentation des Projekts wird nur nach Klick im Standardbrowser geöffnet. Die Webanwendung im Browser erhält die native Brücke nicht. Es gelten weiterhin die serverseitigen Benutzerrechte.
+
+`backend/desktop_status.py` erstellt alle zwei Sekunden aus vorliegenden Messungen die Übersicht für das AppKit-Popover. Sie verlässt den Eltern-Kind-Kanal nicht. `Status.swift` verarbeitet kritische Zähler, Dock-Badge und stille Mitteilungen. `Alarm.swift` bewertet Fälligkeit je Störungs-ID und Stufe. Die aktive Phase und die serverseitigen Meldungseinstellungen begrenzen die Signale. Der eingebettete Client erzeugt keine eigenen WebAudio-Töne. Das Programm öffnet bei Alarmen keine Fenster. Der Sprung in die Störung erfordert einen Klick.
+
+`FohDashboard.tsx` verwendet den WebSocket-Bestand und zeitlich begrenzte Zugriffe auf bereits vorliegende System- und Timecodedaten. Die CPU- und Durchsatzkurven aktualisieren sich alle fünf Sekunden. RX und TX werden vor der Verdichtung je Messzeitpunkt summiert. Ein fehlender Teil bleibt unbekannt. Die Demo erzeugt eigene Kurven, reale inaktive Produktionen erhalten keinen simulierten Ersatz. Das Hardware-Monitoring auf der separaten Systemseite bleibt davon unabhängig.
 
 ## Datenfluss
 

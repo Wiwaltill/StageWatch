@@ -1,11 +1,11 @@
-# Individuelles Dashboard · 0.13.0
+# Individuelles Dashboard · 1.1.0-rc.1
 
 ## Arbeiten am FOH
 
-1. Als Administrator die Produktion und **Dashboard anpassen** wählen. Das Standarddashboard bleibt bis zum ersten eigenen Widget sichtbar.
+1. Als Administrator die Produktion und das Layoutsymbol neben **Dashboard** wählen, danach **Layout bearbeiten**. Das Standarddashboard bleibt bis zum ersten eigenen Widget sichtbar.
 2. Widgettyp und bei Bedarf Gerät, Messwert oder Gewerk auswählen. Mit **Widget hinzufügen** in die Vorschau übernehmen. Die Pfeile verschieben das Widget in der Lesereihenfolge. Die Breite reicht von einem Viertel bis zur ganzen Zeile. Auf kleineren Bildschirmen reduziert sich die Spaltenzahl. Der Papierkorb entfernt ein Widget aus der Vorschau.
-3. Für unterschiedliche Ansichten einen Namen eintragen und **Neues Layout** oder **Als Kopie** wählen. Ein Layout in der Auswahl aktivieren und mit **Speichern** die Änderungen für die gesamte Produktion übernehmen. **Abbrechen** verwirft den Entwurf. Außerhalb des Editors wird die Auswahl eines Layouts sofort gespeichert. Ein leeres Layout zeigt das Standarddashboard. **Zurücksetzen** leert nur das ausgewählte Layout und wird erst beim Speichern wirksam.
-4. Vor Showbeginn **Layout sperren**. Die Sperre gilt für alle Clients. Zum Bearbeiten oder Wechseln das gesperrte Layout als Administrator gesondert entsperren. Der Monitoring-Modus und Konten ohne Administrationsrechte zeigen keine Bearbeitungsleiste. Die Sperre betrifft ausschließlich das Dashboard.
+3. Für unterschiedliche Ansichten einen Namen eintragen und **Neues Layout** oder **Als Kopie** wählen. Ein Layout in der Auswahl aktivieren und mit **Speichern** die Änderungen für die gesamte Produktion übernehmen. **Abbrechen** verwirft den Entwurf. Im Mac-Fenster wird die angezeigte Auswahl lokal wiederhergestellt. Im Browser ändert ein Administrator außerhalb des Editors die Standardauswahl der Produktion. Ein leeres Layout zeigt das Standarddashboard. **Zurücksetzen** leert nur das ausgewählte Layout und wird erst beim Speichern wirksam.
+4. Vor Showbeginn **Layout sperren**. Die Sperre gilt für alle Clients. Vor Änderungen das gesperrte Dashboard als Administrator gesondert entsperren. In der Mac-App kann jedes Fenster vorhandene Layouts unabhängig anzeigen. Der Monitoring-Modus und Konten ohne Administrationsrechte zeigen keine Bearbeitungsleiste. Die Sperre betrifft ausschließlich das Dashboard.
 
 Die Messwerte kommen aus dem bestehenden Monitoring. Das Dashboard erzeugt keine zusätzlichen Geräteanfragen. Alle geöffneten Dashboard-Ansichten derselben Produktion übernehmen die gespeicherte Anordnung beim nächsten Layoutabruf nach spätestens zehn Sekunden zuzüglich Netzlaufzeit. Während der Bearbeitung ruht dieser Abruf. Bei einem Konflikt den Entwurf abbrechen, den aktuellen Stand prüfen und die Änderungen neu anwenden.
 

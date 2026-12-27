@@ -50,14 +50,20 @@ Unter **Phasen** die gewünschte Phase öffnen. **Alarmstufe** legt die Vorgabe 
 
 Nach Änderungen speichern und den Verlauf in der Demo beziehungsweise in einer abgestimmten Probe prüfen. Die Anzeige der Erwartung kann sich bereits vor dem Eintrag ins Protokoll ändern.
 
-## Audio und lokaler Test
+## Desktop und lokale Tonplanung
+
+Über ⌘, **Alarmierung** öffnen. Ton, Lautstärke, Stufen, kritische Wiederholung, visuelle Intensität, stille macOS-Mitteilungen und Dock-Aufmerksamkeit getrennt festlegen. Der Ton ist anfangs ausgeschaltet. Erst den Ausgabeweg am Mac prüfen. Alle Fenster teilen einen lokalen Signalgeber. Gleichzeitige Meldungen führen zu einem gemeinsamen Signal. Eine Eskalation kann direkt erneut warnen. Das Quittieren und Stummschalten wirkt serverseitig. Während eine reale Produktion aktiv ist, bleiben Demo-Meldungen aus der nativen Alarmierung ausgeschlossen. Das Menüleistensymbol bleibt auch ohne Fenster aktiv. Klicks auf Mitteilungen führen direkt zur Störung.
+
+**Monitoring → Alarmtest** oder **Zahnrad → Alarme und Test** öffnet die lokalen Testvarianten. Töne der Demo oder eines Tests können bei aktivierter Ausgabe hörbar sein. Ein echter kritischer Vorfall behält Vorrang. App-Mitteilungen bleiben stumm. Die Freigabe zur Anzeige erteilt macOS.
+
+## Browseraudio und lokaler Test
 
 Audio ist beim Öffnen deaktiviert. StageWatch erzeugt kurze Signale im Browser und verwendet dessen aktuellen Ausgang. StageWatch ändert weder die macOS-Audioeinstellungen noch das QLab-Routing. Ein gemeinsam genutzter Ausgang kann trotzdem in der Beschallung hörbar sein.
 
 1. Einen Arbeitsplatz mit geprüftem, von der Show getrenntem Audioausgang wählen. Bei unklarer Zuordnung den Ton deaktiviert lassen.
-2. Für den Echtbetrieb unter **Phasen** gezielt **Ton zulassen** einschalten. **Alarm → Alarme dieses Browsers** öffnen, Lautstärke niedrig einstellen und gewünschte Stufen wählen. Der Startwert für die Wiederholung kritischer Signale beträgt 60 Sekunden. Null schaltet die Wiederholung aus.
+2. Für den Echtbetrieb unter **Phasen** gezielt **Ton zulassen** einschalten. **Zahnrad → Alarme und Test** öffnen, Lautstärke niedrig einstellen und gewünschte Stufen wählen. Der Startwert für die Wiederholung kritischer Signale beträgt 60 Sekunden. Null schaltet die Wiederholung aus.
 3. **Ton freigeben** anklicken. Den angezeigten Zustand **Freigegeben**, **Aus** oder **Blockiert** prüfen. Nach einem Neuladen oder Aufwecken die tatsächliche Hörbarkeit erneut prüfen. Optische Hinweise funktionieren auch ohne Ton.
 4. Unter **Lokaler Test · ohne Protokoll** nacheinander Information, Warnung, Fehler, kritischen Fehler, Mehrfachausfall und Serververbindungsverlust prüfen. Jeder Test ist mit **TEST** gekennzeichnet. Anschließend **Test beenden** wählen. Der Testton verwendet bei freigegebenem Audio auch außerhalb der Phase und unabhängig von der Stufenauswahl die gesetzte Lautstärke. „Lokal stumm“ verhindert den Testton. Reale kritische Meldungen haben Vorrang.
 5. Bei Bedarf **Statischer Rand** aktivieren. Die Einstellung zur reduzierten Bewegung des Betriebssystems wird ebenfalls berücksichtigt. Browserpräferenzen bleiben im lokalen Browserprofil erhalten. Die Audiofreigabe selbst erfordert eine Benutzeraktion.
 
-Ohne geöffneten Browser gibt es keine akustische Ausgabe. Der Server überwacht aktive Produktionen weiter. Bei mehreren Produktionen die gewünschte Produktion an jedem Arbeitsplatz bewusst auswählen. Die hervorgehobenen Gerätealarme gehören zur jeweils angezeigten Produktion.
+Nach dem Schließen des Browsers endet dessen eigene Tonwiedergabe. Die Desktop-App kann unabhängig davon weiter warnen. Der Server überwacht aktive Produktionen weiter. Bei mehreren Produktionen die gewünschte Produktion an jedem Arbeitsplatz bewusst auswählen. Die hervorgehobenen Gerätealarme gehören zur jeweils angezeigten Produktion.

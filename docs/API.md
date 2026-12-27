@@ -31,3 +31,10 @@ Anfragen ohne gültige Sitzung erhalten 401. Rollengrenzen und fremde Origins f�
 `/ws?v=3` verwendet dieselbe Sitzung und denselben Ursprung. Erster Zustand mit productions, devices, incidents, system, adapters, kinds, variables, labels, scenes, now und healthy. Danach höchstens einmal pro Sekunde oberste Felder einzeln ersetzen, ausgelassene Felder beibehalten. Auch ohne Änderungen kommen now und healthy. Daten bei falschem healthy oder ausbleibendem Puls als unsicher behandeln. Nach Abmeldung oder Ablauf wird der Kanal beendet. Nach Wiederverbindung erneut mit einem vollständigen Zustand beginnen. v2 liefert einen einfachen Zeitpuls, der ältere Kanal ohne Versionsparameter vollständige Zustände. Auch Altclients benötigen eine gültige Anmeldung.
 
 Für die Live-Historie liefert der Server aktive und unquittierte kritische Einträge sowie die neuesten 1000 abgeschlossenen Ereignisse über alle Produktionen. Ältere abgeschlossene Einträge sind über history abrufbar. Die Datenbank bewahrt den übrigen Verlauf. status, network, communication, operation, signal und assessment getrennt auswerten. Nur tatsächliche Messwerte dürfen einen positiven Status begründen.
+
+
+## Standarddashboard der Desktopgeneration
+
+`GET /api/system/{pid}?dashboard=true&minutes=10` liefert für angemeldete Leser `demo`, `now`, `sample` und `chart`. Die Punkte enthalten Unix-Zeit `stamp`, CPU in Prozent und bei vollständigem Messwert `throughput` in Mbit/s. Der aktuelle Wert kommt aus der letzten Messung, die Kurve aus höchstens 360 Zeitabschnitten. Inaktive Produktionen liefern keine Punkte. Ohne `dashboard=true` bleibt die Fachansicht unverändert.
+
+Der native Statuskanal ist eine lokale Prozess-Pipe. Browser und iPad verwenden weiterhin die rollenbeschränkte API und WebSocket v3.

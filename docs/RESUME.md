@@ -8,11 +8,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Finder-Icon im komprimierten DMG erhalten und Volume prüfen – Die Kennzeichnung des Quellordners wurde beim Erstellen des Images verworfen. Icon jetzt am gemounteten Testvolume gesetzt, Kennzeichnung und Signatur nach der Kompression schreibgeschützt geprüft.
+Desktoparchitektur, Bildschirmprüfung und Lastprotokoll dokumentieren – Gemeinsame Architektur, native Alarmwege, Testaufbau, Abnahmeschritte und 240 Sekunden Browserlast dokumentiert. Lokales Paket ab 7ac15ab einschließlich DMG-Icon und aktualisiertem Lebenszyklustest verifiziert.
 
 ## Aktuell bearbeitete Aufgabe
 
-Letzten Paketlauf und GitHub-Artefakt bestätigen, Nachweise in den Desktopbericht übernehmen.
+GitHub-Mac-Lauf 52183315622 verfolgen. Paketlink, Screenshots und Abschlussbericht nachführen.
 
 ## Konkret nächste Schritte
 

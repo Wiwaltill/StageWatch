@@ -2,7 +2,7 @@
 
 1. Zuerst docs/RESUME.md, docs/MASTER_DEVELOPMENT_TASK.md, docs/IMPLEMENTATION_STATUS.md und diese Datei lesen. Arbeitsbaum und Verlauf prüfen. Den aktuellen Desktopauftrag in docs/DESKTOP_DEVELOPMENT_TASK.md beachten. Der Entwicklungszweig ist development/1.1-desktop. Keine ungesicherten Änderungen verwerfen.
 2. README.md, CHANGELOG.md, docs/ARCHITEKTUR.md, docs/ARCHITECTURE_DECISIONS.md, docs/API.md, docs/SCHNITTSTELLEN.md, docs/BENUTZERANLEITUNG.md, docs/ABNAHME.md und die zu betroffenen Adaptern gehörenden Anleitungen lesen.
-3. Pro Version oder Integration getrennt committen. Nach jeder Phase und bei Kontextwechsel docs/RESUME.md und docs/IMPLEMENTATION_STATUS.md aktualisieren. Änderungen im CHANGELOG nachführen. Tests vor Push ausführen. Kein Force-Push, kein öffentliches Release. Erst nach dokumentierter Hardwareabnahme und ausdrücklicher Nutzerfreigabe auf 1.0.0 wechseln.
+3. Pro Version oder Integration getrennt committen. Nach jeder Phase und bei Kontextwechsel docs/RESUME.md und docs/IMPLEMENTATION_STATUS.md aktualisieren. Änderungen im CHANGELOG nachführen. Tests vor Push ausführen. Kein Force-Push, kein öffentliches Release. Erst nach dokumentierter Hardwareabnahme und ausdrücklicher Nutzerfreigabe eine stabile Version freigeben.
 
 ## Laufzeit und Sicherheit
 
@@ -16,8 +16,15 @@
 - backend/main.py besitzt App-Lebenszyklus, Prüfplanung, HTTP-Schreibwege und WebSockets. inventory.py, schema.py und phases.py besitzen Modelle, Migration und Vorlagen. telemetry.py und extensions.py registrieren die lesenden Adapter. system_metrics.py erfasst den Host. reports.py erzeugt PDFs.
 - access.py schützt API und WebSockets. backups.py, transfer.py, diagnostics.py und widgets.py decken Sicherung, Austausch, Diagnose und Layouts ab. Die Integrationsmodule und ihre Tests folgen den Themen des Handbuchs.
 - frontend/src/main.tsx führt die Seiten zusammen. WebSocket v3 sendet partielle Zustände. Ausgelassene Felder beibehalten, bei fehlendem Puls oder unhealthy keine Live-Werte bestätigen. Navigation.tsx, Alarm.tsx, Widgets.tsx und Operations.tsx für die jeweiligen UI-Bereiche pflegen.
-- macos/ enthält Menüleisten-App, Serverstart, Smoke-Test und Paketierung. Der native Start hat einen eigenen Datenordner. Die Swift-CoreMIDI-Brücke liegt in backend/StageWatchMTC.swift.
+- macos/ enthält die native App, Serverstart, Smoke-Test und Paketierung. Launcher.swift besitzt den Serverprozess, DesktopWindows.swift die vertrauensgebundenen WKWebViews. Status.swift und Alarm.swift erhalten die Zusammenfassung aus backend/desktop_status.py über die private Pipe. Keine weiteren Prüfprozesse in Fenstern starten. FohDashboard.tsx rendert Standardansicht und Charts. Desktop.ts kapselt die optionale native Brücke. Der native Start hat einen eigenen Datenordner. Die Swift-CoreMIDI-Brücke liegt in backend/StageWatchMTC.swift.
 
 ## Prüfen
 
 Python 3.12 und Node 22 verwenden. Befehle in README.md und docs/INSTALLATION_MACOS.md. Vor jedem Push mit temporären Datenbanken python -m pytest -q und im frontend npm run build ausführen. Für visuelle Änderungen Browser prüfen, python -m bench.browser laut docs/MONITOR.md. Lastmessung mit python -m bench.load laut docs/LASTTEST.md. Für Quellversuche STAGEWATCH_DB auf eine frische temporäre Datei setzen. Kein Test darf unbemerkt eine laufende Installation ansprechen. Nach Push beide Workflows prüfen. CI-Läufe, Fehlversuche, tatsächliche Messdauer, Einschränkungen und ausstehende Hardwaretests sachlich protokollieren.
+
+
+## Desktop ab 1.1.0-rc.1
+
+- [Desktopbericht](docs/DESKTOP_REPORT.md), [Entscheidungen](docs/ARCHITECTURE_DECISIONS.md) und [Installationsanleitung](docs/INSTALLATION_MACOS.md) lesen. Für die Differenz des Desktop-PR ist die Basis development/1.0-rc. Nicht mit dem älteren main überschreiben.
+- Bei neuen Seiten die IDs in main.tsx stabil halten, die Bereichszuordnung in Navigation.tsx, die erlaubten IDs in DesktopWindows.swift und die Prüfungen unter bench anpassen. Nur eng definierte Benutzeraktionen aus dem lokalen Hauptdokument annehmen. Keine Steuerfunktionen für externe Showprogramme.
+- Auf dem Mac nach Frontend-Build den verdeckten Test `python -m bench.native` im Projektordner ausführen. `macos/build.sh` prüft zusätzlich die eingebettete Serverdatei, Statusanzeige, Signalplanung und den App-Lebenszyklus. Nur die Testkompilierung mit LAUNCHER_TEST erlaubt einen separaten Arbeitsordner. Die Produktiv-App nie für unbeaufsichtigte Tests verwenden. Screenshot-Belege nach Browser, WKWebView und AppKit unterscheiden. Keine personenbezogenen Daten einchecken.

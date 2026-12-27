@@ -70,3 +70,15 @@ Für **C1–C5** gilt der explizit konfigurierte HTTP-Port von Companion. StageW
 | L5 · grandMA3 DMX-Key | Manuell, kein StageWatch-Port | Manuelle Systemcheck-Aufgabe | Bestätigung einer Person mit Prüfzeit | Systemcheck und Protokoll, kein Key-Adapter | Parameterfreigabe und tatsächliche Ausgabe durch Lichtverantwortliche bestätigen | Keine automatische Statusquelle und kein Zugriff auf den Dongle. |
 
 Die finale Abnahme erfordert einen protokollierten Gesamtaufbau einschließlich mehrstündiger Probe, Ausweichverfahren und ausdrücklicher Freigabe. Ein einzelner erfolgreich geprüfter Datenweg genügt dafür nicht.
+
+## Ergänzung H3 · Abnahme der Desktop-App 1.1
+
+In einem abgestimmten Wartungsfenster pro Schritt Zeit, Mac, Systemversion, betroffene Ausgabe und Ergebnis protokollieren. [Automatisierte Vorprüfung](DESKTOP_REPORT.md) und [Updateanleitung](INSTALLATION_MACOS.md) beachten.
+
+- [ ] Auf dem Ziel-M3-Max aus dem DMG installieren, Integrität, Gatekeeper und ersten Start bei getrenntem Internet und fehlendem Produktionsnetz prüfen. Autostart über die Systemeinstellungen kontrollieren.
+- [ ] Mit Kopie einer freigegebenen Sicherung die Übernahme von Konto, Geräten, Phase und Layout prüfen. Import bei bereits vorhandenem Bestand auslassen. Produktionsfreigaben vor dem Verbinden vergleichen.
+- [ ] App über Dock und Programme erneut aufrufen. Fensterliste, verschiedene Layouts, ⌘1 bis ⌘4, ⌘N, ⌘W, ⌘, und ⌃⌘F in jeder Ansicht prüfen. Mission Control und Vollbild auf externer Ausgabe kontrollieren. Bildschirm abziehen und erneut öffnen.
+- [ ] Benutzerhandbuch, Dateiauswahl, JSON-Import und -Export, PDF und Diagnose-ZIP über das echte macOS-Fenster prüfen. Nur anonymisierte Testdaten verwenden.
+- [ ] Alarmtest mit isoliertem Audioausgang durchführen. Bei mehreren, minimierten und geschlossenen Fenstern auf genau ein lokales Signal, das Badge, die Mitteilung und den Sprung zum Eintrag achten. Keine Übernahme des Tastaturfokus oder der Videoausgabe. Auch gesperrte Benachrichtigungsrechte prüfen.
+- [ ] Echtes iPad über HTTPS verbinden und Browserrechte prüfen. Fenster schließen, WLAN und Interface wechseln, Schlaf- und Aufwachzyklus prüfen. Daten erst nach neuer Bestätigung verwenden.
+- [ ] Beenden in der Show abbrechen. Außerhalb der Show beenden, Serverende prüfen und erneut starten. Längere Probe mit QLab, NDI-Multiview, Companion, Wireless Workbench, SuperTimeCode Converter und Show-Timer. Mehrstündige Last separat protokollieren.
