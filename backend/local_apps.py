@@ -24,6 +24,10 @@ def key(value):
     return re.sub(r"[\s_-]", "", value.casefold())
 
 
+def canonical(name):
+    return next((alias for alias in APPS if key(alias) == key(name)), None)
+
+
 def running():
     return {
         key(p.info["name"]) for p in psutil.process_iter(["name"]) if p.info["name"]

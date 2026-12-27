@@ -21,7 +21,10 @@ VARIABLES = {
 
 def enabled(name, d, c):
     if name == "Mac-Prozess":
-        return d.get("name") in local_apps.APPS and d["kind"] == "Lokale Anwendung"
+        return (
+            local_apps.canonical(d.get("name", "")) is not None
+            and d["kind"] == "Lokale Anwendung"
+        )
     if name in ADAPTERS:
         opts = d.get("options", {})
         if name in ("ATEM", "ATEM ISO") or (
@@ -93,7 +96,7 @@ class Round:
                         asyncio.to_thread(local_apps.detect)
                     )
                 apps = await self.cache["mac_apps"]
-                app = apps.get(d["name"])
+                app = apps.get(local_apps.canonical(d["name"]))
                 if not app:
                     return sample(Hinweis="Anwendung nicht erkannt")
                 return sample(

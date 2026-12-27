@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Automatische Einrichtung für aktive Produktionen mit GET-Abgleich und lokaler Speicherung ergänzt. 128 Tests und Browserprüfung bestanden.
 - Lokale Mac-Prozesse werden separat vom Betriebszustand erkannt. Fünf laufende Anwendungen im Abgleich gefunden.
 - Kompakte Geräteliste mit Fehlerpriorität, Schnellerfassung und Vorschlägen für nummerierte Serien ergänzt.
 - Menü, Titelzeile, Hinweisleiste und Statuskarten verkleinert.

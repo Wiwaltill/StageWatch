@@ -189,6 +189,22 @@ def verify(browser, address, output, server):
     rows = page.locator(".deviceList > button")
     expect(rows).to_have_count(46)
     capture("compact")
+    button("Automatisch einrichten").click()
+    expect(page.get_by_text("Aktiviere die Produktion",exact=False)).to_be_visible()
+    button("Einrichtung schließen").click()
+    # Temporary production with no IPs, server URLs or activated checks.
+    pid = page.get_by_label("Aktive Produktion").input_value()
+    assert page.request.post(f"{address}/api/mode/{pid}?value=active").ok
+    expect(page.get_by_text("Entwurf · Keine Abfragen")).to_have_count(0)
+    button("Automatisch einrichten").click()
+    button("Automatische Einrichtung starten").click()
+    expect(page.get_by_text("46 Geräte geprüft",exact=False)).to_be_visible()
+    capture("auto-setup")
+    button("Erneut prüfen").click()
+    expect(page.get_by_text("0 Änderungen gespeichert",exact=False)).to_be_visible()
+    button("Einrichtung schließen").click()
+    assert page.request.post(f"{address}/api/mode/{pid}?value=draft").ok
+    expect(page.get_by_text("Entwurf · Keine Abfragen")).to_be_visible()
     button("Technische Ansicht").click()
     expect(page.get_by_label("Gruppieren")).to_be_visible()
     button("Kompaktansicht").click()

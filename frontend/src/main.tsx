@@ -1,3 +1,4 @@
+import { AutoSetup } from "./AutoSetup";
 import FohDashboard from "./FohDashboard";
 import {
   useCommand,
@@ -870,6 +871,18 @@ function App({ session }: { session: Session }) {
                 onChange={(e) => search(e.target.value)}
               />
             </label>
+            {!p.demo && session.local && session.role === "admin" && (
+              <AutoSetup
+                key={p.id}
+                name={p.name}
+                active={p.mode === "active"}
+                run={() => request("auto-setup/" + p.id, {})}
+                edit={(id) => {
+                  const item = ds.find((x) => x.id === id);
+                  if (item) edit({ kind: "devices", item });
+                }}
+              />
+            )}
             {!technical && (
               <button
                 aria-pressed={issuesOnly}

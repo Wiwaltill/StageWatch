@@ -145,3 +145,12 @@ Pro Ebene ersetzt eine eigene Liste den geerbten Satz. Objektregeln haben Vorran
 Bei einer Störung nach der [Alarmanleitung](ALARME.md) vorgehen. Die Quittierung bestätigt die Kenntnisnahme. Technische Fehler bleiben bis zur Erholung sichtbar. Bei einem Phasenwechsel werden bisherige Meldungen mit Vermerk beendet und die Anforderungen neu bewertet. Beendete kritische Meldungen gegebenenfalls im Dialog nachträglich quittieren.
 
 Nach Showende Aufnahmeabschluss, Dateibestand und Datensicherung durch die zuständigen Gewerke bestätigen lassen. Den abschließenden Systemcheck speichern, verbleibende Vorfälle mit Zeit und Ursache dokumentieren und die Produktion nach Ende der Überwachung pausieren oder archivieren. Eine [Datenbanksicherung](SICHERUNG.md) anlegen, prüfen und getrennt vom Haupt-Mac aufbewahren. Vor einem Update Wiederherstellung und lokale Zugangsdaten einplanen.
+
+## Automatisch einrichten
+
+Am Server-Mac als Administrator **Produktion → Geräte → Automatisch einrichten** öffnen. Bei einer aktiven realen Produktion außerhalb der Show startet **Automatische Einrichtung starten** den Abgleich. Der Lauf ist manuell ausgelöst und speichert eindeutige Treffer direkt in StageWatch. Bei neuen Clients erneut ausführen. Die Ergebnisgruppen lassen sich aufklappen. Ein Klick öffnet den Geräteeintrag.
+
+- Für Companion und Show-Timer gelten die eingetragenen Serverdaten. Nur exakte, eindeutige Namen oder bekannte Vorlagenbezeichnungen verwenden. Bei abweichenden Namen die ID bzw. Instanz unter Prüfungen eintragen. Stream Decks benötigen die [Companion-Lesefreigabe](SCHNITTSTELLEN.md). Keine Zugangsdaten ins Geräteformular eingeben.
+- Eindeutige generische ATEM- und BirdDog-Module der Vorlage ohne eigene Variablen oder Optionen erhalten die passende Spezialprüfung. BirdDog bleibt dabei auf Companion beschränkt. Keine direkten Sony- oder Hisense-Abfragen.
+- Bekannte Show-Anwendungen des Haupt-MacBooks können die Prüfung Mac-Prozess erhalten. Sie erkennt einen laufenden Prozess, keine funktionierende Ausgabe. Der Swissonic Stage Router und nummerierte Elgato Network Docks erhalten bei eindeutiger privater Adresse in einem lokal angeschlossenen Netz eine Ping-Prüfung. Das Netz wird nicht durchsucht.
+- Ein Eintrag mit Prüfung ist kein Betriebsnachweis. Das Ergebnis ist eine Momentaufnahme. Den Live-Status und fehlende Werte in der Geräteliste prüfen. Bei unklarer Zuordnung die Geräteanzeige und Verkabelung heranziehen. Die Einrichtung schaltet keine Produktion aktiv und verändert keine Phasen.

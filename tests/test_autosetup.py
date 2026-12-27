@@ -1,0 +1,146 @@
+import asyncio
+from ipaddress import IPv4Network
+import sqlite3
+
+import httpx
+import pytest
+from backend import autosetup as auto
+from backend.inventory import Device, Settings
+from backend.main import app
+from tests.client import TestClient
+
+
+def device(name, **kwargs):
+    return Device(name=name, trade="Test", production=2, **kwargs).model_dump(
+        mode="json"
+    )
+
+
+def setup(items, sources, apps=None):
+    config = Settings(
+        companion="127.0.0.1", companion_port=8000, timer_port=8088
+    ).model_dump(mode="json")
+    return auto.plan((config, dict(enumerate(items)), 0), sources, [], apps or {})
+
+
+def test_matching():
+    items = [
+        device("BirdDog PLAY 1", checks=["Modul"], instance="BirdDog_NDI"),
+        device(
+            "Blackmagic ATEM SDI Pro ISO", checks=["Modul"], instance="atem_sdi_pro_iso"
+        ),
+        device("iPad 1", checks=["Timer-Client"]),
+        device("Stream Deck XL", checks=["Oberfläche"]),
+        device("Elgato Network Dock 1", host="192.168.1.4"),
+        device("Haupt-MacBook"),
+        device("Super Timecode Converter", kind="Lokale Anwendung", dependencies=[5]),
+    ]
+    sources = {
+        "networks": [IPv4Network("192.168.1.0/24")],
+        "Companion": [
+            dict(label="BirdDog_NDI"),
+            dict(label="atem_sdi_pro_iso", status={"category": "error"}),
+        ],
+        "Timer-Clients": [dict(id=12, name="iPad 1")],
+        "Stream Decks": [dict(id="abc", name="Stream Deck XL")],
+    }
+    changes, report = setup(
+        items, sources, {"SuperTimeCode Converter": {"running": True}}
+    )
+    assert changes[0].options == {"decoderVia": "companion"}
+    assert changes[1].checks == ["ATEM ISO"]
+    assert report["rows"][1]["group"] == "problem"
+    assert changes[2].instance == "12" and changes[3].instance == "abc"
+    assert changes[4].checks == ["Ping"] and changes[6].checks == ["Mac-Prozess"]
+    for i, d in changes.items():
+        items[i] = d.model_dump(mode="json")
+    assert not setup(items, sources)[0]
+
+
+def test_ambiguous_protected_or_custom():
+    items = [
+        device("iPad 1", checks=["Timer-Client"]),
+        device("iPad 2", checks=["Timer-Client"], instance="keep"),
+        device("Sony Alpha 7 IV 1", profile="Sony"),
+        device("Elgato Network Dock 1", host="192.168.1.1", maintenance=True),
+        device("QLab", checks=["Modul"], instance="manual"),
+        device("Midas M32R Live"),
+        device(
+            "Blackmagic ATEM SDI Pro ISO",
+            checks=["Modul"],
+            instance="atem_sdi_pro_iso",
+            variables={"x": "y"},
+        ),
+    ]
+    changes, _ = setup(
+        items,
+        {
+            "Companion": [
+                dict(label=x) for x in ["QLAB", "M32", "m32", "atem_sdi_pro_iso"]
+            ],
+            "Timer-Clients": [dict(name="iPad 1", id=x) for x in ["a", "b"]],
+        },
+    )
+    assert not changes
+
+
+def test_get_only(monkeypatch):
+    calls = []
+
+    async def get(self, url, headers):
+        calls.append((url, headers))
+        payload = (
+            {"devices": []}
+            if url.endswith("/state")
+            else {"data": []} if "surfaces" in url else []
+        )
+        return httpx.Response(200, json=payload, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", get)
+    monkeypatch.setattr(auto.local_apps, "detect", lambda: {})
+    monkeypatch.setenv("STAGEWATCH_SURFACE_TOKEN", "test")
+    config = dict(companion="127.0.0.1", companion_port=8000, timer_port=8088)
+    monkeypatch.setenv("STAGEWATCH_COMPANION_ORIGIN", "http://localhost:8000")
+    asyncio.run(auto.collect(config))
+    assert len(calls) == 2 and all(not h for _, h in calls)
+    monkeypatch.setenv("STAGEWATCH_COMPANION_ORIGIN", "http://127.0.0.1:8000")
+    asyncio.run(auto.collect(config))
+    assert len(calls) == 5
+    assert [url for url, h in calls if h] == [
+        "http://127.0.0.1:8000/api/v2/surfaces/v1"
+    ]
+
+
+def test_setup_api(tmp_path, monkeypatch):
+    path = tmp_path / "test.sqlite"
+    monkeypatch.setenv("STAGEWATCH_DB", str(path))
+    calls = []
+
+    async def collect(config):
+        calls.append(1)
+        return {}, [], {"Wireless Workbench": dict(running=True)}
+
+    monkeypatch.setattr(auto, "collect", collect)
+    with TestClient(app) as c:
+        pid = c.post("/api/productions?template=karneval", json={"name": "Test"}).json()
+        url = f"/api/auto-setup/{pid}"
+        assert c.post("/api/auto-setup/1").status_code == 409
+        assert c.post(url).status_code == 409 and not calls
+        c.post(f"/api/mode/{pid}?value=active").raise_for_status()
+        report = c.post(url).json()
+        assert len(report["rows"]) == 46
+        assert [x["name"] for x in report["rows"] if x["changed"]] == [
+            "Wireless Workbench"
+        ]
+        assert not any(x["changed"] for x in c.post(url).json()["rows"])
+        with sqlite3.connect(path) as db:
+            assert (
+                db.execute(
+                    "select count(*) from audit where action like 'Automatische Einrichtung%'"
+                ).fetchone()[0]
+                == 1
+            )
+            db.execute("update operations set active='3' where pid=?", (pid,))
+        assert c.post(url).status_code == 409
+        c.post("/api/logout")
+        assert c.post(url).status_code == 401

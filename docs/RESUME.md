@@ -10,6 +10,7 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Automatische Einrichtung für aktive Produktionen mit GET-Abgleich und lokaler Speicherung ergänzt. 128 Tests und Browserprüfung bestanden.
 - Lokale Mac-Prozesse werden separat vom Betriebszustand erkannt. Fünf laufende Anwendungen im Abgleich gefunden.
 App-Stand 1b12acb auf dem Entwicklungs-Mac installiert und neu gestartet. Server und ausgelieferte Dateien geprüft. Künftige lokale Updates gemäß AGENTS.md.
 

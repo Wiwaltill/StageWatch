@@ -1,0 +1,46 @@
+dialog.setupPanel {
+  margin: auto;
+  padding: 18px;
+  max-height: 85dvh;
+  width: min(94vw, 560px);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.setupPanel::backdrop {
+  background: #030609bc;
+}
+.setupPanel > * + * {
+  margin-top: 12px;
+}
+.setupPanel p,
+.setupPanel small {
+  line-height: 1.45;
+}
+.setupPanel small {
+  display: block;
+  color: #b1c0d0;
+}
+.setupPanel summary {
+  cursor: pointer;
+}
+.setupPanel details button {
+  width: 100%;
+  display: grid;
+  text-align: left;
+  justify-content: stretch;
+  gap: 4px;
+  white-space: normal;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.setupPanel details span {
+  font-weight: 400;
+  color: #b1c0d0;
+}
+.setupPanel button.primary {
+  width: 100%;
+  justify-content: center;
+}

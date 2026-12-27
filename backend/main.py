@@ -26,6 +26,7 @@ from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 from .adapters import status
 from . import phases as ph
 from . import (
+    autosetup,
     widgets,
     transfer,
     diagnostics,
@@ -547,6 +548,25 @@ def changed():
     state.failures_by_device.clear()
     state.job_times.clear()
     targets(state)
+
+
+@app.post("/api/auto-setup/{pid}")
+async def auto_setup(pid: int, request: Request):
+    if not access.loopback(request) or request.state.role != "admin":
+        raise HTTPException(403, "Nur lokal für Administratoren")
+
+    def authorized():
+        user = access.identity(request)
+        return bool(user and user[:2] == (request.state.name, "admin"))
+
+    report = await autosetup.apply(app.state.db, pid, request.state.name, authorized)
+    updates = [row["id"] for row in report["rows"] if row["changed"]]
+    if updates:
+        for i in updates:
+            app.state.values.pop(i, None)
+            app.state.pending.pop(i, None)
+        changed()
+    return report
 
 
 @app.post("/api/mode/{pid}")

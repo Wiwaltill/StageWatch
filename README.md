@@ -90,3 +90,5 @@ Der Quellstart verwendet `data/stagewatch.sqlite`, überschreibbar über `STAGEW
 Backend mit `.venv/bin/python -m pytest -q` testen. Nach Frontend-Änderungen in `frontend` erneut `npm run build` ausführen und die Seite neu laden. [Browserprüfung](docs/MONITOR.md), [Last- und Dauertest](docs/LASTTEST.md), [Fehlerszenarien](docs/FEHLERSZENARIEN.md) und [bekannte Grenzen](docs/KNOWN_LIMITATIONS.md) beachten.
 
 [API](docs/API.md) · [Architektur](docs/ARCHITEKTUR.md) · [Entwicklungshinweise](AGENTS.md) · [Änderungen](CHANGELOG.md) · [MIT-Lizenz](LICENSE)
+
+**Automatische Einrichtung** · Am Server-Mac unter Produktion → Geräte die [Zuordnungen prüfen und ergänzen](docs/BENUTZERANLEITUNG.md#automatisch-einrichten).

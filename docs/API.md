@@ -38,3 +38,7 @@ Für die Live-Historie liefert der Server aktive und unquittierte kritische Eint
 `GET /api/system/{pid}?dashboard=true&minutes=10` liefert für angemeldete Leser `demo`, `now`, `sample` und `chart`. Die Punkte enthalten Unix-Zeit `stamp`, CPU in Prozent und bei vollständigem Messwert `throughput` in Mbit/s. Der aktuelle Wert kommt aus der letzten Messung, die Kurve aus höchstens 360 Zeitabschnitten. Inaktive Produktionen liefern keine Punkte. Ohne `dashboard=true` bleibt die Fachansicht unverändert.
 
 Der native Statuskanal ist eine lokale Prozess-Pipe. Browser und iPad verwenden weiterhin die rollenbeschränkte API und WebSocket v3.
+
+### Automatische Einrichtung
+
+`POST /api/auto-setup/{pid}` ist auf lokale Administratoren und aktive reale Produktionen außerhalb der Show beschränkt. Kein Nutzinhalt erforderlich. Die Antwort enthält Quellenhinweise unter `notes` und je Gerät `id, name, changed, detail, group` unter `rows`. Die Gruppen `ready, problem, open` beschreiben konfigurierte Prüfungen, Meldungen beim Abgleich und fehlende Zuordnungen. Bei gleichzeitig geänderter Konfiguration bricht der Server mit 409 ab. Die SQLite-Transaktion protokolliert die geänderten Geräte-IDs. Keine Hintergrundzuordnung. Externe HTTP-Aufrufe ausschließlich GET gegen die konfigurierten Lese-Endpunkte, inklusive optionaler Surface-Liste unter `/api/v2/surfaces/v1` mit exakt freigegebenem Ursprung.
