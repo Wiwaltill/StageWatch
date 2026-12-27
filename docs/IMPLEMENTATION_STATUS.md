@@ -25,3 +25,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | 0.14.0 · Prüfplanung | Automatisch getestet | Unabhängige Gerätejobs, begrenzte parallele Abfragen, Backoff und WebSocket-Cache |
 | 0.13.0 · Dashboard | Automatisch getestet | 18 Widget-Typen, Layouts je Produktion, Sperre und Netzwerkdurchsatz |
 | 0.14.0 · Fehlerszenarien | Automatisch getestet | Simulierte Ausfälle, konkurrierende Quittierungen und wiederholte Phasenwechsel |
+| 0.13.0 · Monitor | Automatisch getestet | Gruppierte Navigation, Monitorbetrieb und responsive Browserprüfung mit Serverausfall |

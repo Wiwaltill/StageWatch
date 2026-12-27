@@ -45,7 +45,7 @@ type Props = {
   events: EventRow[];
   live: boolean;
   request: (url: string, data?: object) => Promise<unknown>;
-  open: (x: Device) => void;
+  viewOnly: boolean;
 };
 export default function Alarm({
   p,
@@ -54,7 +54,7 @@ export default function Alarm({
   events,
   live,
   request,
-  open,
+  viewOnly,
 }: Props) {
   const [cfg, set] = useState<typeof initial>(() => {
     try {
@@ -333,33 +333,40 @@ export default function Alarm({
                       Letzter erfolgreicher Abruf ·{" "}
                       {device?.success ? dt(device.success) : "Unbekannt"}
                     </small>
+                    {viewOnly && (
+                      <p>
+                        Quittierung durch Operator oder Administrator
+                        erforderlich.
+                      </p>
+                    )}
                     {details && (
                       <pre>{JSON.stringify(device?.results, null, 2)}</pre>
                     )}
                     <div className="views">
                       <button
+                        disabled={viewOnly}
                         className="primary"
                         onClick={() => request("ack/" + current.id)}
                       >
                         Quittieren
                       </button>
-                      <button onClick={() => expand(!details)}>Details</button>
+                      <button onClick={() => expand(!details)}>
+                        {details ? "Details schließen" : "Gerätedetails"}
+                      </button>
                       <button
+                        disabled={viewOnly}
                         onClick={() =>
                           request("mute/" + current.id + "?minutes=5")
                         }
                       >
                         5 min stumm
                       </button>
-                      {device && (
-                        <button
-                          onClick={() => {
-                            expand(true);
-                            open(device);
-                          }}
-                        >
-                          Geräteansicht
-                        </button>
+                      {device && details && (
+                        <div>
+                          {device.kind} ·{" "}
+                          {device.host || device.instance || "Keine Adresse"} ·{" "}
+                          {device.checks.join(", ")}
+                        </div>
                       )}
                       {critical.length > 1 && (
                         <button onClick={() => select(index + 1)}>

@@ -1,3 +1,4 @@
+import Navigation from "./Navigation";
 import Widgets from "./Widgets";
 import Transfer from "./Transfer";
 import Diagnostics from "./Diagnostics";
@@ -12,13 +13,8 @@ import System from "./System";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Activity,
-  LayoutDashboard,
   Server,
   Layers,
-  ScrollText,
-  Maximize,
-  Minimize,
   ChevronDown,
   Search,
   Plus,
@@ -471,70 +467,30 @@ function App({ session }: { session: Session }) {
   const d = editor?.kind === "devices" ? editor.item : undefined;
   return (
     <>
-      <header>
-        <div className="brand">
-          <Activity size={29} strokeWidth={2.6} />
-          StageWatch
-        </div>
-        <nav>
-          {pages.slice(0, 5).map((title, i) => {
-            const Icon = [
-              LayoutDashboard,
-              Server,
-              Layers,
-              ScrollText,
-              CheckCircle2,
-            ][i];
-            return (
-              <button
-                key={i}
-                className={page === i ? "current" : ""}
-                onClick={() => navigate(i)}
-              >
-                <Icon />
-                {title}
-                {i === 3 && !!alerts.length && <b>{alerts.length}</b>}
-              </button>
-            );
-          })}
-        </nav>
-        <div className="tools">
-          <span className={live ? "ok" : "error"}>
-            <i />
-            {live ? "Verbunden" : "Getrennt"}
-          </span>
-          <button
-            aria-label="Vollbild"
-            title="Vollbild"
-            onClick={() =>
-              document.fullscreenElement
-                ? document.exitFullscreen()
-                : document.documentElement
-                    .requestFullscreen()
-                    .catch(() =>
-                      alert("Vollbild ist in diesem Browser nicht verfügbar."),
-                    )
-            }
-          >
-            {full ? <Minimize /> : <Maximize />}
-          </button>
-        </div>
-        <select
-          aria-label="Monitoring"
-          value={page >= 7 ? page : ""}
-          onChange={(e) => navigate(+e.target.value)}
-        >
-          <option value="" disabled>
-            Monitoring
-          </option>
-          {pages.slice(7).map((title, i) => (
-            <option key={i} value={i + 7}>
-              {title}
-            </option>
-          ))}
-        </select>
-      </header>
-      <main>
+      <Navigation
+        pages={pages}
+        p={p}
+        updated={s.now}
+        page={page}
+        go={navigate}
+        live={live}
+        monitor={full}
+        admin={session.role === "admin"}
+        alertCount={alerts.length}
+        halt={events.some((e) => e.level === "critical" && (!e.ack || !e.end))}
+        toggle={() => {
+          if (full) {
+            expand(false);
+            if (document.fullscreenElement) void document.exitFullscreen();
+            navigate(0);
+          } else {
+            navigate(0);
+            expand(true);
+            document.documentElement.requestFullscreen?.().catch(() => {});
+          }
+        }}
+      />
+      <main className={full ? "bigscreen" : ""} data-role={session.role}>
         <Alarm
           p={p}
           ds={ds}
@@ -542,9 +498,7 @@ function App({ session }: { session: Session }) {
           events={events}
           live={live}
           request={request}
-          open={(x) => {
-            if (!editor) edit({ kind: "devices", item: x });
-          }}
+          viewOnly={session.role === "view"}
         />
         <div className="heading">
           <div>
@@ -612,19 +566,21 @@ function App({ session }: { session: Session }) {
             )
           )}
         </div>
-        <Operations
-          key={p.id}
-          p={p}
-          ds={ds}
-          s={s}
-          page={page}
-          go={navigate}
-          alerts={alerts}
-          live={live}
-        />
+        {!full && (
+          <Operations
+            key={"ops-" + p.id}
+            p={p}
+            ds={ds}
+            s={s}
+            page={page}
+            go={navigate}
+            alerts={alerts}
+            live={live}
+          />
+        )}
         {page === 0 && (
           <Widgets
-            key={p.id}
+            key={"widgets-" + p.id}
             p={p}
             ds={ds}
             s={s}
@@ -960,7 +916,7 @@ function App({ session }: { session: Session }) {
         {page === pages.indexOf("Recording") && <Recording p={p} ds={ds} />}
         {page === pages.indexOf("Netzwerk") && <Switches p={p} ds={ds} />}
         {page === 2 && session.role === "admin" && (
-          <Transfer p={p} key={p.id} />
+          <Transfer p={p} key={"transfer-" + p.id} />
         )}
         {page === 2 && (
           <section>
@@ -978,6 +934,7 @@ function App({ session }: { session: Session }) {
                 </div>
                 {!x.demo && (
                   <select
+                    disabled={session.role !== "admin"}
                     aria-label={"Überwachung " + x.name}
                     value={x.mode}
                     onChange={(e) => {
@@ -997,7 +954,10 @@ function App({ session }: { session: Session }) {
                     <option value="archived">Archiviert</option>
                   </select>
                 )}
-                <button onClick={() => edit({ kind: "productions", item: x })}>
+                <button
+                  disabled={session.role !== "admin"}
+                  onClick={() => edit({ kind: "productions", item: x })}
+                >
                   Bearbeiten
                 </button>
                 <button

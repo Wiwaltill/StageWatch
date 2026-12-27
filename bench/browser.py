@@ -1,0 +1,172 @@
+"""End-to-end responsive screenshot checks, isolated loopback demo database."""
+
+import argparse
+import os
+import secrets
+import socket
+import tempfile
+import threading
+from pathlib import Path
+import uvicorn
+from playwright.sync_api import sync_playwright, expect
+
+SIZES = [
+    (1920, 1080),
+    (2560, 1440),
+    (3840, 2160),
+    (1440, 900),
+    (1180, 820),
+    (820, 1180),
+    (390, 844),
+]
+PAGES = {
+    "Übersicht": ["Systemcheck", "Störungsprotokoll"],
+    "Monitoring": [
+        "System",
+        "Netzwerk",
+        "Recording",
+        "Signalwege",
+        "Funk und Audio",
+        "Licht und Timecode",
+    ],
+    "Konfiguration": ["Produktionen", "Geräte", "Phasen", "Erwartungen"],
+    "System": ["Einstellungen", "Sicherungen", "Diagnose"],
+}
+
+
+def verify(browser, address, output, server):
+    errors = []
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.set_default_timeout(6000)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on(
+        "response",
+        lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None,
+    )
+    button = lambda text: page.get_by_role("button", name=text, exact=True)
+    heading = lambda text: page.get_by_role("heading", name=text, exact=True, level=1)
+
+    def capture(name, save=True):
+        failures = page.evaluate(
+            """() => {
+          let issues=[];
+          const phases=document.querySelectorAll(".phaseStats").length;
+          if(phases>1 || (phases && document.querySelector(".monbar"))) issues.push("Mehrfache Phasenleiste");
+          if(document.querySelectorAll("header.topline,.monbar").length>1)issues.push("Mehrfache Navigation");
+          if(document.documentElement.scrollWidth>innerWidth+2)
+            issues.push("Überbreite "+document.documentElement.scrollWidth);
+          for (const n of document.querySelectorAll('nav button,header button,main .cards button')) {
+            if(n.offsetWidth>0 && n.scrollWidth > n.clientWidth+3) issues.push(n.innerText.slice(0,40));
+          }
+          return issues
+        }"""
+        )
+        if failures:
+            errors.append([name, failures])
+        if save or failures:
+            data = page.screenshot(path=output / (name + ".png"), animations="disabled")
+            assert (
+                int.from_bytes(data[16:20], "big") == page.viewport_size["width"]
+                and len(data) > 8000
+            )
+
+    page.goto(address)
+    heading("Ersteinrichtung").wait_for()
+    capture("start")
+    page.get_by_label("Benutzername").fill("probe")
+    page.get_by_label("Passwort").fill(secrets.token_urlsafe(24))
+    button("Administrator anlegen").click()
+    heading("Dashboard").wait_for()
+    expect(page.get_by_text("Verbunden", exact=True)).to_be_visible()
+    for w, h in SIZES:
+        page.set_viewport_size(dict(width=w, height=h))
+        capture(f"dashboard-{w}")
+        button("Vollbild").click()
+        button("Monitor beenden").wait_for()
+        capture(f"monitor-{w}")
+        button("Monitor beenden").click()
+        heading("Dashboard").wait_for()
+        if w in (390, 820, 1440):
+            for group, pages in PAGES.items():
+                for title in pages:
+                    page.locator("nav").get_by_role(
+                        "button", name=group, exact=True
+                    ).click()
+                    page.locator(".menuOptions").get_by_role(
+                        "button", name=title
+                    ).click()
+                    heading(title).wait_for()
+                    capture(f"{title}-{w}", w == 1440)
+            button("StageWatch").click()
+            heading("Dashboard").wait_for()
+    button("Dashboard anpassen").click()
+    button("Widget hinzufügen").click()
+    button("Speichern").click()
+    expect(page.locator(".sw-grid")).to_be_visible()
+    page.reload()
+    expect(page.locator(".sw-grid")).to_be_visible()
+    capture("widget")
+    button("StageWatch").click()
+    page.set_viewport_size(dict(width=1180, height=820))
+    button("Konfiguration").click()
+    button("Produktionen").click()
+    button("Neue Produktion").click()
+    page.locator("select[name=template]").select_option("karneval")
+    button("Speichern").click()
+    expect(page.get_by_label("Überwachung Karneval 2027")).to_have_value("draft")
+    button("StageWatch").click()
+    page.get_by_label("Aktive Produktion").select_option(label="Karneval 2027")
+    expect(page.get_by_text("Entwurf · Keine Abfragen")).to_be_visible()
+    capture("draft")
+    server.should_exit = True
+    expect(page.get_by_text("Serververbindung verloren", exact=False)).to_be_visible(
+        timeout=9000
+    )
+    capture("offline")
+    print("Geprüfte Größen", SIZES, "Fehler", errors, flush=True)
+    assert not errors
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--chrome")
+    parser.add_argument("--out", type=Path, default=Path("dist/screens"))
+    opts = parser.parse_args()
+    opts.out.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory() as work, socket.socket() as sock, sync_playwright() as pw:
+        os.environ["STAGEWATCH_DB"] = str(Path(work) / "test.sqlite")
+        sock.bind(("127.0.0.1", 0))
+        url = "http://127.0.0.1:" + str(sock.getsockname()[1])
+        server = uvicorn.Server(
+            uvicorn.Config(
+                "backend.main:app",
+                proxy_headers=False,
+                log_level="warning",
+                access_log=False,
+            )
+        )
+        thread = threading.Thread(
+            target=server.run, kwargs={"sockets": [sock]}, daemon=True
+        )
+        thread.start()
+        browser = pw.chromium.launch(
+            headless=True,
+            executable_path=opts.chrome,
+            chromium_sandbox=bool(opts.chrome),
+            args=["--disable-background-networking"],
+        )
+        try:
+            for _ in range(100):
+                if server.started:
+                    break
+                thread.join(0.05)
+            assert server.started
+            verify(browser, url, opts.out, server)
+        finally:
+            browser.close()
+            server.should_exit = True
+            thread.join(10)
+
+
+if __name__ == "__main__":
+    main()

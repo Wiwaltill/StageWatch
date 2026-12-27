@@ -1,13 +1,13 @@
 # Übergabe StageWatch
 
 - Entwicklungsbranch **development/1.0-rc**, Basis main bei 4f14aa7. [Ursprünglicher Masterauftrag](MASTER_DEVELOPMENT_TASK.md) · [Plan](DEVELOPMENT_PLAN.md) · [Paketstände](IMPLEMENTATION_STATUS.md)
-- Aktueller Entwicklungsstand: 0.14.0 · Fehlerszenarien auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
-- Zuletzt abgeschlossene Aufgabe: Simulierte Ausfälle, konkurrierende Quittierungen und wiederholte Phasenwechsel
-- Aktuell bearbeitete Aufgabe: Automatisierte Bildschirm- und Bedientests abschließen
-- Konkret nächste Schritte: Automatisierte Bildschirm- und Bedientests abschließen umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
+- Aktueller Entwicklungsstand: 0.13.0 · Monitor auf development/1.0-rc, Paketnachweise siehe IMPLEMENTATION_STATUS.md
+- Zuletzt abgeschlossene Aufgabe: Gruppierte Navigation, Monitorbetrieb und responsive Browserprüfung mit Serverausfall
+- Aktuell bearbeitete Aufgabe: Python-Auswahl im Mac-Workflow korrigieren, Lasttest abschließen
+- Konkret nächste Schritte: Python-Auswahl im Mac-Workflow korrigieren, Lasttest abschließen umsetzen, fokussierte Tests und Gesamtregression durchführen; folgende offene Pakete gemäß DEVELOPMENT_PLAN.md abarbeiten.
 - Offene Fehler: Siehe KNOWN_LIMITATIONS.md und Hinweise in den Paketdokumenten.
 - Ausstehende Tests: CI des letzten Pushs, Lastlauf, Browser und Hardwareabnahme laut HARDWARE_VALIDATION.md
-- Blockierte Funktionen: Physische Netztrennung und realistischer Standby noch offen
+- Blockierte Funktionen: Mac-Runner findet Python 3.12.12 arm64 nicht, echte iPad-Prüfung offen
 
 ## Sitzung fortsetzen
 
