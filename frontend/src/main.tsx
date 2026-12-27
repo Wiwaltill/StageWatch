@@ -1,3 +1,4 @@
+import Diagnostics from "./Diagnostics";
 import RadioPage, { Fields as AudioFields } from "./Audio";
 import Video, { Fields as VideoFields } from "./Video";
 import Backups from "./Backups";
@@ -92,6 +93,7 @@ const pages = [
   "Licht und Timecode",
   "Einstellungen",
   "Sicherungen",
+  "Diagnose",
   "Recording",
   "Netzwerk",
 ];
@@ -180,6 +182,8 @@ export type EventRow = {
   ack: number | null;
 };
 export type State = {
+  healthy?: boolean;
+  system?: Record<string, number | null>;
   labels: Record<string, string>;
   scenes: string[];
   productions: Production[];
@@ -231,13 +235,13 @@ function App({ session }: { session: Session }) {
       socket = new WebSocket(
         (window.location.protocol === "https:" ? "wss://" : "ws://") +
           window.location.host +
-          "/ws?v=2",
+          "/ws?v=3",
       );
       socket.onmessage = (e) => {
         last = Date.now();
         const delta = JSON.parse(e.data);
         set((prev) => ({ ...prev, ...delta }));
-        connect(true);
+        connect(delta.healthy === true);
       };
       socket.onclose = () => {
         fetch("/api/session")
@@ -928,6 +932,9 @@ function App({ session }: { session: Session }) {
           ) : (
             <p>Nur für Administratoren</p>
           ))}
+        {page === pages.indexOf("Diagnose") && (
+          <Diagnostics admin={session.role === "admin"} />
+        )}
         {page === 7 && <System pid={p.id} />}
         {page === pages.indexOf("Funk und Audio") && (
           <RadioPage p={p} ds={ds} events={events} />

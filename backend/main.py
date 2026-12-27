@@ -25,7 +25,7 @@ from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
 from . import phases as ph
-from . import backups, access, schema, extensions, system_metrics
+from . import diagnostics, backups, access, schema, extensions, system_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -229,7 +229,9 @@ async def tick(state):
         try:
             with state.db:
                 evaluate_alarms(state)
+            state.last_tick = time.monotonic()
         except Exception:
+            state.logs.append([int(time.time()), "alarm"])
             logging.exception("Alarmbewertung fehlgeschlagen")
 
 
@@ -240,7 +242,10 @@ async def monitor(state):
         while True:
             try:
                 await poll(state, client)
+                state.last_loop = time.monotonic()
+                state.last_update = int(time.time())
             except Exception:
+                state.logs.append([int(time.time()), "poll"])
                 logging.exception("Prüfrunde fehlgeschlagen")
             await asyncio.sleep(5)
 
@@ -250,7 +255,7 @@ async def lifespan(app):
     path = Path(os.getenv("STAGEWATCH_DB", ROOT / "data/stagewatch.sqlite"))
     path.parent.mkdir(parents=True, exist_ok=True)
     state = app.state
-    state.db = sqlite3.connect(path)
+    state.db = sqlite3.connect(path, timeout=0.15)
     if (
         state.db.execute("PRAGMA user_version").fetchone()[0] < schema.VERSION
         and path.exists()
@@ -261,6 +266,7 @@ async def lifespan(app):
     initialize(state.db)
     access.initialize(state)
     backups.initialize(state, path)
+    diagnostics.initialize(state)
     saver = asyncio.create_task(backups.schedule(state))
     state.pending = {}
     state.round_id = 0
@@ -295,6 +301,15 @@ access.install(app)
 
 
 def health_data(db):
+    try:
+        return read_health(db)
+    except sqlite3.Error:
+        report = diagnostics.report(app.state, dict(incidents=0, show=True))
+        report.update(ok=False, database=False)
+        return report
+
+
+def read_health(db):
     count = db.execute("SELECT COUNT(*) FROM incidents WHERE end IS NULL").fetchone()[0]
     show = any(
         ph.phase(dict(active=r[0], plan=json.loads(r[1])))["base"] == 3
@@ -302,7 +317,7 @@ def health_data(db):
             "SELECT active,plan FROM operations JOIN productions ON pid=id WHERE mode='active'"
         )
     )
-    return dict(ok=True, incidents=count, show=show)
+    return diagnostics.report(app.state, dict(incidents=count, show=show))
 
 
 @app.get("/api/health")
@@ -346,6 +361,8 @@ async def stream(ws: WebSocket):
         await ws.close()
         return
     await ws.accept()
+    app.state.clients += 1
+    v = ws.query_params.get("v")
     previous = None
     try:
         while True:
@@ -360,22 +377,23 @@ async def stream(ws: WebSocket):
                 for r in results.values()
             )
             key = state.round_id, state.db.total_changes, expired
-            if key != previous or ws.query_params.get("v") != "2":
-                unchanged = (
-                    previous
-                    and previous[1] == key[1]
-                    and ws.query_params.get("v") == "2"
-                )
+            pulse = {"now": now}
+            if v == "3":
+                pulse["healthy"] = health_data(state.db)["ok"]
+            if key != previous or v not in ("2", "3"):
+                unchanged = previous and previous[1] == key[1] and v in ("2", "3")
                 data = snapshot(not unchanged)
                 if unchanged:
                     data.pop("incidents")
-                await ws.send_json(data)
+                await ws.send_json({**data, **pulse})
             else:
-                await ws.send_json({"now": now})
+                await ws.send_json(pulse)
             previous = key
             await asyncio.sleep(1)
     except (WebSocketDisconnect, OSError):
         pass
+    finally:
+        app.state.clients -= 1
 
 
 def require(condition, message="Eintrag fehlt"):
@@ -832,6 +850,7 @@ async def mute(id: int, minutes: int):
         )
 
 
+diagnostics.install(app, health_data)
 backups.install(app, changed)
 system_metrics.install(app)
 extensions.install(app)

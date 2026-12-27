@@ -267,8 +267,12 @@ export default function Alarm({
       )}
       {!live || (trial && test === "offline") ? (
         <div className="lost" role="alert">
-          {!live ? "" : "TEST · "}Serververbindung verloren · Letzter Stand{" "}
-          {dt(s.now)} · {seconds} s · Wiederverbindung läuft{" "}
+          {!live ? "" : "TEST · "}
+          {s.healthy === false
+            ? "Prüfschleife gestört"
+            : "Serververbindung verloren"}{" "}
+          · Letzter Stand {dt(s.now)} · {seconds} s ·{" "}
+          {s.healthy === false ? "Daten unsicher" : "Wiederverbindung läuft"}{" "}
           {live && <button onClick={quit}>Test beenden</button>}
         </div>
       ) : (

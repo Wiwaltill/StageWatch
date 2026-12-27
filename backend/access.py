@@ -15,7 +15,9 @@ from fastapi.exceptions import RequestValidationError
 
 COOKIE = "sw_session"
 PUBLIC = {"/api/session", "/api/setup", "/api/login", "/api/logout"}
-READ = re.compile(r"/api/(?:system/(?:apps|\d+)|runs/\d+(?:/pdf)?|show/(?:timecode/\d+|midi)|health)")
+READ = re.compile(
+    r"/api/(?:system/(?:apps|\d+)|runs/\d+(?:/pdf)?|show/(?:timecode/\d+|midi)|health)"
+)
 OPERATE = re.compile(r"/api/(?:ack|ack-all|runs|mute|ops)/\d+")
 
 
@@ -28,7 +30,7 @@ class Credentials(BaseModel):
 def initialize(state):
     state.sessions = {}
     state.failures = {}
-    state.hash_slots = asyncio.Semaphore(2)
+    state.hash_slots = None
     with state.db:
         state.db.execute(
             "CREATE TABLE IF NOT EXISTS accounts (name TEXT PRIMARY KEY, role TEXT NOT NULL, salt BLOB NOT NULL, digest BLOB NOT NULL)"
@@ -99,6 +101,8 @@ async def guard(request: Request, call_next):
 
 
 async def digest(state, password, salt):
+    if state.hash_slots is None:
+        state.hash_slots = asyncio.Semaphore(2)
     async with state.hash_slots:
         return await asyncio.to_thread(
             hashlib.pbkdf2_hmac, "sha256", password.encode(), salt, 600000
