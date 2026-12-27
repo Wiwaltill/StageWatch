@@ -4,15 +4,15 @@
 
 ## Aktueller Entwicklungsstand
 
-Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung. 
+Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung.
 
 ## Zuletzt abgeschlossene Aufgabe
 
-Apple-Silicon-Paket auf macOS 26 prüfen – Nach längerer Warteschlange auf macOS 15 die Paketprüfung auf macOS 26 arm64 gelegt. Zielversion bleibt macOS 13. Lokal 122 Python-Tests und Frontend-Build bestanden.
+Finder-Icon im komprimierten DMG erhalten und Volume prüfen – Die Kennzeichnung des Quellordners wurde beim Erstellen des Images verworfen. Icon jetzt am gemounteten Testvolume gesetzt, Kennzeichnung und Signatur nach der Kompression schreibgeschützt geprüft.
 
 ## Aktuell bearbeitete Aufgabe
 
-Lokale App und CI-Artefakt prüfen sowie Architekturdokumente, Nachweise und Übergabe abschließen.
+Letzten Paketlauf und GitHub-Artefakt bestätigen, Nachweise in den Desktopbericht übernehmen.
 
 ## Konkret nächste Schritte
 

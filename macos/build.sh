@@ -77,10 +77,18 @@ mkdir "$dest/image"
 ditto "$app" "$dest/image/StageWatch.app"
 ln -s /Applications "$dest/image/Programme"
 cp "$dest/StageWatch.icns" "$dest/image/.VolumeIcon.icns"
-xcrun SetFile -a C "$dest/image"
 cd "$dest"
 image=StageWatch-macOS-arm64.dmg
-hdiutil create -quiet -volname StageWatch -srcfolder image -format UDZO "$image"
+# Setting the folder flag before hdiutil create loses it on the new root.
+hdiutil create -quiet -volname StageWatch -srcfolder image -format UDRW -fs HFS+ writable.dmg
+mount="$PWD/stagewatch-volume"
+mkdir "$mount"
+hdiutil attach -quiet -nobrowse -mountpoint "$mount" writable.dmg
+trap 'hdiutil detach -quiet "$mount"' EXIT
+xcrun SetFile -a C "$mount"
+hdiutil detach -quiet "$mount"
+trap - EXIT
+hdiutil convert -quiet writable.dmg -format UDZO -o "$image"
 if [[ "$identity" != - ]]; then
   codesign --force --timestamp --sign "$identity" "$image"
   if [[ -n "${STAGEWATCH_NOTARY_PROFILE:-}" ]]; then
@@ -89,6 +97,14 @@ if [[ "$identity" != - ]]; then
   fi
 fi
 hdiutil verify "$image"
+hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount" "$image"
+trap 'hdiutil detach -quiet "$mount"' EXIT
+test -s "$mount/.VolumeIcon.icns"
+test -L "$mount/Programme"
+xcrun GetFileInfo -a "$mount" | grep -q C
+codesign --verify --deep --strict "$mount/StageWatch.app"
+hdiutil detach -quiet "$mount"
+trap - EXIT
 shasum -a 256 "$image" StageWatch-macOS-arm64.zip > SHA256SUMS
 shasum -a 256 -c SHA256SUMS
 echo "Build geprüft in $dest"
