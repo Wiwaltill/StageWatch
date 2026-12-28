@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 Letzten empfangenen Timecode im Dashboard behalten | Automatisch getestet | FOH und Widget zeigen bei unterbrochenem MTC oder ArtTimeCode den letzten empfangenen Frame mit Quelle und Phasenwarnung. 154 Tests, WKWebView und neun Browsergrößen bestanden. Simulierter MTC-Stopp im Dashboard bestätigt, keine Zeitgeber gesteuert. |
 | 1.1 Elgato-Dock-Abhängigkeiten über Companion-Standorte abgleichen | Automatisch getestet | Standortvariablen per GET auswerten, bei eindeutigen Paaren Dock-Verknüpfungen nachführen und bei Local lösen. 154 Tests, neun Browsergrößen und WKWebView bestanden. In der Produktionskopie zwei korrigierte Zuordnungen und das Entfernen des unbenutzten dritten Docks geprüft. |
 | 1.1 Blockierende Geräte beim Löschen benennen | Automatisch getestet | Löschmeldung nennt alle blockierenden Geräte mit Beziehungsart sowie Netzwerkreferenzen. 18 API- und Adaptertests bestanden. |
 | 1.1 Alle Companion-Surfaces unabhängig vom Gerätetyp übernehmen | Automatisch getestet | Modellfilter entfernt, getrennte Surfaces explizit als offline anzeigen. 152 Tests, Status-Anzeigetest, neun Browsergrößen und WKWebView bestanden. In der Produktionskopie alle acht Surface-Zuordnungen und Einzelstatus über GET bestätigt, fünf verbunden. Keine zusätzlichen NDI-Streams. |

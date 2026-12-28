@@ -1,3 +1,4 @@
+import { lastTimecode, type Frame } from "./lastTimecode";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import {
   ArrowDownWideNarrow,
@@ -354,8 +355,6 @@ function recording(d: Device, active: boolean, demo: boolean, now: number) {
   return { on: true, text: (sony ? "≈ " : "") + duration };
 }
 
-type Frame = { id: number; name: string; metrics: Record<string, unknown> };
-
 function Show({
   p,
   ds,
@@ -403,6 +402,10 @@ function Show({
             m.received - now <= 2,
         );
   const frame = signals.find((f) => f.metrics.running === "true") || signals[0];
+  const held =
+    active && !p.demo && !frame
+      ? lastTimecode(frames ?? [], tracks, now)
+      : undefined;
   const m = frame?.metrics;
   const source = p.demo
     ? m?.source
@@ -469,19 +472,21 @@ function Show({
           </button>
         </h2>
         <output className={m ? "" : "unknown"}>
-          {String(m?.timecode ?? "--:--:--:--")}
+          {String(m?.timecode ?? held?.value ?? "--:--:--:--")}
         </output>
         <span
           className={
-            m?.running === "true"
-              ? "ok"
-              : m?.running === "false"
-                ? "warning"
-                : "unknown"
+            held
+              ? held.level
+              : m?.running === "true"
+                ? "ok"
+                : m?.running === "false"
+                  ? "warning"
+                  : "unknown"
           }
-          title={ds.find((d) => d.id === frame?.id)?.name}
+          title={ds.find((d) => d.id === (frame ?? held?.frame)?.id)?.name}
         >
-          {detail}
+          {held?.detail ?? detail}
         </span>
       </section>
     </div>

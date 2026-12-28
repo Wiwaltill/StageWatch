@@ -1,3 +1,4 @@
+import { lastTimecode, type Frame } from "./lastTimecode";
 import { desktop, native } from "./Desktop";
 import React, { useEffect, useState } from "react";
 import {
@@ -194,8 +195,12 @@ function display(w: Widget, { p, ds, s, events, live = true }: Props): Readout {
     }
     case "Timecode": {
       const candidates = checked("ArtTimeCode", "MIDI-Timecode");
+      const stopped: Frame[] = [];
       for (const d of candidates)
         for (const c of ["ArtTimeCode", "MIDI-Timecode"]) {
+          const sample = d.results[c];
+          if (sample && sample.stamp <= now && now - sample.stamp <= 30)
+            stopped.push({ id: d.id, name: c, metrics: sample.metrics });
           const r = fresh(d, c, now);
           if (r?.metrics.timecode && r.signal === "ok" && !r.metrics.Hinweis)
             return {
@@ -204,7 +209,11 @@ function display(w: Widget, { p, ds, s, events, live = true }: Props): Readout {
               level: r.metrics.running === "false" ? "warning" : undefined,
             };
         }
-      return none("Kein bestätigter Timecode");
+      const held =
+        p.mode === "active" && !p.demo
+          ? lastTimecode(stopped, candidates, now)
+          : undefined;
+      return held ?? none("Kein bestätigter Timecode");
     }
     case "CPU":
     case "GPU":

@@ -70,3 +70,40 @@ const disconnected = {
 };
 assert.equal(failureDetail(disconnected, 101), "Offline");
 assert.equal(failureDetail(disconnected, 131), undefined);
+
+import { lastTimecode } from "../frontend/src/lastTimecode.ts";
+const tracks = [
+  { id: 1, checks: ["ArtTimeCode"] },
+  { id: 2, checks: ["MIDI-Timecode"], timecodeLabel: "Signalverlust" },
+];
+const endFrames = tracks.map(({ id, checks }) => ({
+  id,
+  name: checks[0],
+  metrics: { lost: true, received: 100 + id, timecode: "01:02:03:0" + id },
+}));
+assert.equal(lastTimecode(endFrames, tracks, 1000).value, "01:02:03:02");
+assert.equal(
+  lastTimecode(endFrames, tracks, 1000).detail,
+  "MTC · Letzter Stand · Signalverlust",
+);
+assert.equal(
+  lastTimecode(endFrames, tracks.slice(0, 1), 1000).detail,
+  "Art-Net · Letzter Stand",
+);
+assert.equal(
+  lastTimecode(
+    endFrames,
+    tracks.map((d) => ({ ...d, maintenance: true })),
+    1000,
+  ),
+  undefined,
+);
+assert.equal(
+  lastTimecode(
+    endFrames,
+    tracks.map((d) => ({ ...d, stale: true })),
+    1000,
+  ),
+  undefined,
+);
+assert.equal(lastTimecode([], tracks, 1000), undefined);

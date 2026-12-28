@@ -260,6 +260,23 @@ def verify(browser, address, output, server):
     button("Erneut prüfen").click()
     expect(page.get_by_text("0 Änderungen gespeichert",exact=False)).to_be_visible()
     button("Einrichtung schließen").click()
+    # No MIDI UID or receiver. Feed the isolated dashboard a final packet.
+    device = page.request.post(f"{address}/api/devices", data=dict(
+        name="MTC Test", production=int(pid), trade="Test", kind="Timecode-Signal",
+        checks=["MIDI-Timecode"])).json()
+    path = f"**/api/show/timecode/{pid}"
+    page.route(path, lambda route: route.fulfill(json=[dict(
+        id=device, name="MIDI-Timecode", metrics=dict(
+            timecode="01:23:45:12", received=100, lost=True, Hinweis="Empfang unterbrochen"))]))
+    button("StageWatch").click()
+    expect(page.locator(".foh-timecode output")).to_have_text("01:23:45:12")
+    expect(page.locator(".foh-timecode > span")).to_have_text("MTC · Letzter Stand")
+    capture("timecode-end")
+    page.unroute(path)
+    expect(page.locator(".foh-timecode output")).to_have_text("--:--:--:--")
+    assert page.request.delete(f"{address}/api/devices/{device}").ok
+    button("Produktion").click()
+    button("Geräte").click()
     assert page.request.post(f"{address}/api/mode/{pid}?value=draft").ok
     expect(page.get_by_text("Entwurf · Keine Abfragen")).to_be_visible()
     button("Technische Ansicht").click()
