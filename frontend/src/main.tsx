@@ -1541,6 +1541,13 @@ function App({ session }: { session: Session }) {
                   </label>
                 </div>
                 <Fields
+                  scanArt={
+                    session.local &&
+                    session.role === "admin" &&
+                    p.mode === "active"
+                      ? () => request("signals/" + p.id + "?art=true", {})
+                      : undefined
+                  }
                   scan={
                     session.local &&
                     session.role === "admin" &&
@@ -1668,6 +1675,7 @@ function Configure({
   );
 }
 function Fields({
+  scanArt,
   scan,
   name,
   p,
@@ -1676,12 +1684,23 @@ function Fields({
   s,
 }: {
   p: Production;
+  scanArt?: () => Promise<
+    | false
+    | {
+        hits: { label: string; host: string; local: string; source: string }[];
+        notes: string[];
+      }
+  >;
   scan?: () => Promise<false | { ndi: string[] }>;
   name: string;
   ds: Device[];
   d?: Device;
   s: State;
 }) {
+  const [artHits, setArtHits] = useState<
+    { label: string; host: string; local: string; source: string }[]
+  >([]);
+  const [artNote, setArtNote] = useState("");
   const [ndiList, setNdiList] = useState<string[]>();
   const [ndiName, setNdiName] = useState(d?.options.ndiName || "");
   const [scanning, setScanning] = useState(false);
@@ -1862,6 +1881,53 @@ function Fields({
                   : ""}
                 Nur Bonjour-Ankündigungen, kein zusätzlicher Videostream.
               </small>
+            </>
+          )}
+          {scanArt && has("ArtTimeCode") && (
+            <>
+              <button
+                type="button"
+                disabled={scanning}
+                onClick={async () => {
+                  setScanning(true);
+                  setArtHits([]);
+                  setArtNote("");
+                  try {
+                    const r = await scanArt();
+                    if (r) {
+                      setArtHits(r.hits);
+                      setArtNote(r.notes.join(" · "));
+                    }
+                  } finally {
+                    setScanning(false);
+                  }
+                }}
+              >
+                {scanning ? "Empfange …" : "Art-Net-Timecode suchen"}
+              </button>
+              {artNote && <small>{artNote}</small>}
+              {artHits.map((x) => (
+                <button
+                  type="button"
+                  key={x.label}
+                  onClick={(e) => {
+                    const form = e.currentTarget.form!;
+                    setAddress(x.host);
+                    (
+                      form.elements.namedItem(
+                        "opt.listen_ip",
+                      ) as HTMLInputElement
+                    ).value = x.local;
+                    (
+                      form.elements.namedItem(
+                        "opt.art_stream",
+                      ) as HTMLInputElement
+                    ).value = x.source;
+                  }}
+                >
+                  {x.label} übernehmen
+                </button>
+              ))}
             </>
           )}
           {network ? (

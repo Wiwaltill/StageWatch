@@ -10,6 +10,7 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Eindeutige laufende Signale ergänzen leere Zuordnungen. Bestehende Empfänger werden im Server wiederverwendet, belegte Ports bleiben unangetastet. 141 Tests bestanden.
 - NDI-Quelle anhand eindeutiger Ankündigungen zuordnen oder im Editor wählen. Keine Aussage über Bildfluss. 140 Tests bestanden.
 - Super Timecode Converter in Vorlage, Art-Net-Quelle und Prozessanzeige einheitlich benennen. Alte Vorlagennamen werden bei der Anzeige berücksichtigt. Originalaufträge unverändert belassen.
 - Geräteeditor wählt Prüfungen anhand von Profil, Modellname und Adresse vor. Gespeicherte Prüfungen haben Vorrang. Nur passende Felder erscheinen, die manuelle Auswahl bleibt verfügbar. Regeln unter frontend/src/deviceChecks.ts, Tests unter bench/browser.py. Keine automatische Bestandsmigration.

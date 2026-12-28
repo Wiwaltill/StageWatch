@@ -130,7 +130,7 @@ export function AutoSetup({
             StageWatch gleicht vorhandene Geräte mit Bonjour, der lokalen
             Nachbartabelle, Mac-Apps, Companion und Show-Timer ab. Eindeutige
             Netzwerkadressen erhalten eine Ping-Prüfung. Eingetragene IPs
-            bleiben erhalten. Keine Steuerbefehle.
+            bleiben erhalten. NDI-Ankündigungen und laufende MIDI- und Art-Net-Timecodes werden passiv geprüft. Keine Steuerbefehle.
           </p>
         ) : (
           <>

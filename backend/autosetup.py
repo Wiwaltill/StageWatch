@@ -11,7 +11,7 @@ from ipaddress import IPv4Address
 import httpx
 from fastapi import HTTPException
 
-from . import local_apps, discovery, ndi
+from . import local_apps, discovery, ndi, timecode_setup
 from .networks import connected_networks
 from .inventory import Device, Settings
 from .telemetry import Round, enabled
@@ -342,6 +342,7 @@ async def apply(db, pid, actor, authorize=lambda: True, *, network_only=False):
         changes, report = plan(state, *results)
         if any(d["kind"] == "Netzwerkstream" for d in items.values()):
             ndi.assign(items, await ndi.browse(), changes, report)
+        await timecode_setup.assign(items, changes, report)
     report["notes"].extend(notes)
     for i, (address, source) in hits.items():
         if i in changes:

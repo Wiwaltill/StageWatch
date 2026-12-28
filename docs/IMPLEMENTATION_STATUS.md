@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 Laufenden MIDI- und Art-Net-Timecode passiv erkennen | Automatisch getestet | Eindeutige laufende Signale ergänzen leere Zuordnungen. Bestehende Empfänger werden im Server wiederverwendet, belegte Ports bleiben unangetastet. 141 Tests bestanden. |
 | 1.1 NDI-Sender über Bonjour ohne Videostream erkennen | Automatisch getestet | NDI-Quelle anhand eindeutiger Ankündigungen zuordnen oder im Editor wählen. Keine Aussage über Bildfluss. 140 Tests bestanden. |
 | 1.1 Super Timecode Converter | Automatisch getestet | Kompatible Prozessnamen und korrigierte Vorlage. 139 Python-Tests bestanden. |
 | 1.1 Automatische Prüfauswahl | Automatisch getestet | Modellwechsel, Companion-Quelle und manuelle Korrektur in Chrome bestanden. Erster Lauf prüfte ein verstecktes Feld statt der Checkbox, Test korrigiert. Hardwareabnahme separat. |

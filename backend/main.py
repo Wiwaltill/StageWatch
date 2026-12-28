@@ -610,10 +610,13 @@ def changed():
 
 
 @app.post("/api/signals/{pid}")
-async def signal_choices(pid: int, request: Request):
+async def signal_choices(pid: int, request: Request, art: bool = False):
     if not access.loopback(request) or request.state.role != "admin":
         raise HTTPException(403)
     autosetup.snapshot(app.state.db, pid)
+    if art:
+        hits, notes = await autosetup.timecode_setup.discover({"ArtTimeCode"})
+        return dict(hits=hits, notes=notes)
     return {"ndi": await autosetup.ndi.browse() or []}
 
 
