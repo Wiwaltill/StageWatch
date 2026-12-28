@@ -238,7 +238,7 @@ def verify(browser, address, output, server):
     assert page.request.post(f"{address}/api/mode/{pid}?value=active").ok
     expect(page.get_by_text("Entwurf · Keine Abfragen")).to_have_count(0)
     rows.filter(has_text="Stream Deck XL").first.click()
-    expect(button("Stream Decks laden")).to_be_visible()
+    expect(button("Surfaces laden")).to_be_visible()
     expect(page.locator("input[name=instance]")).to_be_hidden()
     capture("surface-choice")
     page.locator("form.wide > .row").first.locator("button").click()

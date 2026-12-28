@@ -385,7 +385,7 @@ def refresh_setup(state, report):
 
 
 def sync_decks(db, pid, state, origin, rows, *, periodic=False):
-    pool = deck_sync.decks(rows)
+    pool = deck_sync.validated_surfaces(rows)
     changes, report = autosetup.plan(state, {"Stream Decks": pool}, [], {})
     changes = {i: d for i, d in changes.items() if "Oberfläche" in d.checks}
     if changes:
@@ -439,7 +439,7 @@ async def deck_loop(db):
             except HTTPException:
                 continue
             except Exception:
-                logging.error("Stream-Deck-Abgleich fehlgeschlagen für Produktion %s", pid)
+                logging.error("Companion-Surface-Abgleich fehlgeschlagen für Produktion %s", pid)
         await asyncio.sleep(30)
 
 
@@ -707,13 +707,13 @@ async def surface_setup(pid: int, request: Request, body: dict):
     if autosetup.snapshot(db, pid) != state:
         raise HTTPException(409, "Konfiguration geändert")
     if body.get("assign") is True:
-        deck_sync.decks(rows)
+        deck_sync.validated_surfaces(rows)
     if new:
         surfaces.save_credential(origin, new)
     added = sync_decks(db, pid, state, origin, rows) if body.get("assign") is True else 0
     return dict(persistent=surfaces.private_folder() is not None, added=added, devices=[
         dict(id=x["id"], name=x.get("name") or x.get("type") or x["id"],
-             connected=x["isConnected"]) for x in (deck_sync.decks(rows) if body.get("assign") is True else rows)
+             connected=x["isConnected"]) for x in rows
     ])
 
 

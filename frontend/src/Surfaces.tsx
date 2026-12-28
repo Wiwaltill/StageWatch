@@ -65,7 +65,7 @@ export function SurfaceAccess({ p }: { p: Production }) {
   }
   return (
     <details className="surfaceAccess">
-      <summary>Stream Decks über Companion</summary>
+      <summary>Companion-Surfaces</summary>
       <div className="optionFields">
         {p.mode !== "active" ||
         !p.settings.companion ||
@@ -83,8 +83,8 @@ export function SurfaceAccess({ p }: { p: Production }) {
               HTTP.
             </small>
             <small>
-              Alle 30 Sekunden außerhalb der Show. Getrennte Decks bleiben
-              erhalten. Nur automatisch angelegte, unveränderte Decks ohne
+              Alle 30 Sekunden außerhalb der Show. Getrennte Surfaces bleiben
+              erhalten. Nur automatisch angelegte, unveränderte Surfaces ohne
               Verweise werden nach zweimaligem Fehlen entfernt.
             </small>
             <label>
@@ -167,7 +167,7 @@ export function SurfaceChoice({
     <>
       {local && (
         <button type="button" disabled={busy} onClick={load}>
-          Stream Decks laden
+          Surfaces laden
         </button>
       )}
       {status && <small>{status}</small>}

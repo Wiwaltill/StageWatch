@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Modellfilter entfernt, getrennte Surfaces explizit als offline anzeigen. 152 Tests, Status-Anzeigetest, neun Browsergrößen und WKWebView bestanden. In der Produktionskopie alle acht Surface-Zuordnungen und Einzelstatus über GET bestätigt, fünf verbunden. Keine zusätzlichen NDI-Streams.
 - Displayliste per lokalem GET alle 15 Sekunden außerhalb der Show abgleichen. Nur bestätigte Löschungen automatisch verwalteter unveränderter Displays ohne Verweise übernehmen. 152 Tests, Anzeigeprüfung, neun Browsergrößen und WKWebView bestanden. Karneval 2027 meldet derzeit keine Displays. Offline und Löschen mit Testdaten geprüft, Hardwareprobe offen.
 - Alle 30 Sekunden lesender Abgleich außerhalb der Show. Neue Decks automatisch anlegen, unveränderte automatisch angelegte Geräte ohne Verweise nach zweimaligem Fehlen entfernen. 149 Tests, neun Browsergrößen und WKWebView bestanden. Karneval 2027 per GET geprüft, alle vier Einzelstatus stimmen mit der Liste überein, drei verbunden. Löschung nur mit Testdaten geprüft.
 - Companion-Verbindungen erscheinen ausschließlich beim Stream Deck. Ein Dock ohne eigene Prüfung bleibt in der Geräteliste nicht konfiguriert. Regression mit simulierter Surface, 148 Tests und neun Browsergrößen bestanden.

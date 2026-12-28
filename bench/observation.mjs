@@ -63,3 +63,10 @@ const offline = {
 assert.equal(failureDetail(offline, 101), "Offline");
 assert.equal(failureDetail(offline, 131), undefined);
 assert.equal(failureDetail({ ...offline, maintenance: true }, 101), undefined);
+const disconnected = {
+  ...offline,
+  checks: ["Oberfläche"],
+  results: { Oberfläche: { stamp: 100, metrics: { isConnected: false } } },
+};
+assert.equal(failureDetail(disconnected, 101), "Offline");
+assert.equal(failureDetail(disconnected, 131), undefined);

@@ -20,14 +20,18 @@ export function observation(d: Device, now: number) {
 }
 
 export function failureDetail(d: Device, now: number) {
+  const surface = d.results["Oberfläche"];
   const display = d.results["Timer-Client"];
   if (
     d.status === "error" &&
     !d.stale &&
     !d.maintenance &&
-    display?.metrics.online === false &&
-    display.stamp <= now &&
-    now - display.stamp <= 30
+    ((display?.metrics.online === false &&
+      display.stamp <= now &&
+      now - display.stamp <= 30) ||
+      (surface?.metrics.isConnected === false &&
+        surface.stamp <= now &&
+        now - surface.stamp <= 30))
   )
     return "Offline";
   const ping = d.results.Ping;

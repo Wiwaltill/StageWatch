@@ -251,16 +251,23 @@ def test_deck_sync(tmp_path, monkeypatch):
     a = dict(id="a", type="Elgato Stream Deck XL", isConnected=True)
     b = dict(a, id="b", isConnected=False)
     pool = [a, b, dict(a, id="c", type="Elgato Stream Deck Network Dock"),
-            dict(a, id="d", type="ScreenDeck NDI"), dict(a, id="manual")]
+            dict(b, id="d", type="ScreenDeck NDI"), dict(a, id="manual"),
+            dict(b, id="e", type="ScreenDeck Regie"),
+            dict(a, id="f", type="Future Surface"),
+            dict(id="g", name="Nur Name", isConnected=False)]
     added, removed = sync(pool)
-    assert len(added) == 2 and not removed
+    assert len(added) == 7 and not removed
+    items = auto.snapshot(db, pid)[1]
+    assert {items[i]["instance"] for i in added} == set("abcdefg")
+    assert all(items[i]["checks"] == ["Oberfläche"] for i in added)
+    assert items[added[3]]["name"] == "ScreenDeck NDI"
     assert sync(pool) == ([], [])
     assert sync([b]) == ([], [])
     with pytest.raises(HTTPException):
         sync([b,b])
     assert sync(pool) == ([], [])
     assert sync([b]) == ([], [])
-    assert sync([b]) == ([], [added[0]])
+    assert sync([b]) == ([], [added[0], *added[2:]])
     db.execute("UPDATE devices SET config=json_set(config,'$.name','Eigener Name') WHERE id=?", (added[1],))
     assert sync([]) == sync([]) == ([], [])
     assert len(auto.snapshot(db,pid)[1]) == 2

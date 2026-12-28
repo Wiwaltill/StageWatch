@@ -1,28 +1,25 @@
-"""Mirror Companion Stream Decks locally. Never infer a physical dock."""
+"""Mirror every Companion surface by ID, regardless of type or connection."""
 import json
 import re
 import time
 
 from fastapi import HTTPException
 
-from . import autosetup, surfaces, widgets
+from . import autosetup, widgets
 from .inventory import Device, parents
 
 
-def decks(rows):
+def validated_surfaces(rows):
     seen = set()
     result = []
     for row in rows:
         key = row.get("id")
         if (not isinstance(key, str) or not 1 <= len(key) <= 100
                 or key != key.strip() or key in ("", ".", "..") or key in seen
-                or not key.isprintable() or type(row.get("isConnected")) is not bool
-                or not isinstance(row.get("type"), str) or not row["type"].strip()):
+                or not key.isprintable() or type(row.get("isConnected")) is not bool):
             raise HTTPException(409, "Unvollständige oder doppelte Surface-Daten")
         seen.add(key)
-        model = surfaces.model(row["type"])
-        if model and "dock" not in model:
-            result.append(row)
+        result.append(row)
     return result
 
 
@@ -48,7 +45,7 @@ def reconcile(db, pid, origin, rows, *, periodic=False):
     config, items, _ = autosetup.snapshot(db, pid)
     if origin != f"http://{config['companion']}:{config['companion_port']}":
         raise HTTPException(409, "Companion-Adresse geändert")
-    pool = decks(rows)
+    pool = validated_surfaces(rows)
     section = "deckSync:" + origin
     saved = db.execute("SELECT value FROM preferences WHERE pid=? AND section=?",
                        (pid, section)).fetchone()
@@ -79,8 +76,9 @@ def reconcile(db, pid, origin, rows, *, periodic=False):
             key = row["id"]
             if key in linked:
                 continue
-            base = re.sub(r"^Elgato\s+", "", row["type"].strip(), flags=re.I)
-            base = " ".join(base.split())[:70]
+            label = next((v.strip() for v in (row.get("type"), row.get("name"), row.get("displayName"))
+                          if isinstance(v, str) and v.strip()), "Surface " + key[-6:])
+            base = " ".join(re.sub(r"^Elgato\s+", "", label, flags=re.I).split())[:70]
             name = base
             index = 1
             while name.casefold() in names:
@@ -98,5 +96,5 @@ def reconcile(db, pid, origin, rows, *, periodic=False):
                        (pid, section, json.dumps(owned)))
         if added or removed:
             db.execute("INSERT INTO audit(stamp,pid,action,actor) VALUES(?,?,?,?)",
-                       (int(time.time()), pid, f"Stream Decks +{added} −{removed}", "Companion"))
+                       (int(time.time()), pid, f"Surfaces +{added} −{removed}", "Companion"))
     return added, removed
