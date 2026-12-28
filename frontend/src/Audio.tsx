@@ -274,6 +274,8 @@ export default function AudioPage({
       (d) => d.checks.includes(shure) || /^Shure QLXD4 [1-6]$/.test(d.name),
     )
     .sort((a, b) => (slot(a) || 100) - (slot(b) || 100) || a.id - b.id);
+  const iem = "Sennheiser SR IEM G4";
+  const senders = ds.filter((d) => d.checks.includes(iem));
   const mixers = ds.filter(
     (d) => d.checks.includes(midas) || d.name === "Midas M32R Live",
   );
@@ -310,6 +312,66 @@ export default function AudioPage({
         Balken entsprechen der Senderanzeige. RF- und Audio-Rohwerte erscheinen
         nur bei bereits eingehenden Pegeldaten.
       </p>
+      {senders.length > 0 && (
+        <>
+          <h2>In-Ear-Monitoring</h2>
+          <div className="radioGrid">
+            {senders.map((d) => {
+              const r = d.results[iem];
+              const m =
+                p.mode === "active" &&
+                !d.stale &&
+                !d.maintenance &&
+                r?.communication === "ok"
+                  ? r.metrics
+                  : null;
+              return (
+                <article key={d.id}>
+                  <div className="radioTitle">
+                    <h3>{d.name}</h3>
+                    {m && (
+                      <b className={m.rfMuted ? "warning" : "ok"}>
+                        {m.rfMuted ? "HF stumm" : "HF freigegeben"}
+                      </b>
+                    )}
+                  </div>
+                  {m ? (
+                    <dl>
+                      <div>
+                        <dt>Frequenz</dt>
+                        <dd>
+                          {Number(m.frequencyMHz).toFixed(3).replace(".", ",")}{" "}
+                          MHz
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Bank / Kanal</dt>
+                        <dd>
+                          {String(m.bank)} / {String(m.channel)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Modus</dt>
+                        <dd>{String(m.mode)}</dd>
+                      </div>
+                      <div>
+                        <dt>Firmware</dt>
+                        <dd>{String(m.firmware)}</dd>
+                      </div>
+                    </dl>
+                  ) : (
+                    <small>
+                      {d.maintenance
+                        ? "Wartung"
+                        : "Keine aktuelle Sendermeldung"}
+                    </small>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}
       <h2>Mischpult</h2>
       {mixers.length ? (
         <div className="radioGrid">

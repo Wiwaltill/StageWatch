@@ -28,3 +28,9 @@ Die Anzeige umfasst Pultname, Modell, Firmware, Show, [markierten Menüeintrag](
 | Midas M32R Live | OSC über UDP 10023, IPv4, optionale Kanal- und Buslisten | Identität, Show, Slot, Clock-Konfiguration, Mix-Schalter | Simulierter M32R und Fremdmodell, gültige und ungültige Auswahlen, ausschließlich parameterlose Queries | Modellkennung und Antwortformate mit der installierten Firmware vergleichen. M32-Edit parallel prüfen. Zusätzliche UDP-Last und Antwortverluste beobachten. Keine Bestätigung der aktiven Szene oder des Clock-Lock. |
 
 Für beide Geräteklassen steht die Hardwareabnahme aus. Bei Beeinträchtigung einer Steueranwendung die jeweilige Prüfung deaktivieren.
+
+## Sennheiser SR IEM G4
+
+Unter Geräte den Modellnamen und die IPv4-Adresse des stationären Senders angeben. Die Prüfung erscheint unter Audio und Funk. Grün steht für gültige Senderdaten bei freigegebenem HF-Ausgang. HF-Mute ergibt eine Warnung. Damit sind weder ein tatsächlicher HF-Empfang am Taschenempfänger noch dessen Akku oder Audiopegel bestätigt.
+
+Der Adapter nutzt ausschließlich parameterlose GET-Anfragen gemäß [Sennheiser TI 1254](https://www.sennheiser.com/globalassets/digizuite/41944-en-ti_1254_metromediensteuerung_ewg4_en.pdf) mit CR-Abschluss für Mode, Frequency, Mute, Name und FirmwareRevision. Keine Push-Anmeldung, keine Steuerbefehle. UDP 53212 muss lokal frei sein. Bei belegtem Port bleibt der Zustand unbekannt. Die Sender werden nacheinander abgefragt.

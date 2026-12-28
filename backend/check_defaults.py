@@ -8,6 +8,8 @@ def prepared_checks(name, kind):
     if kind == "Lokale Anwendung" and name == "grandMA3 onPC":
         return ["grandMA3 OSC"]
     if kind == "Netzwerkgerät":
+        if re.match(r"^(?:Sennheiser )?(?:SR |ew )?IEM G4\b", name, re.I):
+            return ["Sennheiser SR IEM G4"]
         if re.fullmatch(r"(?:Shure )?QLX-?D4(?: [0-9]+)?", name, re.I):
             return ["Shure QLXD4"]
         if re.fullmatch(r"(?:Netgear (?:AV )?)?M4250(?:-10G2F-PoE[+])?(?: [0-9]+)?", name, re.I):

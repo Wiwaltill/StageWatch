@@ -3,6 +3,7 @@ import type { Device } from "./main";
 // Only match known product names. Never infer an address or instance from a number.
 const models: [RegExp, string][] = [
   [/^(?:elgato network dock|swissonic stage router)\b/i, "Ping"],
+  [/^(?:sennheiser )?(?:sr |ew )?iem g4\b/i, "Sennheiser SR IEM G4"],
   [/^sony (?:alpha\b|[0-9]+$)/i, "Sony"],
   [/^hisense\b/i, "Hisense"],
   [/^(?:blackmagic )?atem\b.*\biso\b/i, "ATEM ISO"],

@@ -8,10 +8,11 @@ from . import show
 
 from . import video
 
-from . import audio
+from . import audio, iem
 
 MODULES = [
     audio,
+    iem,
     video,
     show,
     recording,

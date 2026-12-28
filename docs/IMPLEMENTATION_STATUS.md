@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| Sennheiser SR IEM G4 | Lesend geprüft | Firmware 1.2.0 beantwortete fünf GET-Anfragen. 185 Tests, Chrome und WKWebView bestanden. Lokaler UDP-Test zunächst durch Sandbox blockiert, durch isolierten Test der gesendeten Bytes ersetzt. HF-Mute nur simuliert. |
 | BirdDog PLAY Empfang | Live geprüft | 183 Tests, Chrome und WKWebView bestanden. Beide PLAY mit Firmware 1.0.34 per Ping und Status-GET geprüft. Isoliertes Dashboard mit aktuellen Messwerten grün bei 1080p30 und 1080p25, kein HDMI-Status im Signalweg. |
 | Signalwege ohne Bildbestätigung | Automatisch getestet | 183 Tests, Chrome und WKWebView bestanden. Simulierter Decoder mit Testbeamer zeigt den verbundenen Ausgang ohne Bildstatus oder Bestätigung. |
 | Magewell-Betriebszustand | HDMI 1 geprüft | 183 Tests, Chrome und WKWebView bestanden. HDMI 1 mit echten API- und Ping-Werten im isolierten Dashboard grün, QLab 1 mit 1080p30. HDMI 2 und SDI ausstehend. |

@@ -89,6 +89,10 @@ function readout(d: Device, now: number, incident?: EventRow) {
   for (const [source, r] of Object.entries(d.results)) {
     if (!current(r.stamp, now)) continue;
     const m = r.metrics;
+    if (source === "Sennheiser SR IEM G4" && typeof m.frequencyMHz === "number")
+      return m.rfMuted
+        ? "HF stumm"
+        : m.frequencyMHz.toFixed(3).replace(".", ",") + " MHz · " + m.mode;
     if (
       (source === "BirdDog" || source === "Magewell") &&
       d.options.decoderVia !== "companion"

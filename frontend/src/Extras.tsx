@@ -63,7 +63,14 @@ export default function Extras({
           : "Show-Timer konfigurieren";
     }
     if (
-      ["Ping", "TCP", "Shure QLXD4", "Midas M32R", "QLab OSC"].includes(k) ||
+      [
+        "Ping",
+        "TCP",
+        "Sennheiser SR IEM G4",
+        "Shure QLXD4",
+        "Midas M32R",
+        "QLab OSC",
+      ].includes(k) ||
       (["Magewell", "BirdDog"].includes(k) &&
         d.options.decoderVia !== "companion")
     )

@@ -540,7 +540,8 @@ function App({ session }: { session: Session }) {
         "Nicht konfiguriert",
       ].includes(x.assessment.state),
     Netzwerk: (x) => !!x.segment || x.trade === "Netzwerk",
-    Funktechnik: (x) => /QLXD|Wireless/.test(x.name),
+    Funktechnik: (x) =>
+      x.checks.includes("Sennheiser SR IEM G4") || /QLXD|Wireless/.test(x.name),
     Video: (x) => x.trade === "Video",
     Recording: (x) => x.checks.includes("Sony"),
     NDI: (x) => x.kind === "Netzwerkstream" || x.profile === "Decoder",
@@ -1833,6 +1834,7 @@ function Fields({
         "Ping",
         "TCP",
         "M4250",
+        "Sennheiser SR IEM G4",
         "Shure QLXD4",
         "Midas M32R",
         "QLab OSC",
