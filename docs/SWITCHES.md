@@ -1,10 +1,20 @@
 # M4250 und Topologie · 0.6
 
+## Lokales SHA-Leseprofil ohne Verschlüsselung
+
+Unter **Produktion → Integrationen → Netgear M4250 · SNMPv3-Zugangsdaten** als lokaler Administrator für jedes Gerät den SNMP-Lesebenutzer und das Authentifizierungspasswort eingeben. Nur für SHA mit Encryption None (authNoPriv) in einem vertrauenswürdigen Netz verwenden. Die SNMP-Nutzdaten sind unverschlüsselt. Passwörter mit 8–255 druckbaren ASCII-Zeichen ohne Leerzeichen werden unterstützt. Speichern hat Vorrang vor einem externen Profil. Entfernen stellt die vorherige Konfiguration wieder her.
+
+StageWatch speichert das Passwort wiederherstellbar mit Dateirechten 0600 außerhalb der Datenbank unter StageWatch-Credentials, gebunden an Produktion, Geräte-ID und IP. FileVault verwenden. Net-SNMP liest ein temporäres privates Profil. Keine Geheimnisse in Prozessargumenten oder Exporten. Vor dem Löschen oder Ändern der IP den Zugang entfernen. Ohne Desktop-Datenordner nur flüchtige Speicherung.
+
+Während der aktiven Überwachung liest StageWatch zunächst die Systemwerte. Bei leerem ifIndex-Feld folgen höchstens zwei zusätzliche GET-Gruppen für ifName und ifDescr der Indizes 1 bis 24. Nur vollständige eindeutige Zuordnungen von 0/1 bis 0/12 oder 1/0/1 bis 1/0/12 werden übernommen. Bei nicht erkanntem Format die zwölf Indizes manuell hinterlegen. Die automatische Zuordnung wird je Abfrage neu ermittelt. PoE bleibt separat zu bestätigen.
+
+## Externe Profile und manuelle Zuordnung
+
 1. Im isolierten Netz die tatsächliche Management-IP und das Routing zum Switch bestätigen. Im Geräteeditor die Prüfung M4250 wählen. Die lokale Implementierung verwendet den unter macOS geprüften Net-SNMP-Client /usr/bin/snmpget mit UDP 161. Es gibt keine automatische Suche und keine Schreiboperationen.
 2. Pro Host ein Net-SNMP-Profil unter `~/.stagewatch/snmp/<IPv4>/snmp.conf` anlegen. Alle drei Verzeichnisse müssen dem ausführenden Benutzer gehören und Modus 0700 haben, die Datei 0600. Keine Symlinks. Zugangsdaten ausschließlich dort oder über die Net-SNMP-Schlüsselablage hinterlegen. Die Datei enthält vertrauliche Daten. FileVault verwenden und nicht ins Repository übernehmen. StageWatch übergibt ausschließlich den Profilpfad an den Systemclient.
 3. SNMPv3 authPriv mit eigenem Nutzer und reiner Lesesicht bevorzugen. Net-SNMP verwendet defSecurityName, defAuthType, defPrivType sowie die lokal konfigurierten Schlüssel oder Passphrasen. SNMPv2c mit defCommunity nur im abgeschotteten Netz verwenden. Die vom Switch und der lokalen Net-SNMP-Version gemeinsam unterstützten Verfahren prüfen. Keine Herabstufung durch StageWatch.
 4. Über die freigegebene Verwaltungsansicht die Zuordnung zwischen physischen Anschlüssen und IF-MIB ifIndex verifizieren. Im Formular zwölf eindeutige Indizes in der Reihenfolge der aufgedruckten Ports eintragen. Das verhindert eine fälschliche Zuordnung von OOB-, VLAN- oder virtuellen Interfaces. Optionale Pflichtports lösen bei explizitem Linkverlust eine Betriebsstörung aus. Ohne bestätigte Zuordnung keine Portdaten.
-5. Die Power-Ethernet-Option setzt PSE-Gruppe 1 und bestätigte PoE-Indizes 1 bis 8 voraus. Gegen die Firmware und den Switch selbst prüfen. Unbestätigte Werte bleiben leer. Das Intervall ist die Mindestpause zwischen zwei Erfassungen, 5 bis 25 Sekunden. Eine Abfrage benötigt maximal sieben GET-Gruppen pro Switch, ohne Wiederholung. Keine LLDP- oder MAC-Automatik.
+5. Die Power-Ethernet-Option setzt PSE-Gruppe 1 und bestätigte PoE-Indizes 1 bis 8 voraus. Gegen die Firmware und den Switch selbst prüfen. Unbestätigte Werte bleiben leer. Das Intervall ist die Mindestpause zwischen zwei Erfassungen, 5 bis 25 Sekunden. Mit manueller Portzuordnung benötigt eine Abfrage maximal sieben GET-Gruppen pro Switch, ohne Wiederholung. Keine LLDP- oder MAC-Automatik.
 6. Im Geräteeditor Switch und numerischen Port zuordnen. In der Topologie per Drag verschieben, gruppieren, zoomen und die Anordnung für die Produktion speichern. Der Portverlauf enthält bis zu 30 Messungen seit Öffnen dieser Ansicht.
 
 ## Quellen und Grenzen

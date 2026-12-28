@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import type { Device } from "./main";
 import "./magewell.css";
 
-function Access({ d }: { d: Device }) {
+function Access({ d, snmp = false }: { d: Device; snmp?: boolean }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
-  const path = "/api/magewell/" + d.production + "/" + d.id;
+  const path =
+    (snmp ? "/api/snmp/" : "/api/magewell/") + d.production + "/" + d.id;
   const host = d.host;
   async function send(action: string, fields = {}, signal?: AbortSignal) {
     setBusy(true);
@@ -62,23 +63,30 @@ function Access({ d }: { d: Device }) {
     >
       <strong>{d.name}</strong>
       <small>{host}</small>
+      {snmp && (
+        <>
+          <input type="hidden" name="level" value="authNoPriv" />
+          <small>SNMPv3 · SHA · Ohne Verschlüsselung</small>
+        </>
+      )}
       <label>
         Benutzername
         <input
           name="user"
           required
-          minLength={3}
-          maxLength={12}
-          pattern="[a-zA-Z0-9_]+"
+          minLength={snmp ? 1 : 3}
+          maxLength={snmp ? 32 : 12}
+          pattern={snmp ? undefined : "[a-zA-Z0-9_]+"}
         />
       </label>
       <label>
-        Passwort
+        {snmp ? "Authentifizierungspasswort" : "Passwort"}
         <input
           type="password"
           name="password"
           required
-          maxLength={32}
+          minLength={snmp ? 8 : 1}
+          maxLength={snmp ? 255 : 32}
           autoComplete="new-password"
         />
       </label>
@@ -91,6 +99,16 @@ function Access({ d }: { d: Device }) {
         )}
       </div>
       <small role="status">{message}</small>
+      {snmp && saved && !d.stale && !d.maintenance && d.results.M4250 && (
+        <small>
+          {String(
+            d.results.M4250.metrics.Hinweis ||
+              (d.results.M4250.communication === "ok"
+                ? "SNMP verbunden"
+                : "SNMP nicht bestätigt"),
+          )}
+        </small>
+      )}
     </form>
   );
 }
@@ -119,6 +137,41 @@ export default function MagewellAccess({
         {items.map((d) =>
           d.host ? (
             <Access key={d.production + "-" + d.id + "-" + d.host} d={d} />
+          ) : (
+            <button key={d.id} onClick={() => open(d)}>
+              {d.name} · IP ergänzen
+            </button>
+          ),
+        )}
+      </div>
+    </details>
+  );
+}
+
+export function SnmpAccess({
+  devices,
+  open,
+}: {
+  devices: Device[];
+  open: (d: Device) => void;
+}) {
+  const items = devices.filter(
+    (d) => d.checks.includes("M4250") && d.options.snmpVersion !== "2c",
+  );
+  if (!items.length) return null;
+  return (
+    <details className="snmpAccess">
+      <summary>Netgear M4250 · SNMPv3-Zugangsdaten ({items.length})</summary>
+      <p>
+        Nur für Lesekonten mit SHA und „Encryption: None“. Die Messwerte sind
+        unverschlüsselt. Speichern aktiviert dieses lokale Profil für den
+        jeweiligen Switch. Ohne manuelle Zuordnung erkennt StageWatch die zwölf
+        Ports anhand eindeutiger Namen.
+      </p>
+      <div>
+        {items.map((d) =>
+          d.host ? (
+            <Access key={d.production + "-" + d.id + "-" + d.host} d={d} snmp />
           ) : (
             <button key={d.id} onClick={() => open(d)}>
               {d.name} · IP ergänzen

@@ -52,3 +52,7 @@ Der native Statuskanal ist eine lokale Prozess-Pipe. Browser und iPad verwenden 
 ## Lokale Magewell-Zugänge
 
 `POST /api/magewell/{pid}/{device_id}` nur als lokaler Admin für reale direkte Magewell-Prüfungen. JSON mit `host` und `action` (status, save, forget), bei save zusätzlich `user` und `password`. Antwort enthält ausschließlich `saved` und `persistent`. Kein Gerätezugriff durch diesen Endpunkt. Die Bindung umfasst Produktion, Geräte-ID und IP. Desktop-Datei 0600 unter StageWatch-Credentials, im Entwicklungsbetrieb nur flüchtig.
+
+## Lokale M4250-Zugänge
+
+`POST /api/snmp/{pid}/{device_id}` nur als lokaler Admin für reale M4250. JSON mit host und action (status, save, forget), bei save zusätzlich level=authNoPriv, user und password. Antwort ausschließlich saved und persistent. Keine SNMP-Abfrage im Endpunkt. Der Scheduler führt die GET-Abfragen nur bei aktiver Überwachung aus.

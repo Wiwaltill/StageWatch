@@ -243,6 +243,28 @@ def verify(browser, address, output, server):
     page.locator("form.wide > .row").first.locator("button").click()
     capture("pending-integrations")
     pid = int(page.get_by_label("Aktive Produktion").input_value())
+    switches = []
+    for i in range(2):
+        response = page.request.post(f"{address}/api/devices", data=dict(
+            production=pid, name=f"Testswitch {i}", trade="Netzwerk",
+            host=f"192.168.10.{20+i}", checks=["M4250", "Ping"]))
+        assert response.ok
+        switches.append(response.json())
+    panel = page.locator(".snmpAccess")
+    panel.locator("summary").click()
+    expect(panel.locator("form")).to_have_count(2)
+    form = panel.locator("form").first
+    form.get_by_label("Benutzername").fill("Test")
+    password = form.get_by_label("Authentifizierungspasswort")
+    password.fill(secrets.token_hex(12))
+    form.get_by_role("button", name="Speichern").click()
+    expect(password).to_have_value("")
+    form.get_by_role("button", name="Zugang entfernen").click()
+    expect(form.get_by_role("status")).to_have_text("Kein Zugang hinterlegt")
+    capture("snmp-access")
+    panel.locator("summary").click()
+    for switch in switches:
+        assert page.request.delete(f"{address}/api/devices/{switch}").ok
     decoders = []
     for i in range(3):
         response = page.request.post(f"{address}/api/devices", data=dict(

@@ -85,3 +85,92 @@ def test_independent_rates():
     ]:
         sw.utilization(new, after, 1)
         assert "tx" not in new and "rx" not in new
+
+
+def test_snmp_access(tmp_path, monkeypatch):
+    from backend import access, surfaces, snmp_access, telemetry
+    from backend.main import app
+    from tests.client import TestClient
+
+    monkeypatch.setenv("STAGEWATCH_DB", str(tmp_path / "db"))
+    monkeypatch.setattr(surfaces, "private_folder", lambda: tmp_path / "credentials")
+    with TestClient(app) as c:
+        pid = c.post("/api/productions", json={"name": "Test"}).json()
+        host = "192.168.10.101"
+        data = dict(
+            production=pid,
+            name="Test",
+            trade="Netzwerk",
+            host=host,
+            checks=["M4250", "Ping"],
+        )
+        device = c.post("/api/devices", json=data).json()
+        url = f"/api/snmp/{pid}/{device}"
+        d = dict(data, id=device)
+        body = dict(
+            action="save",
+            user="monitor",
+            password="test-pass!",
+            host=host,
+            level="authNoPriv",
+        )
+        assert not telemetry.enabled("M4250", d, {})
+        assert c.post(url, json=dict(body, host="192.168.10.102")).status_code == 409
+        assert (
+            c.post(url, json=dict(body, password="testpass\nincludeFile x")).status_code
+            == 400
+        )
+        assert c.post(url, json=dict(body, level="noAuthNoPriv")).status_code == 409
+        assert c.post(url, json=body).json() == {"saved": True, "persistent": True}
+        assert telemetry.enabled("M4250", d, {})
+        assert not snmp_access.credentials(dict(d, id=device + 1))
+        assert not snmp_access.credentials(dict(d, options={"snmpVersion": "2c"}))
+        assert (
+            next((tmp_path / "credentials").iterdir()).stat().st_mode & 0o777 == 0o600
+        )
+        with monkeypatch.context() as local:
+            local.setattr(access, "loopback", lambda request: False)
+            assert c.post(url, json=body).status_code == 403
+        assert not c.post(url, json=dict(host=host, action="forget")).json()["saved"]
+        assert not telemetry.enabled("M4250", d, {})
+
+
+def test_managed_snmp_get(monkeypatch):
+    from backend import snmp_access
+    import base64
+
+    async def command(*args, **kwargs):
+        assert args[0] == "/usr/bin/snmpget" and "authNoPriv" in args
+        assert "test-pass!" not in repr((args, kwargs))
+        conf = sw.Path(kwargs["env"]["SNMPCONFPATH"]) / "snmp.conf"
+        assert conf.stat().st_mode & 0o777 == 0o600
+        assert conf.read_text().splitlines() == [
+            "defSecurityName monitor",
+            "defAuthType SHA",
+            "defAuthPassphrase test-pass!",
+        ]
+
+        async def communicate():
+            return b".1.3.6.1.2.1.1.3.0 = 1234\n", None
+
+        return SimpleNamespace(communicate=communicate, returncode=0)
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", command)
+    with snmp_access.temporary_profile(
+        "monitor:" + base64.b64encode(b"test-pass!").decode()
+    ) as folder:
+        assert asyncio.run(sw.get("127.0.0.1", folder, ["1.3.0"])) == {"1.3.0": "1234"}
+    assert not folder.exists()
+
+
+def test_physical_ports_only(monkeypatch):
+    async def read(host, version, oids):
+        return dict(zip(oids, labels))
+
+    monkeypatch.setattr(sw, "get", read)
+    labels = ["VLAN 1", "OOB"] + [f"1/0/{i}" for i in range(12, 0, -1)]
+    assert asyncio.run(sw.identify_ports("127.0.0.1", "3")) == tuple(range(14, 2, -1))
+    labels.append("0/2")
+    assert not asyncio.run(sw.identify_ports("127.0.0.1", "3"))
+    del labels[-2:]
+    assert not asyncio.run(sw.identify_ports("127.0.0.1", "3"))

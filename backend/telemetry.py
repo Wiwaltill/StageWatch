@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 import httpx
 from .adapters import check
-from . import local_apps, surfaces
+from . import local_apps, surfaces, snmp_access
 from .inventory import parents
 from .extensions import ADAPTERS
 
@@ -38,7 +38,7 @@ def enabled(name, d, c):
         if name == "NDI-Multiview":
             return opts.get("ndiExport") == "1"
         if name == "M4250":
-            return bool(d["host"] and opts.get("ifIndices"))
+            return bool(d["host"] and (opts.get("ifIndices") or snmp_access.credentials(d)))
         if name == "grandMA3 OSC" and not opts.get("ma_port"):
             return False
         if name in ("ArtTimeCode", "grandMA3 OSC"):

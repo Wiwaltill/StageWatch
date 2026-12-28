@@ -1,10 +1,10 @@
-.magewellAccess > div {
+:is(.magewellAccess, .snmpAccess) > div {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 14px;
   align-items: start;
 }
-.magewellAccess > div > form {
+:is(.magewellAccess, .snmpAccess) > div > form {
   display: grid;
   width: 100%;
   min-width: 0;
@@ -14,12 +14,12 @@
   padding: 16px;
   overflow-wrap: anywhere;
 }
-.magewellAccess form > div {
+:is(.magewellAccess, .snmpAccess) form > div {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
-.magewellAccess p {
+:is(.magewellAccess, .snmpAccess) p {
   margin: 12px 0;
   line-height: 1.5;
 }

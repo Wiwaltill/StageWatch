@@ -1,6 +1,8 @@
 """Small bounded SNMP reads. Net-SNMP handles USM and reads host-pinned local credentials."""
 
 import asyncio
+import re
+from . import snmp_access
 import os
 import time
 from functools import lru_cache
@@ -44,10 +46,13 @@ def profile(host):
 
 
 async def get(host, version, oids):
-    directory = profile(host)
+    managed = isinstance(version, Path)
+    directory = version if managed else profile(host)
+    if managed:
+        version = "3"
     args = ["/usr/bin/snmpget", "-v", version, "-OnQetU", "-t", "1", "-r", "0"]
     if version == "3":
-        args.extend(["-l", "authPriv"])
+        args.extend(["-l", "authNoPriv" if managed else "authPriv"])
     proc = await asyncio.create_subprocess_exec(
         *args,
         f"udp:{host}:161",
@@ -121,6 +126,28 @@ def state(key):
     return {}
 
 
+async def identify_ports(host, version):
+    # Only accept a complete, unambiguous set of physical front-panel names.
+    for field in (IF["indexName"], "2.2.1.2"):
+        names = {f"{field}.{i}": i for i in range(1, 25)}
+        raw = await get(host, version, list(names))
+        ports = {}
+        for oid, label in raw.items():
+            match = re.fullmatch(
+                r"(?:(?:gigabit)?ethernet|gi|ge|g)?\s*(?:1/)?0/([1-9]|1[0-2])",
+                label.strip(),
+                re.I,
+            )
+            if match:
+                number = int(match[1])
+                if number in ports:
+                    return ()
+                ports[number] = names[oid]
+        if len(ports) == 12:
+            return tuple(ports[n] for n in range(1, 13))
+    return ()
+
+
 async def collect(host, version, indices, poe):
     system = {**SYSTEM, **(POE if poe else {})}
     raw = await get(host, version, list(system.values()))
@@ -129,6 +156,14 @@ async def collect(host, version, indices, poe):
         raise ConnectionError()
     if "poeBudget" in head and "poeUse" in head:
         head["poeFree"] = head["poeBudget"] - head["poeUse"]
+    if not indices:
+        indices = await identify_ports(host, version)
+        if not indices:
+            head.update(
+                ports=[],
+                Hinweis="SNMP verbunden · Portnamen nicht eindeutig. Portindizes manuell prüfen.",
+            )
+            return head
     tables = []
     for number, index in enumerate(indices, 1):
         table = {k: f"{oid}.{index}" for k, oid in IF.items()}
@@ -151,14 +186,16 @@ async def probe(name, d, c, batch):
     options = d.get("options", {})
     host = str(IPv4Address(d["host"]))
     version = options.get("snmpVersion") or "3"
+    token = snmp_access.credentials(d)
     try:
         if version not in ("3", "2c"):
             raise ValueError()
         interval = int(options.get("snmpInterval") or 10)
         if not 5 <= interval <= 25:
             raise ValueError()
-        indices = tuple(int(x) for x in (options.get("ifIndices") or "").split(","))
-        if (
+        manual = options.get("ifIndices") or ""
+        indices = tuple(int(x) for x in manual.split(",")) if manual else ()
+        if (manual or not token) and (
             len(set(indices)) != 12
             or len(indices) != 12
             or not all(0 < x <= 2147483647 for x in indices)
@@ -190,7 +227,13 @@ async def probe(name, d, c, batch):
         return memory["result"]
     try:
         async with batch.limit:
-            head = await asyncio.wait_for(collect(host, version, indices, poe), 4)
+            if token:
+                with snmp_access.temporary_profile(token) as folder:
+                    head = await asyncio.wait_for(
+                        collect(host, folder, indices, poe), 6
+                    )
+            else:
+                head = await asyncio.wait_for(collect(host, version, indices, poe), 4)
         previous = memory.get("head", {})
         if previous.get("uptime", 0) > head["uptime"]:
             previous = {}
@@ -204,7 +247,7 @@ async def probe(name, d, c, batch):
             if x.get("link") in (2, 6, 7) and x["number"] in required
         ]
         head["linkLoss"] = missing
-        if not any("link" in x for x in head["ports"]):
+        if head["ports"] and not any("link" in x for x in head["ports"]):
             head["Hinweis"] = "Keine Portstatusdaten. ifIndex und SNMP-Sicht prüfen."
         result = sample("ok", "ok", "error" if missing else "unknown", **head)
     except (PermissionError, FileNotFoundError):

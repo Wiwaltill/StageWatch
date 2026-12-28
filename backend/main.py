@@ -24,7 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
-from . import magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
+from . import snmp_access, switches, magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
 from .networks import group_for
 from . import phases as ph
 from . import (
@@ -690,6 +690,27 @@ def changed():
     state.failures_by_device.clear()
     state.job_times.clear()
     targets(state)
+
+
+@app.post("/api/snmp/{pid}/{device_id}")
+async def snmp_setup(pid: int, device_id: int, request: Request, body: dict):
+    if not access.loopback(request) or request.state.role != "admin":
+        raise HTTPException(403)
+    db = app.state.db
+    if not db.execute("SELECT 1 FROM productions WHERE id=? AND demo=0", (pid,)).fetchone():
+        raise HTTPException(409)
+    for d in devices(db):
+        if d["id"] == device_id and d["production"] == pid:
+            result = snmp_access.configure(d, body)
+            if body.get("action") != "status":
+                switches.state.cache_clear()
+                app.state.values.pop(device_id, None)
+                app.state.due.pop(device_id, None)
+                task = app.state.inflight.get(device_id)
+                if task:
+                    task.cancel()
+            return result
+    raise HTTPException(404)
 
 
 @app.post("/api/magewell/{pid}/{device_id}")

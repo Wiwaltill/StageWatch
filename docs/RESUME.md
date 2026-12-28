@@ -11,6 +11,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Netgear M4250 unterstützt lokale SNMPv3-Leseprofile mit SHA ohne Verschlüsselung unter Integrationen. Eindeutige Portnamen können die zwölf physischen Anschlüsse automatisch zuordnen.
+
 - Sennheiser SR IEM G4 unterstützt direkte Statusabfragen. Dashboard und Audioübersicht zeigen Frequenz, Modus und HF-Stummschaltung.
 
 - BirdDog PLAY erscheint bei bestätigtem NDI-Empfang grün. Der Signalweg zeigt für PLAY keinen HDMI-Status. Magewell behält die Ausgangsprüfung.
@@ -78,6 +80,8 @@ Menü, Titelzeile, Hinweisleiste und Statuskarten verkleinert.
 Abstand zwischen Menü und Hinweisleiste an die Seitenränder angepasst. Option „Angemeldet bleiben“ für 30 Tage ergänzt. Anmeldeformular auf Kartenbreite begrenzt und Layoutprüfungen ergänzt. Vorher 1.1.0-rc.1 mit Screenshots und Paketnachweisen übergeben – Mac-Paket, 122 Python-Tests, Frontend, Browser, AppKit, WKWebView, Update und Wiederanlauf bestanden. [Mac-Build](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622), [Push-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315684) und [PR-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183319787) für den Paketstand erfolgreich.
 
 ## Aktuell bearbeitete Aufgabe
+
+M4250 mit SHA/authNoPriv vorbereitet. Nach lokaler Zugangseingabe die SNMP-Kommunikation und alle zwölf Portzuordnungen pro Switch gegen die Verwaltungsansicht prüfen. PoE-Zuordnung bleibt bis zur Bestätigung aus.
 
 IEM-G4-Adapter mit Sender getestet. Weitere Firmwarevarianten und reale HF-Stummschaltung bei Gelegenheit prüfen. Pegel benötigen ein Abonnement und bleiben deaktiviert.
 

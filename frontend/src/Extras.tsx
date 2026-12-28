@@ -1,4 +1,4 @@
-import MagewellAccess from "./MagewellAccess";
+import MagewellAccess, { SnmpAccess } from "./MagewellAccess";
 import type { Device, State, Production, EventRow } from "./main";
 import { desktop, native } from "./Desktop";
 
@@ -51,11 +51,11 @@ export default function Extras({
           .filter(Boolean)
           .join(", ");
       case "M4250":
-        return (
-          [!d.host && "IP", !d.options.ifIndices && "Portindizes"]
-            .filter(Boolean)
-            .join(", ") + " · SNMP-Leseprofil erforderlich"
-        );
+        return !d.host
+          ? "IP ergänzen"
+          : d.options.snmpVersion === "2c"
+            ? "Portindizes prüfen"
+            : "SNMP-Leseprofil einrichten";
       case "Show-Timer":
       case "Timer-Client":
         return p.settings.timer_port
@@ -159,7 +159,10 @@ export default function Extras({
             </button>
           )}
           {!p.demo && admin && local && (
-            <MagewellAccess devices={ds} open={open} />
+            <>
+              <MagewellAccess devices={ds} open={open} />
+              <SnmpAccess devices={ds} open={open} />
+            </>
           )}
           {!!pending.length && (
             <details open>

@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Netgear M4250 unterstützt lokale SNMPv3-Leseprofile mit SHA ohne Verschlüsselung unter Integrationen. Eindeutige Portnamen können die zwölf physischen Anschlüsse automatisch zuordnen.
+
 - Sennheiser SR IEM G4 unterstützt direkte Statusabfragen. Dashboard und Audioübersicht zeigen Frequenz, Modus und HF-Stummschaltung.
 
 - BirdDog PLAY erscheint bei bestätigtem NDI-Empfang grün. Der Signalweg zeigt für PLAY keinen HDMI-Status. Magewell behält die Ausgangsprüfung.

@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| M4250 SHA/authNoPriv | Hardwaretest ausstehend | 188 Tests, WKWebView und Paket bestanden. Chrome beim ersten Schließen nach den Prüfungen abgebrochen, Wiederholung erfolgreich. Lokale Installation geprüft, 48 Geräte unverändert. Zugang und Portnamen je Switch noch live prüfen. |
 | Sennheiser SR IEM G4 | Lesend geprüft | Firmware 1.2.0 beantwortete fünf GET-Anfragen. 185 Tests, Chrome und WKWebView bestanden. Lokaler UDP-Test zunächst durch Sandbox blockiert, durch isolierten Test der gesendeten Bytes ersetzt. HF-Mute nur simuliert. |
 | BirdDog PLAY Empfang | Live geprüft | 183 Tests, Chrome und WKWebView bestanden. Beide PLAY mit Firmware 1.0.34 per Ping und Status-GET geprüft. Isoliertes Dashboard mit aktuellen Messwerten grün bei 1080p30 und 1080p25, kein HDMI-Status im Signalweg. |
 | Signalwege ohne Bildbestätigung | Automatisch getestet | 183 Tests, Chrome und WKWebView bestanden. Simulierter Decoder mit Testbeamer zeigt den verbundenen Ausgang ohne Bildstatus oder Bestätigung. |

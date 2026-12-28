@@ -39,16 +39,17 @@ export function Fields({
       <label>
         Lesender Zugang
         <select name="opt.snmpVersion" defaultValue={o.snmpVersion || "3"}>
-          <option value="3">SNMPv3 authPriv</option>
+          <option value="3">SNMPv3 · lokales Profil</option>
           <option value="2c">SNMPv2c · isoliertes Netz</option>
         </select>
       </label>
       <small>
-        Lokales Net-SNMP-Profil je Ziel-IP erforderlich. UDP 161. Keine
-        Zugangsdaten hier eintragen.
+        SNMPv3 mit SHA ohne Verschlüsselung unter Integrationen einrichten. Für
+        authPriv das lokale Net-SNMP-Profil verwenden.
       </small>
       <label>
-        12 ifIndex-Werte in Portreihenfolge, durch Komma getrennt
+        12 ifIndex-Werte in Portreihenfolge, durch Komma getrennt (für
+        automatische Erkennung mit SHA-Leseprofil leer lassen)
         <input name="opt.ifIndices" defaultValue={o.ifIndices} />
       </label>
       <label>
