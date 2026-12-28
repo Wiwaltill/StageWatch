@@ -98,7 +98,15 @@ export default function Extras({
     .filter((x) => x[0] != null)
     .sort((a, b) => b[0]! - a[0]!);
   return (
-    <section className={page === 20 ? "extra integrations" : "extra"}>
+    <section
+      className={
+        page === 20
+          ? "extra integrations"
+          : page === 22
+            ? "systemLayout"
+            : "extra"
+      }
+    >
       {page === 18 && (
         <>
           <div className="views">
@@ -198,18 +206,25 @@ export default function Extras({
       )}
       {page === 22 && (
         <>
-          <h2>StageWatch 1.1.0-rc.1</h2>
-          <p>Lokales FOH-Monitoring · Entwicklungskandidat für Apple Silicon</p>
-          <p>
-            Online setzt einen bestätigten Betriebszustand voraus.
-            Erreichbarkeit, Kommunikation, Betriebszustand und Signal lassen
-            sich in der Geräteverwaltung getrennt prüfen.
-          </p>
-          {desktop && (
-            <button onClick={() => native("help")}>
-              Benutzerhandbuch öffnen
-            </button>
-          )}
+          <section>
+            <h2>StageWatch 1.1.0-rc.1</h2>
+            <p>
+              Lokales FOH-Monitoring · Entwicklungskandidat für Apple Silicon
+            </p>
+            {desktop && (
+              <button onClick={() => native("help")}>
+                Benutzerhandbuch öffnen
+              </button>
+            )}
+          </section>
+          <section>
+            <h2>Gerätestatus</h2>{" "}
+            <p>
+              Online setzt einen bestätigten Betriebszustand voraus.
+              Erreichbarkeit, Kommunikation, Betriebszustand und Signal lassen
+              sich in der Geräteverwaltung getrennt prüfen.
+            </p>
+          </section>{" "}
         </>
       )}
       {page === 23 && (

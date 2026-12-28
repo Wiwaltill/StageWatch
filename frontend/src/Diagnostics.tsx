@@ -31,54 +31,79 @@ export default function Diagnostics({ admin }: { admin: boolean }) {
     return () => clearInterval(t);
   }, []);
   if (!h) return <p>Serverdaten nicht verfügbar</p>;
-  const rows = {
-    Serverlaufzeit:
-      Math.floor(h.uptime / 3600) +
-      " h " +
-      (Math.floor(h.uptime / 60) % 60) +
-      " min",
-    "Prozess-CPU": h.cpu + " %",
-    Prozessspeicher: mib(h.memory),
-    "WebSocket-Clients": h.clients,
-    Prüfschleife: "vor " + h.loop + " s",
-    Alarmbewertung: "vor " + h.alarms + " s",
-    "Letzte Prüfrückmeldung": h.updated
-      ? new Date(h.updated * 1000).toLocaleTimeString("de-DE")
-      : "–",
-    Datenbank: h.database ? mib(h.bytes) : "Fehler",
-    "Laufend / wartend / verzögert": [
-      h.active,
-      Math.max(h.queue - h.active, 0),
-      h.delayed,
-    ].join(" / "),
-    "Automatische Sicherung": h.backup ? "Fehler" : "Kein Fehler gemeldet",
-    "Adapter mit Lesefehlern":
-      Object.entries(h.failed)
-        .map(([k, v]) => k + " (" + v + ")")
-        .join(", ") || "Keine",
+  const groups = {
+    Server: {
+      Serverlaufzeit:
+        Math.floor(h.uptime / 3600) +
+        " h " +
+        (Math.floor(h.uptime / 60) % 60) +
+        " min",
+      "Prozess-CPU": h.cpu + " %",
+      Prozessspeicher: mib(h.memory),
+      "WebSocket-Clients": h.clients,
+    },
+    Prüfungen: {
+      Prüfschleife: "vor " + h.loop + " s",
+      Alarmbewertung: "vor " + h.alarms + " s",
+      "Letzte Prüfrückmeldung": h.updated
+        ? new Date(h.updated * 1000).toLocaleTimeString("de-DE")
+        : "–",
+
+      "Laufend / wartend / verzögert": [
+        h.active,
+        Math.max(h.queue - h.active, 0),
+        h.delayed,
+      ].join(" / "),
+    },
+    "Daten und Sicherung": {
+      Datenbank: h.database ? mib(h.bytes) : "Fehler",
+      "Automatische Sicherung": h.backup ? "Fehler" : "Kein Fehler gemeldet",
+    },
   };
   return (
-    <section className="account">
-      <h2 className={h.ok ? "ok" : "error"}>
-        {h.ok ? "Server aktiv" : "Überwachung gestört"}
-      </h2>
-      {Object.entries(rows).map(([k, v]) => (
-        <div key={k} className="sectionTitle">
-          <span>{k}</span>
-          <b>{v}</b>
-        </div>
+    <div className="systemLayout diagnostics">
+      {Object.entries(groups).map(([title, rows]) => (
+        <section key={title}>
+          {title === "Server" ? (
+            <h2 className={h.ok ? "ok" : "error"}>
+              {h.ok ? "Server aktiv" : "Überwachung gestört"}
+            </h2>
+          ) : (
+            <h2>{title}</h2>
+          )}
+          {Object.entries(rows).map(([k, v]) => (
+            <div key={k} className="sectionTitle">
+              <span>{k}</span>
+              <b>{v}</b>
+            </div>
+          ))}
+          {title === "Daten und Sicherung" && admin && (
+            <p>
+              <a
+                style={{ color: "var(--accent)" }}
+                href="/api/diagnostics.zip"
+                download
+              >
+                Bereinigte Diagnose als ZIP speichern
+              </a>
+            </p>
+          )}
+        </section>
       ))}
-      {admin && (
-        <p>
-          <a
-            style={{ color: "var(--accent)" }}
-            href="/api/diagnostics.zip"
-            download
-          >
-            Bereinigte Diagnose als ZIP speichern
-          </a>
-        </p>
-      )}
-    </section>
+      <section className="adapterErrors">
+        <h2>Adapter mit Lesefehlern</h2>
+        {Object.keys(h.failed).length ? (
+          <div>
+            {Object.entries(h.failed).map(([name, count]) => (
+              <span key={name}>
+                {name} <b>{count}</b>
+              </span>
+            ))}
+          </div>
+        ) : (
+          "Keine"
+        )}
+      </section>
+    </div>
   );
 }

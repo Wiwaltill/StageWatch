@@ -6,8 +6,7 @@
   padding: 20px;
   background: radial-gradient(ellipse at 50% 0%, #14292c, transparent 58%);
 }
-.gate section,
-.account {
+.gate section {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -18,7 +17,7 @@
   margin-bottom: 40px;
 }
 .gate .brand svg,
-.account svg {
+.systemLayout svg {
   color: var(--accent);
 }
 .gate p {
@@ -58,18 +57,6 @@
   font-size: 16px;
   justify-content: center;
 }
-.account {
-  width: min(100%, 660px);
-  margin: 18px 0;
-}
-.account h2 {
-  margin: 18px 0;
-}
-.account .sectionTitle {
-  min-height: 50px;
-  border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
-}
 .credentials .remember {
   display: flex;
   align-items: center;
@@ -81,4 +68,83 @@
   flex: none;
   margin: 0;
   accent-color: var(--accent);
+}
+
+.systemLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.systemLayout > section {
+  min-width: 0;
+  padding: clamp(16px, 1.5vw, 24px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.systemLayout h2 {
+  margin: 0 0 16px;
+  flex-wrap: wrap;
+}
+.systemLayout .sectionTitle {
+  padding: 12px 0;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.systemLayout .sectionTitle:first-child {
+  padding-top: 0;
+}
+.systemLayout .sectionTitle:last-child {
+  border: 0;
+}
+.systemLayout .sectionTitle h2,
+.systemLayout .views {
+  margin: 0;
+}
+.systemLayout .credentials {
+  padding: 0;
+  margin-top: 16px;
+  border: 0;
+}
+.systemLayout .sectionTitle b {
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+.adapterErrors {
+  grid-column: 1 / -1;
+}
+.adapterErrors > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.adapterErrors span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg);
+  padding: 10px 12px;
+  border-radius: 7px;
+}
+
+.systemLayout .sectionTitle + h2 {
+  margin-top: 20px;
+}
+@media (min-width: 800px) {
+  .systemLayout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 800px) and (max-width: 1159px) {
+  .diagnostics > section:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1160px) {
+  .diagnostics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

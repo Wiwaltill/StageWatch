@@ -1336,22 +1336,32 @@ function App({ session }: { session: Session }) {
             )}
           </div>
         )}
-        {(page === 11 || page === 21) && (
-          <Account session={session} usersPage={page === 21} />
-        )}
         {page === 11 && (
-          <div className="views">
-            {desktop && (
-              <button onClick={() => native("preferences")}>
-                Mac-Einstellungen
-              </button>
-            )}
-            <button onClick={() => localAction("alarm")}>
-              Alarme und Test
-            </button>
-            {session.role === "admin" && (
-              <button onClick={() => navigate(21)}>Benutzerverwaltung</button>
-            )}
+          <div className="systemLayout">
+            <Account session={session} usersPage={false} />
+            <section>
+              <h2>Schnellzugriff</h2>
+              <div className="views">
+                {desktop && (
+                  <button onClick={() => native("preferences")}>
+                    Mac-Einstellungen
+                  </button>
+                )}
+                <button onClick={() => localAction("alarm")}>
+                  Alarme und Test
+                </button>
+                {session.role === "admin" && (
+                  <button onClick={() => navigate(21)}>
+                    Benutzerverwaltung
+                  </button>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
+        {page === 21 && (
+          <div className="systemLayout">
+            <Account session={session} usersPage />
           </div>
         )}
         {page === 16 && <MapView p={p} ds={ds} />}

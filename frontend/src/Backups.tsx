@@ -48,104 +48,116 @@ export default function Backups({ create = false }: { create?: boolean }) {
     if (create) void run("", {});
   }, [create]);
   return (
-    <section className="account">
-      <h2>Lokale Datenbank</h2>
-      <p>
-        Manuelle Kopien und Sicherungen vor einer Wiederherstellung bleiben
-        erhalten. Automatische Sicherungen rotieren separat.
-      </p>
-      {index && (
-        <>
-          <form
-            className="credentials"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run(
-                "/policy",
-                Object.fromEntries(new FormData(e.currentTarget)),
-              );
-            }}
+    <div className="systemLayout">
+      <section>
+        <h2>Lokale Datenbank</h2>
+        <p>
+          Manuelle Kopien und Sicherungen vor einer Wiederherstellung bleiben
+          erhalten. Automatische Sicherungen rotieren separat.
+        </p>
+        {index && (
+          <>
+            <form
+              className="credentials"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(
+                  "/policy",
+                  Object.fromEntries(new FormData(e.currentTarget)),
+                );
+              }}
+            >
+              <label>
+                Intervall in Stunden · 0 deaktiviert
+                <input
+                  name="hours"
+                  defaultValue={index.policy.hours}
+                  type="number"
+                  min={0}
+                  max={720}
+                  required
+                />
+              </label>
+              <label>
+                Automatische Kopien behalten
+                <input
+                  name="keep"
+                  defaultValue={index.policy.keep}
+                  type="number"
+                  min={1}
+                  max={100}
+                  required
+                />
+              </label>
+              <button disabled={busy}>Regeln speichern</button>
+            </form>
+            <button
+              style={{ marginTop: 16 }}
+              disabled={busy}
+              className="primary"
+              onClick={() => run("", {})}
+            >
+              Jetzt sichern
+            </button>
+            {index.error && (
+              <p className="error">
+                Automatische Sicherung fehlgeschlagen · {index.error}
+              </p>
+            )}
+          </>
+        )}
+        <p role="status">{message}</p>
+      </section>
+      <section>
+        <h2>Vorhandene Sicherungen</h2>
+        {index && !index.files.length && (
+          <p>Noch keine Sicherungen vorhanden.</p>
+        )}
+        {index?.files.map((f) => (
+          <div
+            key={f.name}
+            className="sectionTitle"
+            style={{ paddingBlock: 10 }}
           >
-            <label>
-              Intervall in Stunden · 0 deaktiviert
-              <input
-                name="hours"
-                defaultValue={index.policy.hours}
-                type="number"
-                min={0}
-                max={720}
-                required
-              />
-            </label>
-            <label>
-              Automatische Kopien behalten
-              <input
-                name="keep"
-                defaultValue={index.policy.keep}
-                type="number"
-                min={1}
-                max={100}
-                required
-              />
-            </label>
-            <button disabled={busy}>Regeln speichern</button>
-          </form>
-          <button
-            style={{ marginTop: 16 }}
-            disabled={busy}
-            className="primary"
-            onClick={() => run("", {})}
-          >
-            Jetzt sichern
-          </button>
-          {index.error && (
-            <p className="error">
-              Automatische Sicherung fehlgeschlagen · {index.error}
-            </p>
-          )}
-        </>
-      )}
-      <p role="status">{message}</p>
-      {index?.files.map((f) => (
-        <div key={f.name} className="sectionTitle" style={{ paddingBlock: 10 }}>
-          <span>
-            {new Date(f.stamp * 1000).toLocaleString("de-DE")} ·{" "}
-            {f.name.startsWith("auto")
-              ? "Automatisch"
-              : f.name.startsWith("manual")
-                ? "Manuell"
-                : "Vor Wiederherstellung"}
-            <small>{Math.ceil(f.size / 1024)} KB</small>
-          </span>
-          <button
-            disabled={busy}
-            onClick={() => run("/" + f.name + "/check", {})}
-          >
-            Prüfen
-          </button>
-          <button
-            disabled={busy}
-            onClick={() => {
-              if (
-                confirm(
-                  "Alle Produktionen durch den Stand vom " +
-                    new Date(f.stamp * 1000).toLocaleString("de-DE") +
-                    " ersetzen? StageWatch sichert vorher die aktuelle Datenbank. Die Konten bleiben erhalten.",
-                ) &&
-                prompt(
-                  "Alle Sitzungen enden, reale Produktionen wechseln in den Entwurf. Zum Fortfahren ERSETZEN eingeben.",
-                ) === "ERSETZEN"
-              )
-                void run("/" + f.name + "/restore", {
-                  confirm: f.name,
-                  replace: true,
-                });
-            }}
-          >
-            Wiederherstellen
-          </button>
-        </div>
-      ))}
-    </section>
+            <span>
+              {new Date(f.stamp * 1000).toLocaleString("de-DE")} ·{" "}
+              {f.name.startsWith("auto")
+                ? "Automatisch"
+                : f.name.startsWith("manual")
+                  ? "Manuell"
+                  : "Vor Wiederherstellung"}
+              <small>{Math.ceil(f.size / 1024)} KB</small>
+            </span>
+            <button
+              disabled={busy}
+              onClick={() => run("/" + f.name + "/check", {})}
+            >
+              Prüfen
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => {
+                if (
+                  confirm(
+                    "Alle Produktionen durch den Stand vom " +
+                      new Date(f.stamp * 1000).toLocaleString("de-DE") +
+                      " ersetzen? StageWatch sichert vorher die aktuelle Datenbank. Die Konten bleiben erhalten.",
+                  ) &&
+                  prompt(
+                    "Alle Sitzungen enden, reale Produktionen wechseln in den Entwurf. Zum Fortfahren ERSETZEN eingeben.",
+                  ) === "ERSETZEN"
+                )
+                  void run("/" + f.name + "/restore", {
+                    confirm: f.name,
+                    replace: true,
+                  });
+              }}
+            >
+              Wiederherstellen
+            </button>
+          </div>
+        ))}
+      </section>
+    </div>
   );
 }

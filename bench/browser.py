@@ -145,6 +145,15 @@ def verify(browser, address, output, server):
                         "button", name=title, exact=True
                     ).click()
                     heading(title).wait_for()
+                    if group == "System":
+                        layout = page.locator(".systemLayout")
+                        layout.wait_for()
+                        columns = 1 if w < 800 else 3 if title == "Diagnose" and w >= 1160 else 2
+                        assert layout.evaluate("""(el, count) =>
+                            getComputedStyle(el).gridTemplateColumns.split(' ').length === count &&
+                            el.clientWidth >= innerWidth * .85 &&
+                            [...el.children].every(card => card.scrollWidth <= card.clientWidth + 1)
+                        """, columns), (title, w)
                     if title in ("Licht und Timecode", "Audio und Funk"):
                         assert page.locator(".swShow, .radioPage").evaluate("""el =>
                             parseFloat(getComputedStyle(el).paddingLeft) >= 12 &&

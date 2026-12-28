@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Alle fünf Systemseiten nutzen die Fensterbreite. Ab 800 px stehen zwei Spalten bereit, die Diagnose zeigt ab 1160 px drei Gruppen und darunter die Lesefehler je Adapter.
 - Integrationen zeigen offene Geräte in gleich breiten Karten mit separaten Hinweisen und mehr Abstand zwischen den Abschnitten.
 - Licht und Timecode sowie Audio und Funk erhalten umlaufende Innenabstände. Die Timecode-Ziffern passen sich der Kartenbreite an. Eine fehlende Art-Net-Adresse erscheint als Strich.
 - Integrationen zeigen fehlende Angaben pro Gerät mit direktem Einstieg in die Bearbeitung. 171 Tests, neun Browsergrößen und WKWebView bestanden. Keine Übernahme von IPs zwischen Produktionen.

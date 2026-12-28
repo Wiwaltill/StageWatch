@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 Systemseiten | Automatisch getestet | 171 Tests, WKWebView und neun Browsergrößen. Alle fünf Systemseiten bei 390, 820 und 1440 px auf Breite, Spalten und Überlauf geprüft. |
 | 1.1 Integrationsübersicht | Automatisch getestet | 171 Tests, WKWebView und neun Browsergrößen. Abstand und Textumbruch bei 390, 820 und 1440 px geprüft. |
 | 1.1 Abstände und Timecode | Automatisch getestet | 171 Tests, WKWebView und neun Browsergrößen. Timecode-Karten mit simulierten Quellen zusätzlich bei 390, 435, 820 und 1440 px auf Überlauf geprüft. |
 | 1.1 Offene Einstellungen aller Integrationen je Produktion anzeigen | Automatisch getestet | Integrationen zeigen fehlende Angaben pro Gerät mit direktem Einstieg in die Bearbeitung. 171 Tests, neun Browsergrößen und WKWebView bestanden. Keine Übernahme von IPs zwischen Produktionen. |

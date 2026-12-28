@@ -126,54 +126,63 @@ export function Account({
     if (usersPage && session.role === "admin") load();
   }, [usersPage]);
   return (
-    <section className="account">
-      <div className="sectionTitle">
-        <h2>
-          <UserRound size={20} />
-          {session.name} · {roles[session.role]}
-        </h2>
-        <button
-          onClick={async () => {
-            await call("logout", {});
-            location.reload();
-          }}
-        >
-          <LogOut size={18} />
-          Abmelden
-        </button>
-      </div>
+    <>
+      <section>
+        <div className="sectionTitle">
+          <h2>
+            <UserRound size={20} />
+            {session.name} · {roles[session.role]}
+          </h2>
+          <button
+            onClick={async () => {
+              await call("logout", {});
+              location.reload();
+            }}
+          >
+            <LogOut size={18} />
+            Abmelden
+          </button>
+        </div>
+        {usersPage && session.role === "admin" && (
+          <>
+            <h2>Benutzerverwaltung</h2>
+            {users.map((u) => (
+              <div key={u.name} className="sectionTitle">
+                <span>
+                  {u.name} · {roles[u.role]}
+                </span>
+                {u.name !== session.name && (
+                  <button
+                    onClick={async () => {
+                      if (
+                        confirm(
+                          u.name + " entfernen und alle Sitzungen beenden?",
+                        )
+                      ) {
+                        await call(
+                          "users/" + encodeURIComponent(u.name),
+                          undefined,
+                          "DELETE",
+                        );
+                        load();
+                      }
+                    }}
+                  >
+                    Entfernen
+                  </button>
+                )}
+              </div>
+            ))}
+          </>
+        )}
+      </section>
       {usersPage && session.role === "admin" && (
-        <>
-          <h2>Benutzerverwaltung</h2>
-          {users.map((u) => (
-            <div key={u.name} className="sectionTitle">
-              <span>
-                {u.name} · {roles[u.role]}
-              </span>
-              {u.name !== session.name && (
-                <button
-                  onClick={async () => {
-                    if (
-                      confirm(u.name + " entfernen und alle Sitzungen beenden?")
-                    ) {
-                      await call(
-                        "users/" + encodeURIComponent(u.name),
-                        undefined,
-                        "DELETE",
-                      );
-                      load();
-                    }
-                  }}
-                >
-                  Entfernen
-                </button>
-              )}
-            </div>
-          ))}
+        <section>
+          <h2>Benutzer anlegen</h2>
           <Credentials action="users" done={load} />
-        </>
+        </section>
       )}
-    </section>
+    </>
   );
 }
 export function Login({
