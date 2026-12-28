@@ -482,7 +482,7 @@ function App({ session }: { session: Session }) {
               live && p.mode === "active" ? failureDetail(d, s.now) : undefined,
             observation:
               live && p.mode === "active"
-                ? observation(d, s.now, s.devices)
+                ? observation(d, s.now)
                 : undefined,
           }
         : {
@@ -1970,9 +1970,8 @@ function Fields({
             <details>
               <summary>Direkte Netzwerkprüfung (optional)</summary>
               <small>
-                Der Verbindungsstatus des zugeordneten Stream Decks kommt über
-                Companion. Die Dock-IP ist nur für eine eigene Netzwerkprüfung
-                nötig.
+                Companion meldet nur das Stream Deck. Für eine eigene
+                Erreichbarkeitsprüfung des Docks die Dock-IP eintragen.
               </small>
               <label>
                 IPv4-Adresse
