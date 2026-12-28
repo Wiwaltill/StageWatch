@@ -11,6 +11,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Signalwege zeigen den gemeldeten Decoderausgang ohne zusätzliche Bildbestätigung. Die Zielzuordnung bleibt erhalten.
+
 - Direkt abgefragte Magewell-Decoder werden bei verbundener NDI-Quelle, gültigen Videodaten und verbundenem oder aktivem Ausgang grün. Warnungen und Fehler behalten Vorrang. Der Signalweg trennt den Anschluss von der Sichtprüfung.
 
 - Magewell Pro Convert unterstützt lokale Zugangsdaten je Decoder unter Integrationen und erneuert abgelaufene Sitzungen für lesende Statusabfragen.
@@ -73,7 +75,7 @@ Abstand zwischen Menü und Hinweisleiste an die Seitenränder angepasst. Option 
 
 ## Aktuell bearbeitete Aufgabe
 
-Magewell HDMI 1 mit Live-Daten geprüft. Nächste Schritte sind die Hardwaretests für HDMI 2 und SDI, sobald verfügbar. Ausgangsstatus der SDI-Firmware prüfen. Das sichtbare Bild bleibt eine Vor-Ort-Prüfung.
+Magewell HDMI 1 mit Live-Daten geprüft. Nächste Schritte sind die Hardwaretests für HDMI 2 und SDI, sobald verfügbar. Ausgangsstatus der SDI-Firmware prüfen. Einen Bildstatus am Ziel erst bei einer passenden Zielgeräteintegration wieder vorsehen.
 
 Nach Anschluss der Timer-Clients und mit passender Companion-Lesefreigabe erneut abgleichen. Netzwerkmeldungen und Signalquellen am Gerät verifizieren. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
 

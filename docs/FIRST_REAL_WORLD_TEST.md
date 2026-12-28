@@ -56,7 +56,7 @@ Mac und StageWatch-Version _____________________ · Leitung und Gewerke ________
 
 - [ ] Die zwei QLab-Ausgänge und den Multiview-Ausgang den fünf Empfängern zuordnen. Jeweils IP oder vorhandene Companion-Instanz, Sollquellenname, Format, Rate und Ziel nach [Signalwege](VIDEO.md) prüfen. Keine zusätzlichen NDI-Empfänger zum Monitoring öffnen.
 - [ ] Beide HDMI-Magewell, den SDI-Magewell und beide BirdDog PLAY einzeln gegen das jeweilige Endgerät prüfen. Die Schritte Konfiguration, Quellenauswahl, empfangene Daten und sichtbares Bild separat dokumentieren.
-- [ ] Eine fehlende Testquelle und ein falsches Testformat am Probeaufbau beobachten. Bei laufendem Decoder ohne Signal darf die Netzantwort allein keine positive Bildbestätigung ergeben. **Bild vor Ort bestätigen** erst nach Sichtprüfung nutzen. Für dauerhaften Nachweis im Systemcheck protokollieren.
+- [ ] Eine fehlende Testquelle und ein falsches Testformat am Probeaufbau beobachten. Bei laufendem Decoder ohne Signal darf die Netzantwort allein keine positive Bildbestätigung ergeben. Bei Bedarf die Sichtprüfung im Systemcheck protokollieren.
 
 ## 9. Audio
 

@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| Signalwege ohne Bildbestätigung | Automatisch getestet | 183 Tests, Chrome und WKWebView bestanden. Simulierter Decoder mit Testbeamer zeigt den verbundenen Ausgang ohne Bildstatus oder Bestätigung. |
 | Magewell-Betriebszustand | HDMI 1 geprüft | 183 Tests, Chrome und WKWebView bestanden. HDMI 1 mit echten API- und Ping-Werten im isolierten Dashboard grün, QLab 1 mit 1080p30. HDMI 2 und SDI ausstehend. |
 | Magewell-Zugänge | Hardwaretest ausstehend | 178 Tests, Frontend, WKWebView und macOS-Build bestanden. Chrome zunächst ohne direkte Prüfungen im Entwurf, anschließend mit drei simulierten Geräten erfolgreich. Installation und Neustart im Aufbau geprüft, 47 unveränderte Geräte. Reale Anmeldung nach lokaler Eingabe offen. |
 | 1.1 BirdDog PLAY | Automatisch getestet | 176 Tests und WKWebView bestanden. Zwei PLAY live per GET mit 1080p25 und 1080p30 geprüft. Magewell HDMI 1 antwortet mit Code 37. Kein Anmeldeversuch, keine zusätzliche NDI-Verbindung. |

@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   ChevronRight,
-  MonitorCheck,
   Network,
   Radio,
   ScanLine,
@@ -144,25 +143,6 @@ export function Fields({
     </>
   );
 }
-function Confirm() {
-  const [when, set] = useState(0);
-  useEffect(() => {
-    if (!when) return;
-    const id = setTimeout(() => set(0), 600000);
-    return () => clearTimeout(id);
-  }, [when]);
-  return when ? (
-    <>
-      <small className="ok">Sichtprüfung um {stamp(when / 1000)}</small>
-      <button onClick={() => set(0)}>Zurücknehmen</button>
-    </>
-  ) : (
-    <button onClick={() => set(Date.now())}>
-      <MonitorCheck />
-      Bild vor Ort bestätigen
-    </button>
-  );
-}
 function SourceCard({ d, targets }: { d: Device; targets: Device[] }) {
   const announcement = current(d, "NDI-Quelle");
   const online = announcement?.metrics.announced;
@@ -271,26 +251,6 @@ function Route({
       : r?.communication === "error"
         ? "Verbindungsfehler"
         : "Offen";
-  const key = JSON.stringify([
-    p.id,
-    p.mode,
-    p.ops.active,
-    p.ops.since,
-    d.id,
-    d.source,
-    d.switch,
-    d.switch_port,
-    d.host,
-    d.instance,
-    o.ndiSource,
-    o.ndiTarget,
-    selected,
-    d.signal,
-    d.maintenance,
-    d.stale,
-    m.output,
-    link,
-  ]);
   const message = notice(m);
   return (
     <section className="ndi-route">
@@ -458,12 +418,8 @@ function Route({
                     ? "Nicht verbunden"
                     : m.output,
             ],
-            ["Bild am Ziel", "Nur vor Ort prüfbar"],
           ]}
         />
-        {o.ndiTarget && p.mode === "active" && !d.maintenance && (
-          <Confirm key={key} />
-        )}
       </div>
     </section>
   );
@@ -521,13 +477,6 @@ export default function Video({
           {receivers.map((d) => (
             <Route key={d.id} {...{ d, ds, p, visibility }} />
           ))}
-          {receivers.length > 0 && (
-            <small>
-              Für die Sichtprüfung das Zielgerät hinterlegen. Die manuelle
-              Bestätigung gilt nur in dieser Ansicht für maximal zehn Minuten
-              und endet bei Phasenwechsel.
-            </small>
-          )}
         </>
       )}{" "}
     </div>
