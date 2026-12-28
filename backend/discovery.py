@@ -11,6 +11,7 @@ import sys
 import psutil
 
 from .networks import active_subnets
+from .check_defaults import prepared_checks
 
 SERVICES = ("_http._tcp", "_https._tcp", "_blackmagic._tcp", "_shure._tcp")
 
@@ -36,7 +37,7 @@ def eligible(d):
         and not d["host"]
         and d["profile"] not in ("Sony", "Hisense")
         and not re.search(r"\b(sony|hisense)\b", d["name"], re.I)
-        and d["checks"] in ([], ["Ping"])
+        and d["checks"] in ([], ["Ping"], prepared_checks(d["name"], d["kind"]))
     )
 
 

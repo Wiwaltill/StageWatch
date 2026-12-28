@@ -334,3 +334,25 @@ def test_direct_decoder_setup():
     for i, adapter in enumerate(["BirdDog","Magewell"]):
         assert changes[i].checks == [adapter, "Ping"]
         assert changes[i].options["decoderVia"] == "api"
+
+
+def test_prepared_checks_are_inactive_until_assigned():
+    from backend import discovery, phases
+    from backend.telemetry import enabled
+    devices = [device("Shure QLXD4 12"), device("Netgear AV M4250-10G2F-PoE+ 4"),
+               device("MacBook Licht", kind="Rechner"),
+               device("grandMA3 onPC", kind="Lokale Anwendung"),
+               device("grandMA3 DMX-Key", kind="USB-Gerät"),
+               device("Shure QLXD4 8", maintenance=True)]
+    changes, report = setup(devices, {})
+    assert [d.checks for d in changes.values()] == [
+        ["Shure QLXD4"], ["M4250", "Ping"], ["Ping"], ["grandMA3 OSC"]]
+    assert all(r["group"] == "open" for r in report["rows"])
+    for i, d in changes.items():
+        devices[i] = d.model_dump(mode="json")
+        assert not any(enabled(k, devices[i], {}) for k in d.checks)
+    assert not setup(devices, {})[0]
+    assert discovery.eligible(devices[0]) and discovery.eligible(devices[1])
+    plan = phases.defaults(False)
+    rules, _ = phases.resolve(dict(devices[1], id=1), plan["phases"][3], plan, False)
+    assert rules == [{"key": "reach"}]

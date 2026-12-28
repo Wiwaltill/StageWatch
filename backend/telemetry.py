@@ -37,6 +37,10 @@ def enabled(name, d, c):
             return bool(opts.get("midi_uid"))
         if name == "NDI-Multiview":
             return opts.get("ndiExport") == "1"
+        if name == "M4250":
+            return bool(d["host"] and opts.get("ifIndices"))
+        if name == "grandMA3 OSC" and not opts.get("ma_port"):
+            return False
         if name in ("ArtTimeCode", "grandMA3 OSC"):
             return bool(d["host"] and opts.get("listen_ip"))
         return bool(d["host"])

@@ -1,3 +1,4 @@
+from .check_defaults import prepared_checks
 from typing import Optional, Literal
 from ipaddress import IPv4Address
 from .schema import VERSION
@@ -118,7 +119,7 @@ def carnival(db, pid):
             trade=trade,
             kind=KINDS[kind],
             dependencies=list(deps),
-            checks=list(checks),
+            checks=list(checks) or prepared_checks(name, KINDS[kind]),
             profile=profile,
         )
         return db.execute(

@@ -336,7 +336,10 @@ def resolve(d, p, plan, pre):
             req.append("process")
         if "announced" in keys:
             req.append("announced")
-        if set(d["checks"]) - {"Mac-Prozess", "NDI-Quelle", "Ping"} and "link" in keys:
+        links = set(d["checks"]) - {"Mac-Prozess", "NDI-Quelle", "Ping"}
+        if "Ping" in d["checks"] and not d.get("options", {}).get("ifIndices"):
+            links.discard("M4250")
+        if links and "link" in keys:
             req.append("link")
         elif "reach" in keys:
             req.append("reach")

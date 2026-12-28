@@ -14,6 +14,7 @@ from fastapi import HTTPException
 from . import local_apps, discovery, ndi, timecode_setup, surfaces
 from .networks import connected_networks
 from .inventory import Device, Settings
+from .check_defaults import prepared_checks
 from .telemetry import Round, enabled
 
 # Explicit template aliases. Never match a numbered device by list position.
@@ -283,6 +284,9 @@ def plan(state, sources, notes, apps):
                     and sum(x.get("host") == d["host"] for x in items.values()) == 1
                 ):
                     d["checks"] = ["Ping"]
+        prepared = prepared_checks(name, d["kind"])
+        if can and prepared and not protected and not label and not d["checks"] and not d["host"]:
+            d["checks"] = prepared
         ready = any(enabled(k, d, c) for k in d["checks"])
         if source and SOURCES[source] not in sources and d["instance"]:
             problem = True
@@ -293,6 +297,10 @@ def plan(state, sources, notes, apps):
         if not ready and not why:
             if decoder:
                 why = "Decoder-IP für Geräte-API und Ping ergänzen"
+            elif name == "grandMA3 onPC":
+                why = "Passiver OSC-Empfang · Licht-Mac, lokale IP und Port fehlen"
+            elif name == "grandMA3 DMX-Key":
+                why = "Kein eigener USB-Status im grandMA3-Export"
             elif name.startswith("Shure QLXD"):
                 why = "Empfänger und IP zuordnen"
             elif name.startswith("Netgear"):
@@ -307,7 +315,7 @@ def plan(state, sources, notes, apps):
                 for k in ("instance", "checks", "options")
             )
             and can
-            and ready
+            and (ready or (prepared and d["checks"] == prepared and not d["host"]))
         ):
             changes[i] = Device.model_validate(d)
         if not ready and not why:
@@ -370,7 +378,7 @@ async def apply(db, pid, actor, authorize=lambda: True, *, network_only=False):
         await timecode_setup.assign(items, changes, report)
     report["notes"].extend(notes)
     for i, (address, source) in hits.items():
-        if i in changes:
+        if i in changes and changes[i].host:
             continue
         d = Device.model_validate(items[i])
         d.host = IPv4Address(address)
@@ -378,7 +386,7 @@ async def apply(db, pid, actor, authorize=lambda: True, *, network_only=False):
         if adapter:
             direct_decoder(d, adapter, items)
         else:
-            d.checks = ["Ping"]
+            d.checks = d.checks or prepared_checks(d.name, d.kind) or ["Ping"]
         changes[i] = d
         row = dict(
             id=i,
