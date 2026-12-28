@@ -245,3 +245,45 @@ def test_v2_upgrade_preserves_existing_data(database):
     db.row_factory = sqlite3.Row
     assert original == db.execute("SELECT id,config FROM devices").fetchall()
     db.close()
+
+
+@pytest.mark.parametrize("check,expected", [
+    ("Mac-Prozess", ["process"]),
+    ("NDI-Quelle", ["announced"]),
+    ("Oberfläche", ["link"]),
+    ("Timer-Client", ["link"]),
+    ("Ping", ["reach"]),
+    ("Magewell", ["link", "input"]),
+    ("BirdDog", ["link", "input"]),
+    ("NDI-Multiview", ["link", "output"]),
+])
+def test_automatic_matrix(check, expected):
+    d = dict(camera(), checks=[check])
+    plan = ph.defaults(True)
+    for p in plan["phases"]:
+        rules, origin = ph.resolve(d, p, plan, False)
+        assert origin == "Automatisch"
+        keys = [r["key"] for r in rules]
+        if p["base"] in (0, 6):
+            assert keys == ["optional"]
+        elif p["base"] in (1, 3):
+            assert keys == expected
+        else:
+            assert keys == expected[:1]
+        p["rules"]["d:1"] = [{"key": "optional"}]
+        assert ph.resolve(d, p, plan, False) == ([{"key": "optional"}], "Objekt")
+
+
+@pytest.mark.parametrize("check,metric,yes,no", [
+    ("Mac-Prozess", "Prozess", "läuft", "nicht gestartet"),
+    ("NDI-Quelle", "announced", True, False),
+])
+def test_auto_matrix_evidence(check, metric, yes, no):
+    result = sample()
+    d = dict(camera(), checks=[check], results={check: result})
+    plan = ph.defaults(True)
+    p = plan["phases"][3]
+    for value, state in [(None, "Nicht überprüfbar"), (yes, "Erfüllt"), (no, "Nicht erfüllt")]:
+        result["metrics"][metric] = value
+        assert ph.evaluate(d, p, plan, result["stamp"])["state"] == state
+    assert ph.evaluate(d, p, plan, result["stamp"] + 3600)["state"] == "Nicht überprüfbar"

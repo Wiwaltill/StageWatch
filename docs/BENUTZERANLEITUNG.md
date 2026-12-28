@@ -132,6 +132,13 @@ Die Betriebsphase **Pause** kann weiterhin Aufnahmen verlangen. Der Produktionsz
 
 ## Erwartungen
 
+**Automatisch** kennzeichnet Vorgaben, die StageWatch aus den eingerichteten Prüfungen und dem Standardverhalten der Phase ableitet. Änderungen und neue Geräte gehen sofort ein. „Keine Prüfung“ bedeutet, dass zuerst eine Geräteprüfung eingerichtet werden muss.
+
+- Aufbau und Abbau sind optional. Ab dem Systemcheck prüft StageWatch je nach Gerät beispielsweise Ping, Verbindung, laufenden Mac-Prozess oder NDI-Ankündigung. Eine Ankündigung bestätigt keinen Bildfluss.
+- Im Systemcheck und in der Show zählt bei BirdDog und Magewell auch der Signalempfang, bei NDI-Multiview die Signalausgabe.
+- Recorder sollen vor der Show bereit sein, in Show und Pause aufnehmen und am Showende gestoppt sein. Die Vorabprüfung für die Show verlangt Bereitschaft.
+- Timecode wird bei Bedarf erwartet. Shure QLXD4 ist in der Pause optional.
+
 Über **Erwartungsmatrix** die Matrix öffnen. Spalten sind Phasen. Zeilen nach Gewerk oder Standort gruppieren und über Suche oder Gruppenfilter eingrenzen. Einzelne oder alle sichtbaren Zeilen auswählen. Eine Zelle der Auswahl öffnen. Im Panel zwischen Objekt, Gewerk, Phase und allgemeinen Regeln wählen. Für die Vorabprüfung die entsprechende Option markieren.
 
 Pro Ebene ersetzt eine eigene Liste den geerbten Satz. Objektregeln haben Vorrang vor Gewerks-, Phasen- und allgemeinen Regeln. Fehlt auf einer Ebene eine Vorabregel, gilt dort die Betriebsregel. Ohne eigene Regeln gelten die eingebauten Vorgaben. Gruppenregeln setzen die nötigen Fähigkeiten voraus. Bei Mehrfachauswahl stehen gemeinsame Fähigkeiten zur Verfügung. ★ kennzeichnet Objektregeln. „Keine Vorgabe“ setzt die Liste bewusst leer. „Zurücksetzen“ entfernt die Überschreibung.

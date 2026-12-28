@@ -33,6 +33,8 @@ LABELS = {
     "optional": "Optional",
     "reach": "Erreichbar",
     "link": "Verbunden",
+    "process": "App läuft",
+    "announced": "NDI online",
     "ready": "Betriebsbereit",
     "on": "Eingeschaltet",
     "off": "Ausgeschaltet",
@@ -249,6 +251,10 @@ def capabilities(d):
         keys.append("age")
     if checks & {"Ping", "TCP", "Demo", "Show-Timer", "Companion"}:
         keys.append("reach")
+    if "Mac-Prozess" in checks:
+        keys.append("process")
+    if "NDI-Quelle" in checks:
+        keys.append("announced")
     if checks - {"Ping"}:
         keys.append("link")
     if checks & {"Demo", "Show-Timer", "Companion", "Sony"}:
@@ -323,10 +329,14 @@ def resolve(d, p, plan, pre):
         req = ["optional"]
     elif d["kind"] == "Timecode-Signal":
         req = ["demand"] if "demand" in keys else []
-    elif b == 4 and "QLXD" in d["name"]:
+    elif b == 4 and ("Shure QLXD4" in d["checks"] or "QLXD" in d["name"]):
         req = ["optional"]
     else:
-        if "link" in keys:
+        if "process" in keys:
+            req.append("process")
+        if "announced" in keys:
+            req.append("announced")
+        if set(d["checks"]) - {"Mac-Prozess", "NDI-Quelle", "Ping"} and "link" in keys:
             req.append("link")
         elif "reach" in keys:
             req.append("reach")
@@ -338,20 +348,35 @@ def resolve(d, p, plan, pre):
             req.append("ready")
         if "on" in keys and b != 5:
             req.append("on")
-        if "input" in keys and b == 3:
-            req.append("output" if d["kind"] == "Netzwerkstream" else "input")
+        if (b == 1 and set(d["checks"]) & {"BirdDog", "Magewell"}) or (
+            b == 3 and "input" in keys
+        ):
+            req.append("output" if d["kind"] == "Netzwerkstream" and "output" in keys else "input")
+        elif b in (1, 3) and "NDI-Multiview" in d["checks"]:
+            req.append("output")
     rules = [dict(key=k) for k in req]
     if "hdmi" in keys and d["expected"] and b in (1, 2, 3, 4):
         rules.append(dict(key="hdmi", value=d["expected"]))
     if "Demo" in d["checks"] and d["name"] == "Stagebox A" and b in (1, 2, 3, 4):
         rules.append(dict(key="min", metric="battery", value="20", severity="warning"))
-    return rules, "Standard"
+    return rules, "Automatisch"
 
 
 def measure(d, r, now):
     k = r["key"]
     if k not in capabilities(d)[0]:
         return None
+    if k in ("process", "announced"):
+        from .telemetry import TTL
+
+        adapter = "Mac-Prozess" if k == "process" else "NDI-Quelle"
+        result = d["results"].get(adapter)
+        if not result or not 0 <= now - result["stamp"] <= TTL:
+            return None
+        if k == "process":
+            return {"läuft": True, "nicht gestartet": False}.get(result["metrics"].get("Prozess"))
+        visible = result["metrics"].get("announced")
+        return visible if isinstance(visible, bool) else None
     m = {k: v for x in d["results"].values() for k, v in x["metrics"].items()}
     if k in ("rec", "stop", "ready") and set(d["checks"]) & {"Sony", "ATEM ISO"}:
         from .telemetry import TTL

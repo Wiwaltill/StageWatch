@@ -830,6 +830,10 @@ function Matrix({ p, ds, s }: Props) {
           </button>
         </div>
       </details>
+      <small>
+        Automatisch · Vorgaben folgen den Geräteprüfungen und der Betriebsphase.
+        Eigene Regeln haben Vorrang. Zum Ändern eine Zelle wählen.
+      </small>
       <div className="matrix">
         <table>
           <thead>
@@ -872,7 +876,11 @@ function Matrix({ p, ds, s }: Props) {
                     return (
                       <td key={y.id}>
                         <button onClick={() => pick(x, index)}>
-                          {text(rs, s.labels)}
+                          {!rs.length &&
+                          origin === "Automatisch" &&
+                          !x.checks.length
+                            ? "Keine Prüfung"
+                            : text(rs, s.labels)}
                           <small>
                             {origin === "Objekt" ? "★ " : ""}
                             {origin}
