@@ -98,7 +98,7 @@ export default function Extras({
     .filter((x) => x[0] != null)
     .sort((a, b) => b[0]! - a[0]!);
   return (
-    <section className="extra">
+    <section className={page === 20 ? "extra integrations" : "extra"}>
       {page === 18 && (
         <>
           <div className="views">
@@ -139,17 +139,27 @@ export default function Extras({
           {!!pending.length && (
             <details open>
               <summary>Noch einzurichten · {pending.length} Geräte</summary>
-              <div className="views">
+              <div className="pendingDevices">
                 {pending.map((d) => (
                   <button key={d.id} onClick={() => open(d)}>
-                    {d.name} ·{" "}
-                    {d.checks.length
-                      ? d.pendingChecks
-                          ?.map((k) => k + " · " + missing(d, k))
-                          .join(" / ")
-                      : d.name === "grandMA3 DMX-Key"
-                        ? "USB-Status am Licht-Mac fehlt"
-                        : "Prüfung auswählen"}
+                    <strong>{d.name}</strong>
+                    <span>
+                      {d.checks.length
+                        ? [
+                            ...new Set(
+                              d.pendingChecks
+                                ?.filter(
+                                  (k) =>
+                                    k !== "Ping" ||
+                                    !d.pendingChecks?.includes("M4250"),
+                                )
+                                .map((k) => missing(d, k)),
+                            ),
+                          ].join(" · ")
+                        : d.name === "grandMA3 DMX-Key"
+                          ? "USB-Status am Licht-Mac fehlt"
+                          : "Prüfung auswählen"}
+                    </span>
                   </button>
                 ))}
               </div>

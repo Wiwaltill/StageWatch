@@ -190,7 +190,17 @@ def verify(browser, address, output, server):
     button("Produktion").click()
     button("Integrationen").click()
     expect(page.get_by_text("Noch einzurichten", exact=False)).to_be_visible()
-    page.get_by_role("button", name="Shure QLXD4 1 · Shure QLXD4 · IP ergänzen").click()
+    previous = page.viewport_size
+    for width in (1440, 820, 390):
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.locator(".pendingDevices").evaluate("""grid =>
+            grid.getBoundingClientRect().top - grid.previousElementSibling.getBoundingClientRect().bottom >= 12 &&
+            [...grid.children].every(b => b.scrollWidth <= b.clientWidth + 1 &&
+                b.lastElementChild.getBoundingClientRect().top > b.firstElementChild.getBoundingClientRect().bottom)
+        """), width
+        capture(f"integrations-{width}")
+    page.set_viewport_size(previous)
+    page.get_by_role("button", name="Shure QLXD4 1 IP ergänzen", exact=True).click()
     expect(page.locator("input[name=host]")).to_be_visible()
     page.locator("form.wide > .row").first.locator("button").click()
     capture("pending-integrations")

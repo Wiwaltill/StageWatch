@@ -797,3 +797,46 @@ main.workspace.bigscreen {
   gap: 12px;
   min-width: 0;
 }
+
+.workspace .integrations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.integrations > button {
+  justify-self: start;
+  max-width: 100%;
+  margin-bottom: 6px;
+}
+.integrations details[open] > summary {
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+.integrations .views {
+  gap: 12px;
+  margin: 0;
+}
+.integrations button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.pendingDevices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(280px, 22%)), 1fr));
+  gap: 12px;
+}
+.pendingDevices button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 14px 16px;
+  gap: 6px;
+  line-height: 1.4;
+  height: auto;
+}
+.pendingDevices span {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 13px;
+}
