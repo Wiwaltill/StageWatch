@@ -533,7 +533,7 @@ function Dashboard({ pid }: { pid: number }) {
         </div>
       </details>
       <Chart data={data} minutes={minutes} change={change} />
-      <section>
+      <section className="processTable">
         <h2>Lokale Prozesse</h2>
         <p>
           Prozessstatus ohne Funktionsnachweis. CPU je Kern bis 100 %, RAM als

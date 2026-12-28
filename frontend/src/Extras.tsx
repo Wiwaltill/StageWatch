@@ -100,11 +100,15 @@ export default function Extras({
   return (
     <section
       className={
-        page === 20
-          ? "extra integrations"
-          : page === 22
-            ? "systemLayout"
-            : "extra"
+        page === 18
+          ? "extra checklist"
+          : page === 23
+            ? "extra historyList"
+            : page === 20
+              ? "extra integrations"
+              : page === 22
+                ? "systemLayout"
+                : "extra"
       }
     >
       {page === 18 && (

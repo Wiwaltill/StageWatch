@@ -135,7 +135,7 @@ def verify(browser, address, output, server):
         capture(f"monitor-{w}")
         button("Monitor beenden").click()
         heading("Dashboard").wait_for()
-        if w in (390, 820, 1440):
+        if w in (390, 820, 1440, 2560):
             for group, pages in PAGES.items():
                 for title in pages:
                     page.locator("nav").get_by_role(
@@ -158,7 +158,16 @@ def verify(browser, address, output, server):
                         assert page.locator(".swShow, .radioPage").evaluate("""el =>
                             parseFloat(getComputedStyle(el).paddingLeft) >= 12 &&
                             el.scrollWidth <= el.clientWidth + 1""")
-                    capture(f"{title}-{w}", w == 1440)
+                    assert page.locator("main.workspace").evaluate("el => el.clientWidth >= innerWidth * .85"), (title,w)
+                    if title == "Erwartungsmatrix":
+                        assert page.locator(".matrix").evaluate("""el => {
+                            const hint = el.previousElementSibling;
+                            const copy = hint.previousElementSibling;
+                            const gap = node => node.getBoundingClientRect().top - node.previousElementSibling.getBoundingClientRect().bottom;
+                            return [el, hint, copy].every(node => gap(node) >= 12) &&
+                                (innerWidth < 1440 || el.scrollWidth <= el.clientWidth + 1);
+                        }"""), w
+                    capture(f"{title}-{w}", w == 1440 or (w == 2560 and title in ("Netzwerk","Systemperformance","Erwartungsmatrix")))
             button("StageWatch").click()
             heading("Dashboard").wait_for()
     viewer = {"name": "ipad", "password": secrets.token_urlsafe(24), "role": "view"}

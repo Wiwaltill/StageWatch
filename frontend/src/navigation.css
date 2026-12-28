@@ -376,14 +376,12 @@ main.workspace {
   margin: 0 auto;
   width: calc(100% - var(--sw-gutter) * 2);
   padding-bottom: var(--sw-gutter);
-  max-width: 2160px;
+  max-width: none;
   --foh-height: calc(
     100dvh - var(--sw-head) - var(--sw-bar) - var(--sw-gutter)
   );
 }
-main.workspace.dashboard {
-  max-width: none;
-}
+
 main.workspace:not(.bigscreen) > .banner {
   margin-top: var(--sw-gutter);
 }
@@ -657,9 +655,9 @@ main.workspace.bigscreen {
 
 .deviceBar {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   flex-wrap: wrap;
-  margin: 0 0 8px;
+  margin: 0 0 14px;
 }
 .deviceBar .search {
   flex: 1 1 260px;
@@ -679,10 +677,9 @@ main.workspace.bigscreen {
 .deviceList > button {
   display: grid;
   width: 100%;
-  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 0.8fr) minmax(
-      0,
-      1fr
-    ) 150px 16px;
+  grid-template-columns:
+    18px minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr)
+    150px 16px;
   min-height: 42px;
   gap: 12px;
   padding: 7px 14px;
@@ -742,11 +739,6 @@ main.workspace.bigscreen {
   min-width: 0;
   margin: 0;
 }
-.optionFields select {
-  appearance: none;
-  padding-right: 32px;
-  background: #1a202a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='%23bfcbda' stroke-width='1.6'/%3E%3C/svg%3E") right 10px center no-repeat;
-}
 .optionFields .pair {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
@@ -789,7 +781,8 @@ main.workspace.bigscreen {
 .manualChecks summary {
   color: var(--accent);
 }
-.optionFields label[hidden], .adapterFields:empty {
+.optionFields label[hidden],
+.adapterFields:empty {
   display: none;
 }
 .adapterFields {
@@ -822,7 +815,10 @@ main.workspace.bigscreen {
 }
 .pendingDevices {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(280px, 22%)), 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(280px, 22%)), 1fr)
+  );
   gap: 12px;
 }
 .pendingDevices button {
@@ -839,4 +835,82 @@ main.workspace.bigscreen {
   color: var(--muted);
   font-weight: 400;
   font-size: 13px;
+}
+
+.workspace .checklist,
+.productionList,
+.switchGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(330px, 23%)), 1fr)
+  );
+}
+.workspace .checklist .views {
+  grid-column: 1 / -1;
+  margin: 0;
+  gap: 12px;
+}
+.checklist .event,
+.productionList .event {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  flex-wrap: wrap;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.checklist .event small {
+  display: block;
+  margin: 6px 0;
+}
+.workspace .productionList {
+  border: 0;
+  background: transparent;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(510px, 31%)), 1fr)
+  );
+}
+.productionList .event > div {
+  flex: 1 1 165px;
+  min-width: 0;
+}
+.incidentList > button {
+  margin: 0 18px 16px;
+  max-width: calc(100% - 36px);
+}
+.incidentList .event,
+.historyList .event {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.historyList .event > small {
+  flex: 0 0 150px;
+}
+.historyList .event > strong {
+  flex: 0 1 220px;
+}
+.switchGrid {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(850px, 46%)), 1fr)
+  );
+}
+.switchGrid .rack {
+  margin: 0;
+}
+@media (min-width: 1600px) {
+  .workspace .mac-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mac-metrics > * {
+    grid-column: 1 / -1;
+  }
+  .mac-metrics > .processTable,
+  .mac-metrics > .processTable + section {
+    grid-column: auto;
+  }
 }

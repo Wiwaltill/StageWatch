@@ -467,9 +467,11 @@ export default function Switches({ p, ds }: Props) {
   return (
     <>
       <MapView key={p.id} p={p} ds={ds} />
-      {switches.map((x) => (
-        <Rack key={x.id} d={x} ds={ds} />
-      ))}
+      <div className="switchGrid">
+        {switches.map((x) => (
+          <Rack key={x.id} d={x} ds={ds} />
+        ))}
+      </div>
     </>
   );
 }

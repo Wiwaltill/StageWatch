@@ -477,7 +477,7 @@ function Setup({ p }: Props) {
               </button>
             ))}
           </div>
-          <div className="pair">
+          <div className="pair phaseFields">
             <label>
               Name
               <input
@@ -773,6 +773,7 @@ function Matrix({ p, ds, s }: Props) {
     <>
       <div className="views">
         <input
+          className="matrixSearch"
           placeholder="Objekt suchen"
           value={q}
           onChange={(e) => search(e.target.value)}
@@ -835,7 +836,12 @@ function Matrix({ p, ds, s }: Props) {
         Eigene Regeln haben Vorrang. Zum Ändern eine Zelle wählen.
       </small>
       <div className="matrix">
-        <table>
+        <table
+          style={{
+            minWidth:
+              "calc(clamp(210px, 17vw, 340px) + " + ps.length * 164 + "px)",
+          }}
+        >
           <thead>
             <tr>
               <th>Objekt</th>

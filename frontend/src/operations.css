@@ -154,3 +154,98 @@
     display: block;
   }
 }
+
+.workspace
+  .ops:not([hidden])
+  > :is(.views, details, .phasebar, .phaseStats, small) {
+  margin: 0 0 16px;
+}
+.ops > small {
+  display: block;
+  line-height: 1.5;
+}
+.ops .views,
+.ops .phasebar {
+  gap: 12px;
+}
+.ops .views .matrixSearch {
+  flex: 1 1 220px;
+  max-width: none;
+}
+.optionFields select,
+.workspace
+  :is(.ops, .productionList, .rack, .mac-metrics, .swTransfer, .filters)
+  select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 32px;
+  background-image:
+    linear-gradient(45deg, transparent 48%, #b8c4d2 50% 70%, transparent 72%),
+    linear-gradient(-45deg, transparent 48%, #b8c4d2 50% 70%, transparent 72%);
+  background-size: 6px 6px;
+  background-position:
+    right 16px center,
+    right 10px center;
+  background-repeat: no-repeat;
+  min-height: 36px;
+  text-overflow: ellipsis;
+}
+.workspace :is(.ops, .swTransfer, .mac-metrics, .rack) details[open] > summary,
+.workspace .swTransfer[open] > summary {
+  margin-bottom: 14px;
+}
+.ops .panel .pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+}
+.ops .panel .phaseFields {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(240px, 22%)), 1fr)
+  );
+}
+.ops .panel label {
+  min-width: 0;
+  gap: 8px;
+}
+.ops .panel label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.ops .matrix {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.matrix table {
+  table-layout: fixed;
+  width: 100%;
+}
+.matrix th:first-child {
+  width: clamp(210px, 17vw, 340px);
+}
+.matrix label,
+.matrix td button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.matrix td button {
+  line-height: 1.4;
+  padding: 10px 12px;
+}
+.matrix td button small {
+  display: block;
+  margin-top: 5px;
+}
+@media (max-width: 600px) {
+  .matrix th:first-child,
+  .matrix td:first-child {
+    width: 145px;
+    min-width: 145px;
+  }
+  .ops .panel {
+    padding: 12px;
+  }
+  .ops .views label {
+    flex-wrap: wrap;
+  }
+}

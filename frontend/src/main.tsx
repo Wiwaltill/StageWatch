@@ -1398,7 +1398,7 @@ function App({ session }: { session: Session }) {
           <Transfer p={p} key={"transfer-" + p.id} />
         )}
         {page === 2 && (
-          <section>
+          <section className="productionList">
             {s.productions.map((x) => (
               <div key={x.id} className="event">
                 <Layers />
@@ -1452,7 +1452,7 @@ function App({ session }: { session: Session }) {
           </section>
         )}
         {page === 3 && (
-          <section>
+          <section className="incidentList">
             <div className="sectionTitle">
               <h2>
                 <Clock3 />
