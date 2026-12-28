@@ -156,6 +156,9 @@ def productions(db):
 
 def annotate(state, items, configs, now):
     for d in items:
+        # Display legacy template labels consistently without rewriting the database.
+        if d["name"] in ("SuperTimeCode Converter", "Art-Net-Timecode · SuperTimeCode Converter"):
+            d["name"] = d["name"].replace("SuperTimeCode Converter", "Super Timecode Converter")
         checks, stamp, success = state.values.get(d["id"], ({}, None, None))
         d.update(
             summarize(d, checks, now), results=checks, checked=stamp, success=success

@@ -37,7 +37,7 @@
 - [ ] Aufbau → Systemcheck → Einlass → Show → Pause → Show → Showende → Abbau mit zwei Browsern und am iPad durchspielen. Vorabregeln, fehlende Messwerte, Übergangszeiten, Folgefehler, Quittierungen und Neustart überprüfen.
 - [ ] Die sechs [lokalen Alarmtests](ALARME.md) ohne neue Einträge in der echten Störungshistorie durchführen. Audioausgabe erst nach Prüfung des Signalwegs freigeben. Bei gesperrtem Ton bleiben visuelle Hinweise erforderlich.
 - [ ] Reale Überwachungsereignisse im vereinbarten Probeaufbau prüfen. Anlass, Soll und Ist, Wiederholung, Eskalation, lokale und globale Stummschaltung, Mehrfachausfall, Erholung und erneuten Ausfall dokumentieren.
-- [ ] Haupt-Mac mit QLab, Show-Timer, Wireless Workbench, Companion, SuperTimeCode Converter und NDI-Multiview über eine volle Probendauer vergleichen. CPU, Speicher, Netzlast, Prüfalter, Audioaussetzer, Frameverluste und Cue-Timing mit und ohne StageWatch protokollieren. [Lasttest](LASTTEST.md) und tatsächliche Testdauer ergänzen.
+- [ ] Haupt-Mac mit QLab, Show-Timer, Wireless Workbench, Companion, Super Timecode Converter und NDI-Multiview über eine volle Probendauer vergleichen. CPU, Speicher, Netzlast, Prüfalter, Audioaussetzer, Frameverluste und Cue-Timing mit und ohne StageWatch protokollieren. [Lasttest](LASTTEST.md) und tatsächliche Testdauer ergänzen.
 - [ ] WebSocket-Ausfall, fehlende Aktualisierung, Browser im Standby und Serverneustart testen. Letzten Stand und Wiederverbindung prüfen. Unabhängige Anzeigen der Gewerke als Rückfallebene vereinbaren.
 - [ ] PDF-Protokoll und Wiederholung ohne alte Bestätigungen kontrollieren. Sicherung auf einer isolierten Testinstallation wiederherstellen, Produktionszustände und Konten prüfen. Diagnoseexport vor Weitergabe sichten.
 

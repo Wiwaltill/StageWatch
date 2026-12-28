@@ -45,7 +45,7 @@ def test_matching():
         "Stream Decks": [dict(id="abc", name="Stream Deck XL")],
     }
     changes, report = setup(
-        items, sources, {"SuperTimeCode Converter": {"running": True}}
+        items, sources, {"Super Timecode Converter": {"running": True}}
     )
     assert changes[0].options == {"decoderVia": "companion"}
     assert changes[1].checks == ["ATEM ISO"]
@@ -145,3 +145,12 @@ def test_setup_api(tmp_path, monkeypatch):
         assert c.post(url).status_code == 409
         c.post("/api/logout")
         assert c.post(url).status_code == 401
+
+
+def test_converter_legacy_name():
+    from backend.local_apps import canonical
+    from backend.system_metrics import ALIASES
+
+    for name in ("SuperTimeCode Converter", "Super Timecode Converter"):
+        assert canonical(name) == "Super Timecode Converter"
+        assert name.lower() in ALIASES["Super Timecode Converter"]

@@ -12,7 +12,7 @@ APPS = {
         "Wireless Workbench 6",
         "Wireless Workbench 7",
     ),
-    "SuperTimeCode Converter": ("Super Timecode Converter", "SuperTimeCode Converter"),
+    "Super Timecode Converter": ("Super Timecode Converter", "SuperTimeCode Converter"),
     "NDI-Multiview": ("NDI-Multiview", "NDI Multiview"),
     "QLab": ("QLab",),
     "Bitfocus Companion": ("Companion", "Bitfocus Companion"),

@@ -32,7 +32,7 @@ ALIASES = {
         "wireless workbench 7",
         "wireless workbench 6",
     },
-    "SuperTimeCode Converter": {"supertimecode converter", "supertimecodeconverter"},
+    "Super Timecode Converter": {"super timecode converter", "supertimecode converter", "supertimecodeconverter"},
     "NDI-Multiview": {"ndi-multiview", "ndi multiview", "ndimultiview"},
     "StageWatch": set(),
 }

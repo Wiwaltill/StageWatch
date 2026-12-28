@@ -187,6 +187,7 @@ def verify(browser, address, output, server):
     button("Geräte").click()
     rows = page.locator(".deviceList > button")
     expect(rows).to_have_count(46)
+    expect(rows.filter(has_text="Art-Net-Timecode · Super Timecode Converter")).to_have_count(1)
     capture("compact")
     # Reproduce an active informational alarm while editing the long draft list.
     page.evaluate("""() => {
