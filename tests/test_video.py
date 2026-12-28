@@ -221,3 +221,24 @@ def test_optional_sender_metadata(monkeypatch):
     assert read()["communication"] == "unknown"
     runtime["sampledAt"] = 108
     assert "inputs" not in read()["metrics"]
+
+
+@pytest.mark.parametrize("brand", ["BirdDog", "Magewell"])
+def test_direct_decoder_health(brand):
+    from backend.telemetry import sample, summarize
+    d = dict(checks=[brand,"Ping"], options={"decoderVia":"api"}, maintenance=False, kind="Netzwerkgerät")
+    def health(ping, api):
+        return summarize(d, {"Ping":sample(ping),brand:api}, api["stamp"])
+    up = sample("ok","ok")
+    down = sample("unknown","error")
+    assert health("error", up)["network"] == "ok"
+    assert health("error", up)["status"] != "error"
+    assert health("error", up)["signal"] == "unknown"
+    assert health("ok", down)["status"] == "warning"
+    assert health("error", down)["status"] == "error"
+    assert health("error", sample("ok","error"))["status"] == "warning"
+    assert health("ok", sample("ok","ok","error"))["status"] == "warning"
+    d["options"]["ndiSource"] = "FOH"
+    assert health("ok", up)["status"] == "warning"
+    d["maintenance"] = True
+    assert health("error", down)["status"] == "maintenance"

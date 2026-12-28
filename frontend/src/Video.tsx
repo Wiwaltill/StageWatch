@@ -334,6 +334,14 @@ function Route({
         </small>
         <Info
           items={[
+            [
+              "Ping",
+              current(d, "Ping")?.network === "ok"
+                ? "Erreichbar"
+                : current(d, "Ping")?.network === "error"
+                  ? "Keine Antwort"
+                  : undefined,
+            ],
             ["Auswahl", selected || "Unbekannt"],
             [
               "Empfangsstatus",

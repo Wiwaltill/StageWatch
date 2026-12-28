@@ -173,3 +173,23 @@ const ndiOffline = {
 assert.equal(failureDetail(ndiOffline, 101), "Offline");
 assert.equal(failureDetail(ndiOffline, 131), undefined);
 assert.equal(dashboardCategory(ndiOffline, "error", true), "error");
+for (const brand of ["Magewell", "BirdDog"]) {
+  const decoder = {
+    status: "unknown",
+    options: { decoderVia: "api" },
+    checks: [brand, "Ping"],
+    results: {
+      Ping: { stamp: 100, network: "error", metrics: {} },
+      [brand]: { stamp: 100, network: "ok", communication: "ok", metrics: {} },
+    },
+  };
+  assert.equal(observation(decoder, 101), "Online");
+  decoder.status = "error";
+  decoder.results[brand] = {
+    stamp: 100,
+    communication: "error",
+    network: "unknown",
+    metrics: {},
+  };
+  assert.equal(failureDetail(decoder, 101), "Offline");
+}

@@ -89,6 +89,15 @@ function readout(d: Device, now: number, incident?: EventRow) {
   for (const [source, r] of Object.entries(d.results)) {
     if (!current(r.stamp, now)) continue;
     const m = r.metrics;
+    if (
+      (source === "BirdDog" || source === "Magewell") &&
+      d.options.decoderVia !== "companion"
+    ) {
+      if (Array.isArray(m.Meldungen) && m.Meldungen.length)
+        return String(m.Meldungen[0]);
+      if (m.Hinweis) return String(m.Hinweis);
+      if (r.communication === "ok") return String(m.source || "Geräte-API");
+    }
     if (source === "Mac-Prozess" && m.Prozess) return "Mac-Prozess";
     if (source === "Ping" && r.network === "ok") return "Ping";
     if (m.Hinweis) return String(m.Hinweis);

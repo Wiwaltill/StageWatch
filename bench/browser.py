@@ -319,7 +319,7 @@ def verify(browser, address, output, server):
     name.fill("BirdDog PLAY 3")
     expect(page.locator("input[name=trade]")).to_have_value("Video")
     choice = page.locator(".checkChoice strong")
-    expect(choice).to_have_text("Automatisch · BirdDog")
+    expect(choice).to_have_text("Automatisch · BirdDog, Ping")
     expect(page.locator("input[name=host]")).to_be_visible()
     page.locator('select[name="opt.decoderVia"]').select_option("companion")
     expect(page.locator("input[name=instance]")).to_be_visible()

@@ -334,6 +334,26 @@ def summarize(d, checks, now):
         or levels["signal"] == "ok"
     ):
         status = "ok"
+    # A valid API reply proves reachability even if the decoder blocks ICMP.
+    # Preserve the individual check results and never infer video from either.
+    decoder = next((k for k in ("BirdDog", "Magewell") if k in checks), None)
+    if (decoder and set(d["checks"]) == {decoder, "Ping"} and "Ping" in checks
+            and d.get("options", {}).get("decoderVia") != "companion" and not d["maintenance"]):
+        api = checks[decoder]
+        if stale:
+            status = "stale"
+        elif api["network"] == "ok" or checks["Ping"]["network"] == "ok":
+            levels["network"] = "ok"
+            expected = d.get("options", {}).get("ndiSource", "").strip()
+            if (api["communication"] != "ok" or api["operation"] in ("error", "warning")
+                    or api["signal"] == "error" or (expected and not api["metrics"].get("source"))):
+                status = "warning"
+            else:
+                status = "unknown"  # Online is a communication observation.
+        elif checks["Ping"]["network"] == "error" and api["communication"] == "error":
+            status = "error"
+        else:
+            status = "unknown"
     return dict(**levels, status=status, stale=stale)
 
 

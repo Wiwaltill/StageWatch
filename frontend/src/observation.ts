@@ -7,6 +7,9 @@ export function observation(d: Device, now: number) {
     const r = d.results[check];
     return r && r.stamp <= now && now - r.stamp <= 30 ? r : undefined;
   };
+  const decoder = fresh("BirdDog") || fresh("Magewell");
+  if (decoder && d.options?.decoderVia !== "companion")
+    return decoder.communication === "ok" ? "Online" : undefined;
   if (fresh("NDI-Quelle")?.metrics.announced === true) return "Online";
   if (fresh("Mac-Prozess")?.metrics.Prozess === "läuft") return "Läuft";
   if (fresh("Modul")?.communication === "ok") return "Modul verbunden";
@@ -20,6 +23,21 @@ export function observation(d: Device, now: number) {
 }
 
 export function failureDetail(d: Device, now: number) {
+  const decoder = d.results.BirdDog || d.results.Magewell;
+  if (
+    decoder &&
+    d.options?.decoderVia !== "companion" &&
+    d.status === "error" &&
+    !d.stale &&
+    !d.maintenance &&
+    decoder.communication === "error" &&
+    decoder.network !== "ok" &&
+    d.results.Ping?.network === "error" &&
+    [decoder, d.results.Ping].every(
+      (r) => r.stamp <= now && now - r.stamp <= 30,
+    )
+  )
+    return "Offline";
   const ndi = d.results["NDI-Quelle"];
   const surface = d.results["Oberfläche"];
   const display = d.results["Timer-Client"];

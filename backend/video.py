@@ -121,7 +121,7 @@ async def direct(name, d, batch):
                 "ok",
                 "error" if type(status) is int else "unknown",
                 Hinweis=(
-                    "Anmeldung erforderlich · Companion nutzen"
+                    "Geräte-API erfordert Anmeldung"
                     if status == 37
                     else "API-Status ungültig"
                 ),
@@ -139,6 +139,8 @@ async def direct(name, d, batch):
             if exc.response.status_code not in (404, 405):
                 raise
             status = {}
+        except (httpx.HTTPError, asyncio.TimeoutError):
+            return sample("ok", "error", Hinweis="BirdDog-Decoderstatus nicht erreichbar")
         raw = birddog(about, status)
         if not raw.get("source"):
             # Read current selection only. No selection arguments, no PUT/POST.
@@ -149,7 +151,10 @@ async def direct(name, d, batch):
                 )
             except (httpx.HTTPError, asyncio.TimeoutError, ValueError, AttributeError):
                 pass
-    return assess(raw, d.get("options", {}), "ok")
+    result = assess(raw, d.get("options", {}), "ok")
+    if d.get("options", {}).get("ndiSource", "").strip() and not result["metrics"].get("source"):
+        result["metrics"]["Hinweis"] = "Erwartete NDI-Quelle nicht bestätigt"
+    return result
 
 
 def assess(raw, options, net):
@@ -338,5 +343,7 @@ async def probe(name, d, c, batch):
             "error",
             Hinweis=f"HTTP {exc.response.status_code} · Decoder-API prüfen",
         )
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return sample("ok", "error", Hinweis="Ungültige Decoder-Antwort")
     except (httpx.HTTPError, asyncio.TimeoutError):
         return sample(comm="error", Hinweis="Decoder-API nicht erreichbar")

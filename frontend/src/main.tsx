@@ -1787,7 +1787,11 @@ function Fields({
   const suggested = suggestCheck(name, address, d);
   const saved = d?.checks.length ? d.checks : undefined;
   const automatic =
-    suggested && s.adapters.includes(suggested) ? [suggested] : [];
+    suggested && s.adapters.includes(suggested)
+      ? via === "api" && ["Magewell", "BirdDog"].includes(suggested)
+        ? [suggested, "Ping"]
+        : [suggested]
+      : [];
   const checks = p.demo ? ["Demo"] : (manual ?? saved ?? automatic);
   const has = (...keys: string[]) => checks.some((x) => keys.includes(x));
   const protectedProfile = ["Sony", "Hisense"].includes(d?.profile || "")

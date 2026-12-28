@@ -124,6 +124,24 @@ async def collect(c):
     return sources, notes, apps
 
 
+def decoder_adapter(d):
+    if d.get("profile") not in ("", "Decoder") or d.get("kind") != "Netzwerkgerät":
+        return None
+    if re.match(r"^BirdDog PLAY\b", d["name"], re.I):
+        return "BirdDog"
+    if re.match(r"^Magewell Pro Convert\b", d["name"], re.I):
+        return "Magewell"
+    return None
+
+
+def direct_decoder(d, adapter, items):
+    d.checks = [adapter, "Ping"]
+    d.options["decoderVia"] = "api"
+    d.instance = ""
+    d.dependencies = [i for i in d.dependencies if "Companion" not in items.get(i, {}).get("checks", [])]
+    return d
+
+
 def plan(state, sources, notes, apps):
     c, items, _ = state
     claims = Counter(
@@ -143,7 +161,12 @@ def plan(state, sources, notes, apps):
         why = ""
         problem = False
         source = next((k for k in SOURCES if k in checks), None)
-        if source:
+        decoder = decoder_adapter(d)
+        if (decoder and can and d["host"] and checks in ([], ["Ping"], [decoder], [decoder, "Ping"])
+                and d["options"].get("decoderVia") != "companion"):
+            d = direct_decoder(Device.model_validate(d), decoder, items).model_dump(mode="json")
+            why = "Direkte Geräte-API und Ping"
+        elif source:
             title = SOURCES[source]
             pool = sources.get(title, [])
             matches = [
@@ -182,7 +205,7 @@ def plan(state, sources, notes, apps):
                     is False
                 )
         elif (
-            name in MODULES
+            (name in MODULES and not decoder)
             or "Modul" in checks
             or (not checks and d["kind"] == "Companion-Verbindung")
         ):
@@ -268,8 +291,8 @@ def plan(state, sources, notes, apps):
             problem = not status or not status["running"]
             why = "Prozess läuft" if not problem else "Prozess nicht bestätigt"
         if not ready and not why:
-            if name.startswith("Magewell"):
-                why = "Decoder prüfen und IP oder Companion-Instanz wählen"
+            if decoder:
+                why = "Decoder-IP für Geräte-API und Ping ergänzen"
             elif name.startswith("Shure QLXD"):
                 why = "Empfänger und IP zuordnen"
             elif name.startswith("Netgear"):
@@ -351,12 +374,16 @@ async def apply(db, pid, actor, authorize=lambda: True, *, network_only=False):
             continue
         d = Device.model_validate(items[i])
         d.host = IPv4Address(address)
-        d.checks = ["Ping"]
+        adapter = decoder_adapter(items[i])
+        if adapter:
+            direct_decoder(d, adapter, items)
+        else:
+            d.checks = ["Ping"]
         changes[i] = d
         row = dict(
             id=i,
             name=d.name,
-            detail=f"{source} · {address} · Ping",
+            detail=f"{source} · {address} · " + ", ".join(d.checks),
             changed=True,
             group="ready",
         )

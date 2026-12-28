@@ -323,3 +323,14 @@ def test_timer_removals_local_only(tmp_path, monkeypatch):
     assert not timer_sync.removed_ids(9090)
     path.write_text("{")
     assert not timer_sync.removed_ids(8088)
+
+
+def test_direct_decoder_setup():
+    devices = [device("BirdDog PLAY 1", profile="Decoder", host="192.168.1.201"),
+               device("Magewell Pro Convert NDI to SDI", profile="Decoder", host="192.168.1.205"),
+               device("BirdDog PLAY 2", profile="Decoder")]
+    changes, _ = setup(devices, {"Companion":[dict(label="BirdDog_NDI_2")]})
+    assert set(changes) == {0, 1}
+    for i, adapter in enumerate(["BirdDog","Magewell"]):
+        assert changes[i].checks == [adapter, "Ping"]
+        assert changes[i].options["decoderVia"] == "api"

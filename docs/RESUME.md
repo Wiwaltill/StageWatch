@@ -11,6 +11,7 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Direkte Decoderprüfung mit getrenntem Ping, API- und Signalstatus. 158 Tests, JS-Anzeige, neun Browsergrößen und WKWebView bestanden. Fünf Decoder in Karneval-Produktionskopie eingerichtet und lesend geprüft. Alle offline, positive Hardwareabnahme offen.
 - Sichtbare NDI-Namen zählen grün zu Online, fehlende rot zu Fehler. Bei ausgefallener Suche bleibt der Status unbekannt. 155 Tests, JS-Anzeigetests, neun Browsergrößen und WKWebView bestanden. Alle drei Karneval-Quellen passiv gefunden. Offline mit Testdaten geprüft.
 - Show Timer · erscheint vor Clientnamen in der Anzeige. Originalnamen bleiben für Bearbeitung und Synchronisation erhalten. 154 Tests, JS-Tests, neun Browsergrößen und WKWebView bestanden.
 - Statuspunkt und Text verwenden dieselbe grüne Kategorie wie die Online-Kachel. Browser prüft beide Farben. 154 Tests, neun Browsergrößen und WKWebView bestanden.
