@@ -107,3 +107,23 @@ assert.equal(
   undefined,
 );
 assert.equal(lastTimecode([], tracks, 1000), undefined);
+
+import { frameOffset } from "../frontend/src/lastTimecode.ts";
+const grouped = tracks.map((d) => ({ ...d, options: { tc_group: "Test" } }));
+const pair = endFrames.map((f, i) => ({
+  ...f,
+  metrics: { ...f.metrics, rate: 1, frames: 101 + i * 3, correction: i * 2 },
+}));
+const diff = () => frameOffset(pair[0], pair, grouped);
+assert.equal(diff().text, "Δ +1 F");
+pair[1].metrics.frames--;
+assert.equal(diff().text, "Δ 0 F");
+pair[1].metrics.rate = 2;
+assert.equal(diff(), undefined);
+for (const f of pair)
+  f.metrics = { running: "true", rate: 1, timecode: "01:00:00:00" };
+assert.equal(diff(), undefined);
+pair[0].difference = { id: 2, name: "MIDI-Timecode", frames: 0.4 };
+assert.equal(diff().text, "Δ ≈ -0,4 F");
+grouped[1].options.tc_group = "Andere";
+assert.equal(diff(), undefined);

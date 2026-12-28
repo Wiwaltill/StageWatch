@@ -263,18 +263,25 @@ def verify(browser, address, output, server):
     # No MIDI UID or receiver. Feed the isolated dashboard a final packet.
     device = page.request.post(f"{address}/api/devices", data=dict(
         name="MTC Test", production=int(pid), trade="Test", kind="Timecode-Signal",
-        checks=["MIDI-Timecode"])).json()
+        checks=["MIDI-Timecode"], options={"tc_group":"Test"})).json()
+    art = page.request.post(f"{address}/api/devices", data=dict(
+        name="Art Test", production=int(pid), trade="Test", kind="Timecode-Signal",
+        checks=["ArtTimeCode"], options={"tc_group":"Test"})).json()
     path = f"**/api/show/timecode/{pid}"
     page.route(path, lambda route: route.fulfill(json=[dict(
         id=device, name="MIDI-Timecode", metrics=dict(
-            timecode="01:23:45:12", received=100, lost=True, Hinweis="Empfang unterbrochen"))]))
+            timecode="01:23:45:12", rate=1, frames=125637, received=100, lost=True, Hinweis="Empfang unterbrochen")),
+        dict(id=art, name="ArtTimeCode", metrics=dict(
+            timecode="01:23:45:11", rate=1, frames=125636, received=99, lost=True, Hinweis="Empfang unterbrochen"))]))
     button("StageWatch").click()
     expect(page.locator(".foh-timecode output")).to_have_text("01:23:45:12")
-    expect(page.locator(".foh-timecode > span")).to_have_text("MTC · Letzter Stand")
+    expect(page.locator(".foh-timecode > span > span")).to_have_text("MTC · Letzter Stand")
+    expect(page.locator(".foh-timecode strong")).to_have_text("Δ +1 F")
     capture("timecode-end")
     page.unroute(path)
     expect(page.locator(".foh-timecode output")).to_have_text("--:--:--:--")
     assert page.request.delete(f"{address}/api/devices/{device}").ok
+    assert page.request.delete(f"{address}/api/devices/{art}").ok
     button("Produktion").click()
     button("Geräte").click()
     assert page.request.post(f"{address}/api/mode/{pid}?value=draft").ok

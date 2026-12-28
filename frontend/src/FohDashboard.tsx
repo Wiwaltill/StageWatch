@@ -1,4 +1,4 @@
-import { lastTimecode, type Frame } from "./lastTimecode";
+import { frameOffset, lastTimecode, type Frame } from "./lastTimecode";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import {
   ArrowDownWideNarrow,
@@ -406,6 +406,9 @@ function Show({
     active && !p.demo && !frame
       ? lastTimecode(frames ?? [], tracks, now)
       : undefined;
+  const offset = !p.demo
+    ? frameOffset(frame ?? held?.frame, frames ?? [], tracks)
+    : undefined;
   const m = frame?.metrics;
   const source = p.demo
     ? m?.source
@@ -486,7 +489,16 @@ function Show({
           }
           title={ds.find((d) => d.id === (frame ?? held?.frame)?.id)?.name}
         >
-          {held?.detail ?? detail}
+          <span>{held?.detail ?? detail}</span>
+          {offset && (
+            <strong
+              className={offset.warn ? "warning" : "tc-delta"}
+              title={offset.title}
+              aria-label={offset.title + " · " + offset.text}
+            >
+              {offset.text}
+            </strong>
+          )}
         </span>
       </section>
     </div>

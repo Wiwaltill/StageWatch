@@ -255,9 +255,20 @@
   padding-left: 0.13em;
 }
 .foh-timecode > span {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.1em 0.7em;
   padding-left: 0.36em;
   font-weight: 600;
   font-size: 1.02em;
+}
+.foh-timecode strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.foh-timecode .tc-delta {
+  color: #dce5ef;
 }
 .foh-performance {
   grid-area: plots;
