@@ -1,9 +1,12 @@
 .swShow {
   display: grid;
+  padding: clamp(12px, 1.5vw, 20px);
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 16px;
 }
 .swShow h2 {
-  margin-top: 12px;
+  margin: 0;
 }
 .swShow p,
 .swShow small {
@@ -19,7 +22,7 @@
 .showGrid article {
   min-width: 0;
   border-radius: 12px;
-  padding: 18px;
+  padding: clamp(12px, 1.3vw, 18px);
   border: 1px solid var(--line);
   background: var(--panel);
   overflow-wrap: anywhere;
@@ -31,11 +34,11 @@
 .showGrid output {
   display: block;
   font:
-    600 clamp(24px, 14cqw, 76px)/1.4 ui-monospace,
+    600 min(13.5cqw, 60px)/1.4 ui-monospace,
     Menlo,
     monospace;
   letter-spacing: -0.03em;
-  overflow-wrap: normal;
+  white-space: nowrap;
 }
 .showGrid dl {
   border-top: 1px solid var(--line);
@@ -66,4 +69,14 @@
   color: var(--accent);
   margin: 5px 0;
   font-size: 17px;
+}
+
+.showGrid:empty {
+  display: none;
+}
+.showGrid article > small {
+  display: block;
+}
+.showDiff:empty {
+  display: none;
 }

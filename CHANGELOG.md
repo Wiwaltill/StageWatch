@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Licht und Timecode sowie Audio und Funk erhalten umlaufende Innenabstände. Die Timecode-Ziffern passen sich der Kartenbreite an. Eine fehlende Art-Net-Adresse erscheint als Strich.
 - Integrationen zeigen fehlende Angaben pro Gerät mit direktem Einstieg in die Bearbeitung. 171 Tests, neun Browsergrößen und WKWebView bestanden. Keine Übernahme von IPs zwischen Produktionen.
 - Vorlage und Einrichtung bereiten QLXD4, M4250, Licht-Mac und passives grandMA3 OSC vor. Keine angenommene USB-Verbindung. Nach Korrektur eines Importzyklus 171 Tests bestanden. Hardwareabnahme offen.
 - Automatische Vorgaben werten Mac-Prozesse und NDI-Ankündigungen direkt aus und prüfen Decoder und Multiview im Systemcheck und in der Show auf Signal. Eigene Regeln bleiben vorrangig. 170 Tests, neun Browsergrößen und WKWebView bestanden.

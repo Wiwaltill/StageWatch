@@ -320,7 +320,7 @@ export default function Show({ p, ds }: { p: Production; ds: Device[] }) {
               <small>
                 {name} ·{" "}
                 {name === art
-                  ? d.host + " → " + (d.options.listen_ip || "—")
+                  ? (d.host || "—") + " → " + (d.options.listen_ip || "—")
                   : "UID " + (d.options.midi_uid || "—")}
               </small>
               <h3>{d.name}</h3>

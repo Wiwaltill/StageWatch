@@ -1,5 +1,8 @@
 .radioPage {
   display: grid;
+  padding: clamp(12px, 1.5vw, 20px);
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 14px;
 }
 .radioPage p,
@@ -9,7 +12,7 @@
   margin: 0;
 }
 .radioPage h2 {
-  margin-top: 10px;
+  margin: 0;
 }
 .radioGrid {
   display: grid;

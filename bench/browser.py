@@ -145,6 +145,10 @@ def verify(browser, address, output, server):
                         "button", name=title, exact=True
                     ).click()
                     heading(title).wait_for()
+                    if title in ("Licht und Timecode", "Audio und Funk"):
+                        assert page.locator(".swShow, .radioPage").evaluate("""el =>
+                            parseFloat(getComputedStyle(el).paddingLeft) >= 12 &&
+                            el.scrollWidth <= el.clientWidth + 1""")
                     capture(f"{title}-{w}", w == 1440)
             button("StageWatch").click()
             heading("Dashboard").wait_for()
@@ -307,6 +311,19 @@ def verify(browser, address, output, server):
     expect(page.locator(".foh-timecode > span > span")).to_have_text("MTC · Letzter Stand")
     expect(page.locator(".foh-timecode strong")).to_have_text("Δ +1 F")
     capture("timecode-end")
+    button("Monitoring").click()
+    button("Licht und Timecode").click()
+    expect(page.locator(".showGrid output").first).to_be_visible()
+    expect(page.locator(".swShow")).not_to_contain_text("null")
+    previous = page.viewport_size
+    for width in (1440, 820, 435, 390):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert page.locator(".swShow, .showGrid article, .showGrid output").evaluate_all(
+            "nodes => nodes.every(el => el.scrollWidth <= el.clientWidth + 1)"
+        ), width
+        capture(f"timecode-layout-{width}")
+    page.set_viewport_size(previous)
+    button("StageWatch").click()
     button("Online").click()
     assert page.evaluate("""() => {
         const cells = [...document.querySelectorAll('.foh-row > span:nth-child(2)')]
