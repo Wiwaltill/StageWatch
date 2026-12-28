@@ -383,10 +383,11 @@ async def apply(db, pid, actor, authorize=lambda: True, *, network_only=False):
         d = Device.model_validate(items[i])
         d.host = IPv4Address(address)
         adapter = decoder_adapter(items[i])
-        if adapter:
-            direct_decoder(d, adapter, items)
-        else:
-            d.checks = d.checks or prepared_checks(d.name, d.kind) or ["Ping"]
+        if not items[i]["host"]:
+            if adapter:
+                direct_decoder(d, adapter, items)
+            else:
+                d.checks = d.checks or prepared_checks(d.name, d.kind) or ["Ping"]
         changes[i] = d
         row = dict(
             id=i,

@@ -2135,7 +2135,6 @@ function Fields({
         <div className="optionFields">
           {!p.demo &&
             network &&
-            !address &&
             (!d || ["Netzwerkgerät", "Rechner"].includes(d.kind)) && (
               <label>
                 MAC-Adresse für die Netzsuche (optional)
@@ -2147,8 +2146,8 @@ function Fields({
                   maxLength={17}
                 />
                 <small>
-                  Nur bei leerer IPv4-Adresse. Die Suche übernimmt eindeutige
-                  Treffer und richtet Ping ein.
+                  Bei aktiver Netzsuche folgt die IP-Adresse eindeutigen MAC-Treffern
+                  für unterstützte Netzwerkgeräte. Leeren beendet die Bindung.
                 </small>
               </label>
             )}

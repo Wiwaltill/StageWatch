@@ -29,14 +29,33 @@ def key(value):
     return re.sub(r"[ _-]+", " ", value.strip().casefold())
 
 
-def eligible(d):
+def physical(d):
     return (
         d["kind"] in ("Netzwerkgerät", "Rechner")
         and not d["maintenance"]
-        and not d["instance"]
-        and not d["host"]
         and d["profile"] not in ("Sony", "Hisense")
         and not re.search(r"\b(sony|hisense)\b", d["name"], re.I)
+    )
+
+
+def tracks_address(d):
+    return (
+        physical(d)
+        and bool(d["host"])
+        and bool(d.get("options", {}).get("discoveryMac"))
+        and bool(d["checks"])
+        and set(d["checks"]) <= {
+            "Ping", "TCP", "M4250", "Magewell", "BirdDog", "Oberfläche",
+            "Sennheiser SR IEM G4", "Shure QLXD4", "Midas M32R",
+        }
+    )
+
+
+def eligible(d):
+    return (
+        physical(d)
+        and not d["instance"]
+        and not d["host"]
         and d["checks"] in ([], ["Ping"], prepared_checks(d["name"], d["kind"]))
     )
 
@@ -194,7 +213,7 @@ def match(items, cache, names):
     proposals = {}
     for i, d in items.items():
         name = key(d["name"])
-        if not eligible(d) or owners[name] != 1:
+        if not tracks_address(d) and (not eligible(d) or owners[name] != 1):
             continue
         raw = d.get("options", {}).get("discoveryMac", "")
         addr = names.get(name)

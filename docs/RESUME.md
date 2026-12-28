@@ -4,7 +4,9 @@
 
 ## Aktueller Entwicklungsstand
 
-- Topologie nur noch unter Netzwerk. Alte Fenster-ID 16 führt zu Netzwerk. Als Nächstes MAC-Abgleich und gemeinsame Tests.
+- MAC-Bindungen folgen eindeutigen freien IPs und erkannten Switchports. 194 Tests, Frontend, Browser in neun Größen und WKWebView bestanden. Physischer Portwechsel und DHCP-Wechsel noch offen.
+
+- Topologie nur noch unter Netzwerk. Alte Fenster-ID 16 führt zu Netzwerk.
 
 
 Nach Änderungen an der Anwendung auf Tills Mac den [lokalen Update-Ablauf](../AGENTS.md#automatisches-lokales-update-auf-tills-mac) automatisch durchführen.

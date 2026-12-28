@@ -27,9 +27,9 @@ def identities(items, arp):
             continue
         addresses = by_ip.get(d.get("host"), set())
         fixed = discovery.mac(d.get("options", {}).get("discoveryMac", ""))
-        if fixed and not addresses:
+        if fixed:
             addresses = {fixed}
-        if len(addresses) == 1 and (not fixed or fixed in addresses):
+        if len(addresses) == 1:
             by_mac[next(iter(addresses))].add(d["id"])
     return {mac: next(iter(ids)) for mac, ids in by_mac.items() if len(ids) == 1}
 

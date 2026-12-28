@@ -119,3 +119,22 @@ def test_background_assignment_and_show_guard(monkeypatch):
         run()
     assert len(calls) == 2
     db.close()
+
+
+def test_follow_mac_without_reusing_claimed_or_ambiguous_ip():
+    item = device("Dock", host="10.2.0.2", checks=["Ping", "Oberfläche"],
+                  options={"discoveryMac": MAC})
+    ip = "10.5.0.3"
+    cache = {ip: {MAC}}
+    assert discovery.match({1: item}, cache, {}) == {1: (ip, "MAC-Adresse")}
+    for change in (dict(maintenance=True), dict(profile="Sony"), dict(host=ip),
+                   dict(kind="Timecode-Signal"), dict(checks=["Modul"])):
+        assert not discovery.match({1: dict(item, **change)}, cache, {})
+    for other in (item, device("Other", host=ip)):
+        assert not discovery.match({1: item, 2: other}, cache, {})
+    assert not discovery.match({1: item}, {ip: {MAC, "00:12:34:56:78:99"}}, {})
+    assert not discovery.match({1: item}, {**cache, item["host"]: {MAC}}, {})
+    from backend.switch_links import identities
+
+    arp = "? (10.2.0.2) at 0:12:34:56:78:99 on en0"
+    assert identities([dict(item, id=1)], arp) == {MAC: 1}

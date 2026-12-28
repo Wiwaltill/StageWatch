@@ -123,3 +123,5 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Navigation und Dialoge | Scrollposition und Ebenen mit Infozeile im Geräteeditor bei 820 und 1440 Pixeln überprüft. 135 Python-Tests, Frontend-Build und neun Browsergrößen bestanden. |
 
 - Topologie nur noch unter Netzwerk. Alte Fenster-ID 16 führt zu Netzwerk. Als Nächstes MAC-Abgleich und gemeinsame Tests.
+
+- MAC-Bindungen folgen eindeutigen freien IPs und erkannten Switchports. 194 Tests, Frontend, Browser in neun Größen und WKWebView bestanden. Physischer Portwechsel und DHCP-Wechsel noch offen.

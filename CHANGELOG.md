@@ -2,7 +2,9 @@
 
 ## Unveröffentlicht
 
-- Topologie nur noch unter Netzwerk. Alte Fenster-ID 16 führt zu Netzwerk. Als Nächstes MAC-Abgleich und gemeinsame Tests.
+- MAC-Bindungen folgen eindeutigen freien IPs und erkannten Switchports. 194 Tests, Frontend, Browser in neun Größen und WKWebView bestanden. Physischer Portwechsel und DHCP-Wechsel noch offen.
+
+- Topologie nur noch unter Netzwerk. Alte Fenster-ID 16 führt zu Netzwerk.
 
 - Netgear M4250-10G2F-PoE+ zeigt portgenaue Leistung, LLDP-Nachbarn und eindeutige Gerätezuordnungen anhand der Switch- und ARP-Tabellen.
 
