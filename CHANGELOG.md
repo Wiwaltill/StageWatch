@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Ein aktueller erfolgreicher Ping des Swissonic Stage Routers zählt in der Online-Kachel und im Filter. Die Beschriftung „Erreichbar“ bleibt erhalten. 160 Tests, JS-Tests, neun Browsergrößen und WKWebView bestanden.
 - Direkte Decoderantworten ordnen aktuelle Quellen und Empfangsstatus getrennt vom Plan zu. 160 Tests, neun Browsergrößen und WKWebView bestanden. Simulierter Quellenwechsel mit Planabweichung im Browser bestätigt. Alle fünf realen Decoder beim Test offline, Hardwareabnahme offen.
 - Direkte Decoderprüfung mit getrenntem Ping, API- und Signalstatus. 158 Tests, JS-Anzeige, neun Browsergrößen und WKWebView bestanden. Fünf Decoder in Karneval-Produktionskopie eingerichtet und lesend geprüft. Alle offline, positive Hardwareabnahme offen.
 - Sichtbare NDI-Namen zählen grün zu Online, fehlende rot zu Fehler. Bei ausgefallener Suche bleibt der Status unbekannt. 155 Tests, JS-Anzeigetests, neun Browsergrößen und WKWebView bestanden. Alle drei Karneval-Quellen passiv gefunden. Offline mit Testdaten geprüft.

@@ -291,7 +291,8 @@ def verify(browser, address, output, server):
         return labels.length === Number(document.querySelector('.foh-card.ok strong').textContent)
             && cells.every(cell => getComputedStyle(cell).color === green
                 && getComputedStyle(cell.querySelector('i')).backgroundColor === green)
-            && labels.every(label => ['Online','Läuft','Modul verbunden','Verbunden'].includes(label))
+            && labels.every((label, i) => ['Online','Läuft','Modul verbunden','Verbunden'].includes(label)
+                || (label === 'Erreichbar' && cells[i].parentElement.textContent.includes('Swissonic Stage Router')))
     }""")
     capture("online-filter")
     button("Online").click()

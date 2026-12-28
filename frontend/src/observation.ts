@@ -81,7 +81,12 @@ export function dashboardCategory(
     !d.maintenance &&
     !d.stale &&
     !d.outage &&
-    (d.observation === "Online" ||
+    ((d.observation === "Erreichbar" &&
+      d.kind === "Netzwerkgerät" &&
+      /^Swissonic Stage Router\b/i.test(d.name) &&
+      d.checks.length === 1 &&
+      d.checks[0] === "Ping") ||
+      d.observation === "Online" ||
       d.observation === "Läuft" ||
       d.observation === "Modul verbunden" ||
       d.observation === "Verbunden" ||

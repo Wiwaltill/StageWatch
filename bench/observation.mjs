@@ -193,3 +193,32 @@ for (const brand of ["Magewell", "BirdDog"]) {
   };
   assert.equal(failureDetail(decoder, 101), "Offline");
 }
+
+const router = {
+  ...dock,
+  kind: "Netzwerkgerät",
+  name: "Swissonic Stage Router 2 MKII",
+  observation: observation(dock, 101),
+};
+assert.equal(dashboardCategory(router, "unknown", true), "ok");
+assert.equal(
+  dashboardCategory(
+    { ...router, name: "Elgato Network Dock 1" },
+    "unknown",
+    true,
+  ),
+  "unknown",
+);
+assert.equal(
+  dashboardCategory({ ...router, checks: ["Ping", "TCP"] }, "unknown", true),
+  "unknown",
+);
+assert.equal(
+  dashboardCategory(
+    { ...router, observation: observation(router, 131) },
+    "unknown",
+    true,
+  ),
+  "unknown",
+);
+assert.equal(dashboardCategory(router, "error", true), "error");
