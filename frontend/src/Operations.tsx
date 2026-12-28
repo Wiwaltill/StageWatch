@@ -92,6 +92,7 @@ export type Ops = {
   matrix: Record<number, [Rule[], string][]>;
 };
 type Props = {
+  inventory: Device[];
   p: Production;
   ds: Device[];
   s: State;
@@ -395,7 +396,7 @@ export function Operations(props: Props) {
         </Modal>
       )}
       {page === 6 && <Setup key={o.rev} {...props} />}
-      {page === 5 && <Matrix key={o.rev} {...props} />}
+      {page === 5 && <Matrix key={o.rev} {...props} ds={props.inventory} />}
       {page === 4 && <Checks {...props} />}
       {page === 3 && (
         <details>
@@ -700,8 +701,8 @@ function Matrix({ p, ds, s }: Props) {
     [q, search] = useState(""),
     [group, by] = useState<"trade" | "location">("trade"),
     [filter, show] = useState(""),
-    [selected, select] = useState<number[]>([]),
-    [cell, open] = useState<{ d: Device; j: number }>(),
+    [selection, select] = useState<number[]>([]),
+    [cell, open] = useState<{ id: number; j: number }>(),
     [rules, edit] = useState<Rule[]>([]),
     [scope, setScope] = useState("d"),
     [pre, mode] = useState(false),
@@ -716,7 +717,8 @@ function Matrix({ p, ds, s }: Props) {
     )
     .sort((a, b) => a[group].localeCompare(b[group]));
   const j = cell?.j || 0,
-    d = cell?.d,
+    d = ds.find((x) => x.id === cell?.id),
+    selected = selection.filter((id) => ds.some((x) => x.id === id)),
     phase = ps[j];
   const ids = d && selected.includes(d.id) ? selected : d ? [d.id] : [];
   const targets = ds.filter((x) =>
@@ -753,7 +755,7 @@ function Matrix({ p, ds, s }: Props) {
   function pick(x: Device, index: number, prep = false, level = "d") {
     const map = ps[index].rules,
       key = level === "g" ? "g:" + x.trade : level === "d" ? "d:" + x.id : "*";
-    open({ d: x, j: index });
+    open({ id: x.id, j: index });
     setScope(level);
     mode(prep);
     edit(

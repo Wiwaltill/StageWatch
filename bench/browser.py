@@ -191,6 +191,23 @@ def verify(browser, address, output, server):
     expect(rows.filter(has_text="MacBook Licht")).to_have_count(1)
     expect(rows.filter(has_text="Art-Net-Timecode · Super Timecode Converter")).to_have_count(1)
     expect(rows.filter(has_text="Show Timer · ")).to_have_count(4)
+    button("Produktion").click()
+    button("Erwartungsmatrix").click()
+    objects = page.locator(".matrix tbody label")
+    expect(objects).to_have_count(45)
+    expect(objects.filter(has_text="Haupt-MacBook")).to_have_count(0)
+    pid = page.get_by_label("Aktive Produktion").input_value()
+    added = page.request.post(f"{address}/api/devices", data=dict(
+        name="Matrix Test", production=int(pid), trade="Test", kind="Timecode-Signal",
+        checks=["MIDI-Timecode"]))
+    assert added.ok
+    objects.filter(has_text="Matrix Test").click()
+    expect(button("Auswahl löschen (1)")).to_be_visible()
+    assert page.request.delete(f"{address}/api/devices/{added.json()}").ok
+    expect(objects).to_have_count(45)
+    expect(button("Auswahl löschen (0)")).to_be_visible()
+    button("Produktion").click()
+    button("Geräte").click()
     rows.filter(has_text="Show Timer · iPad 1").click()
     expect(page.locator("form.wide input[name=name]")).to_have_value("iPad 1")
     page.locator("form.wide > .row").first.locator("button").click()

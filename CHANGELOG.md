@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Die Erwartungsmatrix nutzt den Gerätebestand der Geräteübersicht ohne Suchfilter. Gelöschte Geräte entfallen auch aus Auswahl und Bearbeitung. Hinzufügen und Löschen bei geöffneter Matrix im Browser getestet. 160 Tests, neun Browsergrößen und WKWebView bestanden.
 - Ein aktueller erfolgreicher Ping des Swissonic Stage Routers zählt in der Online-Kachel und im Filter. Die Beschriftung „Erreichbar“ bleibt erhalten. 160 Tests, JS-Tests, neun Browsergrößen und WKWebView bestanden.
 - Direkte Decoderantworten ordnen aktuelle Quellen und Empfangsstatus getrennt vom Plan zu. 160 Tests, neun Browsergrößen und WKWebView bestanden. Simulierter Quellenwechsel mit Planabweichung im Browser bestätigt. Alle fünf realen Decoder beim Test offline, Hardwareabnahme offen.
 - Direkte Decoderprüfung mit getrenntem Ping, API- und Signalstatus. 158 Tests, JS-Anzeige, neun Browsergrößen und WKWebView bestanden. Fünf Decoder in Karneval-Produktionskopie eingerichtet und lesend geprüft. Alle offline, positive Hardwareabnahme offen.

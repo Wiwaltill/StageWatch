@@ -907,6 +907,7 @@ function App({ session }: { session: Session }) {
         </div>
         {!full && (
           <Operations
+            inventory={inventory}
             expanded={phaseOpen || [4, 5, 6].includes(page)}
             key={"ops-" + p.id}
             p={p}
