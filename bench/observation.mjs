@@ -157,3 +157,7 @@ for (const label of ["Angekündigt", "TCP erreichbar", "Erreichbar", undefined])
     dashboardCategory({ observation: label }, "unknown", true),
     "unknown",
   );
+
+import { clientName } from "../frontend/src/clientName.ts";
+assert.equal(clientName("Foyer"), "Show Timer · Foyer");
+assert.equal(clientName("Show Timer · Foyer"), "Show Timer · Foyer");

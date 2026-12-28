@@ -1,3 +1,4 @@
+import { clientName } from "./clientName";
 import { SurfaceAccess, SurfaceChoice } from "./Surfaces";
 import { suggestCheck, defaultKind } from "./deviceChecks";
 import { observation, failureDetail } from "./observation";
@@ -465,8 +466,14 @@ function App({ session }: { session: Session }) {
 
   if (!s) return <main>Verbindung zu StageWatch wird hergestellt …</main>;
   const p = s.productions.find((x) => x.id === pid) ?? s.productions[0];
+  const timerIds = new Set(
+    s.devices
+      .filter((d) => d.production === p.id && d.checks.includes("Timer-Client"))
+      .map((d) => d.id),
+  );
   const ds = s.devices
     .filter((d) => d.production === p.id)
+    .map((d) => (timerIds.has(d.id) ? { ...d, name: clientName(d.name) } : d))
     .map((d) =>
       !d.segment && d.automatic_network
         ? { ...d, segment: d.automatic_network }
@@ -494,7 +501,11 @@ function App({ session }: { session: Session }) {
             signal: "unknown",
           },
     );
-  const events = s.incidents.filter((e) => e.production === p.id);
+  const eventLabel = (e: EventRow) =>
+    timerIds.has(e.device) ? { ...e, name: clientName(e.name) } : e;
+  const events = s.incidents
+    .filter((e) => e.production === p.id)
+    .map(eventLabel);
   const active = events.filter((e) => !e.end);
   const alerts = active.filter((e) => {
     const a = ds.find((d) => d.id === e.device)?.alerts || "all";
@@ -536,7 +547,7 @@ function App({ session }: { session: Session }) {
         !d.instance &&
         d.trade === "Show-Timer-Clients" &&
         d.kind === "Anwendungsclient" &&
-        /^(iPad [123]|Apple TV)$/.test(d.name) &&
+        /^Show Timer · (iPad [123]|Apple TV)$/.test(d.name) &&
         d.checks.length === 1 &&
         d.checks[0] === "Timer-Client" &&
         !d.maintenance
@@ -757,6 +768,10 @@ function App({ session }: { session: Session }) {
       ? "white"
       : "#071417";
   const d = editor?.kind === "devices" ? editor.item : undefined;
+  const originalName =
+    d && timerIds.has(d.id)
+      ? s.devices.find((x) => x.id === d.id)?.name
+      : editor?.item?.name;
   return (
     <>
       <Navigation
@@ -1434,6 +1449,7 @@ function App({ session }: { session: Session }) {
               incident(e),
             )}
             {older
+              .map(eventLabel)
               .filter(
                 (x) =>
                   x.production === p.id && !events.some((e) => e.id === x.id),
@@ -1529,7 +1545,7 @@ function App({ session }: { session: Session }) {
                         : "";
                   }
                 }}
-                defaultValue={editor.item?.name}
+                defaultValue={originalName}
                 name="name"
               />
             </label>
@@ -1600,7 +1616,7 @@ function App({ session }: { session: Session }) {
                       ? () => request("signals/" + p.id, {})
                       : undefined
                   }
-                  name={editor.draftName ?? d?.name ?? ""}
+                  name={editor.draftName ?? originalName ?? ""}
                   p={p}
                   ds={ds}
                   d={d}
@@ -2048,7 +2064,7 @@ function Fields({
               <datalist id="clients">
                 {clients.map((x) => (
                   <option key={x.id} value={x.id}>
-                    {x.name}
+                    {clientName(x.name || x.id)}
                   </option>
                 ))}
               </datalist>
@@ -2221,8 +2237,8 @@ function Fields({
                 {k === "clients" && Array.isArray(v) ? (
                   v.map((client) => (
                     <span className="client" key={client.id}>
-                      {client.name} · {client.platform} ·{" "}
-                      {client.online ? "Online" : "Offline"}
+                      {clientName(client.name || client.code || client.id)} ·{" "}
+                      {client.platform} · {client.online ? "Online" : "Offline"}
                       {client.needsReload || client.legacy
                         ? " · Neu laden"
                         : ""}

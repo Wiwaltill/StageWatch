@@ -190,6 +190,11 @@ def verify(browser, address, output, server):
     expect(rows.filter(has_text="Haupt-MacBook")).to_have_count(0)
     expect(rows.filter(has_text="MacBook Licht")).to_have_count(1)
     expect(rows.filter(has_text="Art-Net-Timecode · Super Timecode Converter")).to_have_count(1)
+    expect(rows.filter(has_text="Show Timer · ")).to_have_count(4)
+    rows.filter(has_text="Show Timer · iPad 1").click()
+    expect(page.locator("form.wide input[name=name]")).to_have_value("iPad 1")
+    page.locator("form.wide > .row").first.locator("button").click()
+    page.evaluate("window.scrollTo(0,0)")
     capture("compact")
     # Reproduce an active informational alarm while editing the long draft list.
     page.evaluate("""() => {

@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 Show-Timer-Clients mit einheitlichem Namenspräfix anzeigen | Automatisch getestet | Show Timer · erscheint vor Clientnamen in der Anzeige. Originalnamen bleiben für Bearbeitung und Synchronisation erhalten. 154 Tests, JS-Tests, neun Browsergrößen und WKWebView bestanden. |
 | 1.1 Online-Einträge im FOH-Dashboard durchgehend grün anzeigen | Automatisch getestet | Statuspunkt und Text verwenden dieselbe grüne Kategorie wie die Online-Kachel. Browser prüft beide Farben. 154 Tests, neun Browsergrößen und WKWebView bestanden. |
 | 1.1 Laufende Apps und bestätigte Verbindungen in der Online-Kachel zählen | Automatisch getestet | Online-Zähler und Filter berücksichtigen Läuft, Modul verbunden und Verbunden. Technischer Status bleibt separat. 154 Tests, JS-Tests, neun Browsergrößen, WKWebView und Pakettest bestanden. Lokales Update einschließlich Framevergleich installiert und Neustart geprüft. |
 | 1.1 MTC und Art-Net im Dashboard in Frames vergleichen | Automatisch getestet | Laufend geschätzte Abweichung und direkter Vergleich der angezeigten Endframes für eindeutige Paare gleicher Gruppe und Rate. 154 Tests, JS-Vergleichstests, neun Browsergrößen und WKWebView bestanden. Simulierter MTC-Vorsprung von einem Frame im Dashboard bestätigt. |
