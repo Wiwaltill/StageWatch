@@ -428,6 +428,43 @@ def measure(d, r, now):
     return {"ok": True, "error": False, "warning": False}.get(d.get(field))
 
 
+def timecode_status(d, o, now):
+    """Classify a dedicated signal without inferring the source device's health."""
+    if d["kind"] != "Timecode-Signal" or d["checks"] not in (
+        ["MIDI-Timecode"], ["ArtTimeCode"]
+    ):
+        return
+    if d["status"] in ("maintenance", "unconfigured", "stale", "error", "warning"):
+        return
+    result = d["results"].get(d["checks"][0])
+    if not result:
+        return
+    metrics = result["metrics"]
+    rules, _ = resolve(d, phase(o), o["plan"], False)
+    expected = any(
+        r["key"] in ("running", "link") or (r["key"] == "demand" and o["demand"])
+        for r in rules
+    )
+    if metrics.get("lost"):
+        if expected:
+            d.update(status="error", signal="error", timecodeLabel="Signalverlust")
+        else:
+            d.update(status="unknown", timecodeLabel="Kein Empfang")
+        return
+    received = metrics.get("received")
+    if (
+        result["communication"] != "ok" or result["signal"] != "ok"
+        or not isinstance(received, (float, int))
+        or not -1 < now - received < 1
+        or "Hinweis" in metrics
+    ):
+        return
+    if metrics.get("running") == "true":
+        d.update(status="ok", timecodeLabel="Läuft")
+    elif metrics.get("running") == "false":
+        d.update(status="warning", timecodeLabel="Stillstand")
+
+
 def evaluate(d, p, plan, now, pre=False, demand=False):
     rules, origin = resolve(d, p, plan, pre)
     required = [
@@ -473,6 +510,9 @@ def evaluate(d, p, plan, now, pre=False, demand=False):
 def alarm(db, d, p, o, now, pending):
     a = d["assessment"]
     technical = d["status"] in ("error", "warning")
+    if d.get("timecodeLabel") == "Stillstand":
+        # A held frame only violates a rule when progress is required.
+        technical = False
     problem = a["state"] in (
         "Nicht erfüllt",
         "Veraltet",
@@ -510,6 +550,8 @@ def alarm(db, d, p, o, now, pending):
             ),
             reason,
         )
+    if problem and a["state"] != "Folgefehler" and d.get("timecodeLabel") in ("Signalverlust", "Stillstand"):
+        reason = "Timecode · " + d["timecodeLabel"]
     key = d["id"]
     row = db.execute(
         "SELECT * FROM incidents WHERE device=? AND end IS NULL", (key,)
@@ -576,6 +618,7 @@ def enrich(db, items, now):
         o = ops[d["production"]]
         if d["production"] in demo:
             simulate(d, o["scene"])
+        timecode_status(d, o, now)
         d["capabilities"], d["metrics"] = capabilities(d)
         d["assessment"] = evaluate(d, phase(o), o["plan"], now, demand=o["demand"])
     return ops

@@ -134,7 +134,14 @@ export function Fields({
               ? "Sender ist die IP des Converters. Als Empfangsziel die lokale IP für Unicast oder die Broadcast-Adresse des Netzes wählen."
               : "Nur eine freie lokale Empfangsadresse verwenden."}
           </p>
-          {field("listen_ip", has(art) ? "Empfangsziel · IPv4 oder Broadcast" : "Lokale IPv4 des Servers", "", true)}
+          {field(
+            "listen_ip",
+            has(art)
+              ? "Empfangsziel · IPv4 oder Broadcast"
+              : "Lokale IPv4 des Servers",
+            "",
+            true,
+          )}
           {has(art) &&
             field("art_stream", "ArtTimeCode · Stream-ID (0–255)", "0")}
           {has(ma) &&
@@ -300,9 +307,11 @@ export default function Show({ p, ds }: { p: Production; ds: Device[] }) {
                 : !frames
                   ? "Kein Live-Abruf"
                   : !fresh
-                    ? String(m.Hinweis || "Keine Messung")
+                    ? m.lost && d.timecodeLabel === "Signalverlust"
+                      ? "Signalverlust"
+                      : String(m.Hinweis || "Keine Messung")
                     : m.running === "true"
-                      ? "Fortschritt"
+                      ? "Läuft"
                       : m.running === "false"
                         ? "Stillstand"
                         : "Empfang";
@@ -319,7 +328,19 @@ export default function Show({ p, ds }: { p: Production; ds: Device[] }) {
                 {String(m.timecode || "––:––:––:––")}
               </output>
               <div className="showLine">
-                <b className={fresh && m.running === "true" ? "ok" : "unknown"}>
+                <b
+                  className={
+                    condition === "Läuft"
+                      ? "ok"
+                      : condition === "Stillstand"
+                        ? "warning"
+                        : condition === "Signalverlust"
+                          ? "error"
+                          : d.maintenance
+                            ? "maintenance"
+                            : "unknown"
+                  }
+                >
                   {condition}
                 </b>
                 <span>

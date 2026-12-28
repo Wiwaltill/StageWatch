@@ -71,6 +71,7 @@ def snapshot(state):
         ops = operations[pid]
         if summary["demo"]:
             phases.simulate(device, ops["scene"])
+        phases.timecode_status(device, ops, now)
         status = device["status"]
         summary["online"] += status == "ok"
         summary["warnings"] += status == "warning"

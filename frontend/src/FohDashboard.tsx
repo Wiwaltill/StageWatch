@@ -230,6 +230,7 @@ function Inventory({
                   ? d.observation
                   : undefined;
               const text =
+                (active && status === d.status && d.timecodeLabel) ||
                 partial ||
                 (status === "error" && d.failureDetail) ||
                 statusText[status];

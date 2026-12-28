@@ -170,6 +170,7 @@ export type Device = {
   dependencies: number[];
   segment: string;
   automatic_network?: string;
+  timecodeLabel?: string;
   observation?: string;
   failureDetail?: string;
   switch: number | null;
@@ -239,7 +240,10 @@ function Badge({ device }: { device: Device }) {
       }
     >
       <i />
-      {device.observation || device.failureDetail || labels[device.status]}
+      {device.timecodeLabel ||
+        device.observation ||
+        device.failureDetail ||
+        labels[device.status]}
     </span>
   );
 }
@@ -472,6 +476,8 @@ function App({ session }: { session: Session }) {
       live || !d.checked
         ? {
             ...d,
+            timecodeLabel:
+              live && p.mode === "active" ? d.timecodeLabel : undefined,
             failureDetail:
               live && p.mode === "active" ? failureDetail(d, s.now) : undefined,
             observation:
@@ -482,6 +488,7 @@ function App({ session }: { session: Session }) {
         : {
             ...d,
             stale: true,
+            timecodeLabel: undefined,
             status: "stale",
             network: "unknown",
             communication: "unknown",

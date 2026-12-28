@@ -207,7 +207,7 @@ class Track:
 
     def snapshot(self, name, now):
         if self.error:
-            return reading(Hinweis=self.error)
+            return reading(Hinweis=self.error, lost=self.last is not None)
         if self.last is None:
             return reading(Hinweis="Noch kein gültiges Paket")
         data = self.data.copy()
@@ -217,6 +217,7 @@ class Track:
             data["Hinweis"] = "Empfang unterbrochen"
             if name != MA:
                 data["gaps"] += 1
+                data["lost"] = True
             return reading(**data)
         if name == MA:
             return reading("ok", "ok", **data)
