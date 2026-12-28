@@ -1,7 +1,33 @@
 import type { Device } from "./main";
 
 // A partial observation is a display hint, never a new operating state.
-export function observation(d: Device, now: number) {
+export function observation(d: Device, now: number, all: Device[] = []) {
+  if (
+    d.status === "unconfigured" &&
+    !d.maintenance &&
+    !d.outage &&
+    !d.stale &&
+    /^Elgato Network Dock\b/i.test(d.name)
+  ) {
+    const linked = all.filter(
+      (x) =>
+        x.production === d.production &&
+        x.dependencies.includes(d.id) &&
+        x.checks.includes("Oberfläche"),
+    );
+    if (linked.length === 1) {
+      const deck = linked[0],
+        r = deck.results["Oberfläche"];
+      if (
+        !deck.maintenance &&
+        !deck.stale &&
+        r?.communication === "ok" &&
+        r.stamp <= now &&
+        now - r.stamp <= 30
+      )
+        return "Deck verbunden";
+    }
+  }
   if (d.status !== "unknown" || d.maintenance || d.stale || d.outage) return;
   const fresh = (check: string) => {
     const r = d.results[check];

@@ -1,3 +1,4 @@
+import { SurfaceAccess, SurfaceChoice } from "./Surfaces";
 import { suggestCheck, defaultKind } from "./deviceChecks";
 import { observation, failureDetail } from "./observation";
 import { AutoSetup } from "./AutoSetup";
@@ -474,7 +475,9 @@ function App({ session }: { session: Session }) {
             failureDetail:
               live && p.mode === "active" ? failureDetail(d, s.now) : undefined,
             observation:
-              live && p.mode === "active" ? observation(d, s.now) : undefined,
+              live && p.mode === "active"
+                ? observation(d, s.now, s.devices)
+                : undefined,
           }
         : {
             ...d,
@@ -1431,6 +1434,7 @@ function App({ session }: { session: Session }) {
       </main>
       {settings && (
         <Configure
+          local={session.local && session.role === "admin"}
           p={settings}
           close={() => configure(undefined)}
           save={async (c) => {
@@ -1607,12 +1611,14 @@ createRoot(document.getElementById("root")!).render(
 );
 
 function Configure({
+  local,
   p,
   close,
   save,
 }: {
   p: Production;
   close: () => void;
+  local: boolean;
   save: (c: Settings) => void;
 }) {
   return (
@@ -1662,10 +1668,8 @@ function Configure({
             defaultValue={p.settings.timer_port || ""}
           />
         </label>
-        <small>
-          Leere Felder deaktivieren die jeweilige Integration. Für Stream Decks
-          zusätzlich den Lesetoken am Server hinterlegen.
-        </small>
+        <small>Leere Felder deaktivieren die jeweilige Integration.</small>
+        {local && <SurfaceAccess p={p} />}
         <div className="row">
           <div className="grow" />
           <button className="primary">Speichern</button>
@@ -1930,7 +1934,24 @@ function Fields({
               ))}
             </>
           )}
-          {network ? (
+          {network && /^Elgato Network Dock\b/i.test(name) ? (
+            <details>
+              <summary>Direkte Netzwerkprüfung (optional)</summary>
+              <small>
+                Der Verbindungsstatus des zugeordneten Stream Decks kommt über
+                Companion. Die Dock-IP ist nur für eine eigene Netzwerkprüfung
+                nötig.
+              </small>
+              <label>
+                IPv4-Adresse
+                <input
+                  name="host"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                />
+              </label>
+            </details>
+          ) : network ? (
             <label>
               {has("ArtTimeCode", "grandMA3 OSC")
                 ? "IPv4-Adresse des Senders"
@@ -1958,7 +1979,10 @@ function Fields({
             </label>
           )}
 
-          {needsInstance && (
+          {has("Oberfläche") && (
+            <SurfaceChoice p={p} initial={d?.instance || ""} local={!!scan} />
+          )}
+          {needsInstance && !has("Oberfläche") && (
             <label>
               {has("Timer-Client")
                 ? "Show-Timer · Client-ID"

@@ -24,6 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
+from . import surfaces
 from .networks import group_for
 from . import phases as ph
 from . import (
@@ -607,6 +608,44 @@ def changed():
     state.failures_by_device.clear()
     state.job_times.clear()
     targets(state)
+
+
+@app.post("/api/surfaces/{pid}")
+async def surface_setup(pid: int, request: Request, body: dict):
+    if not access.loopback(request) or request.state.role != "admin":
+        raise HTTPException(403)
+    db = app.state.db
+    state = autosetup.snapshot(db, pid)
+    config, items, _ = state
+    origin = f"http://{config['companion']}:{config['companion_port']}"
+    if not config["companion"] or not config["companion_port"] or body.get("origin") != origin:
+        raise HTTPException(409, "Zuerst Companion-Adresse und Port speichern")
+    new = body.get("token", "")
+    if not isinstance(new, str):
+        raise HTTPException(400)
+    rows = await surfaces.read_list(origin, new or await surfaces.credential(origin))
+    user = access.identity(request)
+    if not user or user[:2] != (request.state.name, "admin"):
+        raise HTTPException(403)
+    if autosetup.snapshot(db, pid) != state:
+        raise HTTPException(409, "Konfiguration geändert")
+    if new:
+        try:
+            await asyncio.to_thread(surfaces.keychain, origin, new)
+            surfaces.stored.cache_clear()
+        except OSError:
+            raise HTTPException(409, "Speichern im macOS-Schlüsselbund fehlgeschlagen") from None
+    changes, report = autosetup.plan(state, {"Stream Decks": rows}, [], {})
+    changes = {i:d for i,d in changes.items() if "Oberfläche" in d.checks}
+    if body.get("assign") is not True:
+        changes = {}
+    if changes:
+        autosetup.persist(db, pid, request.state.name, state, changes, report)
+        changed()
+    return dict(added=len(changes), devices=[
+        dict(id=x["id"], name=x.get("name") or x.get("type") or x["id"],
+             connected=x["isConnected"]) for x in rows
+    ])
 
 
 @app.post("/api/signals/{pid}")

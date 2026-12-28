@@ -226,7 +226,9 @@ function Inventory({
             {rows.map(({ d, status, incident, critical }) => {
               const Icon = iconFor(d);
               const partial =
-                active && status === "unknown" ? d.observation : undefined;
+                active && (status === "unknown" || status === "unconfigured")
+                  ? d.observation
+                  : undefined;
               const text =
                 partial ||
                 (status === "error" && d.failureDetail) ||

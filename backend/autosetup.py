@@ -11,7 +11,7 @@ from ipaddress import IPv4Address
 import httpx
 from fastapi import HTTPException
 
-from . import local_apps, discovery, ndi, timecode_setup
+from . import local_apps, discovery, ndi, timecode_setup, surfaces
 from .networks import connected_networks
 from .inventory import Device, Settings
 from .telemetry import Round, enabled
@@ -92,8 +92,8 @@ async def collect(c):
         if c["companion"] and c["companion_port"]:
             base = f"http://{c['companion']}:{c['companion_port']}"
             jobs.append(read("Companion", base + "/api/connections"))
-            token = os.getenv("STAGEWATCH_SURFACE_TOKEN")
-            if token and os.getenv("STAGEWATCH_COMPANION_ORIGIN") == base:
+            token = await surfaces.credential(base)
+            if token:
                 jobs.append(
                     read("Stream Decks", base + "/api/v2/surfaces/v1", "data", token)
                 )
@@ -151,6 +151,8 @@ def plan(state, sources, notes, apps):
                 for x in pool
                 if isinstance(x.get("name"), str) and norm(x["name"]) == norm(name)
             ]
+            if source == "Oberfläche" and surfaces.model(name):
+                matches = surfaces.matches(name, pool, items)
             if not label and can and len(matches) == 1:
                 key = matches[0].get("id")
                 if (
@@ -366,6 +368,10 @@ async def apply(db, pid, actor, authorize=lambda: True, *, network_only=False):
         raise HTTPException(409, "Netzsuche deaktiviert")
     if not authorize():
         raise HTTPException(403)
+    return persist(db, pid, actor, state, changes, report)
+
+
+def persist(db, pid, actor, state, changes, report):
     with db:
         db.execute("BEGIN IMMEDIATE")
         if snapshot(db, pid) != state:

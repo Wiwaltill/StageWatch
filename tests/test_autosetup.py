@@ -154,3 +154,42 @@ def test_converter_legacy_name():
     for name in ("SuperTimeCode Converter", "Super Timecode Converter"):
         assert canonical(name) == "Super Timecode Converter"
         assert name.lower() in ALIASES["Super Timecode Converter"]
+
+
+def test_surface_models_and_conflicts():
+    deck = device("Stream Deck MK2", checks=["Oberfläche"])
+    row = dict(id="deck1", name="Kamera", type="Elgato Stream Deck MK.2")
+    def match(items, rows):
+        return setup(items, {"Stream Decks": rows})[0]
+    assert match([deck], [row])[0].instance == "deck1"
+    assert not match([deck, deck], [row])
+    assert not match([deck], [row, dict(row, id="deck2")])
+    assert not match([dict(deck, instance="manual")], [row])
+    assert not match([deck], [dict(row, type="Elgato Stream Deck MK2 Scissor Keys")])
+
+
+def test_surface_token_pinned_and_only_apply_on_request(tmp_path, monkeypatch):
+    from backend import surfaces
+    monkeypatch.setenv("STAGEWATCH_DB", str(tmp_path / "surface.sqlite"))
+    monkeypatch.setenv("STAGEWATCH_DISABLE_DISCOVERY", "1")
+    calls = []
+    async def read(origin, token):
+        calls.append((origin, token))
+        return [dict(id="surface-1", name="FOH", type="Elgato Stream Deck XL", isConnected=True)]
+    monkeypatch.setattr(surfaces, "read_list", read)
+    monkeypatch.setattr(surfaces, "keychain", lambda origin, token: calls.append("saved"))
+    with TestClient(app) as c:
+        pid = c.post("/api/productions", json={"name":"Test"}).json()
+        url = f"/api/surfaces/{pid}"
+        data = {"token":"secret-test-only", "origin":"http://127.0.0.1:8000", "assign":True}
+        assert c.post(url, json=data).status_code == 409
+        c.post(f"/api/settings/{pid}", json={"companion":"127.0.0.1","companion_port":8000}).raise_for_status()
+        c.post("/api/devices", json=dict(device("Stream Deck XL", checks=["Oberfläche"]),production=pid)).raise_for_status()
+        c.post(f"/api/mode/{pid}?value=active").raise_for_status()
+        assert c.post(url,json=dict(data,origin="http://127.0.0.1:9000")).status_code == 409
+        assert not calls
+        result=c.post(url,json=data)
+        assert result.json()["added"] == 1
+        assert calls == [(data["origin"], data["token"]), "saved"]
+        assert data["token"] not in result.text
+        assert c.post(url,json=dict(data,token="",assign=False)).json()["added"] == 0

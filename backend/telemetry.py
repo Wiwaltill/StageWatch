@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 import httpx
 from .adapters import check
-from . import local_apps
+from . import local_apps, surfaces
 from .inventory import parents
 from .extensions import ADAPTERS
 
@@ -170,8 +170,8 @@ class Round:
         label = d["instance"]
         if name == "Oberfläche":
             # Never forward a bearer credential to a browser-selected host.
-            token = os.getenv("STAGEWATCH_SURFACE_TOKEN", "")
-            if not token or os.getenv("STAGEWATCH_COMPANION_ORIGIN") != base:
+            token = await surfaces.credential(base)
+            if not token:
                 return sample(Hinweis="Token oder Serverfreigabe fehlt")
             surface = (
                 await self.read(base + "/api/v2/surfaces/v1/" + pathpart(label), token)
