@@ -952,15 +952,20 @@ def invalidate(db, id):
 @app.delete("/api/devices/{id}")
 async def remove_device(id: int):
     db = app.state.db
-    require(
-        not any(id in parents(d) for d in devices(db))
-        and not any(
-            n["anchor"] == id
-            for p in productions(db)
-            for n in p["settings"]["networks"]
-        ),
-        "Gerät hat abhängige Geräte",
-    )
+    blockers = []
+    for d in devices(db):
+        for role, linked in (("Abhängigkeit", id in d["dependencies"]),
+                             ("Switch", id == d["switch"]),
+                             ("Signalquelle", id == d["source"])):
+            if linked:
+                blockers.append(f'• {d["name"]} ({role})')
+    for production in productions(db):
+        for network in production["settings"]["networks"]:
+            if network["anchor"] == id:
+                blockers.append(f'• {network["name"]} (Netzwerkreferenz)')
+    if blockers:
+        raise HTTPException(400, "Löschen nicht möglich. Zuerst diese Verknüpfungen entfernen:\n"
+                            + "\n".join(blockers))
     with db:
         require(db.execute("DELETE FROM devices WHERE id=?", (id,)).rowcount)
         invalidate(db, id)

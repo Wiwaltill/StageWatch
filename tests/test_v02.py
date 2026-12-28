@@ -87,7 +87,10 @@ def test_network_and_cycles(client):
     assert client.post(f"/api/settings/{pid}", json=dict(networks=[net])).is_success
     c = client.post(url, json=dict(obj, segment="Live", dependencies=[a, b])).json()
     assert client.post(url + f"?id={a}", json=dict(obj, switch=c)).status_code == 400
-    assert client.delete(url + f"/{a}").status_code == 400
+    blocked = client.delete(url + f"/{a}")
+    assert blocked.status_code == 400
+    assert "Objekt (Abhängigkeit)" in blocked.json()["detail"]
+    assert "Live (Netzwerkreferenz)" in blocked.json()["detail"]
     assert client.post(f"/api/settings/{pid}", json={}).status_code == 400
 
 
