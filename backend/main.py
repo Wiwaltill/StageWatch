@@ -24,7 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
-from . import surfaces, local_apps
+from . import surfaces, local_apps, deck_sync
 from .networks import group_for
 from . import phases as ph
 from . import (
@@ -384,6 +384,41 @@ def refresh_setup(state, report):
         changed()
 
 
+def sync_decks(db, pid, state, origin, rows, *, periodic=False):
+    pool = deck_sync.decks(rows)
+    changes, report = autosetup.plan(state, {"Stream Decks": pool}, [], {})
+    changes = {i: d for i, d in changes.items() if "Oberfläche" in d.checks}
+    if changes:
+        autosetup.persist(db, pid, "Companion", state, changes, report)
+    added, removed = deck_sync.reconcile(db, pid, origin, rows, periodic=periodic)
+    if changes or added or removed:
+        for i in [*changes, *removed]:
+            app.state.values.pop(i, None)
+            app.state.pending.pop(i, None)
+        changed()
+    return len(changes) + len(added)
+
+
+async def deck_loop(db):
+    while True:
+        for (pid,) in db.execute("SELECT id FROM productions WHERE mode='active' AND demo=0").fetchall():
+            try:
+                state = autosetup.snapshot(db, pid)
+                c = state[0]
+                origin = f"http://{c['companion']}:{c['companion_port']}"
+                token = surfaces.credential(origin)
+                if not token:
+                    continue
+                rows = await surfaces.read_list(origin, token)
+                if token == surfaces.credential(origin) and state == autosetup.snapshot(db, pid):
+                    sync_decks(db, pid, state, origin, rows, periodic=True)
+            except HTTPException:
+                continue
+            except Exception:
+                logging.error("Stream-Deck-Abgleich fehlgeschlagen für Produktion %s", pid)
+        await asyncio.sleep(30)
+
+
 async def discovery_loop(state):
     while True:
         try:
@@ -437,10 +472,14 @@ async def lifespan(app):
     timer = asyncio.create_task(tick(state))
     host = asyncio.create_task(system_metrics.monitor(state))
     state.discovery = {}
+    decks_job = asyncio.create_task(deck_loop(state.db))
     discovery_job = asyncio.create_task(discovery_loop(state))
     try:
         yield
     finally:
+        decks_job.cancel()
+        with suppress(asyncio.CancelledError):
+            await decks_job
         discovery_job.cancel()
         with suppress(asyncio.CancelledError):
             await discovery_job
@@ -639,18 +678,14 @@ async def surface_setup(pid: int, request: Request, body: dict):
         raise HTTPException(403)
     if autosetup.snapshot(db, pid) != state:
         raise HTTPException(409, "Konfiguration geändert")
+    if body.get("assign") is True:
+        deck_sync.decks(rows)
     if new:
         surfaces.save_credential(origin, new)
-    changes, report = autosetup.plan(state, {"Stream Decks": rows}, [], {})
-    changes = {i:d for i,d in changes.items() if "Oberfläche" in d.checks}
-    if body.get("assign") is not True:
-        changes = {}
-    if changes:
-        autosetup.persist(db, pid, request.state.name, state, changes, report)
-        changed()
-    return dict(persistent=surfaces.private_folder() is not None, added=len(changes), devices=[
+    added = sync_decks(db, pid, state, origin, rows) if body.get("assign") is True else 0
+    return dict(persistent=surfaces.private_folder() is not None, added=added, devices=[
         dict(id=x["id"], name=x.get("name") or x.get("type") or x["id"],
-             connected=x["isConnected"]) for x in rows
+             connected=x["isConnected"]) for x in (deck_sync.decks(rows) if body.get("assign") is True else rows)
     ])
 
 

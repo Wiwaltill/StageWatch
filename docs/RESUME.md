@@ -10,6 +10,7 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Alle 30 Sekunden lesender Abgleich außerhalb der Show. Neue Decks automatisch anlegen, unveränderte automatisch angelegte Geräte ohne Verweise nach zweimaligem Fehlen entfernen. 149 Tests, neun Browsergrößen und WKWebView bestanden. Karneval 2027 per GET geprüft, alle vier Einzelstatus stimmen mit der Liste überein, drei verbunden. Löschung nur mit Testdaten geprüft.
 - Companion-Verbindungen erscheinen ausschließlich beim Stream Deck. Ein Dock ohne eigene Prüfung bleibt in der Geräteliste nicht konfiguriert. Regression mit simulierter Surface, 148 Tests und neun Browsergrößen bestanden.
 - Die installierte Mac-App ersetzt die bisherige RAM-Lösung durch eine separate Klartextdatei pro Ursprung (0700/0600), mit lokalem Entfernen. Companion weiterhin nur per GET. 148 Tests, Prozesswechsel mit Testschlüssel, neun Browsergrößen und WKWebView bestanden. Echter Key muss einmal lokal eingegeben werden.
 - Anzeige und Alarme für dedizierte Timecode-Signale getrennt. 147 Tests und neun Browsergrößen bestanden. Erster Testlauf mit fehlendem Gerätetyp im Scheduler korrigiert. Liveprüfung in Aufbau bestanden. Zunächst beide unbekannt ohne Pakete, dann beide grün „Läuft“ bei 25 fps in einer isolierten Browseransicht der zwei Produktionseinträge mit echten Eingangsdaten. Art-Net passiv mitgelesen, MTC über CoreMIDI. Phasenwechsel nur simuliert. Installierte App neu gestartet, 46 Konfigurationen unverändert.

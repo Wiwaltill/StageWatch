@@ -96,6 +96,8 @@ async def read_list(origin, token):
 def model(label):
     text = re.sub(r"[^a-z0-9]", "", label.casefold()).removeprefix("elgato")
     text = text.removesuffix("usb").replace("mkii", "mk2").replace("mki", "mk1")
+    if text == "streamdeckmk2scissor":
+        return "streamdeckmk2scissorkeys"
     return text if text.startswith("streamdeck") else ""
 
 

@@ -229,3 +229,39 @@ def test_private_companion_file(tmp_path, monkeypatch):
     assert surfaces.credential(origin) == "replacement"
     surfaces.save_credential(origin, "")
     assert not path.exists()
+
+
+def test_deck_sync(tmp_path, monkeypatch):
+    from backend import deck_sync
+    from fastapi import HTTPException
+    path = tmp_path / "deck.sqlite"
+    monkeypatch.setenv("STAGEWATCH_DB", str(path))
+    monkeypatch.setenv("STAGEWATCH_DISABLE_DISCOVERY", "1")
+    with TestClient(app) as c:
+        pid = c.post("/api/productions", json={"name":"Test"}).json()
+        c.post(f"/api/settings/{pid}", json={"companion":"127.0.0.1","companion_port":8000}).raise_for_status()
+        c.post("/api/devices", json=dict(device("Manuell", checks=["Oberfläche"], instance="manual"),production=pid)).raise_for_status()
+        c.post(f"/api/mode/{pid}?value=active").raise_for_status()
+    db = sqlite3.connect(path)
+    origin = "http://127.0.0.1:8000"
+
+    def sync(rows):
+        return deck_sync.reconcile(db, pid, origin, rows, periodic=True)
+
+    a = dict(id="a", type="Elgato Stream Deck XL", isConnected=True)
+    b = dict(a, id="b", isConnected=False)
+    pool = [a, b, dict(a, id="c", type="Elgato Stream Deck Network Dock"),
+            dict(a, id="d", type="ScreenDeck NDI"), dict(a, id="manual")]
+    added, removed = sync(pool)
+    assert len(added) == 2 and not removed
+    assert sync(pool) == ([], [])
+    assert sync([b]) == ([], [])
+    with pytest.raises(HTTPException):
+        sync([b,b])
+    assert sync(pool) == ([], [])
+    assert sync([b]) == ([], [])
+    assert sync([b]) == ([], [added[0]])
+    db.execute("UPDATE devices SET config=json_set(config,'$.name','Eigener Name') WHERE id=?", (added[1],))
+    assert sync([]) == sync([]) == ([], [])
+    assert len(auto.snapshot(db,pid)[1]) == 2
+    db.close()

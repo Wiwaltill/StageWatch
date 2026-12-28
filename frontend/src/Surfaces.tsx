@@ -55,7 +55,7 @@ export function SurfaceAccess({ p }: { p: Production }) {
           r.devices.length +
           " verbunden · " +
           r.added +
-          " neu zugeordnet",
+          " hinzugefügt oder zugeordnet",
       );
     } catch (e) {
       setStatus(e instanceof Error ? e.message : "Abruf fehlgeschlagen");
@@ -82,6 +82,11 @@ export function SurfaceAccess({ p }: { p: Production }) {
               verwenden. Companion empfängt den Token über unverschlüsseltes
               HTTP.
             </small>
+            <small>
+              Alle 30 Sekunden außerhalb der Show. Getrennte Decks bleiben
+              erhalten. Nur automatisch angelegte, unveränderte Decks ohne
+              Verweise werden nach zweimaligem Fehlen entfernt.
+            </small>
             <label>
               Companion-Lesetoken
               <input
@@ -104,7 +109,7 @@ export function SurfaceAccess({ p }: { p: Production }) {
               Benutzerkontos.
             </small>
             <button type="button" disabled={busy} onClick={() => void test()}>
-              Testen und Stream Decks zuordnen
+              Jetzt synchronisieren
             </button>
             <button
               type="button"
