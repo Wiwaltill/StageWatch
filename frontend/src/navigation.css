@@ -774,3 +774,26 @@ main.workspace.bigscreen {
 .checkGrid input {
   margin: 0;
 }
+.checkChoice {
+  display: grid;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #10161e;
+  border: 1px solid var(--line);
+}
+.manualChecks {
+  padding: 0;
+  border: none;
+}
+.manualChecks summary {
+  color: var(--accent);
+}
+.optionFields label[hidden], .adapterFields:empty {
+  display: none;
+}
+.adapterFields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}

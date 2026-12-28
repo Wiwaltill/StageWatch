@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 Automatische Prüfauswahl | Automatisch getestet | Modellwechsel, Companion-Quelle und manuelle Korrektur in Chrome bestanden. Erster Lauf prüfte ein verstecktes Feld statt der Checkbox, Test korrigiert. Hardwareabnahme separat. |
 | 1.1 Geräteeditor und Infozeile | Automatisch getestet | Abstand beim Scrollen, Dialogebene, Prüfungsraster und Demo-Bedingung bei 820 und 1440 Pixeln geprüft. |
 | 1.1 Companion-Betriebsstatus | Automatisch getestet | 138 Tests, Frontend und nativer Test bestanden. Sony live bestätigt, positiver Hisense-Fall simuliert. |
 | 0.3 | Abgeschlossen | 32 Tests, bisheriger Hauptzweig 4f14aa7 |

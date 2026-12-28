@@ -1,3 +1,4 @@
+import { suggestCheck, defaultKind } from "./deviceChecks";
 import { observation, failureDetail } from "./observation";
 import { AutoSetup } from "./AutoSetup";
 import FohDashboard from "./FohDashboard";
@@ -219,7 +220,7 @@ export type State = {
   variables: Record<string, string[]>;
 };
 type Editor =
-  | { kind: "devices"; item?: Device }
+  | { kind: "devices"; item?: Device; draftName?: string }
   | { kind: "productions"; item?: Production };
 const time = (n: number) => new Date(n * 1000).toLocaleTimeString("de-DE");
 const duration = (n: number) =>
@@ -637,7 +638,9 @@ function App({ session }: { session: Session }) {
             options,
             production: p.id,
             maintenance: !!data.maintenance,
-            port: Number(data.port || 443),
+            port: Number(data.port || editor.item?.port || 443),
+            instance: data.instance ?? editor.item?.instance ?? "",
+            expected: data.expected ?? editor.item?.expected ?? "",
             host: data.host || null,
             // Never save a transient network label with the device.
             segment: s?.devices.find((x) => x.id === id)?.segment || "",
@@ -645,7 +648,9 @@ function App({ session }: { session: Session }) {
             dependencies: form.getAll("dependencies").map(Number),
             switch: Number(data.switch) || null,
             source: Number(data.source) || null,
-            variables: Object.fromEntries(mappings),
+            variables: form.has("variables")
+              ? Object.fromEntries(mappings)
+              : editor.item?.variables || {},
             profile: editor.item?.profile || "",
           }
         : data,
@@ -1455,7 +1460,9 @@ function App({ session }: { session: Session }) {
                 required
                 maxLength={80}
                 onChange={(e) => {
-                  if (editor.kind !== "devices" || d) return;
+                  if (editor.kind !== "devices") return;
+                  edit({ ...editor, draftName: e.target.value });
+                  if (d) return;
                   const series = (name: string) =>
                     name
                       .trim()
@@ -1533,7 +1540,13 @@ function App({ session }: { session: Session }) {
                     </datalist>
                   </label>
                 </div>
-                <Fields p={p} ds={ds} d={d} s={s} />
+                <Fields
+                  name={editor.draftName ?? d?.name ?? ""}
+                  p={p}
+                  ds={ds}
+                  d={d}
+                  s={s}
+                />
                 {d && (
                   <small>
                     Letzte Prüfung ·{" "}
@@ -1648,21 +1661,60 @@ function Configure({
   );
 }
 function Fields({
+  name,
   p,
   ds,
   d,
   s,
 }: {
   p: Production;
+  name: string;
   ds: Device[];
   d?: Device;
   s: State;
 }) {
   const [address, setAddress] = useState(d?.host || "");
-  const [checks, set] = useState(d?.checks || []);
-  const protectedDevice = ["Sony", "Hisense"].includes(d?.profile || "");
-  const indirect =
-    protectedDevice || checks.some((x) => ["Sony", "Hisense"].includes(x));
+  const [manual, setManual] = useState<string[]>();
+  const [via, setVia] = useState(d?.options.decoderVia || "api");
+  const [kind, setKind] = useState(d?.kind);
+  const suggested = suggestCheck(name, address, d);
+  const saved = d?.checks.length ? d.checks : undefined;
+  const automatic =
+    suggested && s.adapters.includes(suggested) ? [suggested] : [];
+  const checks = p.demo ? ["Demo"] : (manual ?? saved ?? automatic);
+  const has = (...keys: string[]) => checks.some((x) => keys.includes(x));
+  const protectedProfile = ["Sony", "Hisense"].includes(d?.profile || "")
+    ? d?.profile
+    : !saved &&
+        ["Sony", "Hisense"].includes(suggested) &&
+        !manual?.some((x) => !["Sony", "Hisense", "Modul"].includes(x))
+      ? suggested
+      : undefined;
+  const indirect = !!protectedProfile || has("Sony", "Hisense");
+  const decoder = has("BirdDog", "Magewell");
+  const companion = has("Modul", "Sony", "Hisense", "ATEM", "ATEM ISO");
+  const needsInstance =
+    companion ||
+    has("Oberfläche", "Timer-Client") ||
+    (decoder && via === "companion");
+  const network =
+    !indirect &&
+    (!checks.length ||
+      has(
+        "Ping",
+        "TCP",
+        "M4250",
+        "Shure QLXD4",
+        "Midas M32R",
+        "QLab OSC",
+        "ArtTimeCode",
+        "grandMA3 OSC",
+      ) ||
+      (decoder && via !== "companion"));
+  const objectKind = has("Mac-Prozess")
+    ? "Lokale Anwendung"
+    : (kind ?? defaultKind(checks));
+  const [linkedSwitch, setSwitch] = useState(String(d?.switch || ""));
   const others = ds.filter((x) => x.id !== d?.id);
   const options = (xs: Device[]) =>
     xs.map((x) => (
@@ -1680,38 +1732,160 @@ function Fields({
   );
   return (
     <>
-      {!indirect && !p.demo && (
-        <label>
-          IPv4-Adresse (optional)
-          <input
-            name="host"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-          />
-        </label>
-      )}
-      {!p.demo &&
-        !indirect &&
-        address &&
-        !checks.length &&
-        s.adapters.includes("Ping") && (
-          <button type="button" onClick={() => set(["Ping"])}>
-            Erreichbarkeit mit Ping prüfen
-          </button>
-        )}
       {!p.demo && (
-        <small>
-          {checks.length
-            ? "Prüfungen: " + checks.join(", ")
-            : "Keine Prüfung eingerichtet"}
-          {checks.includes("Ping") && " · Ping prüft nur die Erreichbarkeit."}
-        </small>
+        <>
+          <section className="checkChoice">
+            <strong>
+              {manual ? "Manuell" : saved ? "Eingerichtet" : "Automatisch"} ·{" "}
+              {checks.join(", ") || "Keine Prüfung"}
+            </strong>
+            {checks.map((x) => (
+              <input type="hidden" name="checks" value={x} key={x} />
+            ))}
+            {!checks.length && !manual && (
+              <small>
+                Modell im Namen angeben oder eine Prüfung auswählen.
+              </small>
+            )}
+            {has("Ping") && (
+              <small>Ping bestätigt nur die Erreichbarkeit.</small>
+            )}
+            {indirect && (
+              <small>Nur über Companion. Keine direkte Geräteabfrage.</small>
+            )}
+            <details className="manualChecks">
+              <summary>Manuell auswählen</summary>
+              <div className="checkGrid">
+                {s.adapters
+                  .filter(
+                    (x) =>
+                      x !== "Demo" &&
+                      (!protectedProfile ||
+                        x === protectedProfile ||
+                        x === "Modul" ||
+                        checks.includes(x)),
+                  )
+                  .map((x) => (
+                    <label className="row" key={x}>
+                      <input
+                        disabled={
+                          !checks.includes(x) &&
+                          (indirect
+                            ? !["Sony", "Hisense", "Modul"].includes(x)
+                            : ["Sony", "Hisense"].includes(x) &&
+                              checks.some((k) => k !== "Modul"))
+                        }
+                        type="checkbox"
+                        value={x}
+                        checked={checks.includes(x)}
+                        onChange={(e) => {
+                          setManual(
+                            e.target.checked
+                              ? [...checks, x]
+                              : checks.filter((k) => k !== x),
+                          );
+                        }}
+                      />
+                      {x}
+                    </label>
+                  ))}
+              </div>
+              <small>
+                {indirect
+                  ? "Daten ausschließlich über Companion."
+                  : "Ping und TCP liefern keinen Betriebsnachweis."}
+              </small>
+
+              {manual && (
+                <button type="button" onClick={() => setManual(undefined)}>
+                  {saved
+                    ? "Gespeicherte Auswahl wiederherstellen"
+                    : "Automatik verwenden"}
+                </button>
+              )}
+            </details>
+          </section>
+          {network ? (
+            <label>
+              {has("ArtTimeCode", "grandMA3 OSC")
+                ? "IPv4-Adresse des Senders"
+                : "IPv4-Adresse"}
+              <input
+                name="host"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+            </label>
+          ) : (
+            !indirect &&
+            d?.host && <input type="hidden" name="host" value={d.host} />
+          )}
+          {has("TCP") && (
+            <label>
+              TCP-Port
+              <input
+                name="port"
+                type="number"
+                min="1"
+                max="65535"
+                defaultValue={d?.port ?? 443}
+              />
+            </label>
+          )}
+
+          {needsInstance && (
+            <label>
+              {has("Timer-Client")
+                ? "Show-Timer · Client-ID"
+                : has("Oberfläche")
+                  ? "Companion · Surface-ID"
+                  : "Companion · Instanzlabel"}
+              <input
+                name="instance"
+                key={
+                  has("Timer-Client")
+                    ? "timer"
+                    : has("Oberfläche")
+                      ? "surface"
+                      : "module"
+                }
+                list={has("Timer-Client") ? "clients" : undefined}
+                defaultValue={d?.instance}
+              />
+              <datalist id="clients">
+                {clients.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </datalist>
+            </label>
+          )}
+          {has("Hisense") && (
+            <label>
+              Erwarteter HDMI-Eingang
+              <input
+                name="expected"
+                defaultValue={d?.expected}
+                placeholder="Name oder ID"
+              />
+            </label>
+          )}
+          <div className="adapterFields">
+            <AudioFields d={d} checks={checks} />
+            <VideoFields d={d} checks={checks} via={via} onVia={setVia} />
+            <ShowFields d={d} checks={checks} />
+            <RecordingFields d={d} checks={checks} />
+            <SwitchesFields d={d} checks={checks} />
+          </div>
+        </>
       )}
       <details className="deviceOptions">
-        <summary>Prüfungen, Meldungen und Wartung</summary>
+        <summary>Meldungen, Wartung und weitere Optionen</summary>
         <div className="optionFields">
           {!p.demo &&
-            !indirect &&
+            network &&
+            !address &&
             (!d || ["Netzwerkgerät", "Rechner"].includes(d.kind)) && (
               <label>
                 MAC-Adresse für die Netzsuche (optional)
@@ -1746,18 +1920,6 @@ function Fields({
           </label>
 
           <div className="pair">
-            {!indirect && (
-              <label>
-                TCP-Port
-                <input
-                  name="port"
-                  type="number"
-                  min="1"
-                  max="65535"
-                  defaultValue={d?.port ?? 443}
-                />
-              </label>
-            )}
             {Boolean(p.demo) && !indirect && (
               <label>
                 IPv4-Adresse
@@ -1765,92 +1927,37 @@ function Fields({
               </label>
             )}
 
-            <label>
+            <label hidden={has("Mac-Prozess")}>
               Objekttyp
-              <select name="kind" defaultValue={d?.kind}>
+              <select
+                name="kind"
+                value={objectKind}
+                onChange={(e) => setKind(e.target.value)}
+              >
                 {s.kinds.map((k) => (
                   <option key={k}>{k}</option>
                 ))}
               </select>
             </label>
-            <label>
+            <label hidden={!network && !linkedSwitch}>
               Switch
-              <select name="switch" defaultValue={d?.switch || ""}>
+              <select
+                name="switch"
+                value={linkedSwitch}
+                onChange={(e) => setSwitch(e.target.value)}
+              >
                 <option value="">Keine Zuordnung</option>
                 {options(others)}
               </select>
             </label>
-            <label>
+            <label hidden={!linkedSwitch}>
               Port am Switch
               <input name="switch_port" defaultValue={d?.switch_port} />
             </label>
           </div>
-          {!p.demo && (
+
+          {companion && (
             <>
-              <fieldset>
-                <legend>Prüfungen</legend>
-                <AudioFields d={d} checks={checks} />
-                <VideoFields d={d} checks={checks} />
-                <ShowFields d={d} checks={checks} />
-                <RecordingFields d={d} checks={checks} />
-                <SwitchesFields d={d} checks={checks} />
-                <div className="checkGrid">
-                  {s.adapters
-                    .filter(
-                      (x) =>
-                        x !== "Demo" &&
-                        (!protectedDevice || x === d?.profile || x === "Modul"),
-                    )
-                    .map((x) => (
-                      <label className="row" key={x}>
-                        <input
-                          name="checks"
-                          type="checkbox"
-                          value={x}
-                          checked={checks.includes(x)}
-                          onChange={(e) => {
-                            set(
-                              e.target.checked
-                                ? [...checks, x]
-                                : checks.filter((k) => k !== x),
-                            );
-                          }}
-                        />
-                        {x}
-                      </label>
-                    ))}
-                </div>
-                <small>
-                  {indirect
-                    ? "Daten ausschließlich über Companion."
-                    : "Ping und TCP liefern keinen Betriebsnachweis."}
-                </small>
-              </fieldset>
-              <div className="pair">
-                <label>
-                  Instanzlabel / Surface-ID / Client-ID
-                  <input
-                    name="instance"
-                    list="clients"
-                    defaultValue={d?.instance}
-                  />
-                  <datalist id="clients">
-                    {clients.map((x) => (
-                      <option key={x.id} value={x.id}>
-                        {x.name}
-                      </option>
-                    ))}
-                  </datalist>
-                </label>
-                <label>
-                  Erwarteter HDMI-Eingang
-                  <input
-                    name="expected"
-                    defaultValue={d?.expected}
-                    placeholder="Name oder ID"
-                  />
-                </label>
-              </div>
               <label>
                 Companion-Zuordnung · Schlüssel=Variable
                 <textarea
@@ -1867,7 +1974,13 @@ function Fields({
               </small>
             </>
           )}
-          <label>
+          <label
+            hidden={
+              !decoder &&
+              !d?.source &&
+              !has("ATEM", "ATEM ISO", "NDI-Multiview")
+            }
+          >
             Signalquelle
             <select name="source" defaultValue={d?.source || ""}>
               <option value="">Nicht zugeordnet</option>

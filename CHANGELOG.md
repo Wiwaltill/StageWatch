@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Geräteeditor wählt Prüfungen anhand von Profil, Modellname und Adresse vor. Gespeicherte Prüfungen haben Vorrang. Nur passende Felder erscheinen, die manuelle Auswahl bleibt verfügbar.
 - Infozeile beim Scrollen oben und unten mit Abstand anzeigen. Geräteprüfungen im responsiven Raster ausrichten und die einzelne Null neben dem TCP-Port entfernen.
 - Sony und Hisense können über Companion bei aktueller, vollständiger Kommunikation und bestätigtem Betrieb grün werden. Die direkte Netzwerkerreichbarkeit bleibt ungeprüft.
 - Navigation bleibt beim Scrollen oben. Dialoge überdecken die Infozeile und sperren das Scrollen im Hintergrund.

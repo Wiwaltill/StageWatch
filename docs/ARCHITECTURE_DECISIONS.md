@@ -2,6 +2,7 @@
 
 | Entscheidung | Begründung und Folge |
 |---|---|
+| Prüfvorschläge im Editor | Die Modellregeln im Frontend schlagen nur registrierte Adapter vor. Keine Gerätezugriffe durch Texteingaben. Erst Speichern übernimmt die Auswahl, die aktive Produktion und gültige Verbindungsdaten bleiben Voraussetzung für die Überwachung. |
 | Indirekte Betriebsprüfung | Sony und Hisense können über Companion bei aktueller, vollständiger Kommunikation und bestätigtem Betrieb grün werden. Die direkte Netzwerkerreichbarkeit bleibt ungeprüft. Dies gilt nur bei alleiniger Prüfung durch einen dieser Adapter. Ping, Prozess und Modulverbindung reichen einzeln nicht aus. |
 | Nur ein Serverprozess pro Bestand | Eine Instanz besitzt die SQLite-Verbindung, Prüfplanung, Sitzungen und passiven Empfänger. Mehrere Worker würden Geräte doppelt abfragen. |
 | Freigabe unabhängig von Browser und Phase | Nur aktive reale Produktionen erhalten Netzwerkzugriffe. Neue, migrierte, wiederhergestellte und importierte reale Bestände verlangen eine ausdrückliche Aktivierung. |

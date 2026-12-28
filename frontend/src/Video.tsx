@@ -53,10 +53,14 @@ function Info({ items }: { items: [string, unknown][] }) {
 }
 export function Fields({
   d,
+  via,
+  onVia,
   checks = d?.checks,
 }: {
   d?: Device;
   checks?: string[];
+  via?: string;
+  onVia?: (v: string) => void;
 }) {
   const isDecoder = checks?.some((c) => ["BirdDog", "Magewell"].includes(c));
   const multi = checks?.includes("NDI-Multiview");
@@ -84,14 +88,18 @@ export function Fields({
           <legend>Decoder und Signalweg</legend>
           <label>
             Diagnosequelle
-            <select name="opt.decoderVia" defaultValue={o.decoderVia || "api"}>
+            <select
+              name="opt.decoderVia"
+              value={via ?? o.decoderVia ?? "api"}
+              onChange={(e) => onVia?.(e.target.value)}
+            >
               <option value="api">Geräte-API</option>
               <option value="companion">Vorhandene Companion-Instanz</option>
             </select>
           </label>
           <small>
             Direkt über HTTP · Magewell Port 80, BirdDog Port 8080. Für
-            Companion unten das Instanzlabel angeben.
+            Companion das Instanzlabel angeben.
           </small>
           <label>
             Sollquelle (exakter NDI-Name)
