@@ -137,3 +137,5 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Netzwerkbaum im Browser mit isolierten Daten bei neun Größen und nativer WKWebView-Test bestanden. Live-Daten separat im lokalen Browser geprüft.
 
 - Der Netzwerkbaum zeigt Stream Decks unter den zugeordneten Network Docks mit eigenem Companion-Status. Zwei Zuordnungen lesend bestätigt. 198 Tests, Browser in neun Größen und WKWebView bestanden. Physischer Dockwechsel noch offen.
+
+- macOS-Durchsatz aus vollständigen Link-Zählern. Die Zeitachse wächst nach dem Start, echte Ausfälle bleiben als Lücke sichtbar. 199 Tests bestanden.

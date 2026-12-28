@@ -90,3 +90,24 @@ def test_gpu_requires_unique_valid_sensor(monkeypatch):
     ]:
         monkeypatch.setattr(host.subprocess, "check_output", lambda *a, **kw: data)
         assert host.gpu() == expected
+
+
+def test_mac_link_bytes_crosses_32_bit_boundary(monkeypatch):
+    def read(command, **kwargs):
+        assert command == ["/usr/sbin/netstat", "-ibn"]
+        return b"""Name Mtu Network Address Ipkts Ierrs Ibytes Opkts Oerrs Obytes Coll
+en23 1500 <Link#29> 00:11:22:33:44:55 10 0 101000000 20 0 4344967296 0
+en23 1500 192.168.1 192.168.1.1 10 - 1 20 - 2 -
+en0 1500 <Link#14> 1 0 1000 2 0 9000000000 0
+"""
+
+    monkeypatch.setattr(host.subprocess, "check_output", read)
+    totals = host.mac_link_bytes()
+    assert totals["en0"] == (1000, 9000000000)
+    rx, tx = totals["en23"]
+    old = {"en23": SimpleNamespace(bytes_recv=1000000, bytes_sent=2**32-50000000)}
+    new = {"en23": SimpleNamespace(bytes_recv=rx, bytes_sent=tx)}
+    stats = {"en23": SimpleNamespace(speed=1000, isup=True)}
+    rates = host.links(old, new, stats, {}, 5)
+    assert host.throughput(rates, "tx") == 160
+    assert host.throughput(rates, "rx") == 160

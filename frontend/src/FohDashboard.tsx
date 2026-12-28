@@ -578,8 +578,11 @@ const Chart = memo(function Chart({
   const text = value == null ? "–" : format(value) + unit;
   const points = data?.chart ?? [];
   const end = data?.sample?.stamp ?? 0;
-  const span = minutes * 60;
+  // History starts with the server. Expand to the selected window as it fills.
+  const first = points.find((point) => point[metric] != null)?.stamp ?? end;
+  const span = Math.min(minutes * 60, Math.max(5, end - first));
   const start = end - span;
+  const seconds = span < 300;
   const max = cpu
     ? 100
     : ceiling(Math.max(value ?? 0, ...points.map((p) => p[metric] ?? 0)));
@@ -589,7 +592,7 @@ const Chart = memo(function Chart({
     new Date(stamp * 1000).toLocaleTimeString("de-DE", {
       hour: "2-digit",
       minute: "2-digit",
-      second: minutes < 5 ? "2-digit" : undefined,
+      second: seconds ? "2-digit" : undefined,
     });
   // Keep the true time axis, breaking both the stroke and fill at missing
   // measurements, interrupted collection and holes in the 5-minute archive.
@@ -630,7 +633,7 @@ const Chart = memo(function Chart({
         <div className="foh-empty">{hint}</div>
       ) : (
         <div
-          className={"foh-plot" + (minutes < 5 ? " foh-seconds" : "")}
+          className={"foh-plot" + (seconds ? " foh-seconds" : "")}
           role="img"
           aria-label={
             name + " · " + text + " · " + time(start) + " bis " + time(end)

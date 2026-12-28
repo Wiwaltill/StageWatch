@@ -184,6 +184,23 @@ def delta(current, previous, seconds):
     return round((current - previous) / seconds, 2)
 
 
+def mac_link_bytes():
+    """Darwin psutil can expose truncated counters. Read each link once, not each IP."""
+    raw = subprocess.check_output(
+        ["/usr/sbin/netstat", "-ibn"], timeout=1, stderr=subprocess.DEVNULL,
+        env={"LC_ALL": "C"},
+    )
+    totals = {}
+    for line in raw.decode("ascii", "replace").splitlines():
+        fields = line.split()
+        if len(fields) not in (10, 11) or not fields[2].startswith("<Link#"):
+            continue
+        rx, tx = fields[-5], fields[-2]
+        if rx.isdigit() and tx.isdigit():
+            totals[fields[0].rstrip("*")] = (int(rx), int(tx))
+    return totals
+
+
 def links(previous, counters, stats, addresses, seconds):
     result = []
     for name in sorted(set(stats) | set(counters) | set(addresses)):
@@ -301,6 +318,7 @@ class LocalCollector:
     def __init__(self):
         self.processes = Processes()
         self.network = {}
+        self.wide_links = set()
         self.disk = None
         self.last = 0
         self.ac = False
@@ -333,6 +351,16 @@ class LocalCollector:
             else None
         )
         current = optional(psutil.net_io_counters, True, False) or {}
+        if MAC:
+            totals = optional(mac_link_bytes) or {}
+            wide = current.keys() & totals.keys()
+            for name in wide:
+                rx, tx = totals[name]
+                current[name] = current[name]._replace(bytes_recv=rx, bytes_sent=tx)
+            # Never compute a rate across two different counter sources.
+            for name in wide ^ self.wide_links:
+                self.network.pop(name, None)
+            self.wide_links = wide
         stats = optional(psutil.net_if_stats) or {}
         addresses = optional(psutil.net_if_addrs) or {}
         self.subnets = active_subnets(stats, addresses)

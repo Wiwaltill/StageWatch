@@ -197,9 +197,20 @@ def verify(browser, address, output, server):
     )
     tablet.on("pageerror", lambda e: errors.append(str(e)))
     assert tablet.request.post(address + "/api/login", data=viewer).ok
+    def short_history(route):
+        data = route.fetch().json()
+        end = data["sample"]["stamp"]
+        data["chart"] = [dict(stamp=end - 5 * (4-i), cpu=20, throughput=value)
+                         for i, value in enumerate([20, 40, None, 50, 25])]
+        data["sample"] = data["chart"][-1]
+        route.fulfill(json=data)
+
+    tablet.route("**/api/system/*?dashboard=true&minutes=*", short_history)
     tablet.goto(address)
     expect(tablet.locator("main[data-role=view] .foh-card")).to_have_count(4)
     expect(tablet.locator(".foh-trace")).to_have_count(2)
+    trace = tablet.locator(".foh-throughput .foh-trace").get_attribute("d")
+    assert trace.startswith("M0 ") and trace.count("M") == 2 and "L1000 " in trace, trace
     assert tablet.evaluate("typeof window.stagewatchDesktop") == "undefined"
     tablet.screenshot(path=output / "tablet-client-1180.png")
     button("Dashboard anpassen").click()
