@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+**Lokales Update ausstehend** – Der Build für 9ed24f4 ist geprüft. Beim Ausrollen wechselte die aktive Produktion in die Show. Die Installation blieb unverändert. Nach Ende der Show gemäß AGENTS.md mit erneuter Phasenprüfung und frischer Sicherung aktualisieren, neu starten und den Framevergleich prüfen.
+
 Nach Änderungen an der Anwendung auf Tills Mac den [lokalen Update-Ablauf](../AGENTS.md#automatisches-lokales-update-auf-tills-mac) automatisch durchführen.
 
 Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung. Der [Desktopbericht](DESKTOP_REPORT.md) enthält Aufnahmen, Ergebnisse, lokale Prüfsummen und die offenen Bereiche. Paketstand 7ac15ab als [Actions-Artefakt](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622/artifacts/18005407574) verfügbar. Dieses Paket liegt vor der Korrektur des Anmeldeformulars. Der [Entwurf PR 2](https://github.com/Wiwaltill/StageWatch/pull/2) bleibt offen.
