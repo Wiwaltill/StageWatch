@@ -194,11 +194,14 @@ def assess(raw, options, net):
     if 0 in (width, height, m.get("fps"), m.get("fieldRate")):
         errors.append("Kein gültiges Eingangsformat")
         signal = "error"
+    bandwidth_value = re.fullmatch(r"([0-9]+(?:[.,][0-9]+)?)\s*(?:[kmg]?b(?:it)?(?:/s|ps))?",
+                                   str(m.get("bandwidth", "")).strip(), re.I)
+    positive_rate = bandwidth_value and float(bandwidth_value[1].replace(",", ".")) > 0
     if (
         signal == "unknown"
         and "resolution" in m
         and (m.get("fps") or m.get("fieldRate"))
-        and m.get("videoKbps", 0) > 0
+        and (m.get("videoKbps", 0) > 0 or (positive_rate and m.get("connected") is True))
     ):
         # Video data and format detected. No proof of individual decoded frames.
         signal = "ok"
@@ -347,3 +350,53 @@ async def probe(name, d, c, batch):
         return sample("ok", "error", Hinweis="Ungültige Decoder-Antwort")
     except (httpx.HTTPError, asyncio.TimeoutError):
         return sample(comm="error", Hinweis="Decoder-API nicht erreichbar")
+
+
+def live_routes(items, active, now):
+    """Derive current paths per snapshot without writing expectations or polling media."""
+    from .telemetry import TTL
+
+    sources = {}
+    for d in items:
+        d.pop("ndiRoute", None)
+        if d["production"] not in active or d["kind"] != "Netzwerkstream":
+            continue
+        name = d.get("options", {}).get("ndiName", "").strip()
+        if name:
+            sources.setdefault(d["production"], []).append((name.casefold(), d))
+
+    for d in items:
+        if (d["production"] not in active or d["maintenance"] or d["stale"]
+                or d.get("options", {}).get("decoderVia") == "companion"):
+            continue
+        checks = set(d["checks"]) & {"BirdDog", "Magewell"}
+        if len(checks) != 1:
+            continue
+        result = d["results"].get(checks.pop())
+        if (not result or result["communication"] != "ok"
+                or not 0 <= now - result["stamp"] <= TTL):
+            continue
+        m = result["metrics"]
+        selected = string(m.get("source"))
+        if not selected:
+            continue
+        key = selected.casefold()
+        pool = sources.get(d["production"], [])
+        hits = [s for full, s in pool if full == key]
+        if not hits and " (" not in key:
+            hits = [s for full, s in pool if full.endswith(f" ({key})")]
+        source = hits[0] if len(hits) == 1 else None
+        if result["signal"] == "error" or m.get("connected") is False:
+            state = "Kein Signal"
+        elif result["signal"] == "ok":
+            state = "Videodaten"
+        elif m.get("connected") is True:
+            state = "Verbunden"
+        else:
+            state = "Ausgewählt"
+        d["ndiRoute"] = dict(
+            id=source["id"] if source else None,
+            name=source["name"] if source else selected,
+            state=state,
+            ambiguous=len(hits) > 1,
+        )

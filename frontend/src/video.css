@@ -92,3 +92,16 @@
     display: none;
   }
 }
+.ndi-target {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.ndi-target > span:last-child {
+  white-space: nowrap;
+}

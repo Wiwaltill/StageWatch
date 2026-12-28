@@ -93,6 +93,13 @@ function readout(d: Device, now: number, incident?: EventRow) {
       (source === "BirdDog" || source === "Magewell") &&
       d.options.decoderVia !== "companion"
     ) {
+      if (d.ndiRoute) {
+        const warning =
+          Array.isArray(m.Meldungen) && m.Meldungen.length
+            ? m.Meldungen[0]
+            : undefined;
+        return d.ndiRoute.name + " · " + (warning || d.ndiRoute.state);
+      }
       if (Array.isArray(m.Meldungen) && m.Meldungen.length)
         return String(m.Meldungen[0]);
       if (m.Hinweis) return String(m.Hinweis);

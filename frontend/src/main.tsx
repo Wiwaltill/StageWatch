@@ -171,6 +171,12 @@ export type Device = {
   dependencies: number[];
   segment: string;
   automatic_network?: string;
+  ndiRoute?: {
+    id: number | null;
+    name: string;
+    state: string;
+    ambiguous: boolean;
+  };
   timecodeLabel?: string;
   observation?: string;
   failureDetail?: string;
@@ -500,6 +506,7 @@ function App({ session }: { session: Session }) {
         : {
             ...d,
             stale: true,
+            ndiRoute: undefined,
             timecodeLabel: undefined,
             status: "stale",
             network: "unknown",
@@ -2297,7 +2304,7 @@ function Overview({ ds, open }: { ds: Device[]; open: (d: Device) => void }) {
               const rec = m && x.communication === "ok" && !x.stale ? m : null;
               return (
                 <button key={x.id} className="plain" onClick={() => open(x)}>
-                  <i className={x.status} />
+                  <i className={badgeStatus(x)} />
                   {x.name}
                   <div className="grow" />
                   <small>
@@ -2308,10 +2315,10 @@ function Overview({ ds, open }: { ds: Device[]; open: (d: Device) => void }) {
                         " · " +
                         String(rec.recording_time || "–") +
                         " (Schätzung)"
-                      : labels[x.status]}
+                      : x.observation || x.failureDetail || labels[x.status]}
                     {title === "NDI"
                       ? " · " +
-                        ds.filter((y) => y.source === x.id).length +
+                        ds.filter((y) => y.ndiRoute?.id === x.id).length +
                         " Ziele"
                       : ""}
                   </small>

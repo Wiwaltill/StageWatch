@@ -242,3 +242,56 @@ def test_direct_decoder_health(brand):
     assert health("ok", up)["status"] == "warning"
     d["maintenance"] = True
     assert health("error", down)["status"] == "maintenance"
+
+
+def test_live_routes_follow_receiver_without_changing_plan():
+    def source(i, name, prod=2):
+        return dict(id=i, name=f"QLab {i}", kind="Netzwerkstream", production=prod,
+                    options={"ndiName": name}, checks=["NDI-Quelle"], maintenance=False, stale=False)
+
+    a, b = source(1, "MAC.LOCAL (NDI Beamer)"), source(2, "MAC.LOCAL (NDI TV)")
+    receiver = dict(id=3, kind="Netzwerkgerät", production=2, source=1,
+                    options={"decoderVia":"api"}, checks=["Magewell","Ping"],
+                    stale=False, maintenance=False, results={})
+    items = [a, b, receiver, source(4, "MAC.LOCAL (NDI TV)", 7)]
+
+    def route(name, connected=None, now=101, **extra):
+        result = video.assess(dict(source=name, connected=connected, **extra), {}, "ok")
+        result["stamp"] = 100
+        receiver["results"]["Magewell"] = result
+        video.live_routes(items, {2}, now)
+        assert receiver["source"] == 1
+        return receiver.get("ndiRoute")
+
+    assert route("mac.local (ndi beamer)")["state"] == "Ausgewählt"
+    assert route("NDI TV", True)["id"] == 2
+    assert route("NDI TV", False)["state"] == "Kein Signal"
+    assert route("NDI TV", True, width=1920, height=1080, rate=25, videoKbps=2000)["state"] == "Videodaten"
+    assert route("NDI TV", True, now=131) is None
+    assert route(None) is None
+    assert route("UNKNOWNHOST (NDI TV)")["id"] is None
+    items.append(source(5, "OTHER (NDI TV)"))
+    assert route("NDI TV")["ambiguous"]
+    assert route("NDI TV")["id"] is None
+    assert route("MAC.LOCAL (NDI TV)")["id"] == 2
+    receiver["maintenance"] = True
+    assert route("NDI TV") is None
+
+
+def test_birddog_live_route_uses_only_status_gets():
+    def handle(req):
+        if req.url.path == "/about":
+            return httpx.Response(200, json={"HostName":"PLAY"})
+        assert req.url.raw_path == b"/decodestatus?ChNum=1"
+        return httpx.Response(200, json=dict(SourceName="Cam", ConnectionStatus="Connected",
+             VideoResolution="1920x1080", VideoFPS="25", StreamBandwidth="12 Mbps"))
+    result = run("BirdDog", handle)
+    assert result["signal"] == "ok"
+    device = dict(id=1, production=1, kind="Netzwerkgerät", checks=["BirdDog"],
+                  stale=False, maintenance=False, results={"BirdDog": result})
+    video.live_routes([device], {1}, result["stamp"])
+    assert device["ndiRoute"]["name"] == "Cam"
+    assert device["ndiRoute"]["state"] == "Videodaten"
+    result["communication"] = "error"
+    video.live_routes([device], {1}, result["stamp"])
+    assert "ndiRoute" not in device

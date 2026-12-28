@@ -3,12 +3,20 @@
 ## Einrichten
 
 1. In der Geräteverwaltung die Signalquellen als **Netzwerkstream** anlegen. Die Karneval-Vorlage enthält zwei QLab-Ausgänge und einen NDI-Multiview-Ausgang. Ausgangsobjekte bilden die Planung ab. Eine laufende Anwendung allein bestätigt keinen Stream.
-2. An jedem Empfänger **Signalquelle**, Netzwerk, Switch und Port zuordnen. In der Vorlage sind zwei Magewell Pro Convert NDI to HDMI, ein NDI to SDI und zwei BirdDog PLAY vorgesehen. Weitere Empfänger lassen sich frei einer Quelle zuordnen.
+2. Die manuelle **Signalquelle** am Empfänger beschreibt die Planung. Netzwerk, Switch und Port bei Bedarf zuordnen. In der Vorlage sind zwei Magewell Pro Convert NDI to HDMI, ein NDI to SDI und zwei BirdDog PLAY vorgesehen. Weitere Empfänger lassen sich frei einer Quelle zuordnen.
 3. **BirdDog PLAY** und **Magewell Pro Convert** erhalten bei der automatischen Einrichtung mit bekannter IP oder eindeutiger Netzwerkzuordnung die Geräte-API und Ping. Für neue Geräte reicht der Modellname mit IP. Eine bewusst gewählte Companion-Instanz bleibt als alternativer Diagnoseweg verfügbar. Die direkte Abfrage benötigt weder ein aktives Companion-Modul noch einen eigenen NDI-Empfänger.
 
    **Online** bedeutet, dass die Geräte-API gültige Daten liefert. Eine ausbleibende Ping-Antwort allein verhindert das nicht. **Warnung** erscheint bei erreichbarem Gerät und gestörter oder geschützter API, gemeldeten Signalproblemen oder fehlender eingetragener Sollquelle. **Offline** setzt einen fehlgeschlagenen Ping und fehlende HTTP-Erreichbarkeit voraus. Die Anzeige trennt die Gerätereaktion vom tatsächlichen Videobild. Für einen konkreten Soll-Ist-Vergleich den erwarteten NDI-Namen hinterlegen.
 4. Bei Bedarf vollständigen NDI-Namen, Sollauflösung in Pixeln und Sollbildrate eingeben. Der Name wird einschließlich Gerätename verglichen, Großschreibung spielt keine Rolle. Die Toleranz der Bildrate beträgt 0,02 fps. Bei Halbbildern wird die Rate separat ausgewiesen. Für unterschiedliche Anforderungen je Phase die Erwartungsmatrix verwenden. Den lokalen Gerätenamen des angeschlossenen Monitors oder Projektors als **Zielgerät am Ausgang** eintragen.
 5. Die Seite **Signalwege** öffnen und das Bild am Ziel persönlich prüfen. In aktiver Produktion am betreffenden Weg **Bild vor Ort bestätigen** anklicken. Ein Zeitstempel erscheint. Bei einem Irrtum **Zurücknehmen** drücken. Die Bestätigung gilt nur für die offene Ansicht, maximal zehn Minuten. Beim Wechsel der Phase, Zuordnung oder des angezeigten Signalzustands verfällt sie. Für einen protokollierten Nachweis eine manuelle Aufgabe im Systemcheck verwenden. Die Anzeige verändert keinen technischen Status.
+
+## Automatische Signalwege
+
+Unter **Monitoring → Signalwege** und **Video und NDI** zeigt StageWatch bei jeder Quelle die zugeordneten Decoder und deren Empfangsstatus. Die direkte BirdDog- oder Magewell-API liefert den aktuellen Namen. StageWatch vergleicht ihn innerhalb der aktiven Produktion mit dem konfigurierten NDI-Namen, unabhängig von Groß- und Kleinschreibung. Ein Kurzname wie „NDI TV“ muss eindeutig dem Namen in Klammern entsprechen. Bei Mehrdeutigkeit oder unbekannten Quellen bleibt die Decoderangabe sichtbar, ohne eine Zuordnung zu erzwingen.
+
+**Ausgewählt** zeigt nur die Quellenauswahl. **Verbunden** bedeutet eine Verbindung laut Decoder. **Videodaten** setzt ein gültiges Format, eine Bildrate und eine positive Datenrate voraus. **Kein Signal** kennzeichnet einen gemeldeten Ausfall. Die Angaben bestätigen kein sichtbares oder bewegtes Bild am Ziel. Die Prüfung öffnet keinen NDI-Empfänger.
+
+Quellwechsel werden beim nächsten Statusabruf sichtbar. Ohne aktuelle API-Antwort verschwindet die Live-Zuordnung. Die gespeicherte Planung bleibt erhalten. Bei eindeutig abweichender Zuordnung erscheint ein Hinweis am Signalweg. Die Prüfung eines ausdrücklich eingetragenen Sollnamens bleibt unabhängig davon aktiv.
 
 ## Diagnosequellen
 

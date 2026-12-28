@@ -163,7 +163,7 @@ function Confirm() {
     </button>
   );
 }
-function SourceCard({ d }: { d: Device }) {
+function SourceCard({ d, targets }: { d: Device; targets: Device[] }) {
   const announcement = current(d, "NDI-Quelle");
   const online = announcement?.metrics.announced;
   const availability =
@@ -201,6 +201,22 @@ function SourceCard({ d }: { d: Device }) {
           ],
         ]}
       />
+      {targets.map((target) => (
+        <div key={target.id} className="ndi-target">
+          <span>{target.name}</span>
+          <span
+            className={
+              target.ndiRoute?.state === "Kein Signal"
+                ? "error"
+                : target.ndiRoute?.state === "Ausgewählt"
+                  ? "unknown"
+                  : "ok"
+            }
+          >
+            {target.ndiRoute?.state}
+          </span>
+        </div>
+      ))}
       {r && notice(r.metrics) && (
         <small className="warning">{notice(r.metrics)}</small>
       )}
@@ -219,7 +235,9 @@ function Route({
   d: Device;
   visibility: M[];
 }) {
-  const source = ds.find((x) => x.id === d.source);
+  const planned = ds.find((x) => x.id === d.source);
+  const route = d.ndiRoute;
+  const source = ds.find((x) => x.id === route?.id);
   const sw = ds.find((x) => x.id === d.switch);
   const segment = p.settings.networks.find((x) => x.name === d.segment);
   const portData = sw && current(sw, "M4250")?.metrics.ports;
@@ -230,8 +248,13 @@ function Route({
   const r = adapter ? current(d, adapter) : undefined;
   const m = r?.metrics || {},
     o = d.options;
-  const selected = typeof m.source === "string" ? m.source : undefined;
-  const name = o.ndiSource || selected;
+  const selected =
+    p.mode === "active" &&
+    r?.communication === "ok" &&
+    typeof m.source === "string"
+      ? m.source
+      : undefined;
+  const name = source?.options.ndiName || selected;
   const visible =
     name &&
     visibility.some(
@@ -275,9 +298,29 @@ function Route({
           <Radio />
           Quelle
         </div>
-        <strong>{source?.name || "Nicht zugeordnet"}</strong>
+        <strong>{route?.name || selected || "Keine aktuelle Meldung"}</strong>
+        {route && (
+          <small
+            className={
+              route.state === "Kein Signal"
+                ? "error"
+                : route.state === "Ausgewählt"
+                  ? "unknown"
+                  : "ok"
+            }
+          >
+            {route.state}
+          </small>
+        )}
+        {route?.ambiguous && (
+          <small className="warning">Quellname mehrdeutig</small>
+        )}
+        {planned && source && planned.id !== source.id && (
+          <small className="warning">Abweichung vom Plan</small>
+        )}
         <Info
           items={[
+            ["Geplant", planned?.name],
             ["Soll", o.ndiSource],
             [
               "Sichtbarkeit",
@@ -365,7 +408,6 @@ function Route({
             ["Video · kbit/s", m.videoKbps],
             ["Bitrate laut Gerät", m.bandwidth],
             ["Aussetzer", m.dropped],
-            ["Frames bestätigt", "Ungeprüft"],
           ]}
         />
         {message && (
@@ -443,13 +485,17 @@ export default function Video({
       {sources.length ? (
         <div className="ndi-sources">
           {sources.map((d) => (
-            <SourceCard key={d.id} d={d} />
+            <SourceCard
+              key={d.id}
+              d={d}
+              targets={receivers.filter((x) => x.ndiRoute?.id === d.id)}
+            />
           ))}
         </div>
       ) : (
         <small>
-          Für einen neuen Signalweg zuerst eine Quelle als Netzwerkstream
-          anlegen.
+          Decoder melden ihre Auswahl automatisch. Für die Zuordnung eine
+          NDI-Quelle mit Sendernamen anlegen.
         </small>
       )}
       {!sourcesOnly && (
@@ -459,9 +505,8 @@ export default function Video({
             Signalwege <small>{receivers.length}</small>
           </h2>
           <small>
-            Die Signalquelle am Empfänger zuordnen. Sichtbarkeit und Frames in
-            Multiview gelten ausschließlich für diesen Beobachtungspunkt.
-            StageWatch öffnet keine weiteren Streams.
+            Die Quelle folgt der Decoder-API. Die geplante Zuordnung bleibt
+            erhalten. StageWatch öffnet keine weiteren Streams.
           </small>
           {receivers.map((d) => (
             <Route key={d.id} {...{ d, ds, p, visibility }} />

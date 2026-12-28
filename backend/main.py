@@ -24,7 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
-from . import surfaces, local_apps, deck_sync, timer_sync, dock_links
+from . import surfaces, local_apps, deck_sync, timer_sync, dock_links, video
 from .networks import group_for
 from . import phases as ph
 from . import (
@@ -576,6 +576,7 @@ def snapshot(include_history=True):
     ps = productions(db)
     now = int(time.time())
     annotate(state, items, {p["id"]: p["settings"] for p in ps}, now)
+    video.live_routes(items, {p["id"] for p in ps if not p["demo"] and p["mode"] == "active"}, now)
     real = {p["id"]: p["settings"] for p in ps if not p["demo"]}
     for device in items:
         settings = real.get(device["production"])
