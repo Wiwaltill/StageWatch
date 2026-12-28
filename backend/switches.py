@@ -213,7 +213,7 @@ async def probe(name, d, c, batch):
             Hinweis="12 eindeutige ifIndex-Werte, Pflichtports und Intervall prüfen"
         )
     poe = options.get("snmpPoe") == "1"
-    discover = options.get("portDiscovery") == "1"
+    discover = options.get("portDiscovery", "1") == "1"
     memory = state(
         (
             d["production"],

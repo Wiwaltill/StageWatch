@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { Device, Production } from "./main";
 import "./switches.css";
 type D = Device & { options?: Record<string, string> };
@@ -19,13 +19,14 @@ type Port = {
   poe?: number;
   poeWatts?: number;
   peer?: string;
+  peerName?: string;
+  peerPort?: number;
   observedDevice?: number;
   rxErrors?: number;
   txErrors?: number;
   rxDrops?: number;
   txDrops?: number;
 };
-type Position = Record<string, number[]>;
 type Props = { p: Production; ds: D[] };
 export function Fields({
   d,
@@ -71,7 +72,7 @@ export function Fields({
       </label>
       <label>
         Portzuordnung · SHA512
-        <select name="opt.portDiscovery" defaultValue={o.portDiscovery || "0"}>
+        <select name="opt.portDiscovery" defaultValue={o.portDiscovery || "1"}>
           <option value="0">Manuell</option>
           <option value="1">Automatisch über MAC-Tabelle und LLDP</option>
         </select>
@@ -309,186 +310,171 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
   );
 }
 
-export function MapView({ p, ds }: Props) {
-  const layout = (p.settings as { layout?: Position }).layout;
-  const [positions, locate] = useState<Position>(layout || {}),
-    [scale, zoom] = useState(1),
-    [msg, notify] = useState("");
-  const drag = useRef<{ id: number; x: number; y: number } | undefined>(
-    undefined,
-  );
-  const groups = p.settings.networks;
-  function arrange(key: "segment" | "location" | "trade") {
-    const cols = Array.from(new Set(ds.map((d) => d[key]))),
-      rows: Record<string, number> = {};
-    return Object.fromEntries(
-      ds.map((x) => [
-        x.id,
-        [
-          20 + cols.indexOf(x[key]) * 245,
-          25 + ((rows[x[key]] = (rows[x[key]] || 0) + 1) - 1) * 102,
-        ],
-      ]),
-    );
+function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
+  const assigned = new Set<number>();
+  const byId = new Map(ds.map((d) => [d.id, d]));
+  const names = new Map<string, D[]>();
+  for (const sw of switches) {
+    const name = String(rackData(sw).name || "");
+    if (name) names.set(name, [...(names.get(name) || []), sw]);
   }
-  const xy = { ...arrange("segment"), ...positions };
-  const width = Math.max(960, ...Object.values(xy).map(([x]) => x + 280)),
-    height = Math.max(560, ...Object.values(xy).map(([, y]) => y + 130));
-  const edges = ds.flatMap((d) =>
-    Array.from(new Set([d.switch, ...d.dependencies])).flatMap((parent) => {
-      const other = ds.find((x) => x.id === parent);
-      if (!other) return [];
-      const port =
-        parent === d.switch
-          ? ports(other).find((x) => x.number === Number(d.switch_port))
-          : undefined;
-      const [x, y] = xy[d.id],
-        [a, b] = xy[other.id];
-      const failure =
-        other.status === "error" || [2, 7].includes(port?.link || 0);
-      return (
-        <g key={d.id + "-" + parent}>
-          <line
-            x1={x + 100}
-            y1={y + 34}
-            x2={a + 100}
-            y2={b + 34}
-            stroke={
-              failure ? "#ff6365" : port?.link === 1 ? "#46c9a8" : "#697889"
-            }
-            strokeWidth={failure ? 4 : 2}
-            strokeDasharray={parent === d.switch ? "" : "6 6"}
-          />
-        </g>
+  const joins: React.ReactNode[] = [];
+  const cards = switches.map((sw) => {
+    const data = rackData(sw);
+    const all = ports(sw)
+      .slice()
+      .sort((a, b) => a.number - b.number);
+    const local = String(data.name || "");
+    const rows = all.map((port) => {
+      const remote = names.get(port.peerName || "");
+      const other = remote?.length === 1 ? remote[0] : undefined;
+      const back =
+        other &&
+        other.id !== sw.id &&
+        names.get(local)?.length === 1 &&
+        ports(other).some(
+          (q) =>
+            q.link === 1 &&
+            q.number === port.peerPort &&
+            q.peerName === local &&
+            q.peerPort === port.number,
+        );
+      if (back && other && port.link === 1 && sw.id < other.id) {
+        joins.push(
+          <div key={sw.id + "-" + port.number}>
+            <span>
+              {local} · P{port.number}
+            </span>
+            <b>↔</b>
+            <span>
+              {port.peerName} · P{port.peerPort}
+            </span>
+          </div>,
+        );
+      }
+      const children = ds.filter(
+        (d) => d.switch === sw.id && Number(d.switch_port) === port.number,
       );
-    }),
+      if (!children.length && port.link !== 1) return null;
+      const live = port.link === 1;
+      const entries = children.map((d) => {
+        assigned.add(d.id);
+        const confirmed =
+          live && d.portObserved && port.observedDevice === d.id;
+        return (
+          <span key={d.id}>
+            {d.name}
+            {!confirmed && (
+              <small>
+                {" "}
+                · {d.options.autoPort === "1" ? "zuletzt" : "hinterlegt"}
+              </small>
+            )}
+          </span>
+        );
+      });
+      return (
+        <li key={port.number}>
+          <b
+            className={
+              live
+                ? "ok"
+                : [2, 7].includes(port.link || 0)
+                  ? "error"
+                  : "unknown"
+            }
+          >
+            P{port.number}
+          </b>
+          <div>
+            {entries}
+            {port.peer && <span>{port.peer}</span>}
+            {!entries.length && !port.peer && (
+              <small>{port.alias || "Gerät nicht erkannt"}</small>
+            )}
+          </div>
+          <small>
+            {!live
+              ? summary(port)
+              : back
+                ? "Switch"
+                : port.poeWatts
+                  ? watts(port)
+                  : "Link"}
+          </small>
+        </li>
+      );
+    });
+    return (
+      <article key={sw.id}>
+        <strong>{local || sw.name}</strong>
+        <small>
+          {local && local !== sw.name ? sw.name + " · " : ""}
+          {sw.host || "Keine IP"}
+        </small>
+        {rows.some(Boolean) ? (
+          <ul>{rows}</ul>
+        ) : (
+          <p>
+            {data.ports ? "Keine aktiven Ports" : "Keine aktuellen Portdaten"}
+          </p>
+        )}
+        {sw.options.portDiscovery === "0" && (
+          <small>Automatische Portzuordnung deaktiviert</small>
+        )}
+      </article>
+    );
+  });
+  const open = ds.filter(
+    (d) =>
+      !assigned.has(d.id) &&
+      !switches.includes(d) &&
+      (d.host || d.options.discoveryMac || d.switch) &&
+      ["Netzwerkgerät", "Rechner"].includes(d.kind),
+  );
+  const dependencies = ds.filter((d) =>
+    d.dependencies.some((id) => byId.has(id)),
   );
   return (
-    <section className="rack">
+    <section className="rack topology">
       <h2>Netzwerktopologie</h2>
-      <p>
-        Knoten ziehen · Hintergrund verschieben · Durchgezogen für
-        Switch-Verbindung, gestrichelt für Abhängigkeit
-      </p>
-      <div className="views">
-        <button onClick={() => zoom(Math.max(0.35, scale - 0.15))}>−</button>
-        <button onClick={() => zoom(Math.min(2, scale + 0.15))}>+</button>
-        {(["segment", "location", "trade"] as const).map((key, i) => (
-          <button key={key} onClick={() => locate(arrange(key))}>
-            {["Netz / VLAN", "Standort", "Gewerk"][i]}
-          </button>
-        ))}
-        <button
-          className="primary"
-          onClick={async () => {
-            try {
-              const r = await fetch("/api/layout/" + p.id, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(xy),
-              });
-              notify(r.ok ? "Anordnung gespeichert" : "Speichern abgewiesen");
-            } catch {
-              notify("Server nicht erreichbar");
-            }
-          }}
-        >
-          Speichern
-        </button>
-        {msg}
-      </div>
-      <div
-        className="netmap"
-        onPointerDown={(e) => {
-          const id = Number(
-            (e.target as Element)
-              .closest("[data-node]")
-              ?.getAttribute("data-node"),
-          );
-          const [x, y] = xy[id] || [
-            -e.currentTarget.scrollLeft,
-            -e.currentTarget.scrollTop,
-          ];
-          drag.current = {
-            id,
-            x: e.clientX - x * (id ? scale : 1),
-            y: e.clientY - y * (id ? scale : 1),
-          };
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onLostPointerCapture={() => (drag.current = undefined)}
-        onPointerMove={(e) => {
-          if (!drag.current) return;
-          const { x, y, id } = drag.current;
-          if (!id) {
-            e.currentTarget.scrollLeft = x - e.clientX;
-            e.currentTarget.scrollTop = y - e.clientY;
-          } else
-            locate((prev) => ({
-              ...prev,
-              [id]: [
-                Math.max(0, Math.round((e.clientX - x) / scale)),
-                Math.max(0, Math.round((e.clientY - y) / scale)),
-              ],
-            }));
-        }}
-      >
+      {joins.length > 0 && (
         <div
-          style={{
-            width: width * scale,
-            height: height * scale,
-            overflow: "hidden",
-          }}
+          className="switchJoins"
+          aria-label="Bestätigte Switch-Verbindungen"
         >
-          <div
-            style={{
-              position: "relative",
-              transformOrigin: "top left",
-              transform: "scale(" + scale + ")",
-              width,
-              height,
-            }}
-          >
-            <svg width={width} height={height} style={{ width, height }}>
-              {edges}
-            </svg>
-            {ds.map((x) => {
-              const [left, top] = xy[x.id],
-                sw = ds.find((y) => y.id === x.switch),
-                link =
-                  sw &&
-                  ports(sw).find((y) => y.number === Number(x.switch_port)),
-                net = groups.find((n) => n.name === x.segment);
-              return (
-                <div
-                  key={x.id}
-                  data-node={x.id}
-                  className={"netnode " + x.status}
-                  style={{ left, top }}
-                >
-                  {x.name}
-                  <small>
-                    {x.location} · {x.segment || "Ohne Netz"}{" "}
-                    {net?.vlan ? " · VLAN " + net.vlan : ""}
-                  </small>
-                  {sw && (
-                    <small>
-                      ↑ {sw.name} · {x.switch_port}{" "}
-                      {link
-                        ? summary(link) +
-                          " · " +
-                          display(link.rxPct, "%") +
-                          " / " +
-                          display(link.txPct, "%")
-                        : ""}
-                    </small>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          {joins}
         </div>
-      </div>
+      )}
+      {cards.length ? (
+        <div className="branches">{cards}</div>
+      ) : (
+        <p>Warte auf Switch-Daten. Die Ansicht entsteht automatisch.</p>
+      )}
+      {!!open.length && (
+        <details>
+          <summary>Ohne eindeutigen Port · {open.length}</summary>
+          {open.map((d) => (
+            <div key={d.id}>
+              {d.name} {d.host && " · " + d.host}
+            </div>
+          ))}
+        </details>
+      )}
+      {!!dependencies.length && (
+        <details>
+          <summary>Logische Abhängigkeiten · {dependencies.length}</summary>
+          {dependencies.map((d) => (
+            <div key={d.id}>
+              {d.name} ←{" "}
+              {d.dependencies
+                .map((id) => byId.get(id)?.name)
+                .filter(Boolean)
+                .join(", ")}
+            </div>
+          ))}
+        </details>
+      )}
     </section>
   );
 }
@@ -498,7 +484,7 @@ export default function Switches({ p, ds }: Props) {
   );
   return (
     <>
-      <MapView key={p.id} p={p} ds={ds} />
+      <Topology key={p.id} switches={switches} ds={ds} />
       <div className="switchGrid">
         {switches.map((x) => (
           <Rack key={x.id} d={x} ds={ds} />

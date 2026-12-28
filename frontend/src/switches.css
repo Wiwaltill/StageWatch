@@ -51,25 +51,90 @@
 .portHistory span + span {
   background: #6792dd;
 }
-.netmap {
-  background: #0d1219;
-  overflow: auto;
-  height: clamp(280px, 54vh, 760px);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-.netnode {
-  position: absolute;
-  background: #202733;
-  border: 1px solid currentColor;
-  border-radius: 8px;
-  padding: 10px;
-  width: 210px;
+
+.topology {
   overflow-wrap: anywhere;
-  cursor: move;
-  font-size: 13px;
 }
-.netnode small {
-  font-size: 11px;
+.topology .branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.branches article {
+  min-width: 0;
+  background: #0e141c;
+  border: 1px solid #303c4b;
+  border-radius: 10px;
+  padding: 16px;
+}
+.branches article > small {
+  display: block;
+  margin-top: 5px;
+}
+.branches ul {
+  padding: 0;
+  margin: 12px 0 0 10px;
+  list-style: none;
+}
+.branches li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  padding: 9px 0 9px 20px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.branches li::before,
+.branches li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  border-left: 1px solid #415364;
+}
+.branches li::after {
+  height: 50%;
+  width: 13px;
+  border-bottom: 1px solid #415364;
+}
+.branches li:last-child::before {
+  display: none;
+}
+.branches li span {
+  display: block;
+}
+.branches li > small {
+  font-variant-numeric: tabular-nums;
+}
+.switchJoins,
+.switchJoins > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.switchJoins {
+  margin-top: 14px;
+}
+.switchJoins > div {
+  border: 1px solid #314653;
+  border-radius: 8px;
+  background: #112128;
+  font-size: 13px;
+  padding: 9px 14px;
+}
+.switchJoins b {
+  color: #58dece;
+}
+.topology details {
+  margin-top: 14px;
+}
+.topology details div {
+  padding: 5px 0;
+  color: #bdcbd9;
+  font-size: 14px;
 }

@@ -265,6 +265,24 @@ def verify(browser, address, output, server):
     expect(form.get_by_role("status")).to_have_text("Kein Zugang hinterlegt")
     capture("snmp-access")
     panel.locator("summary").click()
+    endpoint = page.request.post(f"{address}/api/devices", data=dict(
+        production=pid, name="Testgerät Netzplan", trade="Video",
+        switch=switches[0], switch_port="4", checks=["Ping"], host="192.168.10.31"))
+    assert endpoint.ok
+    button("Monitoring").click()
+    button("Netzwerk").click()
+    tree = page.locator(".topology")
+    branch = tree.locator("article").filter(has_text="Testswitch 0")
+    expect(branch).to_contain_text("Testgerät Netzplan")
+    expect(branch).to_contain_text("P4")
+    for width in (390, 1440):
+        page.set_viewport_size(dict(width=width, height=900))
+        assert tree.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        capture(f"topologie-{width}")
+    page.set_viewport_size(previous)
+    button("Produktion").click()
+    button("Integrationen").click()
+    assert page.request.delete(f"{address}/api/devices/{endpoint.json()}").ok
     for switch in switches:
         assert page.request.delete(f"{address}/api/devices/{switch}").ok
     decoders = []

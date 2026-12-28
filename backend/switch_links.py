@@ -61,6 +61,8 @@ def match(ports, fdb, bridge, chassis, names, remote, known, own):
             peer = peers[0]
             uplink = re.fullmatch(r"0/(\d+)", remote.get(peer, ""))
             if uplink:
+                port["peerName"] = names.get(peer, "")
+                port["peerPort"] = int(uplink[1])
                 port["peer"] = f'{names.get(peer) or "Switch"} · Port {uplink[1]}'
                 continue
             mac = discovery.mac(chassis[peer])

@@ -10,7 +10,7 @@ Gleicher Ursprung wie das Dashboard, nur ein Serverprozess. Lokal standardmäßi
 | POST productions, devices | Anlegen, mit Query-Parameter id bearbeiten. Vorlage über template=karneval | Admin |
 | DELETE productions/{id}, devices/{id} | Löschen, sofern keine blockierenden Zuordnungen bestehen | Admin |
 | POST mode/{pid}?value=draft | Produktionszustand draft, active, paused oder archived | Admin |
-| POST settings/{pid}, layout/{pid} | Geräteschnittstellen und Netze bzw. Positionen der Switch-Topologie | Admin |
+| POST settings/{pid}, layout/{pid} | Geräteschnittstellen und Netze bzw. frühere Kartenpositionen (Kompatibilität, die automatische Topologie verwendet sie nicht) | Admin |
 | GET widgets/{pid}, POST widgets/{pid} | Layouts und Revision. POST prüft Revision und Sperre | Lesen alle, Schreiben Admin |
 | GET system/apps, GET system/{pid}?minutes=5, POST system/{pid} | Prozessauswahl nur auf dem Host, Mac-Verlauf und Grenzwerte | Lesen angemeldet, Schreiben Admin |
 | GET show/timecode/{pid}, show/midi | Zeitquellen und MIDI-Auswahl | angemeldet |

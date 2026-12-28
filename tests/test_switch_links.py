@@ -21,6 +21,8 @@ def test_mac_and_lldp_evidence():
         set(),
     )
     assert ports[0]["peer"] == "Mehrere MAC-Adressen"
+    assert ports[1]["peerName"] == "Switch"
+    assert ports[1]["peerPort"] == 9
     assert ports[1]["peer"] == "Switch · Port 9"
     assert not any("observedDevice" in p for p in ports)
     links.match(ports, fdb, bridge, {(1, 1, 1): mac}, {}, {}, known, set())
