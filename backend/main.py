@@ -805,6 +805,12 @@ async def save(d: Device, id: Optional[int] = None):
     )
     items = {x["id"]: x for x in devices(db) if x["production"] == d.production}
     require(id is None or id in items)
+    if "ArtTimeCode" in d.checks and d.host:
+        broadcasts = autosetup.timecode_setup.broadcast_addresses(app.state.subnets)
+        require(
+            str(d.host) not in broadcasts and str(d.host) != "255.255.255.255",
+            "Als Sender die IP des Converters eintragen. Broadcast gehört ins Empfangsfeld.",
+        )
     nets = p["settings"]["networks"]
     require(
         not d.segment or any(n["name"] == d.segment for n in nets), "Netzwerk fehlt"

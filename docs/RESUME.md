@@ -10,6 +10,7 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Art-Net-Suche wertet lokale Broadcast-Ziele und vorhandene StageWatch-Sockets aus. Absenderprüfung bleibt strikt. 145 Tests einschließlich 25-fps-Broadcast bestanden.
 - Keychain-Zugriff und Token aus Umgebungsvariablen entfernt. Nach dem Neustart Lesetoken erneut eingeben. 144 Tests bestanden.
 - Multiview in App-Erkennung, Vorlage, Geräteeditor und Systemüberwachung vereinheitlicht. NDI-Sender separat belassen. 144 Python-Tests und neun Browsergrößen bestanden.
 - Signalzuordnungen und Grenzen der passiven Erkennung dokumentiert. Export-Rundlauf, Teilbefunde und 143 Tests bestanden. Livevergleich bei laufender Timeline und Surface-Freigabe noch ausstehend.

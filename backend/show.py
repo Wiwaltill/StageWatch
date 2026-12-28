@@ -229,6 +229,7 @@ class Receiver:
     def __init__(self, config):
         self.name, self.host, self.bind, self.port, self.source = config
         self.track = Track()
+        self.observers = set()
         self.started = time.monotonic()
         self.sock = None
         self.task = None
@@ -252,6 +253,9 @@ class Receiver:
                 payload, addr = self.sock.recvfrom(1025)
                 if len(payload) > 1024:
                     continue
+                if self.name == ART:
+                    for observe in self.observers:
+                        observe(payload, addr[0], self.bind)
                 if addr[0] != self.host:
                     continue
                 now = time.time()

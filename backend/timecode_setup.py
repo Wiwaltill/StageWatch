@@ -11,6 +11,26 @@ from . import discovery, show
 from .inventory import Device
 
 
+def receive_art(tracks, packet, sender, local):
+    if len(packet) != 19:
+        return
+    stream = packet[13]
+    tc = show.art(packet, stream)
+    key = show.ART, sender, local, 6454, stream
+    if not tc or (key not in tracks and len(tracks) >= 64):
+        return
+    if key not in tracks:
+        tracks[key] = show.Track()
+    try:
+        tracks[key].update(tc, time.time())
+    except ValueError:
+        pass
+
+
+def broadcast_addresses(nets):
+    return {str(net.broadcast_address) for net in nets if net.prefixlen < 31}
+
+
 def listen(ips, loop, tracks, notes):
     sockets = []
     reserved = {key[2] for key in show._receivers if key[0] == show.ART}
@@ -21,19 +41,7 @@ def listen(ips, loop, tracks, notes):
                 packet, addr = sock.recvfrom(20)
             except OSError:
                 return
-            if len(packet) != 19:
-                continue
-            stream = packet[13]
-            tc = show.art(packet, stream)
-            if not tc:
-                continue
-            key = show.ART, addr[0], local, 6454, stream
-            if key not in tracks and len(tracks) >= 64:
-                continue
-            try:
-                tracks.setdefault(key, show.Track()).update(tc, time.time())
-            except ValueError:
-                continue
+            receive_art(tracks, packet, addr[0], local)
 
     for ip in sorted(ips)[:16]:
         if ip in reserved or IPv4Address(ip).is_unspecified or IPv4Address(ip).is_multicast:
@@ -62,7 +70,12 @@ async def discover(kinds):
     if sys.platform != "darwin" or os.getenv("STAGEWATCH_DISABLE_DISCOVERY") == "1":
         return [], []
     notes, temporary, names = [], [], {}
-    tracks = {k: v.track for k, v in show._receivers.items() if k[0] in kinds}
+    tracks = {k: v.track for k, v in show._receivers.items() if k[0] in kinds and k[0] == show.MTC}
+    observers = []
+
+    def observe(packet, sender, local):
+        receive_art(tracks, packet, sender, local)
+
     if show.MTC in kinds:
         try:
             rows = await midi_sources()
@@ -76,8 +89,14 @@ async def discover(kinds):
     loop = asyncio.get_running_loop()
     sockets = []
     if show.ART in kinds:
-        _, ips = await asyncio.to_thread(discovery.interfaces)
-        sockets = listen(ips, loop, tracks, notes)
+        nets, ips = await asyncio.to_thread(discovery.interfaces)
+        sockets = listen(ips | broadcast_addresses(nets), loop, tracks, notes)
+        # Discover other senders and streams on occupied StageWatch sockets
+        # without ever feeding mismatched packets into the live timecode.
+        for receiver in show._receivers.values():
+            if receiver.name == show.ART:
+                receiver.observers.add(observe)
+                observers.append(receiver)
     try:
         for uid in names:
             key = show.MTC, None, None, None, uid
@@ -101,6 +120,8 @@ async def discover(kinds):
                 notes.append(f"{kind} · kein laufendes Signal")
         return found, notes
     finally:
+        for receiver in observers:
+            receiver.observers.discard(observe)
         for sock in sockets:
             loop.remove_reader(sock.fileno())
             sock.close()

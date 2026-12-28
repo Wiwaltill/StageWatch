@@ -24,3 +24,31 @@ def test_only_unique_running_unassigned(monkeypatch):
         assert not run({1:d.model_dump()})
         hits.append(hit)
         assert not run({1:raw})
+
+
+def test_broadcast_discovery_keeps_live_sender_filter(monkeypatch):
+    from ipaddress import IPv4Network
+    nets = [IPv4Network("192.0.2.0/24"), IPv4Network("192.0.3.0/31")]
+    assert setup.broadcast_addresses(nets) == {"192.0.2.255"}
+    target, sender = "192.0.2.255", "192.0.2.212"
+    tracks = {}
+    class Socket:
+        def recvfrom(self, size):
+            if not self.packets:
+                raise BlockingIOError
+            return self.packets.pop(0), (sender, 49172)
+    r = object.__new__(setup.show.Receiver)
+    r.name = setup.show.ART
+    r.bind = r.host = target
+    r.source, r.sock, r.track = 0, Socket(), setup.show.Track()
+    r.observers = {lambda *args: setup.receive_art(tracks, *args)}
+    packet = b"Art-Net\0\x00\x97\0\x0e\0\0"
+    r.sock.packets = [packet + bytes([f, 27, 5, 2, 1]) for f in (23, 24)]
+    r.receive()
+    assert r.track.last is None
+    t = tracks[setup.show.ART, sender, target, 6454, 0]
+    assert t.data["running"] == "true" and t.data["fps"] == 25
+    r.host = sender
+    r.sock.packets = [packet + bytes([0, 28, 5, 2, 1])]
+    r.receive()
+    assert r.track.data["timecode"] == "02:05:28:00"

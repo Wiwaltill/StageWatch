@@ -130,11 +130,11 @@ export function Fields({
         <fieldset>
           <legend>Passiver UDP-Empfang</legend>
           <p>
-            Geräteadresse als IPv4 des Senders eintragen. Nur eine freie, lokale
-            Empfangsadresse des Servers wählen. Bei Portkonflikten hat das
-            bestehende Programm Vorrang.
+            {has(art)
+              ? "Sender ist die IP des Converters. Als Empfangsziel die lokale IP für Unicast oder die Broadcast-Adresse des Netzes wählen."
+              : "Nur eine freie lokale Empfangsadresse verwenden."}
           </p>
-          {field("listen_ip", "Lokale IPv4 des Servers", "", true)}
+          {field("listen_ip", has(art) ? "Empfangsziel · IPv4 oder Broadcast" : "Lokale IPv4 des Servers", "", true)}
           {has(art) &&
             field("art_stream", "ArtTimeCode · Stream-ID (0–255)", "0")}
           {has(ma) &&
