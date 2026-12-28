@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Network, Zap } from "lucide-react";
 import type { Device, Production } from "./main";
 import "./switches.css";
 type D = Device & { options?: Record<string, string> };
@@ -310,6 +311,50 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
   );
 }
 
+type CableLink = {
+  left: number;
+  right: number;
+  from: number;
+  to: number;
+  label: string;
+};
+
+function Trunks({ links, count }: { links: CableLink[]; count: number }) {
+  // Give every end its own socket. Outer cables run above inner ones.
+  const sockets = Array.from({ length: count }, (_, index) => [
+    ...links.filter((c) => c.right === index),
+    ...links.filter((c) => c.left === index).reverse(),
+  ]);
+  const x = (index: number, link: CableLink) => {
+    const row = sockets[index];
+    return (
+      (100 * (index + (row.indexOf(link) + 1) / (row.length + 1))) / count + "%"
+    );
+  };
+  return (
+    <div className="trunks" style={{ height: 32 + links.length * 20 }}>
+      {links.map((link, n) => (
+        <div
+          className="cableLine"
+          role="img"
+          aria-label={link.label}
+          title={link.label}
+          key={link.left + "-" + link.from}
+          style={{
+            left: x(link.left, link),
+            right: "calc(100% - " + x(link.right, link) + ")",
+            bottom: 0,
+            height: 32 + n * 20,
+          }}
+        >
+          <span>P{link.from}</span>
+          <span>P{link.to}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
   const assigned = new Set<number>();
   const byId = new Map(ds.map((d) => [d.id, d]));
@@ -318,8 +363,8 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
     const name = String(rackData(sw).name || "");
     if (name) names.set(name, [...(names.get(name) || []), sw]);
   }
-  const joins: React.ReactNode[] = [];
-  const cards = switches.map((sw) => {
+  const joins: CableLink[] = [];
+  const cards = switches.map((sw, index) => {
     const data = rackData(sw);
     const all = ports(sw)
       .slice()
@@ -339,23 +384,32 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
             q.peerName === local &&
             q.peerPort === port.number,
         );
-      if (back && other && port.link === 1 && sw.id < other.id) {
-        joins.push(
-          <div key={sw.id + "-" + port.number}>
-            <span>
-              {local} · P{port.number}
-            </span>
-            <b>↔</b>
-            <span>
-              {port.peerName} · P{port.peerPort}
-            </span>
-          </div>,
-        );
+      if (
+        back &&
+        other &&
+        port.link === 1 &&
+        port.peerPort &&
+        index < switches.indexOf(other)
+      ) {
+        joins.push({
+          left: index,
+          right: switches.indexOf(other),
+          from: port.number,
+          to: port.peerPort,
+          label:
+            local +
+            " · P" +
+            port.number +
+            " ↔ " +
+            port.peerName +
+            " · P" +
+            port.peerPort,
+        });
       }
       const children = ds.filter(
         (d) => d.switch === sw.id && Number(d.switch_port) === port.number,
       );
-      if (!children.length && port.link !== 1) return null;
+      if (!children.length && (back || port.link !== 1)) return null;
       const live = port.link === 1;
       const entries = children.map((d) => {
         assigned.add(d.id);
@@ -374,49 +428,70 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
         );
       });
       return (
-        <li key={port.number}>
-          <b
-            className={
-              live
-                ? "ok"
-                : [2, 7].includes(port.link || 0)
-                  ? "error"
-                  : "unknown"
-            }
-          >
-            P{port.number}
-          </b>
-          <div>
-            {entries}
-            {port.peer && <span>{port.peer}</span>}
-            {!entries.length && !port.peer && (
-              <small>{port.alias || "Gerät nicht erkannt"}</small>
-            )}
+        <li
+          key={port.number}
+          data-link={
+            live
+              ? "up"
+              : port.link === 2 || port.link === 7
+                ? "down"
+                : "unknown"
+          }
+        >
+          <div className="leaf">
+            <b
+              className={
+                live
+                  ? "ok"
+                  : [2, 7].includes(port.link || 0)
+                    ? "error"
+                    : "unknown"
+              }
+            >
+              P{port.number}
+            </b>
+            <div className="endpoint">
+              {entries}
+              {port.peer && !back && <span>{port.peer}</span>}
+              {!entries.length && !port.peer && (
+                <small>{port.alias || "Gerät nicht erkannt"}</small>
+              )}
+            </div>
+            <small>
+              {!live ? (
+                summary(port)
+              ) : port.poeWatts ? (
+                <>
+                  <Zap size={13} aria-label="PoE" />
+                  {watts(port)}
+                </>
+              ) : (
+                "Link"
+              )}
+            </small>
           </div>
-          <small>
-            {!live
-              ? summary(port)
-              : back
-                ? "Switch"
-                : port.poeWatts
-                  ? watts(port)
-                  : "Link"}
-          </small>
         </li>
       );
     });
     return (
       <article key={sw.id}>
-        <strong>{local || sw.name}</strong>
-        <small>
-          {local && local !== sw.name ? sw.name + " · " : ""}
-          {sw.host || "Keine IP"}
-        </small>
+        <div className="switchNode">
+          <Network size={22} aria-hidden="true" />
+          <div>
+            <strong>{local || sw.name}</strong>
+            <small>
+              {local && local !== sw.name ? sw.name + " · " : ""}
+              {sw.host || "Keine IP"}
+            </small>
+          </div>
+        </div>
         {rows.some(Boolean) ? (
           <ul>{rows}</ul>
         ) : (
           <p>
-            {data.ports ? "Keine aktiven Ports" : "Keine aktuellen Portdaten"}
+            {data.ports
+              ? "Keine weiteren aktiven Ports"
+              : "Keine aktuellen Portdaten"}
           </p>
         )}
         {sw.options.portDiscovery === "0" && (
@@ -438,16 +513,38 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
   return (
     <section className="rack topology">
       <h2>Netzwerktopologie</h2>
-      {joins.length > 0 && (
-        <div
-          className="switchJoins"
-          aria-label="Bestätigte Switch-Verbindungen"
-        >
-          {joins}
-        </div>
-      )}
       {cards.length ? (
-        <div className="branches">{cards}</div>
+        <div
+          className="treeViewport"
+          tabIndex={0}
+          role="region"
+          aria-label="Netzwerkbaum"
+        >
+          <div
+            className="networkTree"
+            style={{
+              minWidth:
+                switches.length === 1
+                  ? "100%"
+                  : switches.length *
+                    Math.max(
+                      300,
+                      ...switches.map(
+                        (_, i) =>
+                          48 *
+                          (1 +
+                            joins.filter((c) => c.left === i || c.right === i)
+                              .length),
+                      ),
+                    ),
+            }}
+          >
+            {joins.length > 0 && (
+              <Trunks links={joins} count={switches.length} />
+            )}
+            <div className="branches">{cards}</div>
+          </div>
+        </div>
       ) : (
         <p>Warte auf Switch-Daten. Die Ansicht entsteht automatisch.</p>
       )}

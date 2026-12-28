@@ -274,7 +274,10 @@ def verify(browser, address, output, server):
     tree = page.locator(".topology")
     branch = tree.locator("article").filter(has_text="Testswitch 0")
     expect(branch).to_contain_text("Testgerät Netzplan")
-    expect(branch).to_contain_text("P4")
+    expect(branch.locator(".leaf").filter(has_text="Testgerät Netzplan")).to_contain_text("P4")
+    expect(branch.locator(".switchNode")).to_contain_text("Testswitch 0")
+    expect(tree.locator(".cableLine")).to_have_count(0)  # No LLDP in draft
+    expect(tree.get_by_role("region", name="Netzwerkbaum")).to_be_visible()
     for width in (390, 1440):
         page.set_viewport_size(dict(width=width, height=900))
         assert tree.evaluate("el => el.scrollWidth <= el.clientWidth + 1")

@@ -131,3 +131,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Die aktive Netzsuche lernt fehlende Geräte-MACs aus aktuellen Prüfungen und eindeutigen lokalen Nachbareinträgen. Bestehende Bindungen bleiben erhalten. 198 Tests und Frontend-Build bestanden. Hardwaretest mit bislang ausgeschalteten Decodern ausstehend.
 
 - Netzwerk erstellt die Topologie automatisch aus Portdaten, MAC-Zuordnungen und LLDP. Beide parallelen Switch-Verbindungen im lokalen Live-Abgleich bestätigt. 198 Tests und WKWebView bestanden. Physisches Umstecken bleibt offen.
+
+- Grafischer Netzwerkbaum mit getrennten Kabeln für beidseitige LLDP-Portpaare und Geräteästen mit PoE. 198 Tests bestanden. Live-Darstellung bei 390, 820, 1080 und 1440 Pixeln geprüft. Physisches Umstecken weiterhin offen.
+
+- Netzwerkbaum im Browser mit isolierten Daten bei neun Größen und nativer WKWebView-Test bestanden. Live-Daten separat im lokalen Browser geprüft.

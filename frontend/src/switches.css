@@ -55,37 +55,94 @@
 .topology {
   overflow-wrap: anywhere;
 }
-.topology .branches {
+
+.treeViewport {
+  overflow: auto;
+  margin: 16px 0;
+  border-radius: 12px;
+  background:
+    radial-gradient(#25313d 0.8px, transparent 1px) 0 0/18px 18px,
+    #0b1017;
+  border: 1px solid #293541;
+}
+.networkTree {
+  padding: 16px 0 20px;
+}
+.trunks {
+  position: relative;
+}
+.cableLine {
+  position: absolute;
+  border: 2px solid currentColor;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  color: #56dcca;
+}
+.cableLine:nth-child(even) {
+  color: #73baff;
+}
+.cableLine span {
+  position: absolute;
+  bottom: -9px;
+  border-radius: 5px;
+  background: #102229;
+  border: 1px solid currentColor;
+  font:
+    bold 12px/20px ui-monospace,
+    monospace;
+  width: 38px;
+  text-align: center;
+  z-index: 1;
+}
+.cableLine span:first-child {
+  left: -20px;
+}
+.cableLine span:last-child {
+  right: -20px;
+}
+.branches {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
-  gap: 16px;
-  margin-top: 16px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
 }
 .branches article {
   min-width: 0;
-  background: #0e141c;
-  border: 1px solid #303c4b;
-  border-radius: 10px;
-  padding: 16px;
+  padding: 0 clamp(12px, 1.8vw, 32px);
 }
-.branches article > small {
+.switchNode,
+.branches .leaf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 9px;
+}
+.switchNode {
+  padding: 17px 16px 12px;
+  background: linear-gradient(110deg, #163038, #15212d);
+  border: 1px solid #38616a;
+}
+.switchNode svg {
+  color: #56dcca;
+  flex-shrink: 0;
+}
+.switchNode strong {
+  font-size: 16px;
+}
+.switchNode small,
+.endpoint span {
   display: block;
-  margin-top: 5px;
+}
+.switchNode small {
+  margin-top: 4px;
 }
 .branches ul {
-  padding: 0;
-  margin: 12px 0 0 10px;
   list-style: none;
+  padding: 0;
+  margin: 0 0 0 22px;
 }
 .branches li {
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
   position: relative;
-  padding: 9px 0 9px 20px;
-  font-size: 14px;
-  line-height: 1.45;
+  padding: 10px 0 0 26px;
 }
 .branches li::before,
 .branches li::after {
@@ -94,41 +151,65 @@
   left: 0;
   top: 0;
   height: 100%;
-  border-left: 1px solid #415364;
+  border-left: 2px solid #405367;
 }
 .branches li::after {
-  height: 50%;
-  width: 13px;
-  border-bottom: 1px solid #415364;
+  height: calc(50% + 5px);
+  width: 26px;
+  border-bottom: 2px solid #405367;
+  border-radius: 0 0 0 7px;
 }
 .branches li:last-child::before {
   display: none;
 }
-.branches li span {
-  display: block;
+.branches .leaf {
+  padding: 9px 12px;
+  background: #151e29;
+  border: 1px solid #304052;
+  line-height: 1.4;
+  font-size: 14px;
 }
-.branches li > small {
-  font-variant-numeric: tabular-nums;
+.leaf > b {
+  flex: none;
+  min-width: 38px;
+  text-align: center;
+  font:
+    bold 12px/22px ui-monospace,
+    monospace;
+  background: #0b141e;
+  border-radius: 5px;
 }
-.switchJoins,
-.switchJoins > div {
+.leaf > small {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
+  gap: 4px;
+  white-space: nowrap;
+  margin-left: auto;
 }
-.switchJoins {
-  margin-top: 14px;
+.leaf > small svg {
+  color: #ffd172;
 }
-.switchJoins > div {
-  border: 1px solid #314653;
-  border-radius: 8px;
-  background: #112128;
-  font-size: 13px;
-  padding: 9px 14px;
+.branches li[data-link="down"] .leaf {
+  border-color: #9c4a4b;
 }
-.switchJoins b {
-  color: #58dece;
+@media (max-width: 650px) {
+  .branches article {
+    padding: 0 10px;
+  }
+  .branches ul {
+    margin-left: 12px;
+  }
+  .branches li {
+    padding-left: 16px;
+  }
+  .branches li::after {
+    width: 16px;
+  }
+  .branches .leaf {
+    padding: 8px;
+    gap: 6px;
+    font-size: 13px;
+  }
 }
 .topology details {
   margin-top: 14px;
@@ -137,4 +218,7 @@
   padding: 5px 0;
   color: #bdcbd9;
   font-size: 14px;
+}
+.endpoint span small {
+  display: inline;
 }
