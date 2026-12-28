@@ -19,7 +19,7 @@ MAX_BYTES = 8 * 1024 * 1024
 # Explicitly export only the non-secret options known to this format.
 OPTIONS = set(
     """
-snmpVersion snmpInterval ifIndices linkRequired snmpPoe minMinutes expectedVolume
+snmpVersion snmpInterval ifIndices linkRequired snmpPoe portDiscovery autoPort minMinutes expectedVolume
 decoderVia ndiName ndiSource ndiSize ndiFps ndiExport ndiTarget qlab_port qlab_workspace
 listen_ip ma_port art_stream midi_uid tc_group shure_port radio_slot midas_port
 midas_channels midas_buses

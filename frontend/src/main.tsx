@@ -184,6 +184,7 @@ export type Device = {
   failureDetail?: string;
   switch: number | null;
   switch_port: string;
+  portObserved?: boolean;
   source: number | null;
   instance: string;
   expected: string;
@@ -668,6 +669,14 @@ function App({ session }: { session: Session }) {
         options[k.slice(4)] = String(data[k]);
         delete data[k];
       }
+    if (editor.kind === "devices" && editor.item) {
+      if (
+        Number(data.switch) !== (editor.item.switch || 0) ||
+        String(data.switch_port || "") !== editor.item.switch_port
+      ) {
+        options.autoPort = "0";
+      } else if (editor.item.portObserved) options.autoPort = "1";
+    }
     if (!options.discoveryMac) delete options.discoveryMac;
     const template = data.template;
     delete data.template;

@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| M4250 Portbelegung und PoE | Live geprüft | Beide Switches, acht PoE-Ports je Switch, zwei Verbindungswege über LLDP. 193 Tests nach Korrektur der Zyklusprüfung, Chrome und WKWebView bestanden. Isolierter Live-Test mit vervollständigten Testzeilen bestätigt Watt und Nachbarn. |
 | M4250 SHA512/authNoPriv | Live geprüft | Auf beiden Switches je zwölf Portnamen und Zähler gelesen. 189 Tests, Chrome, WKWebView und eingebetteter SNMP-Starttest bestanden. Keine Schreibbefehle. PoE-Zuordnung bleibt offen. |
 | M4250 SHA/authNoPriv | Hardwaretest ausstehend | 188 Tests, WKWebView und Paket bestanden. Chrome beim ersten Schließen nach den Prüfungen abgebrochen, Wiederholung erfolgreich. Lokale Installation geprüft, 48 Geräte unverändert. Zugang und Portnamen je Switch noch live prüfen. |
 | Sennheiser SR IEM G4 | Lesend geprüft | Firmware 1.2.0 beantwortete fünf GET-Anfragen. 185 Tests, Chrome und WKWebView bestanden. Lokaler UDP-Test zunächst durch Sandbox blockiert, durch isolierten Test der gesendeten Bytes ersetzt. HF-Mute nur simuliert. |

@@ -51,6 +51,36 @@ async def reader(host, token):
                 )
             }
 
+        async def table(prefix):
+            root = tuple(map(int, prefix.split(".")))
+            rows = {}
+            async for err, status, _, values in snmp.bulk_walk_cmd(
+                engine,
+                auth,
+                target,
+                snmp.ContextData(),
+                0,
+                16,
+                snmp.ObjectType(snmp.ObjectIdentity(root)),
+                lookupMib=False,
+                lexicographicMode=False,
+                maxCalls=17,
+            ):
+                if err or status:
+                    raise ConnectionError()
+                for key, value in values:
+                    if tuple(key)[: len(root)] != root:
+                        return rows
+                    suffix = tuple(map(int, tuple(key)[len(root) :]))
+                    if len(rows) >= 256 or suffix in rows:
+                        raise ValueError()
+                    if prefix.endswith(".1.4.1.1.5") and len(value.asOctets()) == 6:
+                        rows[suffix] = value.asOctets().hex(":")
+                    else:
+                        rows[suffix] = str(value)[:100]
+            return rows
+
+        get.table = table
         yield get
     except (asyncio.CancelledError, TimeoutError):
         raise

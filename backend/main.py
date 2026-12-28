@@ -24,7 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
-from . import snmp_access, switches, magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
+from . import snmp_access, switch_links, switches, magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
 from .networks import group_for
 from . import phases as ph
 from . import (
@@ -172,6 +172,11 @@ def annotate(state, items, configs, now):
             and any(enabled(n, d, configs[d["production"]]) for n in d["checks"])
         ):
             d["status"] = "unknown"
+    links = switch_links.assignments(items)
+    for d in items:
+        if d["id"] in links:
+            d["switch"], d["switch_port"] = links[d["id"]]
+            d["portObserved"] = True
     causes(items, configs)
 
 
@@ -192,6 +197,7 @@ def schedule(state, client, items, configs):
     revision = state.revision
     batch = Round(client)
     batch.limit = state.transport
+    batch.items = items
 
     async def probe(d):
         c = configs[d["production"]]

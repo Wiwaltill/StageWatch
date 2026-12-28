@@ -213,6 +213,7 @@ async def probe(name, d, c, batch):
             Hinweis="12 eindeutige ifIndex-Werte, Pflichtports und Intervall prüfen"
         )
     poe = options.get("snmpPoe") == "1"
+    discover = options.get("portDiscovery") == "1"
     memory = state(
         (
             d["production"],
@@ -221,6 +222,7 @@ async def probe(name, d, c, batch):
             version,
             indices,
             poe,
+            discover,
             interval,
             tuple(sorted(required)),
         )
@@ -234,6 +236,26 @@ async def probe(name, d, c, batch):
 
                 async with reader(host, token) as read:
                     head = await asyncio.wait_for(collect(host, read, indices, poe), 6)
+                    if discover or poe:
+                        from .switch_links import enrich
+
+                        try:
+                            await asyncio.wait_for(
+                                enrich(
+                                    head,
+                                    read,
+                                    [
+                                        item
+                                        for item in getattr(batch, "items", [])
+                                        if item["production"] == d["production"]
+                                    ],
+                                    poe,
+                                    discover,
+                                ),
+                                4,
+                            )
+                        except Exception:
+                            head["portNote"] = "Zusätzliche Portdaten unvollständig"
             elif token:
                 with snmp_access.temporary_profile(token) as folder:
                     head = await asyncio.wait_for(

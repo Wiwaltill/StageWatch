@@ -17,6 +17,9 @@ type Port = {
   duplex?: number;
   changed?: number;
   poe?: number;
+  poeWatts?: number;
+  peer?: string;
+  observedDevice?: number;
   rxErrors?: number;
   txErrors?: number;
   rxDrops?: number;
@@ -67,6 +70,13 @@ export function Fields({
         />
       </label>
       <label>
+        Portzuordnung · SHA512
+        <select name="opt.portDiscovery" defaultValue={o.portDiscovery || "0"}>
+          <option value="0">Manuell</option>
+          <option value="1">Automatisch über MAC-Tabelle und LLDP</option>
+        </select>
+      </label>
+      <label>
         Power-Ethernet-MIB
         <select name="opt.snmpPoe" defaultValue={o.snmpPoe || "0"}>
           <option value="0">Aus</option>
@@ -76,6 +86,11 @@ export function Fields({
     </fieldset>
   );
 }
+const watts = (port: Port) =>
+  port.poeWatts == null
+    ? "–"
+    : port.poeWatts.toLocaleString("de-DE", { maximumFractionDigits: 3 }) +
+      " W";
 const display = (n?: number, unit = "") => (n == null ? "–" : n + unit);
 const summary = (port: Port) =>
   port.link === 1
@@ -108,11 +123,22 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
     if (stamp && data.ports)
       save((prev) => [...prev.slice(-29), { stamp, ports: all }]);
   }, [stamp]);
-  const assignments = (n: number) =>
-    ds
+  const assignments = (n: number) => {
+    const port = all.find((p) => p.number === n);
+    const names = ds
       .filter((x) => x.switch === d.id && x.switch_port.trim() === String(n))
-      .map((x) => x.name)
-      .join(", ");
+      .map(
+        (x) =>
+          x.name +
+          (x.portObserved
+            ? ""
+            : x.options.autoPort === "1"
+              ? " (zuletzt)"
+              : ""),
+      );
+    if (port?.peer) names.push(port.peer);
+    return names.join(", ");
+  };
   const loss = (data.linkLoss || []) as number[];
   const focus = all[selected - 1];
   const rows = all
@@ -150,6 +176,7 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
         {display(data.poeBudget as number, " W")} · Frei{" "}
         {display(data.poeFree as number, " W")}
       </p>
+      {typeof data.portNote === "string" && <small>{data.portNote}</small>}
       <div className="jackStrip">
         {all.map((x) => (
           <button
@@ -172,6 +199,7 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
             </b>
             {x.number > 10 ? "SFP" : "RJ45"}
             <small>{summary(x)}</small>
+            {x.poeWatts != null && <small>{watts(x)}</small>}
           </button>
         ))}
       </div>
@@ -197,7 +225,8 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
           Laufzeit · PoE{" "}
           {["–", "deaktiviert", "sucht", "liefert", "Fehler", "Test", "Fehler"][
             focus.poe || 0
-          ] || "–"}
+          ] || "–"}{" "}
+          {watts(focus)}
         </p>
         <p>
           Fehler RX / TX {display(focus.rxErrors)} / {display(focus.txErrors)} ·
@@ -249,6 +278,7 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
                 "Port",
                 "Status",
                 "Gerät",
+                "PoE",
                 "RX Mbit/s",
                 "TX Mbit/s",
                 "RX %",
@@ -266,6 +296,7 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
                 </td>
                 <td>{summary(x)}</td>
                 <td>{assignments(x.number) || "–"}</td>
+                <td>{watts(x)}</td>
                 {[x.rx, x.tx, x.rxPct, x.txPct].map((v, i) => (
                   <td key={i}>{display(v)}</td>
                 ))}
