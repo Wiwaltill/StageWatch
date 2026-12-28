@@ -11,6 +11,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Direkt abgefragte Magewell-Decoder werden bei verbundener NDI-Quelle, gültigen Videodaten und verbundenem oder aktivem Ausgang grün. Warnungen und Fehler behalten Vorrang. Der Signalweg trennt den Anschluss von der Sichtprüfung.
+
 - Magewell Pro Convert unterstützt lokale Zugangsdaten je Decoder unter Integrationen und erneuert abgelaufene Sitzungen für lesende Statusabfragen.
 
 - BirdDog PLAY erkennt die kurzen Statusfelder für Verbindung, Auflösung, Bildrate und Bitrate. Quellen werden ohne eigenen NDI-Empfänger zugeordnet. Magewell-Signalprüfung bei geschützter API weiterhin offen.
@@ -71,7 +73,7 @@ Abstand zwischen Menü und Hinweisleiste an die Seitenränder angepasst. Option 
 
 ## Aktuell bearbeitete Aufgabe
 
-Magewell-Zugänge lokal installiert und Neustart geprüft. Nächster Schritt ist der Hardwaretest nach lokaler Eingabe der drei Zugänge unter Integrationen. Status und NDI-Quelle je Gerät prüfen. Ohne Zugang bleibt die authentifizierte Abfrage offen.
+Magewell HDMI 1 mit Live-Daten geprüft. Nächste Schritte sind die Hardwaretests für HDMI 2 und SDI, sobald verfügbar. Ausgangsstatus der SDI-Firmware prüfen. Das sichtbare Bild bleibt eine Vor-Ort-Prüfung.
 
 Nach Anschluss der Timer-Clients und mit passender Companion-Lesefreigabe erneut abgleichen. Netzwerkmeldungen und Signalquellen am Gerät verifizieren. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
 

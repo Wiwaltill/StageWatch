@@ -56,7 +56,7 @@ def test_magewell():
 
     result = run("Magewell", route, ndiSource="A", ndiFps="50", ndiSize="1920x1080")
     assert result["signal"] == "ok"
-    assert result["operation"] == "unknown"
+    assert result["operation"] == "ok"
     assert "private" not in repr(result)
     assert run("Magewell", route, ndiSource="B")["operation"] == "error"
     assert run("Magewell", route, ndiFps="59.94")["operation"] == "warning"
@@ -320,3 +320,28 @@ def test_play_short_status_fields(state, rate, bandwidth, signal):
     assert result["metrics"]["resolution"] == "1920x1080"
     assert result["metrics"]["fps"] == float(rate)
     assert result["signal"] == signal
+
+@pytest.mark.parametrize("output, expected", [
+    ("connected", "ok"), ("active", "ok"), ("unconnected", "warning"),
+    (None, "unknown"), ("unsupported", "unknown"),
+])
+def test_magewell_output_health(output, expected):
+    from backend.telemetry import sample, summarize
+
+    ndi = dict(name="Beamer", connected=True)
+    ndi.update({"video-width": 1920, "video-height": 1080,
+                "video-field-rate": 30, "video-bit-rate": 95000})
+    def route(request):
+        return httpx.Response(200, json={"status": 0, "ndi": ndi,
+                                         "device": {"output-state": output}})
+    device = dict(checks=["Magewell", "Ping"], maintenance=False, kind="Decoder")
+    def check():
+        api = run("Magewell", route)
+        checks = {"Magewell": api, "Ping": sample("ok")}
+        return summarize(device, checks, api["stamp"])
+    health = check()
+    assert health["operation"] == health["status"] == expected
+    ndi["video-bit-rate"] = 0
+    assert check()["status"] != "ok"
+    ndi["connected"] = False
+    assert check()["status"] == "warning"

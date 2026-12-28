@@ -352,6 +352,9 @@ def summarize(d, checks, now):
             if (api["communication"] != "ok" or api["operation"] in ("error", "warning")
                     or api["signal"] == "error" or (expected and not api["metrics"].get("source"))):
                 status = "warning"
+            elif (decoder == "Magewell" and api["network"] == "ok"
+                  and api["operation"] == api["signal"] == "ok"):
+                status = "ok"
             else:
                 status = "unknown"  # Online is a communication observation.
         elif checks["Ping"]["network"] == "error" and api["communication"] == "error":

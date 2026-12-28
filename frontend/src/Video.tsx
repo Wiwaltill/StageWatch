@@ -288,6 +288,7 @@ function Route({
     d.signal,
     d.maintenance,
     d.stale,
+    m.output,
     link,
   ]);
   const message = notice(m);
@@ -447,8 +448,17 @@ function Route({
         <strong>{o.ndiTarget || "Nicht zugeordnet"}</strong>
         <Info
           items={[
-            ["Anschluss", m.output],
-            ["Bildausgabe", "Ungeprüft"],
+            [
+              "Decoderausgang",
+              m.output === "connected"
+                ? "Verbunden"
+                : m.output === "active"
+                  ? "Aktiv"
+                  : m.output === "unconnected"
+                    ? "Nicht verbunden"
+                    : m.output,
+            ],
+            ["Bild am Ziel", "Nur vor Ort prüfbar"],
           ]}
         />
         {o.ndiTarget && p.mode === "active" && !d.maintenance && (
