@@ -230,12 +230,19 @@ const duration = (n: number) =>
   [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60]
     .map((x) => String(x).padStart(2, "0"))
     .join(":");
+function badgeStatus(d: Device) {
+  return d.observation === "Online"
+    ? "ok"
+    : d.observation
+      ? "observed"
+      : d.status;
+}
 function Badge({ device }: { device: Device }) {
   return (
     <span
-      className={"badge " + (device.observation ? "observed" : device.status)}
+      className={"badge " + badgeStatus(device)}
       title={
-        device.observation
+        device.observation && device.observation !== "Online"
           ? "Teilbefund · Gesamtbetrieb nicht bestätigt"
           : undefined
       }
@@ -564,7 +571,7 @@ function App({ session }: { session: Session }) {
   const visible = inventory.filter(
     (d) =>
       views[view](d) &&
-      (!filter || (d.observation ? "observed" : d.status) === filter) &&
+      (!filter || badgeStatus(d) === filter) &&
       (!trade || trade === d.trade) &&
       (!location || location === d.location) &&
       [d.name, d.host, d.trade, d.location]
@@ -1194,7 +1201,9 @@ function App({ session }: { session: Session }) {
                                   {deps.map((dep) => (
                                     <small key={dep.id} className={dep.status}>
                                       ↳ {dep.name} ·{" "}
-                                      {dep.observation || labels[dep.status]}
+                                      {dep.observation ||
+                                        dep.failureDetail ||
+                                        labels[dep.status]}
                                     </small>
                                   ))}
                                   {x.outage && (
@@ -1303,7 +1312,9 @@ function App({ session }: { session: Session }) {
                             title={
                               x.name +
                               " · " +
-                              (x.observation || labels[x.status])
+                              (x.observation ||
+                                x.failureDetail ||
+                                labels[x.status])
                             }
                           />
                         ))}

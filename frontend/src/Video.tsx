@@ -165,6 +165,9 @@ function Confirm() {
 }
 function SourceCard({ d }: { d: Device }) {
   const announcement = current(d, "NDI-Quelle");
+  const online = announcement?.metrics.announced;
+  const availability =
+    typeof online === "boolean" ? (online ? "Online" : "Offline") : undefined;
   const r = current(d, "NDI-Multiview");
   const m = diagnostics(d);
   const sender =
@@ -181,8 +184,9 @@ function SourceCard({ d }: { d: Device }) {
         <Radio />
         <strong>{d.name}</strong>
       </div>
-      <small>
-        {deviceStatus(d) || sender || "Ausgabe ungeprüft"} {stamp(r?.stamp)}
+      <small className={availability ? (online ? "ok" : "error") : undefined}>
+        {deviceStatus(d) || availability || sender || "Unbekannt"}{" "}
+        {stamp(announcement?.stamp ?? r?.stamp)}
       </small>
       <Info
         items={[
@@ -275,7 +279,15 @@ function Route({
         <Info
           items={[
             ["Soll", o.ndiSource],
-            ["Sichtbarkeit", visible ? "In Multiview sichtbar" : "Ungeprüft"],
+            [
+              "Sichtbarkeit",
+              source?.observation === "Online" ||
+              source?.failureDetail === "Offline"
+                ? source.observation || source.failureDetail
+                : visible
+                  ? "In Multiview sichtbar"
+                  : "Ungeprüft",
+            ],
             ["Frames in Multiview", frames ? "Zuletzt empfangen" : undefined],
             [
               "Sender",

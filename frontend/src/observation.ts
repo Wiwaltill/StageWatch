@@ -7,7 +7,7 @@ export function observation(d: Device, now: number) {
     const r = d.results[check];
     return r && r.stamp <= now && now - r.stamp <= 30 ? r : undefined;
   };
-  if (fresh("NDI-Quelle")?.metrics.announced === true) return "Angekündigt";
+  if (fresh("NDI-Quelle")?.metrics.announced === true) return "Online";
   if (fresh("Mac-Prozess")?.metrics.Prozess === "läuft") return "Läuft";
   if (fresh("Modul")?.communication === "ok") return "Modul verbunden";
   if (
@@ -20,15 +20,19 @@ export function observation(d: Device, now: number) {
 }
 
 export function failureDetail(d: Device, now: number) {
+  const ndi = d.results["NDI-Quelle"];
   const surface = d.results["Oberfläche"];
   const display = d.results["Timer-Client"];
   if (
     d.status === "error" &&
     !d.stale &&
     !d.maintenance &&
-    ((display?.metrics.online === false &&
-      display.stamp <= now &&
-      now - display.stamp <= 30) ||
+    ((ndi?.metrics.announced === false &&
+      ndi.stamp <= now &&
+      now - ndi.stamp <= 30) ||
+      (display?.metrics.online === false &&
+        display.stamp <= now &&
+        now - display.stamp <= 30) ||
       (surface?.metrics.isConnected === false &&
         surface.stamp <= now &&
         now - surface.stamp <= 30))
@@ -59,7 +63,8 @@ export function dashboardCategory(
     !d.maintenance &&
     !d.stale &&
     !d.outage &&
-    (d.observation === "Läuft" ||
+    (d.observation === "Online" ||
+      d.observation === "Läuft" ||
       d.observation === "Modul verbunden" ||
       d.observation === "Verbunden" ||
       d.timecodeLabel === "Läuft")

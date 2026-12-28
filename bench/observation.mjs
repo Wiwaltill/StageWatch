@@ -53,7 +53,7 @@ assert.equal(
     },
     101,
   ),
-  "Angekündigt",
+  "Online",
 );
 const offline = {
   checks: ["Timer-Client"],
@@ -152,7 +152,7 @@ for (const d of [app, moduleDevice, surface, timerDevice]) {
     "unknown",
   );
 }
-for (const label of ["Angekündigt", "TCP erreichbar", "Erreichbar", undefined])
+for (const label of ["TCP erreichbar", "Erreichbar", undefined])
   assert.equal(
     dashboardCategory({ observation: label }, "unknown", true),
     "unknown",
@@ -161,3 +161,15 @@ for (const label of ["Angekündigt", "TCP erreichbar", "Erreichbar", undefined])
 import { clientName } from "../frontend/src/clientName.ts";
 assert.equal(clientName("Foyer"), "Show Timer · Foyer");
 assert.equal(clientName("Show Timer · Foyer"), "Show Timer · Foyer");
+assert.equal(
+  dashboardCategory({ observation: "Online" }, "unknown", true),
+  "ok",
+);
+const ndiOffline = {
+  status: "error",
+  checks: ["NDI-Quelle"],
+  results: { "NDI-Quelle": { stamp: 100, metrics: { announced: false } } },
+};
+assert.equal(failureDetail(ndiOffline, 101), "Offline");
+assert.equal(failureDetail(ndiOffline, 131), undefined);
+assert.equal(dashboardCategory(ndiOffline, "error", true), "error");

@@ -10,7 +10,7 @@ from . import discovery
 CHECK = "NDI-Quelle"
 
 
-def parse(zone):
+def parse(zone, *, presence=False):
     endpoints = defaultdict(set)
     for line in zone.splitlines():
         match = re.fullmatch(
@@ -22,28 +22,28 @@ def parse(zone):
         name = service.replace(r"\032", " ").replace(r"\.", ".").replace(r"\ ", " ")
         if name.isprintable() and len(name) <= 200:
             endpoints[name].add((host.lower(), port))
+    if presence:
+        return set(endpoints)
     return sorted(name for name, targets in endpoints.items() if len(targets) == 1)[:128]
 
 
-async def browse():
+async def browse(*, presence=False):
     if sys.platform != "darwin" or os.getenv("STAGEWATCH_DISABLE_DISCOVERY") == "1":
         return None
     data = await discovery.output("/usr/bin/dns-sd", "-Z", "_ndi._tcp", "local.")
-    return parse(data) if data is not None else None
+    return parse(data, presence=presence) if data is not None else None
 
 
 async def observe(batch, name):
     from .telemetry import sample
 
     if "ndi-bonjour" not in batch.cache:
-        batch.cache["ndi-bonjour"] = asyncio.create_task(browse())
+        batch.cache["ndi-bonjour"] = asyncio.create_task(browse(presence=True))
     names = await asyncio.shield(batch.cache["ndi-bonjour"])
     if names is None:
         return sample(Hinweis="Bonjour nicht verfügbar")
     visible = name in names
-    return sample(comm="ok" if visible else "unknown", senderSource=name,
-                  announced=visible, Hinweis="Angekündigt · Bildfluss ungeprüft" if visible
-                  else "Keine eindeutige NDI-Ankündigung")
+    return sample(comm="ok" if visible else "error", senderSource=name, announced=visible)
 
 
 def assign(items, names, changes, report):
