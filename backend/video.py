@@ -101,10 +101,10 @@ def birddog(about, status):
         "firmware": about.get("FirmwareVersion"),
         "model": about.get("Model"),
         "source": info.get("sourcename"),
-        "connected": info.get("connectionstatus"),
-        "resolution": info.get("videoresolution"),
-        "rate": info.get("videofps", info.get("videoframerate")),
-        "bandwidth": info.get("streambandwidth", info.get("averagebitrate")),
+        "connected": info.get("connectionstatus", info.get("cp2")),
+        "resolution": info.get("videoresolution", info.get("vid_res")),
+        "rate": info.get("videofps", info.get("videoframerate", info.get("vid_fr"))),
+        "bandwidth": info.get("streambandwidth", info.get("averagebitrate", info.get("avbr"))),
     }
 
 

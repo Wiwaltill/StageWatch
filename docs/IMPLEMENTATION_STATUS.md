@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 BirdDog PLAY | Automatisch getestet | 176 Tests und WKWebView bestanden. Zwei PLAY live per GET mit 1080p25 und 1080p30 geprüft. Magewell HDMI 1 antwortet mit Code 37. Kein Anmeldeversuch, keine zusätzliche NDI-Verbindung. |
 | 1.1 Modulstatus | Automatisch getestet | 171 Python-Tests, JS-Statusfälle für 17 Adapter, neun Browsergrößen und WKWebView bestanden. Companion lesend geprüft. Constellation verbunden, SDI Pro ISO mit Verbindungsfehler. ISO im verbundenen Zustand nur simuliert. |
 | 1.1 Dialoglayout | Automatisch getestet | 171 Tests, WKWebView und Pakettest bestanden. Acht Dialoge in Chrome bei 1440 × 800, 820 × 650, 390 × 670 und 740 × 410. Nach anfänglichen Testfehlern Fensterwechsel und Scrollposition getrennt geprüft, zwei Zeichenzyklen abgewartet und Alarm ohne Kopfzeile berücksichtigt. |
 | 1.1 Seitenlayout | Automatisch getestet | 171 Tests, WKWebView, neun Dashboardgrößen. Menüseiten bei 390, 820, 1440 und 2560 px getestet. Auswahlsymbole nach Sichtprüfung mit CSS statt eingebetteten Bildern dargestellt. |

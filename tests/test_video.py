@@ -295,3 +295,28 @@ def test_birddog_live_route_uses_only_status_gets():
     result["communication"] = "error"
     video.live_routes([device], {1}, result["stamp"])
     assert "ndiRoute" not in device
+
+
+@pytest.mark.parametrize("state,rate,bandwidth,signal", [
+    ("Connected", "30.00", "1Mbps", "ok"),
+    ("Connected", "25.00", "1Mbps", "ok"),
+    ("Connected", "25.00", "0Mbps", "unknown"),
+    ("Disconnected", "25.00", "1Mbps", "error"),
+    ("unknown", "30.00", "1Mbps", "unknown"),
+])
+def test_play_short_status_fields(state, rate, bandwidth, signal):
+    def handle(req):
+        assert req.method == "GET"
+        if req.url.path == "/about":
+            return httpx.Response(200, json={"HostName": "PLAY"})
+        if req.url.path == "/connectTo":
+            return httpx.Response(200, json={"sourceName": "Test (Cam)"})
+        assert req.url.raw_path == b"/decodestatus?ChNum=1"
+        return httpx.Response(200, json=dict(dashboard_vid_input="DEC1", cp2=state,
+            vid_res="1920x1080", vid_fr=rate, avbr=bandwidth))
+
+    result = run("BirdDog", handle)
+    assert result["metrics"]["source"] == "Test (Cam)"
+    assert result["metrics"]["resolution"] == "1920x1080"
+    assert result["metrics"]["fps"] == float(rate)
+    assert result["signal"] == signal
