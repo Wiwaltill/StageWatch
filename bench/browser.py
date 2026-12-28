@@ -266,15 +266,28 @@ def verify(browser, address, output, server):
     capture("snmp-access")
     panel.locator("summary").click()
     endpoint = page.request.post(f"{address}/api/devices", data=dict(
-        production=pid, name="Testgerät Netzplan", trade="Video",
-        switch=switches[0], switch_port="4", checks=["Ping"], host="192.168.10.31"))
+        production=pid, name="Testgerät Netzplan", trade="Video", instance="streamdeck:test-dock",
+        switch=switches[0], switch_port="4", checks=["Ping", "Oberfläche"], host="192.168.10.31"))
     assert endpoint.ok
+    deck_ids = []
+    for label, parents in (("XL", [endpoint.json()]), ("Local", [])):
+        deck = page.request.post(f"{address}/api/devices", data=dict(
+            production=pid, name=f"Testdeck {label}", trade="Video",
+            kind="Companion-Oberfläche", checks=["Oberfläche"],
+            instance=f"streamdeck:test-{label}", dependencies=parents))
+        assert deck.ok
+        deck_ids.append(deck.json())
     button("Monitoring").click()
     button("Netzwerk").click()
     tree = page.locator(".topology")
     branch = tree.locator("article").filter(has_text="Testswitch 0")
     expect(branch).to_contain_text("Testgerät Netzplan")
     expect(branch.locator(".leaf").filter(has_text="Testgerät Netzplan")).to_contain_text("P4")
+    nested = branch.locator("li[data-link]").filter(has_text="Testgerät Netzplan").locator(".deckNode")
+    expect(nested).to_have_count(1)
+    expect(nested).to_contain_text("Testdeck XL")
+    expect(nested).to_contain_text("Unbekannt")
+    expect(tree.locator(".networkTree")).not_to_contain_text("Testdeck Local")
     expect(branch.locator(".switchNode")).to_contain_text("Testswitch 0")
     expect(tree.locator(".cableLine")).to_have_count(0)  # No LLDP in draft
     expect(tree.get_by_role("region", name="Netzwerkbaum")).to_be_visible()
@@ -285,6 +298,8 @@ def verify(browser, address, output, server):
     page.set_viewport_size(previous)
     button("Produktion").click()
     button("Integrationen").click()
+    for device_id in deck_ids:
+        assert page.request.delete(f"{address}/api/devices/{device_id}").ok
     assert page.request.delete(f"{address}/api/devices/{endpoint.json()}").ok
     for switch in switches:
         assert page.request.delete(f"{address}/api/devices/{switch}").ok

@@ -135,3 +135,5 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Grafischer Netzwerkbaum mit getrennten Kabeln für beidseitige LLDP-Portpaare und Geräteästen mit PoE. 198 Tests bestanden. Live-Darstellung bei 390, 820, 1080 und 1440 Pixeln geprüft. Physisches Umstecken weiterhin offen.
 
 - Netzwerkbaum im Browser mit isolierten Daten bei neun Größen und nativer WKWebView-Test bestanden. Live-Daten separat im lokalen Browser geprüft.
+
+- Der Netzwerkbaum zeigt Stream Decks unter den zugeordneten Network Docks mit eigenem Companion-Status. Zwei Zuordnungen lesend bestätigt. 198 Tests, Browser in neun Größen und WKWebView bestanden. Physischer Dockwechsel noch offen.

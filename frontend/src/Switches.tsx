@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Network, Zap } from "lucide-react";
+import { Grid3X3, Network, Zap } from "lucide-react";
 import type { Device, Production } from "./main";
 import "./switches.css";
 type D = Device & { options?: Record<string, string> };
@@ -355,7 +355,68 @@ function Trunks({ links, count }: { links: CableLink[]; count: number }) {
   );
 }
 
+// Companion reconciliation maintains these dependencies, including USB moves.
+function decksByDock(ds: D[]) {
+  const surfaces = ds.filter(
+    (d) =>
+      d.checks.includes("Oberfläche") && d.instance?.startsWith("streamdeck:"),
+  );
+  const docks = new Set(
+    surfaces
+      .filter((d) => d.kind === "Netzwerkgerät" || /network dock/i.test(d.name))
+      .map((d) => d.id),
+  );
+  const result = new Map<number, D[]>();
+  for (const deck of surfaces) {
+    if (docks.has(deck.id) || deck.switch) continue;
+    const parents = deck.dependencies.filter((id) => docks.has(id));
+    if (parents.length !== 1) continue;
+    const [dock] = parents;
+    result.set(dock, [...(result.get(dock) || []), deck]);
+  }
+  return result;
+}
+
+function DeckBranch({ decks }: { decks?: D[] }) {
+  if (!decks?.length) return null;
+  return (
+    <ul className="dockDecks" aria-label="Stream Decks am Network Dock">
+      {decks.map((deck) => {
+        const connected =
+          deck.stale || deck.maintenance
+            ? undefined
+            : deck.results["Oberfläche"]?.metrics.isConnected;
+        const state = deck.maintenance
+          ? "maintenance"
+          : connected === true
+            ? "ok"
+            : connected === false
+              ? "error"
+              : "unknown";
+        return (
+          <li key={deck.id}>
+            <div className="deckNode">
+              <Grid3X3 size={16} aria-hidden="true" />
+              <span>{deck.name}</span>
+              <small className={state}>
+                {deck.maintenance
+                  ? "Wartung"
+                  : connected === true
+                    ? "Verbunden"
+                    : connected === false
+                      ? "Offline"
+                      : "Unbekannt"}
+              </small>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
+  const decks = decksByDock(ds);
   const assigned = new Set<number>();
   const byId = new Map(ds.map((d) => [d.id, d]));
   const names = new Map<string, D[]>();
@@ -470,6 +531,9 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
               )}
             </small>
           </div>
+          {children.length === 1 && (
+            <DeckBranch decks={decks.get(children[0].id)} />
+          )}
         </li>
       );
     });
@@ -554,6 +618,7 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
           {open.map((d) => (
             <div key={d.id}>
               {d.name} {d.host && " · " + d.host}
+              <DeckBranch decks={decks.get(d.id)} />
             </div>
           ))}
         </details>

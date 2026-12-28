@@ -141,6 +141,8 @@
   margin: 0 0 0 22px;
 }
 .branches li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
   padding: 10px 0 0 26px;
 }
@@ -154,7 +156,9 @@
   border-left: 2px solid #405367;
 }
 .branches li::after {
-  height: calc(50% + 5px);
+  grid-row: 1 / 2;
+  top: -10px;
+  height: calc(50% + 10px);
   width: 26px;
   border-bottom: 2px solid #405367;
   border-radius: 0 0 0 7px;
@@ -221,4 +225,31 @@
 }
 .endpoint span small {
   display: inline;
+}
+.topology .dockDecks {
+  list-style: none;
+  padding: 0;
+}
+.topology .dockDecks .deckNode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border: 1px solid #2f434c;
+  border-radius: 8px;
+  background: #102027;
+  color: #dcebed;
+  font-size: 13px;
+}
+.deckNode svg {
+  color: var(--accent);
+  flex: none;
+}
+.deckNode span {
+  flex: 1 1 90px;
+}
+.deckNode small {
+  margin-left: auto;
+  font-size: 12px;
 }

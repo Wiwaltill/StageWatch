@@ -30,3 +30,9 @@ Automatisiert geprüft sind synthetische Antworten, fehlende OIDs, lokale Profil
 Beim M4250-10G2F-PoE+ mit lokalem SHA512-Leseprofil ist die automatische Portzuordnung standardmäßig aktiv. Explizit manuell gesetzte Einstellungen bleiben unverändert. Für die Leistung die bestätigte PSE-Gruppe 1 wählen. Unter Monitoring → Netzwerk die Zeilen prüfen. Die Wattzahl gehört dem gesamten Port. Für die Ports 1–8 wird [agentPethOutputPower](https://mibs.observium.org/mib/NETGEAR-POWER-ETHERNET-MIB/) von Milliwatt in Watt umgerechnet. Fehlende Werte bleiben leer. Das Gesamtgerät meldet unabhängig davon ganze Watt.
 
 Die Abfrage verbindet die VLAN-MAC-Tabelle mit Bridge-Port, ifIndex, lokalen ARP-Einträgen und LLDP. Sie liest keine Endgeräte zusätzlich aus. Nur eindeutige Treffer aus der gleichen Produktion werden live zugeordnet. Automatische Änderungen erfolgen in der laufenden Ansicht, die gespeicherte Zuordnung bleibt bei fehlender Bestätigung mit dem Zusatz „zuletzt“ erhalten. Manuelle Zuordnungen gehen vor. Bei aggregierten Verbindungen werden die physischen LLDP-Nachbarn separat angezeigt. MAC-Adressen allein beweisen keine direkte Verkabelung. Rohdaten der Tabellen werden nicht gespeichert.
+
+## Stream Decks an Network Docks
+
+Unter dem Port erscheint das Network Dock und darunter das per Companion zugeordnete Stream Deck. Der Baum übernimmt die bereits synchronisierten Geräteabhängigkeiten. Die Anzeige löst keine zusätzliche Abfrage aus. Ohne eindeutige Dock-Abhängigkeit und bei lokalem USB-Anschluss gibt es keinen Deck-Ast. Bei fehlendem Port steht das Dock mit Deck unter „Ohne eindeutigen Port“.
+
+„Verbunden“ und „Offline“ beziehen sich auf die Companion-Oberfläche. Bei fehlenden oder veralteten Messungen steht dort „Unbekannt“. Die Wattzahl gehört weiterhin zum gesamten Switchport.
