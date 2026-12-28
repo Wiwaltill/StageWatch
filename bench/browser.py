@@ -63,6 +63,25 @@ def verify(browser, address, output, server):
     button = lambda text: page.get_by_role("button", name=text, exact=True)
     heading = lambda text: page.get_by_role("heading", name=text, exact=True, level=1)
 
+    def check_dialog(selector, label):
+        previous = page.viewport_size
+        panel = page.locator(selector)
+        panel.wait_for()
+        for width, height in ((1440, 800), (820, 650), (390, 670), (740, 410)):
+            page.set_viewport_size(dict(width=width, height=height))
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))")
+            assert panel.evaluate("""el => {
+                const b = el.getBoundingClientRect()
+                const header = el.querySelector(':scope > .row:first-child')
+                const bottom = document.elementFromPoint(b.left + b.width / 2, b.bottom - 22)
+                return !header?.contains(bottom) && el.contains(bottom) &&
+                  b.left >= 8 && b.right <= innerWidth - 8 && b.top >= 8 &&
+                  b.bottom <= innerHeight - 8 && el.scrollWidth <= el.clientWidth + 1
+            }"""), (label, width)
+            if width in (390, 1440):
+                page.screenshot(path=output / f"dialog-{label}-{width}.png")
+        page.set_viewport_size(previous)
+
     def capture(name, save=True):
         # Match the first complete frame after a viewport/fullscreen change.
         page.evaluate(
@@ -198,6 +217,7 @@ def verify(browser, address, output, server):
     button("Produktion").click()
     button("Produktionen").click()
     button("Neue Produktion").click()
+    check_dialog(".overlay > form", "production")
     page.locator("select[name=template]").select_option("karneval")
     button("Speichern").click()
     expect(page.get_by_label("Überwachung Karneval 2027")).to_have_value("draft")
@@ -234,6 +254,12 @@ def verify(browser, address, output, server):
     button("Erwartungsmatrix").click()
     objects = page.locator(".matrix tbody label")
     expect(objects).to_have_count(45)
+    page.locator(".phasebar button[title^='Weiter']").click()
+    check_dialog(".ops .sheet", "phase")
+    button("Schließen").click()
+    page.locator(".matrix td button").first.click()
+    check_dialog(".ops .sheet", "matrix")
+    button("Schließen").click()
     expect(objects.filter(has_text="Haupt-MacBook")).to_have_count(0)
     pid = page.get_by_label("Aktive Produktion").input_value()
     added = page.request.post(f"{address}/api/devices", data=dict(
@@ -252,6 +278,16 @@ def verify(browser, address, output, server):
     page.locator("form.wide > .row").first.locator("button").click()
     page.evaluate("window.scrollTo(0,0)")
     capture("compact")
+    rows.nth(12).click()
+    page.locator(".deviceOptions summary").first.click()
+    check_dialog("form.wide", "device")
+    page.locator("form.wide > .row").first.locator("button").click()
+    button("Benutzermenü").click()
+    button("Alarme und Test").click()
+    check_dialog(".alarmSettings .alarmCard", "alarms")
+    button("Kritischer Fehler").click()
+    check_dialog(".criticalOverlay .alarmCard", "critical")
+    button("Test beenden").click()
     # Reproduce an active informational alarm while editing the long draft list.
     page.evaluate("""() => {
         const banner = document.createElement('div')
@@ -286,6 +322,14 @@ def verify(browser, address, output, server):
             !Array.from(el.closest('form').querySelector('.optionFields .pair').childNodes)
               .some(n => n.nodeType === 3 && n.textContent.trim() === '0')""")
         capture(f"checks-{width}")
+        if width == 1440:
+            page.locator(".deviceOptions summary").first.click()
+            assert page.locator("form.wide").evaluate("""el => {
+                el.scrollTop = el.scrollHeight
+                const top = el.firstElementChild.getBoundingClientRect()
+                const bottom = el.lastElementChild.getBoundingClientRect()
+                return top.top >= 0 && bottom.bottom <= innerHeight && top.bottom < bottom.top
+            }""")
         page.locator("form.wide > .row").first.locator("button").click()
         expect(page.locator("form.wide")).to_have_count(0)
         assert page.evaluate("scrollY > 300")
@@ -317,6 +361,9 @@ def verify(browser, address, output, server):
     button("Automatische Einrichtung starten").click()
     expect(page.get_by_text("45 Geräte geprüft",exact=False)).to_be_visible()
     expect(page.get_by_text("Keine Netzwerkantwort",exact=False)).to_be_visible()
+    page.locator("dialog.setupPanel details").first.locator("summary").click()
+    check_dialog("dialog.setupPanel", "setup")
+    page.locator("dialog.setupPanel details").first.locator("summary").click()
     capture("auto-setup")
     button("Erneut prüfen").click()
     expect(page.get_by_text("0 Änderungen gespeichert",exact=False)).to_be_visible()
@@ -377,6 +424,7 @@ def verify(browser, address, output, server):
     expect(page.get_by_label("Gruppieren")).to_be_visible()
     button("Companion und Show-Timer").click()
     expect(page.locator('input[name="timer"]')).to_be_visible()
+    check_dialog("form.connections", "connections")
     expect(page.locator("form.wide fieldset")).to_have_count(0)
     button("Speichern").click()
     expect(page.locator("form.wide")).to_have_count(0)

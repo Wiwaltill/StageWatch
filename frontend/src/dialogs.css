@@ -1,0 +1,244 @@
+/* Shared dimensions only for StageWatch editors, never for native alerts. */
+.overlay,
+dialog.setupPanel {
+  --inset: clamp(14px, 2vw, 26px);
+  --field-gap: clamp(12px, 1.4vw, 20px);
+}
+.overlay {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.overlay > form,
+.ops .overlay .sheet,
+.overlay > .alarmCard,
+dialog.setupPanel {
+  max-width: 100%;
+  max-height: min(94dvh, calc(100dvh - 24px));
+  min-width: 0;
+  padding: var(--inset);
+  gap: var(--field-gap);
+  grid-template-columns: minmax(0, 1fr);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scroll-padding-block: 84px;
+}
+.overlay > form:not(.wide) {
+  width: min(100%, 540px);
+}
+.overlay > form.wide {
+  width: min(100%, 920px);
+}
+.overlay > form.connections,
+.ops .overlay .sheet,
+.alarmSettings > .alarmCard,
+dialog.setupPanel {
+  width: min(100%, 840px);
+}
+dialog.setupPanel {
+  max-width: calc(100vw - 24px);
+}
+.overlay > :is(form, .sheet, .alarmCard) > .row:first-child,
+dialog.setupPanel > .row:first-child,
+.overlay > form > .row:last-child {
+  position: sticky;
+  z-index: 2;
+  background: var(--panel);
+  margin-inline: calc(-1 * var(--inset));
+  padding: 14px var(--inset);
+  gap: 12px;
+}
+.overlay > :is(form, .sheet, .alarmCard) > .row:first-child,
+dialog.setupPanel > .row:first-child {
+  top: calc(-1 * var(--inset));
+  margin-top: calc(-1 * var(--inset));
+  border-bottom: 1px solid var(--line);
+}
+.overlay > form > .row:last-child {
+  bottom: calc(-1 * var(--inset));
+  margin-bottom: calc(-1 * var(--inset));
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.overlay .row h2,
+dialog.setupPanel h2 {
+  margin: 0;
+  line-height: 1.3;
+}
+.overlay :is(small, p, summary, legend),
+.setupPanel summary {
+  line-height: 1.5;
+}
+.overlay :is(label, select, textarea, input, button, .pair, .views) {
+  max-width: 100%;
+  min-width: 0;
+}
+.overlay button,
+.setupPanel button {
+  white-space: normal;
+}
+.overlay form label:not(.row),
+.ops .sheet label {
+  gap: 8px;
+}
+.overlay .pair,
+.overlay fieldset,
+.overlay .dependencies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: var(--field-gap);
+  align-items: start;
+}
+.overlay fieldset {
+  margin: 0;
+  padding: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+.overlay fieldset > :is(.pair, small, p, details, div, textarea) {
+  grid-column: 1 / -1;
+}
+.overlay fieldset legend {
+  padding-inline: 6px;
+}
+.overlay .dependencies {
+  gap: 8px 14px;
+  max-height: min(34dvh, 300px);
+}
+.overlay .dependencies label {
+  justify-content: flex-start;
+}
+.overlay .optionFields,
+.overlay .adapterFields {
+  gap: var(--field-gap);
+}
+.overlay .optionFields,
+.overlay .adapterFields,
+.overlay .checkChoice {
+  grid-template-columns: minmax(0, 1fr);
+}
+.overlay .checkChoice {
+  gap: 12px;
+  padding: 16px;
+}
+.overlay .checkGrid {
+  gap: 10px;
+  margin: 0;
+}
+.overlay .checkGrid label.row {
+  min-height: 40px;
+}
+.overlay details[open] > summary,
+dialog.setupPanel details[open] > summary {
+  margin-bottom: 14px;
+}
+.overlay details > .optionFields {
+  margin-top: 0;
+}
+.overlay .views {
+  margin: 0;
+  gap: 12px;
+}
+.overlay :is(.views, .row) > input[type="checkbox"],
+.overlay input[type="checkbox"] {
+  flex: none;
+}
+.overlay .sheet .views select {
+  flex: 1 1 145px;
+}
+.overlay .sheet .views input:not([type="checkbox"]) {
+  flex: 1 1 130px;
+  max-width: 100%;
+}
+.overlay .sheet > label:has(input[type="checkbox"]),
+.alarmCard label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.overlay select,
+.workspace form.inline select,
+.systemLayout select,
+.gate select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+  min-height: 38px;
+  background-image:
+    linear-gradient(45deg, transparent 48%, #b8c4d2 50% 70%, transparent 72%),
+    linear-gradient(-45deg, transparent 48%, #b8c4d2 50% 70%, transparent 72%);
+  background-size: 6px 6px;
+  background-position:
+    right 16px center,
+    right 10px center;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+dialog.setupPanel > * + * {
+  margin-top: 16px;
+}
+dialog.setupPanel .setupResults {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 10px;
+}
+dialog.setupPanel details summary {
+  grid-column: 1 / -1;
+}
+dialog.setupPanel details button {
+  margin: 0;
+  padding: 12px;
+}
+.workspace .ops form.inline {
+  gap: 12px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.workspace .ops form.inline input:not([type="checkbox"]) {
+  flex: 1 1 220px;
+}
+header.topline .menuOptions {
+  padding: 8px;
+}
+header.topline .menuOptions button + button {
+  margin-top: 4px;
+}
+@media (max-height: 480px) {
+  .overlay > :is(form, .sheet, .alarmCard) > .row:first-child,
+  dialog.setupPanel > .row:first-child,
+  .overlay > form > .row:last-child {
+    position: static;
+  }
+}
+
+.alarmSettings .alarmCard > label:not(:has(input[type="checkbox"])) {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: center;
+}
+.alarmSettings .alarmCard > label input {
+  width: 100%;
+  margin: 0;
+}
+.alarmSettings .alarmCard > label input[type="checkbox"] {
+  width: auto;
+}
+.alarmSettings .alarmCard > h2 {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin: 4px 0 0;
+}
+.alarmSettings .alarmCard > .views:last-child {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(205px, 30%)), 1fr)
+  );
+  align-items: stretch;
+}
+dialog.setupPanel .row + small {
+  margin-top: 8px;
+}
+dialog.setupPanel > p {
+  padding: 0;
+  margin-bottom: 0;
+}

@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 Dialoglayout | Automatisch getestet | 171 Tests, WKWebView und Pakettest bestanden. Acht Dialoge in Chrome bei 1440 × 800, 820 × 650, 390 × 670 und 740 × 410. Nach anfänglichen Testfehlern Fensterwechsel und Scrollposition getrennt geprüft, zwei Zeichenzyklen abgewartet und Alarm ohne Kopfzeile berücksichtigt. |
 | 1.1 Seitenlayout | Automatisch getestet | 171 Tests, WKWebView, neun Dashboardgrößen. Menüseiten bei 390, 820, 1440 und 2560 px getestet. Auswahlsymbole nach Sichtprüfung mit CSS statt eingebetteten Bildern dargestellt. |
 | 1.1 Systemseiten | Automatisch getestet | 171 Tests, WKWebView und neun Browsergrößen. Alle fünf Systemseiten bei 390, 820 und 1440 px auf Breite, Spalten und Überlauf geprüft. |
 | 1.1 Integrationsübersicht | Automatisch getestet | 171 Tests, WKWebView und neun Browsergrößen. Abstand und Textumbruch bei 390, 820 und 1440 px geprüft. |

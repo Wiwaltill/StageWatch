@@ -130,7 +130,8 @@ export function AutoSetup({
             StageWatch gleicht vorhandene Geräte mit Bonjour, der lokalen
             Nachbartabelle, Mac-Apps, Companion und Show-Timer ab. Eindeutige
             Netzwerkadressen erhalten eine Ping-Prüfung. Eingetragene IPs
-            bleiben erhalten. NDI-Ankündigungen und laufende MIDI- und Art-Net-Timecodes werden passiv geprüft. Keine Steuerbefehle.
+            bleiben erhalten. NDI-Ankündigungen und laufende MIDI- und
+            Art-Net-Timecodes werden passiv geprüft. Keine Steuerbefehle.
           </p>
         ) : (
           <>
@@ -157,21 +158,23 @@ export function AutoSetup({
                   <summary>
                     <b className={color}>{rows.length}</b> {title}
                   </summary>
-                  {rows.map((x) => (
-                    <button
-                      key={x.id}
-                      onClick={() => {
-                        box.current?.close();
-                        edit(x.id);
-                      }}
-                    >
-                      <strong>
-                        {x.name}
-                        {x.changed ? " · Neu" : ""}
-                      </strong>
-                      <span>{x.detail}</span>
-                    </button>
-                  ))}
+                  <div className="setupResults">
+                    {rows.map((x) => (
+                      <button
+                        key={x.id}
+                        onClick={() => {
+                          box.current?.close();
+                          edit(x.id);
+                        }}
+                      >
+                        <strong>
+                          {x.name}
+                          {x.changed ? " · Neu" : ""}
+                        </strong>
+                        <span>{x.detail}</span>
+                      </button>
+                    ))}
+                  </div>
                 </details>
               );
             })}

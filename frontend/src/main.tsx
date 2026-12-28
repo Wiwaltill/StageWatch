@@ -53,6 +53,7 @@ import {
   Monitor,
 } from "lucide-react";
 import "./style.css";
+import "./dialogs.css";
 import Alarm from "./Alarm";
 import {
   Operations,
@@ -1711,7 +1712,7 @@ function Configure({
   return (
     <div className="overlay">
       <form
-        className="wide"
+        className="wide connections"
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
@@ -1744,17 +1745,17 @@ function Configure({
               defaultValue={p.settings.companion_port || ""}
             />
           </label>
+          <label>
+            Show-Timer · lokaler HTTP-Port
+            <input
+              type="number"
+              name="timer"
+              min="1"
+              max="65535"
+              defaultValue={p.settings.timer_port || ""}
+            />
+          </label>
         </div>
-        <label>
-          Show-Timer · lokaler HTTP-Port
-          <input
-            type="number"
-            name="timer"
-            min="1"
-            max="65535"
-            defaultValue={p.settings.timer_port || ""}
-          />
-        </label>
         <small>
           StageWatch übernimmt die Show-Timer-Displays alle 15 Sekunden
           außerhalb der Show. Getrennte Displays bleiben als offline sichtbar.
