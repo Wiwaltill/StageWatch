@@ -16,3 +16,5 @@ Warnung und Fehler lassen sich durch Leeren des jeweiligen Feldes abschalten. Di
 | Verlauf | Je Produktion maximal 720 Rohmessungen und 8640 verdichtete Fünf-Minuten-Maxima im Arbeitsspeicher. Höchstens 360 Punkte je Diagramm. Spitzen und Verlauf gelten seit Start dieses Servers und werden beim Beenden verworfen. |
 
 Schnittstellen sind GET /api/system/{pid}?minutes=5, GET /api/system/apps und POST /api/system/{pid} für die Einstellungen. Die Prozessliste enthält ausschließlich Namen. Kein Prozess wird gesteuert. Die Messung benötigt weder Root noch einen externen Dienst. Die ersten beiden Abtastungen auf einem Apple-Silicon-Mac unter macOS 15.7.7 lieferten 12 Performance- und 4 Effizienzkerne, 27 Interfaces, GPU-Zähler, Stromversorgung, Temperaturklasse und Speicherdruck. Eine belastbare Gegenprüfung bei thermischer Last, unter Akkubetrieb und beim Hotplug von Interfaces und Datenträgern steht aus.
+
+Die App **Multiview** läuft als Prozess **NDIMultiview**. Frühere App-Namen wie „NDI-Multiview“ bleiben kompatibel. „Läuft“ bestätigt den Prozess. NDI-Ankündigung und Bildfortschritt werden getrennt ausgewertet.

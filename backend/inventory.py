@@ -136,7 +136,7 @@ def carnival(db, pid):
     converter = add("Super Timecode Converter", 2, [mac])
     add("Wireless Workbench", 2, [mac])
     timer = add("Show-Timer", 2, [mac], ["Show-Timer"])
-    multi = add("NDI-Multiview", 2, [mac])
+    multi = add("Multiview", 2, [mac])
     trade = "Netzwerk"
     add("Swissonic Stage Router 2 MKII")
     for n in (1, 2):

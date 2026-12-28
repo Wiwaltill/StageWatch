@@ -18,7 +18,7 @@ const models: [RegExp, string][] = [
   [/^midi[- ]timecode\b/i, "MIDI-Timecode"],
   [/^art[- ]?net[- ]timecode\b/i, "ArtTimeCode"],
   [
-    /^(?:wireless workbench(?: [67])?|super ?timecode converter|qlab|ndi[- ]multiview)$/i,
+    /^(?:wireless workbench(?: [67])?|super ?timecode converter|qlab|(?:ndi[- ]?)?multiview)$/i,
     "Mac-Prozess",
   ],
 ];

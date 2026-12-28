@@ -24,7 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
-from . import surfaces
+from . import surfaces, local_apps
 from .networks import group_for
 from . import phases as ph
 from . import (
@@ -158,6 +158,8 @@ def productions(db):
 def annotate(state, items, configs, now):
     for d in items:
         # Display legacy template labels consistently without rewriting the database.
+        if d["kind"] == "Lokale Anwendung":
+            d["name"] = local_apps.app_label(d["name"])
         if d["name"] in ("SuperTimeCode Converter", "Art-Net-Timecode · SuperTimeCode Converter"):
             d["name"] = d["name"].replace("SuperTimeCode Converter", "Super Timecode Converter")
         checks, stamp, success = state.values.get(d["id"], ({}, None, None))

@@ -13,7 +13,7 @@ APPS = {
         "Wireless Workbench 7",
     ),
     "Super Timecode Converter": ("Super Timecode Converter", "SuperTimeCode Converter"),
-    "NDI-Multiview": ("NDI-Multiview", "NDI Multiview"),
+    "Multiview": ("Multiview", "NDIMultiview", "NDI-Multiview", "NDI Multiview"),
     "QLab": ("QLab",),
     "Bitfocus Companion": ("Companion", "Bitfocus Companion"),
     "Show-Timer": ("Show-Timer", "ShowTimer", "Show Timer"),
@@ -25,7 +25,15 @@ def key(value):
 
 
 def canonical(name):
-    return next((alias for alias in APPS if key(alias) == key(name)), None)
+    label = key(name)
+    return next(
+        (app for app, aliases in APPS.items() if any(key(a) == label for a in aliases)),
+        None,
+    )
+
+
+def app_label(name):
+    return "Multiview" if canonical(name) == "Multiview" else name
 
 
 def running():

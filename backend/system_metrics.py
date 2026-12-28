@@ -16,6 +16,7 @@ from collections import deque
 from typing import Optional
 
 import psutil
+from .local_apps import app_label
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -33,7 +34,7 @@ ALIASES = {
         "wireless workbench 6",
     },
     "Super Timecode Converter": {"super timecode converter", "supertimecode converter", "supertimecodeconverter"},
-    "NDI-Multiview": {"ndi-multiview", "ndi multiview", "ndimultiview"},
+    "Multiview": {"multiview", "ndi-multiview", "ndi multiview", "ndimultiview"},
     "StageWatch": set(),
 }
 SIGNALS = ("cpu", "gpu", "ram", "net", "ssd", "pressure", "thermal", "power")
@@ -77,6 +78,7 @@ class Settings(BaseModel):
             set(self.apps)
         ) != len(self.apps):
             raise ValueError("Anwendungsliste prüfen")
+        self.apps = list(dict.fromkeys(app_label(name) for name in self.apps))
         if set(self.limits) != set(SIGNALS):
             raise ValueError("Unvollständige Grenzwerte")
         for key, x in self.limits.items():
@@ -636,7 +638,7 @@ def install(app):
         def candidates():
             return sorted(
                 {
-                    p.info["name"]
+                    app_label(p.info["name"])
                     for p in psutil.process_iter(["name", "exe"])
                     if p.info["name"]
                     and ".app/Contents/MacOS/" in (p.info["exe"] or "")
