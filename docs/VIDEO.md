@@ -30,3 +30,9 @@ Im lokalen Referenzprojekt liefert die Engine bereits einen Statusabruf. Geprüf
 ## Abnahme vor Einsatz
 
 `tests/test_video.py` prüft synthetische Antworten ohne Gerät, Quelle oder echtes Token. Offen sind die Firmwarevarianten aller drei Modelle, insbesondere Statuswerte, GET-Berechtigungen, Companion-Werttypen, Zeitverhalten und tatsächlich gemeldete Einheiten. Im abgesprochenen Testaufbau Quelle, Format, Empfangsausfall, falsche Auswahl, Verlust des Netzwerks und Rückkehr mit der Geräteanzeige vergleichen. Am Sender Standbild und Stillstand des Zählers unterscheiden. Abschließend Bild am Ziel bestätigen und Ablauf der manuellen Bestätigung prüfen.
+
+## NDI-Quelle über Bonjour
+
+**Produktion → Geräte → Automatisch einrichten** liest auf dem Mac die lokalen Bonjour-Ankündigungen von `_ndi._tcp`. Nur eindeutige Treffer über den vollständigen Namen oder den exakten Sendernamen in Klammern werden freien Netzwerkstreams zugewiesen. Keine Zuordnung anhand einer Port- oder Listennummer. Im Editor eines Netzwerkstreams lässt sich über **NDI-Sender suchen** eine andere Quelle auswählen. Nur bei einer aktiven Produktion außerhalb der Show. Der Produktionsaustausch übernimmt den Namen als `ndiName`.
+
+**Angekündigt** bestätigt ausschließlich die Namensanzeige im Netzwerk. Es wird kein NDI-Empfänger angelegt, kein Video angefordert und kein Bildfortschritt bestätigt. Sender ohne Bonjour-Ankündigung bleiben offen. Multiview-Diagnose und Decoderinformationen bleiben davon unabhängig.

@@ -27,3 +27,10 @@ const app = {
 };
 assert.equal(observation(app, 101), "Läuft");
 assert.equal(observation({ ...app, stale: true }, 101), undefined);
+
+const noAddress = { id: 8, name: "Elgato Network Dock 3", production: 2, status: "unconfigured" };
+const surface = {production: 2, dependencies:[8], checks:["Oberfläche"], results:{"Oberfläche":{stamp:100,communication:"ok"}}};
+assert.equal(observation(noAddress,101,[surface]),"Deck verbunden");
+assert.equal(observation(noAddress,131,[surface]),undefined);
+assert.equal(observation(noAddress,101,[surface,surface]),undefined);
+assert.equal(observation({...dock,results:{"NDI-Quelle":{stamp:100,metrics:{announced:true}}}},101),"Angekündigt");

@@ -46,7 +46,7 @@ def setup(monkeypatch):
             source=source,
             profile="Decoder",
             options={
-                "ndiFps": "25",
+                "ndiName": "FOH (Test)", "ndiFps": "25",
                 "token": "REDACT_ME",
                 "snmpCommunity": "REDACT_ME",
             },
@@ -138,7 +138,7 @@ def test_transfer_history_and_references(setup):
     assert source["dependencies"] == [switch["id"]]
     assert sink["switch"] == switch["id"] and sink["source"] == source["id"]
     assert sink["variables"] == {"source": "source_name"} and sink["options"] == {
-        "ndiFps": "25"
+        "ndiName": "FOH (Test)", "ndiFps": "25"
     }
     assert source["id"] not in [x["id"] for x in data["devices"]]
     report = client.get(f"/api/transfer/{new}?history=true").json()

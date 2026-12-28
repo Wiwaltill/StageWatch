@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 NDI-Namen beim Produktionsaustausch erhalten | Automatisch getestet | Signalzuordnungen und Grenzen der passiven Erkennung dokumentiert. Export-Rundlauf, Teilbefunde und 143 Tests bestanden. Livevergleich bei laufender Timeline und Surface-Freigabe noch ausstehend. |
 | 1.1 Companion-Lesetoken im Schlüsselbund und automatische Surface-Zuordnung | Automatisch getestet | Origin-gebundener GET-Test und eindeutige Stream-Deck-Zuordnung, Dock ohne IP als indirekter Teilbefund. 143 Tests und neun Browsergrößen bestanden. Erfolgreicher Hardwareabruf mit Lesetoken ausstehend. |
 | 1.1 Laufenden MIDI- und Art-Net-Timecode passiv erkennen | Automatisch getestet | Eindeutige laufende Signale ergänzen leere Zuordnungen. Bestehende Empfänger werden im Server wiederverwendet, belegte Ports bleiben unangetastet. 141 Tests bestanden. |
 | 1.1 NDI-Sender über Bonjour ohne Videostream erkennen | Automatisch getestet | NDI-Quelle anhand eindeutiger Ankündigungen zuordnen oder im Editor wählen. Keine Aussage über Bildfluss. 140 Tests bestanden. |

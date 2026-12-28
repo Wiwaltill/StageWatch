@@ -33,3 +33,9 @@ Der Selbsttest arbeitet ohne MIDI-Verbindung. Alternativer Pfad über die Server
 4. Über „Timecode bei Bedarf“ und den Schalter „Timecode-Bedarf“ die Erwartung gezielt während der Show aktivieren. Vor geplanten Pausen ausschalten. Sprünge sind Hinweise, keine eigenen Alarme. Gegen einen Referenzmonitor prüfen. An der realen Hardware stehen Laufzeitmessung, Portkonflikte und Langzeittest noch aus.
 
 Für grandMA3 siehe [separate Installation und Test](grandma3/README.md).
+
+## Automatisch einrichten
+
+Bei aktiver Produktion außerhalb der Show liest der manuelle Abgleich vorhandene Empfänger und beobachtet zusätzlich bis zu zwölf lokale CoreMIDI-Quellen sowie freie lokale IPv4-Adressen (maximal 16) für 2,5 Sekunden. Nur laufender, gültiger Timecode kommt für eine Zuordnung infrage. Bei genau einer passenden Quelle und einem zugehörigen Signalobjekt wird eine leere Konfiguration ergänzt. Vorhandene Zuordnungen bleiben erhalten. Die Erkennung verändert weder MIDI-Routen noch Zieladressen. Fremdbelegte UDP-Ports bleiben unberührt. Keine Art-Net-Pakete werden gesendet. Ohne laufende Wiedergabe zu einem geeigneten Zeitpunkt erneut prüfen.
+
+Bei mehreren Treffern im Editor **Art-Net-Timecode suchen** oder **MIDI-Quellen laden** wählen. Quellen derselben Timeline erhalten nach Bestätigung dieselbe Vergleichsgruppe. Laufende Quellen werden unter **Monitoring → Licht und Timecode** automatisch verglichen, sofern Bildrate und zeitlicher Abstand passen.
