@@ -11,6 +11,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Netgear M4250 unterstützt SNMPv3 mit SHA512 und Encryption None über den eingebetteten PySNMP-Client. Bestehende SHA-1-Profile bleiben lesbar.
+
 - Netgear M4250 unterstützt lokale SNMPv3-Leseprofile mit SHA ohne Verschlüsselung unter Integrationen. Eindeutige Portnamen können die zwölf physischen Anschlüsse automatisch zuordnen.
 
 - Sennheiser SR IEM G4 unterstützt direkte Statusabfragen. Dashboard und Audioübersicht zeigen Frequenz, Modus und HF-Stummschaltung.
@@ -81,7 +83,7 @@ Abstand zwischen Menü und Hinweisleiste an die Seitenränder angepasst. Option 
 
 ## Aktuell bearbeitete Aufgabe
 
-M4250 mit SHA/authNoPriv vorbereitet. Nach lokaler Zugangseingabe die SNMP-Kommunikation und alle zwölf Portzuordnungen pro Switch gegen die Verwaltungsansicht prüfen. PoE-Zuordnung bleibt bis zur Bestätigung aus.
+Beide M4250 mit SHA512/authNoPriv live gelesen. Je zwölf eindeutige Portnamen und Empfangszähler bestätigt. Nächster Schritt ist der Abgleich der Portbelegung mit der Verkabelung. PoE-Zuordnung bleibt bis zur Bestätigung aus.
 
 IEM-G4-Adapter mit Sender getestet. Weitere Firmwarevarianten und reale HF-Stummschaltung bei Gelegenheit prüfen. Pegel benötigen ein Abonnement und bleiben deaktiviert.
 

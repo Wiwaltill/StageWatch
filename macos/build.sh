@@ -26,7 +26,7 @@ python -m PyInstaller --icon "$dest/StageWatch.icns" --clean --windowed --onedir
   --osx-bundle-identifier de.wiwaltill.StageWatch --codesign-identity "${STAGEWATCH_SIGN_IDENTITY:-}" \
   --distpath "$dest" --specpath "$dest" --workpath "$dest/work" --paths "$PWD" \
   --add-data "$PWD/frontend/dist:frontend/dist" --collect-submodules backend \
-  --collect-submodules uvicorn macos/server.py
+  --collect-all pysnmp --collect-submodules uvicorn macos/server.py
 app="$dest/StageWatch.app"
 bin="$app/Contents/MacOS"
 mv "$bin/StageWatch" "$bin/StageWatchServer"
@@ -56,6 +56,7 @@ codesign "${sign[@]}" "$bin/StageWatchMTC"
 codesign "${sign[@]}" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 "$bin/StageWatchMTC" --selftest
+"$bin/StageWatchServer" --snmp-selftest
 python macos/smoke.py "$bin/StageWatchServer"
 python -m bench.upgrade "$bin/StageWatchServer"
 python -m bench.native "$bin/StageWatchServer" --out "$dest/native"

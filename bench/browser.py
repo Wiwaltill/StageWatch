@@ -255,6 +255,7 @@ def verify(browser, address, output, server):
     expect(panel.locator("form")).to_have_count(2)
     form = panel.locator("form").first
     form.get_by_label("Benutzername").fill("Test")
+    expect(form.locator("select[name=protocol]")).to_have_value("SHA512")
     password = form.get_by_label("Authentifizierungspasswort")
     password.fill(secrets.token_hex(12))
     form.get_by_role("button", name="Speichern").click()

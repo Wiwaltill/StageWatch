@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Netgear M4250 unterstützt SNMPv3 mit SHA512 und Encryption None über den eingebetteten PySNMP-Client. Bestehende SHA-1-Profile bleiben lesbar.
+
 - Netgear M4250 unterstützt lokale SNMPv3-Leseprofile mit SHA ohne Verschlüsselung unter Integrationen. Eindeutige Portnamen können die zwölf physischen Anschlüsse automatisch zuordnen.
 
 - Sennheiser SR IEM G4 unterstützt direkte Statusabfragen. Dashboard und Audioübersicht zeigen Frequenz, Modus und HF-Stummschaltung.

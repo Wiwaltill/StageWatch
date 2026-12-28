@@ -184,4 +184,11 @@ def run():
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()
-    run()
+    if sys.argv[1:] == ["--snmp-selftest"]:
+        from backend.snmp_sha512 import snmp
+
+        engine = snmp.SnmpEngine()
+        engine.close_dispatcher()
+        print("SNMPv3 engine ready")
+    else:
+        run()

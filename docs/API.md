@@ -55,4 +55,4 @@ Der native Statuskanal ist eine lokale Prozess-Pipe. Browser und iPad verwenden 
 
 ## Lokale M4250-Zugänge
 
-`POST /api/snmp/{pid}/{device_id}` nur als lokaler Admin für reale M4250. JSON mit host und action (status, save, forget), bei save zusätzlich level=authNoPriv, user und password. Antwort ausschließlich saved und persistent. Keine SNMP-Abfrage im Endpunkt. Der Scheduler führt die GET-Abfragen nur bei aktiver Überwachung aus.
+`POST /api/snmp/{pid}/{device_id}` nur als lokaler Admin für reale M4250. JSON mit host und action (status, save, forget), bei save zusätzlich level=authNoPriv, protocol (SHA512 oder SHA), user und password. Fehlt protocol bei älteren Clients, wird SHA verwendet. Antwort enthält nur saved, protocol und persistent. Keine SNMP-Abfrage im Endpunkt. Der Scheduler führt die GET-Abfragen nur bei aktiver Überwachung aus.

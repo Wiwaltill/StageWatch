@@ -25,3 +25,5 @@ websockets==15.0.1
 reportlab==4.4.4
 pypdf==6.1.1
 -r requirements-system.txt
+pysnmp==7.1.38
+pyasn1==0.6.5

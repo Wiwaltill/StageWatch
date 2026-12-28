@@ -44,8 +44,8 @@ export function Fields({
         </select>
       </label>
       <small>
-        SNMPv3 mit SHA ohne Verschlüsselung unter Integrationen einrichten. Für
-        authPriv das lokale Net-SNMP-Profil verwenden.
+        SNMPv3 mit SHA512 oder SHA ohne Verschlüsselung unter Integrationen
+        einrichten. Für authPriv das lokale Net-SNMP-Profil verwenden.
       </small>
       <label>
         12 ifIndex-Werte in Portreihenfolge, durch Komma getrennt (für

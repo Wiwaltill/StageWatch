@@ -121,7 +121,20 @@ def test_snmp_access(tmp_path, monkeypatch):
             == 400
         )
         assert c.post(url, json=dict(body, level="noAuthNoPriv")).status_code == 409
-        assert c.post(url, json=body).json() == {"saved": True, "persistent": True}
+        assert c.post(url, json=body).json() == {
+            "saved": True,
+            "persistent": True,
+            "protocol": "SHA",
+        }
+        assert (
+            c.post(url, json=dict(body, protocol="SHA512")).json()["protocol"]
+            == "SHA512"
+        )
+        assert (
+            c.post(url, json=dict(host=host, action="status")).json()["protocol"]
+            == "SHA512"
+        )
+        assert snmp_access.credentials(d).startswith("SHA512:")
         assert telemetry.enabled("M4250", d, {})
         assert not snmp_access.credentials(dict(d, id=device + 1))
         assert not snmp_access.credentials(dict(d, options={"snmpVersion": "2c"}))
@@ -174,3 +187,36 @@ def test_physical_ports_only(monkeypatch):
     assert not asyncio.run(sw.identify_ports("127.0.0.1", "3"))
     del labels[-2:]
     assert not asyncio.run(sw.identify_ports("127.0.0.1", "3"))
+
+
+def test_sha512_get(monkeypatch):
+    from backend.snmp_sha512 import reader, snmp
+    from pysnmp.proto import rfc1905
+    import base64
+
+    token = "SHA512:monitor:" + base64.b64encode(b"test-pass!").decode()
+
+    async def command(engine, auth, target, context, *requests, **kwargs):
+        assert auth.authentication_protocol == snmp.USM_AUTH_HMAC384_SHA512
+        assert auth.security_level == "authNoPriv"
+        assert not kwargs["lookupMib"]
+        assert len(requests) == 2
+        return (
+            None,
+            0,
+            0,
+            [
+                ((1, 3, 6, 1, 2, 1, 1, 3, 0), 123),
+                ((1, 3, 6, 1, 2, 1, 1, 5, 0), rfc1905.NoSuchObject()),
+            ],
+        )
+
+    monkeypatch.setattr(snmp, "get_cmd", command)
+
+    async def check():
+        async with reader("127.0.0.1", token) as get:
+            assert await sw.get("127.0.0.1", get, ["1.3.0", "1.5.0"]) == {
+                "1.3.0": "123"
+            }
+
+    asyncio.run(check())

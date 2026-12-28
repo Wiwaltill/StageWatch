@@ -5,6 +5,7 @@ import "./magewell.css";
 function Access({ d, snmp = false }: { d: Device; snmp?: boolean }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [protocol, setProtocol] = useState("SHA512");
   const [saved, setSaved] = useState(false);
   const path =
     (snmp ? "/api/snmp/" : "/api/magewell/") + d.production + "/" + d.id;
@@ -28,6 +29,7 @@ function Access({ d, snmp = false }: { d: Device; snmp?: boolean }) {
         );
         return;
       }
+      if (snmp) setProtocol(result.protocol);
       setSaved(result.saved);
       setMessage(
         result.saved
@@ -66,7 +68,17 @@ function Access({ d, snmp = false }: { d: Device; snmp?: boolean }) {
       {snmp && (
         <>
           <input type="hidden" name="level" value="authNoPriv" />
-          <small>SNMPv3 · SHA · Ohne Verschlüsselung</small>
+          <label>
+            Authentifizierung
+            <select
+              name="protocol"
+              value={protocol}
+              onChange={(e) => setProtocol(e.target.value)}
+            >
+              <option value="SHA512">SHA512</option>
+              <option value="SHA">SHA (SHA-1)</option>
+            </select>
+          </label>
         </>
       )}
       <label>
@@ -163,10 +175,10 @@ export function SnmpAccess({
     <details className="snmpAccess">
       <summary>Netgear M4250 · SNMPv3-Zugangsdaten ({items.length})</summary>
       <p>
-        Nur für Lesekonten mit SHA und „Encryption: None“. Die Messwerte sind
-        unverschlüsselt. Speichern aktiviert dieses lokale Profil für den
-        jeweiligen Switch. Ohne manuelle Zuordnung erkennt StageWatch die zwölf
-        Ports anhand eindeutiger Namen.
+        Nur für Lesekonten mit SHA512 oder SHA und „Encryption: None“. Die
+        Messwerte sind unverschlüsselt. Speichern aktiviert dieses lokale Profil
+        für den jeweiligen Switch. Ohne manuelle Zuordnung erkennt StageWatch
+        die zwölf Ports anhand eindeutiger Namen.
       </p>
       <div>
         {items.map((d) =>

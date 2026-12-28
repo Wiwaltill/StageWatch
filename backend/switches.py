@@ -46,6 +46,8 @@ def profile(host):
 
 
 async def get(host, version, oids):
+    if callable(version):
+        return await version(MIB, oids)
     managed = isinstance(version, Path)
     directory = version if managed else profile(host)
     if managed:
@@ -227,7 +229,12 @@ async def probe(name, d, c, batch):
         return memory["result"]
     try:
         async with batch.limit:
-            if token:
+            if token.count(":") == 2:
+                from .snmp_sha512 import reader
+
+                async with reader(host, token) as read:
+                    head = await asyncio.wait_for(collect(host, read, indices, poe), 6)
+            elif token:
                 with snmp_access.temporary_profile(token) as folder:
                     head = await asyncio.wait_for(
                         collect(host, folder, indices, poe), 6

@@ -57,13 +57,19 @@ def configure(d, body):
         user, password = body.get("user"), body.get("password")
         validate(user, password)
         encoded = base64.b64encode(password.encode("ascii")).decode("ascii")
-        surfaces.save_credential(origin, f"{user}:{encoded}")
+        protocol = body.get("protocol", "SHA")
+        if protocol not in ("SHA", "SHA512"):
+            raise HTTPException(400, "Unbekanntes SNMPv3-Verfahren.")
+        prefix = "SHA512:" if protocol == "SHA512" else ""
+        surfaces.save_credential(origin, f"{prefix}{user}:{encoded}")
     elif action == "forget":
         surfaces.save_credential(origin, "")
     elif action != "status":
         raise HTTPException(400)
+    token = surfaces.credential(origin)
     return dict(
-        saved=bool(surfaces.credential(origin)),
+        saved=bool(token),
+        protocol="SHA512" if not token or token.count(":") == 2 else "SHA",
         persistent=surfaces.private_folder() is not None,
     )
 

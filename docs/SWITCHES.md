@@ -1,10 +1,10 @@
 # M4250 und Topologie · 0.6
 
-## Lokales SHA-Leseprofil ohne Verschlüsselung
+## Lokales SHA512- oder SHA-Leseprofil ohne Verschlüsselung
 
-Unter **Produktion → Integrationen → Netgear M4250 · SNMPv3-Zugangsdaten** als lokaler Administrator für jedes Gerät den SNMP-Lesebenutzer und das Authentifizierungspasswort eingeben. Nur für SHA mit Encryption None (authNoPriv) in einem vertrauenswürdigen Netz verwenden. Die SNMP-Nutzdaten sind unverschlüsselt. Passwörter mit 8–255 druckbaren ASCII-Zeichen ohne Leerzeichen werden unterstützt. Speichern hat Vorrang vor einem externen Profil. Entfernen stellt die vorherige Konfiguration wieder her.
+Unter **Produktion → Integrationen → Netgear M4250 · SNMPv3-Zugangsdaten** als lokaler Administrator für jedes Gerät den SNMP-Lesebenutzer und das Authentifizierungspasswort eingeben. Das Verfahren des Switch-Kontos auswählen. SHA512 ist die Vorgabe für neue Profile. SHA bezeichnet SHA-1. Beide arbeiten mit Encryption None (authNoPriv) in einem vertrauenswürdigen Netz verwenden. Die SNMP-Nutzdaten sind unverschlüsselt. Passwörter mit 8–255 druckbaren ASCII-Zeichen ohne Leerzeichen werden unterstützt. Speichern hat Vorrang vor einem externen Profil. Entfernen stellt die vorherige Konfiguration wieder her.
 
-StageWatch speichert das Passwort wiederherstellbar mit Dateirechten 0600 außerhalb der Datenbank unter StageWatch-Credentials, gebunden an Produktion, Geräte-ID und IP. FileVault verwenden. Net-SNMP liest ein temporäres privates Profil. Keine Geheimnisse in Prozessargumenten oder Exporten. Vor dem Löschen oder Ändern der IP den Zugang entfernen. Ohne Desktop-Datenordner nur flüchtige Speicherung.
+StageWatch speichert das Passwort wiederherstellbar mit Dateirechten 0600 außerhalb der Datenbank unter StageWatch-Credentials, gebunden an Produktion, Geräte-ID und IP. FileVault verwenden. Für SHA512 verwendet StageWatch PySNMP mit USM HMAC-SHA-512-384 und numerischen GET-Abfragen. Nur für SHA-1 liest Net-SNMP ein temporäres privates Profil. Es gibt keinen automatischen Wechsel auf ein schwächeres Verfahren. Keine Geheimnisse in Prozessargumenten oder Exporten. Vor dem Löschen oder Ändern der IP den Zugang entfernen. Ohne Desktop-Datenordner nur flüchtige Speicherung.
 
 Während der aktiven Überwachung liest StageWatch zunächst die Systemwerte. Bei leerem ifIndex-Feld folgen höchstens zwei zusätzliche GET-Gruppen für ifName und ifDescr der Indizes 1 bis 24. Nur vollständige eindeutige Zuordnungen von 0/1 bis 0/12 oder 1/0/1 bis 1/0/12 werden übernommen. Bei nicht erkanntem Format die zwölf Indizes manuell hinterlegen. Die automatische Zuordnung wird je Abfrage neu ermittelt. PoE bleibt separat zu bestätigen.
 
