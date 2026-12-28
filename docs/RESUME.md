@@ -11,6 +11,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Magewell Pro Convert unterstützt lokale Zugangsdaten je Decoder unter Integrationen und erneuert abgelaufene Sitzungen für lesende Statusabfragen.
+
 - BirdDog PLAY erkennt die kurzen Statusfelder für Verbindung, Auflösung, Bildrate und Bitrate. Quellen werden ohne eigenen NDI-Empfänger zugeordnet. Magewell-Signalprüfung bei geschützter API weiterhin offen.
 - Aktuelle Modulverbindungen beider ATEM-Adapter und weiterer Integrationen erscheinen grün und zählen im Dashboard als online. Betriebszustand, Signal und Aufnahme bleiben getrennt. Warnungen und Fehler haben Vorrang. Live-Test des verbundenen SDI Pro ISO offen.
 - Breitere Eingabemasken, getrennte Aktionsleisten, flexible Feldgruppen und mehr Platz in Alarmen und der automatischen Einrichtung. Bei sehr niedrigen Fenstern scrollen die Leisten mit. Sichtprüfung auf einem realen iPad offen.
@@ -68,6 +70,8 @@ Menü, Titelzeile, Hinweisleiste und Statuskarten verkleinert.
 Abstand zwischen Menü und Hinweisleiste an die Seitenränder angepasst. Option „Angemeldet bleiben“ für 30 Tage ergänzt. Anmeldeformular auf Kartenbreite begrenzt und Layoutprüfungen ergänzt. Vorher 1.1.0-rc.1 mit Screenshots und Paketnachweisen übergeben – Mac-Paket, 122 Python-Tests, Frontend, Browser, AppKit, WKWebView, Update und Wiederanlauf bestanden. [Mac-Build](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622), [Push-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315684) und [PR-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183319787) für den Paketstand erfolgreich.
 
 ## Aktuell bearbeitete Aufgabe
+
+Magewell-Zugänge lokal installiert und Neustart geprüft. Nächster Schritt ist der Hardwaretest nach lokaler Eingabe der drei Zugänge unter Integrationen. Status und NDI-Quelle je Gerät prüfen. Ohne Zugang bleibt die authentifizierte Abfrage offen.
 
 Nach Anschluss der Timer-Clients und mit passender Companion-Lesefreigabe erneut abgleichen. Netzwerkmeldungen und Signalquellen am Gerät verifizieren. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
 

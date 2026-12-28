@@ -24,7 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
-from . import surfaces, local_apps, deck_sync, timer_sync, dock_links, video
+from . import magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
 from .networks import group_for
 from . import phases as ph
 from . import (
@@ -528,6 +528,7 @@ async def lifespan(app):
             await task
         extensions.reconcile([])
         surfaces.tokens.clear()
+        magewell.sessions.clear()
         state.db.close()
 
 
@@ -689,6 +690,19 @@ def changed():
     state.failures_by_device.clear()
     state.job_times.clear()
     targets(state)
+
+
+@app.post("/api/magewell/{pid}/{device_id}")
+async def magewell_access(pid: int, device_id: int, request: Request, body: dict):
+    if not access.loopback(request) or request.state.role != "admin":
+        raise HTTPException(403)
+    db = app.state.db
+    if not db.execute("SELECT 1 FROM productions WHERE id=? AND demo=0", (pid,)).fetchone():
+        raise HTTPException(409)
+    for d in devices(db):
+        if d["id"] == device_id and d["production"] == pid:
+            return magewell.configure(d, body)
+    raise HTTPException(404)
 
 
 @app.post("/api/surfaces/{pid}")

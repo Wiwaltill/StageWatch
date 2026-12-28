@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Magewell Pro Convert unterstützt lokale Zugangsdaten je Decoder unter Integrationen und erneuert abgelaufene Sitzungen für lesende Statusabfragen.
+
 - BirdDog PLAY erkennt die kurzen Statusfelder für Verbindung, Auflösung, Bildrate und Bitrate. Quellen werden ohne eigenen NDI-Empfänger zugeordnet.
 - Aktuelle Modulverbindungen beider ATEM-Adapter und weiterer Integrationen erscheinen grün und zählen im Dashboard als online. Betriebszustand, Signal und Aufnahme bleiben getrennt. Warnungen und Fehler haben Vorrang.
 - Breitere Eingabemasken, getrennte Aktionsleisten, flexible Feldgruppen und mehr Platz in Alarmen und der automatischen Einrichtung. Bei sehr niedrigen Fenstern scrollen die Leisten mit.

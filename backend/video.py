@@ -6,7 +6,7 @@ import os
 import re
 import time
 from functools import lru_cache
-from . import ndi
+from . import ndi, magewell as magewell_auth
 
 import httpx
 
@@ -113,8 +113,7 @@ async def direct(name, d, batch):
 
     host = d["host"]
     if name == "Magewell":
-        response = await batch.read(f"http://{host}/mwapi?method=get-summary-info")
-        data = response.json()
+        data = await magewell_auth.summary(d, batch)
         status = data.get("status")
         if type(status) is not int or status != 0:
             return sample(
@@ -123,6 +122,8 @@ async def direct(name, d, batch):
                 Hinweis=(
                     "Geräte-API erfordert Anmeldung"
                     if status == 37
+                    else "Anmeldung abgelehnt · Zugangsdaten prüfen"
+                    if status == 36
                     else "API-Status ungültig"
                 ),
                 code=status if type(status) is int else None,

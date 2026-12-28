@@ -1,3 +1,4 @@
+import MagewellAccess from "./MagewellAccess";
 import type { Device, State, Production, EventRow } from "./main";
 import { desktop, native } from "./Desktop";
 
@@ -8,6 +9,7 @@ type Props = {
   events: EventRow[];
   page: number;
   go: (n: number) => void;
+  local: boolean;
   admin: boolean;
   configure: () => void;
   open: (d: Device) => void;
@@ -19,6 +21,7 @@ export default function Extras({
   events,
   s,
   go,
+  local,
   admin,
   configure,
   open,
@@ -147,6 +150,9 @@ export default function Extras({
             <button onClick={configure}>
               Companion und Show-Timer konfigurieren
             </button>
+          )}
+          {!p.demo && admin && local && (
+            <MagewellAccess devices={ds} open={open} />
           )}
           {!!pending.length && (
             <details open>

@@ -1365,6 +1365,7 @@ function App({ session }: { session: Session }) {
         {page === 17 && <Video p={p} ds={ds} sourcesOnly />}
         {[18, 20, 22, 23].includes(page) && (
           <Extras
+            local={session.local}
             page={page}
             p={p}
             ds={page === 20 ? inventory : ds}

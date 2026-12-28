@@ -242,6 +242,28 @@ def verify(browser, address, output, server):
     expect(page.locator("input[name=host]")).to_be_visible()
     page.locator("form.wide > .row").first.locator("button").click()
     capture("pending-integrations")
+    pid = int(page.get_by_label("Aktive Produktion").input_value())
+    decoders = []
+    for i in range(3):
+        response = page.request.post(f"{address}/api/devices", data=dict(
+            production=pid, name=f"Testdecoder {i}", trade="Video",
+            host=f"192.168.10.{10+i}", checks=["Magewell"]))
+        assert response.ok
+        decoders.append(response.json())
+    panel = page.locator(".magewellAccess")
+    panel.locator("summary").click()
+    forms = panel.locator("form")
+    expect(forms).to_have_count(3)
+    form = forms.first
+    form.get_by_label("Benutzername").fill("Test")
+    form.get_by_label("Passwort").fill("Test")
+    form.get_by_role("button", name="Speichern").click()
+    expect(form.get_by_label("Passwort")).to_have_value("")
+    form.get_by_role("button", name="Zugang entfernen").click()
+    expect(form.get_by_role("status")).to_have_text("Kein Zugang hinterlegt")
+    capture("magewell-access")
+    for decoder in decoders:
+        assert page.request.delete(f"{address}/api/devices/{decoder}").ok
     button("Produktion").click()
     button("Geräte").click()
     rows = page.locator(".deviceList > button")

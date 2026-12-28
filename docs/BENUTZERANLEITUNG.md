@@ -199,3 +199,9 @@ Die Zuordnung berücksichtigt Namen und Modelle. Bei Mehrdeutigkeit oder schon b
 Bei **Jetzt synchronisieren** und alle 30 Sekunden außerhalb der Show prüft StageWatch die Standorte verbundener Elgato-Surfaces. Eine gemeinsame eindeutige IP-Adresse von Deck und Dock ersetzt die bisherige Dock-Abhängigkeit. Bei `Local` entfernt StageWatch die Dock-Abhängigkeit. Das kann auch manuell gesetzte Dock-Zuordnungen korrigieren. Andere Abhängigkeiten bleiben erhalten. Offline, bei Mehrdeutigkeit oder fehlender Standortfreigabe bleibt die bisherige Zuordnung bestehen.
 
 Wenn ein Gerät noch verwendet wird, nennt die Löschmeldung die betroffenen Geräte und Netzwerke. Eine Abhängigkeit bearbeitest du beim angegebenen Gerät unter **Meldungen, Wartung und weitere Optionen → Abhängigkeiten**.
+
+## Magewell-Zugänge
+
+Als lokaler Administrator unter Produktion → Integrationen → Magewell · Zugangsdaten pro direkt geprüftem Decoder Benutzername und Passwort eintragen. Die IP vorher im Gerät prüfen. Speichern ist auch offline möglich. Erst die nächste aktive Abfrage zeigt im Gerät, ob der Zugang funktioniert. Bei abgelehnter Anmeldung beide Felder erneut ausfüllen und speichern. Vor IP-Wechsel oder Gerätelöschung den Zugang entfernen.
+
+Nur in einem vertrauenswürdigen Netz einsetzen. Der vom Hersteller verlangte MD5-Wert ist wie ein Passwort nutzbar und wird über HTTP übertragen. Die Desktop-App speichert ihn mit dem Benutzernamen in einer privaten Datei außerhalb der Produktionsdaten. Möglichst ein Konto mit minimalen Rechten verwenden.
