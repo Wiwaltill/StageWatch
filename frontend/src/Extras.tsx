@@ -24,6 +24,51 @@ export default function Extras({
   open,
 }: Props) {
   const ops = p.ops;
+  const pending =
+    page === 20 && !p.demo
+      ? ds.filter((d) => !d.checks.length || d.pendingChecks?.length)
+      : [];
+  function missing(d: Device, k: string) {
+    switch (k) {
+      case "Mac-Prozess":
+        return "App und Gerätetyp prüfen";
+      case "NDI-Quelle":
+        return "NDI-Sender wählen";
+      case "NDI-Multiview":
+        return "Lokalen Export freigeben";
+      case "MIDI-Timecode":
+        return "MIDI-Quelle wählen";
+      case "ArtTimeCode":
+      case "grandMA3 OSC":
+        return [
+          !d.host && "Sender-IP",
+          !d.options.listen_ip && "Empfangsadresse",
+          k === "grandMA3 OSC" && !d.options.ma_port && "UDP-Port",
+        ]
+          .filter(Boolean)
+          .join(", ");
+      case "M4250":
+        return (
+          [!d.host && "IP", !d.options.ifIndices && "Portindizes"]
+            .filter(Boolean)
+            .join(", ") + " · SNMP-Leseprofil erforderlich"
+        );
+      case "Show-Timer":
+      case "Timer-Client":
+        return p.settings.timer_port
+          ? "Display zuordnen"
+          : "Show-Timer konfigurieren";
+    }
+    if (
+      ["Ping", "TCP", "Shure QLXD4", "Midas M32R", "QLab OSC"].includes(k) ||
+      (["Magewell", "BirdDog"].includes(k) &&
+        d.options.decoderVia !== "companion")
+    )
+      return "IP ergänzen";
+    return p.settings.companion && p.settings.companion_port
+      ? "Companion-Zuordnung fehlt"
+      : "Companion konfigurieren";
+  }
   const lines = [
     ...ops.changes.map(
       (x) =>
@@ -91,6 +136,25 @@ export default function Extras({
               Companion und Show-Timer konfigurieren
             </button>
           )}
+          {!!pending.length && (
+            <details open>
+              <summary>Noch einzurichten · {pending.length} Geräte</summary>
+              <div className="views">
+                {pending.map((d) => (
+                  <button key={d.id} onClick={() => open(d)}>
+                    {d.name} ·{" "}
+                    {d.checks.length
+                      ? d.pendingChecks
+                          ?.map((k) => k + " · " + missing(d, k))
+                          .join(" / ")
+                      : d.name === "grandMA3 DMX-Key"
+                        ? "USB-Status am Licht-Mac fehlt"
+                        : "Prüfung auswählen"}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
           {(p.demo ? ["Demo"] : s.adapters.filter((x) => x !== "Demo")).map(
             (c) => {
               const used = ds.filter((d) => d.checks.includes(c));
@@ -98,6 +162,11 @@ export default function Extras({
                 <details key={c}>
                   <summary>
                     {c} · {used.length} Geräte
+                    {used.some((d) => d.pendingChecks?.includes(c)) &&
+                      " · " +
+                        used.filter((d) => d.pendingChecks?.includes(c))
+                          .length +
+                        " offen"}
                   </summary>
                   <div className="views">
                     {used.map((x) => (

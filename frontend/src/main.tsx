@@ -168,6 +168,7 @@ export type Device = {
   port: number;
   kind: string;
   checks: string[];
+  pendingChecks?: string[];
   dependencies: number[];
   segment: string;
   automatic_network?: string;
@@ -1359,7 +1360,7 @@ function App({ session }: { session: Session }) {
           <Extras
             page={page}
             p={p}
-            ds={ds}
+            ds={page === 20 ? inventory : ds}
             events={events}
             s={s}
             go={navigate}
@@ -1796,7 +1797,7 @@ function Fields({
   const saved = d?.checks.length ? d.checks : undefined;
   const automatic =
     suggested && s.adapters.includes(suggested)
-      ? via === "api" && ["Magewell", "BirdDog"].includes(suggested)
+      ? via === "api" && ["Magewell", "BirdDog", "M4250"].includes(suggested)
         ? [suggested, "Ping"]
         : [suggested]
       : [];

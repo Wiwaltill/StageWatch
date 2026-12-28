@@ -25,6 +25,12 @@ Ein Klick auf die Signalkurve in der macOS-Menüleiste zeigt die ausgewählte Pr
 
 Unter **Einstellungen → Alarmierung** native Mitteilungen, Dock-Aufmerksamkeit und Ton einzeln aktivieren. Der Ton ist anfangs ausgeschaltet. Erst das Audio-Routing prüfen. Ein Mac-Prozess spielt die lokalen Signale für alle Fenster ab. Browser auf anderen Arbeitsplätzen geben Töne nach ihrer jeweiligen Freigabe aus. Ein Klick auf eine Mitteilung öffnet die betreffende Störung, gegebenenfalls nach Anmeldung. Für einen Test im Zahnradmenü **Alarme und Test** aufrufen, einen Test wählen und wieder beenden. Ein freigeschalteter Testton kann auch in einer stillen Phase hörbar sein.
 
+## Offene Integrationen
+
+Unter **Produktion → Integrationen → Noch einzurichten** stehen in jeder realen Produktion Geräte ohne Prüfung und Prüfungen mit fehlenden Pflichtangaben. Ein Klick öffnet das Gerät. Pro Integration steht die Anzahl offener Geräte daneben. Die Übersicht prüft die Konfiguration. Ob ein Gerät antwortet oder eine Leseberechtigung gültig ist, zeigt das Monitoring. Die Adressen bleiben pro Produktion getrennt.
+
+Die Karneval-Vorlage und die automatische Einrichtung bereiten bei eindeutigen Namen Shure QLXD4, Netgear M4250 mit Ping, MacBook Licht mit Ping und grandMA3 onPC mit passivem OSC-Empfang vor. Geräte ohne Adresse bleiben inaktiv. Die Netzsuche darf eindeutige Bonjour- oder MAC-Treffer übernehmen. Für den Switch genügt zunächst die IP für Ping. SNMP benötigt zusätzlich zwölf Portindizes und ein lokales Leseprofil. Für grandMA3 sind Sender, Empfangsadresse, UDP-Port und ein vorhandener OSC-Export nötig. Der Export liefert keinen DMX-Key-Status.
+
 ## Geräte schnell finden und anlegen
 
 Unter **Produktion → Geräte** stehen Fehler zuerst. **Auffällig** filtert die Liste. Die Suche findet Namen, IP-Adressen, Gewerke und Standorte. **Technische Ansicht** öffnet die Gruppierung, Netzzuordnung und getrennten Zustände für Netzwerk, Kommunikation, Betrieb und Signal.

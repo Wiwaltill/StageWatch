@@ -582,6 +582,9 @@ def snapshot(include_history=True):
         settings = real.get(device["production"])
         if settings is None:
             continue
+        device["pendingChecks"] = [
+            k for k in device["checks"] if not enabled(k, device, settings)
+        ]
         target = device.get("host")
         if "Companion" in device["checks"]:
             target = settings["companion"]
