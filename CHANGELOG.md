@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Dashboard zeigt standardmäßig die letzte Minute für CPU und Netzwerk. Eigene Mac-Auswahl unter Darstellung. Längere Systemverläufe unverändert.
+
 - Technische M4250-Felder aus der Standardmaske entfernt. Bei Bedarf unter den weiteren Optionen aufklappen. Browser an neun Größen und WKWebView bestanden.
 
 - macOS-Durchsatz aus vollständigen Link-Zählern. Die Zeitachse wächst nach dem Start, echte Ausfälle bleiben als Lücke sichtbar. 199 Tests bestanden.

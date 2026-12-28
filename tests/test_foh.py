@@ -110,3 +110,15 @@ def test_demo_scene_requires_explicit_active_demo_production():
         else:
             assert not d["results"]
     db.close()
+
+
+def test_dashboard_minute_moves_after_six_hours_without_trimming_history():
+    history = host.History()
+    end = 6 * 3600
+    for stamp in range(0, end + 1, 5):
+        history.append(dict(stamp=stamp, cpu=5, gpu=None, ram=20, net=1, rx=10, tx=20))
+    for now in (end, end + 5):
+        if now > end:
+            history.append(dict(stamp=now, cpu=6, gpu=None, ram=20, net=2, rx=20, tx=30))
+        assert [p["stamp"] for p in history.series(1)] == list(range(now - 60, now + 1, 5))
+        assert history.series(60)[0]["stamp"] < now - 60

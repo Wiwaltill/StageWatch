@@ -5,7 +5,7 @@ type Preferences = {
   font?: number;
   density?: string;
   animations?: boolean;
-  minutes?: number;
+  dashboardMinutes?: number;
   sound?: boolean;
   subtle?: boolean;
   loadLastProduction?: boolean;

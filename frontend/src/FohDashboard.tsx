@@ -700,7 +700,7 @@ function Performance({
   active,
   go,
 }: Pick<Props, "p" | "minutes" | "go"> & { now: number; active: boolean }) {
-  const span = minutes > 0 ? Math.min(minutes, 360) : 10;
+  const span = minutes > 0 ? Math.min(minutes, 360) : 1;
   const result = useSnapshot<History>(
     active ? "/api/system/" + p.id + "?dashboard=true&minutes=" + span : null,
     5000,

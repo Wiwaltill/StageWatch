@@ -143,3 +143,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Technische M4250-Felder aus der Standardmaske entfernt. Bei Bedarf unter den weiteren Optionen aufklappen. Browser an neun Größen und WKWebView bestanden.
 
 - Mac-Vergleich über 168,7 Sekunden mit 34 Messpunkten. Beim 32-Bit-Überlauf nach 122,7 Sekunden lieferte die neue Messung weiterhin 228,74 Mbit/s TX. Nach dem ersten Basiswert kein fehlender TX-Wert.
+
+- Dashboard zeigt standardmäßig die letzte Minute für CPU und Netzwerk. Eigene Mac-Auswahl unter Darstellung. Längere Systemverläufe unverändert.
+
+- 200 Tests bestanden, inklusive sechs Stunden simulierter Messpunkte mit rollendem Minutenfenster. Browser in neun Größen und nativer WKWebView-Test bestanden.

@@ -16,7 +16,7 @@ final class Preferences: ObservableObject {
   private static let key = "StageWatch.Preferences"
   private static let defaults: [String: Any] = [
     "open": true, "loadLastProduction": true, "restore": true, "background": true,
-    "scale": 1.0, "font": 1.0, "density": "Normal", "minutes": 10, "animations": false,
+    "scale": 1.0, "font": 1.0, "density": "Normal", "dashboardMinutes": 1, "animations": false,
     "menuStatus": true, "menuWarnings": false, "menuCritical": true, "menuRecording": false,
     "menuPhase": false,
     "notifications": false, "sound": false, "volume": 0.12, "repeat": 60, "subtle": false,
@@ -111,7 +111,8 @@ private struct PreferencesView: View {
           forEachText(["Kompakt", "Normal", "Großzügig"])
         }
         option("Alarmanimationen zulassen", "animations")
-        Picker("Diagramme", selection: model.bind("minutes", 10)) {
+        Picker("Dashboard-Diagramme", selection: model.bind("dashboardMinutes", 1)) {
+          Text("1 Minute").tag(1)
           ForEach([5, 10, 30, 60, 180, 360], id: \.self) { Text("\($0) Minuten") }
         }
         Section("Menüleiste") {
