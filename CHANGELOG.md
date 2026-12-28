@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Standortvariablen per GET auswerten, bei eindeutigen Paaren Dock-Verknüpfungen nachführen und bei Local lösen. 154 Tests, neun Browsergrößen und WKWebView bestanden. In der Produktionskopie zwei korrigierte Zuordnungen und das Entfernen des unbenutzten dritten Docks geprüft.
 - Löschmeldung nennt alle blockierenden Geräte mit Beziehungsart sowie Netzwerkreferenzen. 18 API- und Adaptertests bestanden.
 - Modellfilter entfernt, getrennte Surfaces explizit als offline anzeigen. 152 Tests, Status-Anzeigetest, neun Browsergrößen und WKWebView bestanden. In der Produktionskopie alle acht Surface-Zuordnungen und Einzelstatus über GET bestätigt, fünf verbunden. Keine zusätzlichen NDI-Streams.
 - Displayliste per lokalem GET alle 15 Sekunden außerhalb der Show abgleichen. Nur bestätigte Löschungen automatisch verwalteter unveränderter Displays ohne Verweise übernehmen. 152 Tests, Anzeigeprüfung, neun Browsergrößen und WKWebView bestanden. Karneval 2027 meldet derzeit keine Displays. Offline und Löschen mit Testdaten geprüft, Hardwareprobe offen.

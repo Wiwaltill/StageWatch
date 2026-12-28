@@ -97,7 +97,7 @@ Ein erfolgreicher Ping allein ergibt keinen vollständigen Betriebsnachweis. Ein
 | --- | --- |
 | Bitfocus Companion | Unter Produktion → Integrationen Server-IPv4 und HTTP-Port eintragen. Das Instanzlabel exakt aus Companion übernehmen. Bei generischen Modulen je Zeile Schlüssel und Variablenname mit Gleichheitszeichen verbinden. Nur nachgewiesene Werte verwenden. |
 | Sony und Hisense | Ausschließlich das passende Companion-Modul zuordnen. Bei Sony aktuellen Kamerawert und REC-Rückmeldung prüfen. Beim TV gewünschten Eingang als Name oder ID eintragen und das Bild selbst prüfen. |
-| Stream Deck und Docks | Je Deck die tatsächliche Surface-ID eintragen. Am Server die Freigabe und den Lesetoken nach [Schnittstellen](SCHNITTSTELLEN.md) einrichten. Das Dock als separates Gerät zuordnen. |
+| Stream Deck und Docks | Einmalig [Companion-Lesefreigabe](SCHNITTSTELLEN.md) einrichten. StageWatch übernimmt Surfaces und ordnet verbundene Elgato-Decks über die Standortvariable ihrem Dock zu. |
 | Show-Timer | Lokalen HTTP-Port auf dem Haupt-Mac eintragen. Displays erscheinen automatisch, auch ohne manuelle Client-ID. Offline bleibt sichtbar. Im lokalen Standardbetrieb übernimmt StageWatch bestätigte Löschungen automatisch für unveränderte, selbst angelegte Displays ohne Verweise. |
 | Haupt-Mac | Unter [System](SYSTEM.md) CPU, Speicher, Datenträger, Prozesse, Netz und Verläufe prüfen. Prozessnamen und Grenzen je Produktion bestätigen. |
 | Netgear und Topologie | [M4250 und Topologie](SWITCHES.md) beschreibt das lokale SNMP-Profil, physische Portzuordnung und Sollports. |
@@ -175,3 +175,10 @@ In der lokalen Mac-App als Administrator unter **Produktion → Integrationen �
 Die aktive reale Produktion gleicht bei hinterlegtem Lesetoken alle 30 Sekunden alle Companion-Surfaces über ihre ID ab. Während der Show oder bei unbekannter Phase pausieren Bestandsänderungen. Die laufende Statusprüfung bleibt davon unabhängig. Neue Surfaces erscheinen automatisch, auch wenn sie offline sind. Erst wenn die ID in zwei erfolgreichen periodischen Abrufen fehlt, entfernt StageWatch eine selbst angelegte, unveränderte Surface ohne Verweise. Vorlagen, manuelle Geräte und bearbeitete Einträge bleiben erhalten. Die Verwaltung gilt pro Produktion und Companion-Adresse und wird beim Produktionsexport nicht übertragen. Eine nur in StageWatch gelöschte Surface kann beim nächsten Abruf wieder erscheinen. Auch Network Docks, ScreenDecks und unbekannte Typen werden übernommen. Die Zuordnung erfolgt nach ID, unabhängig vom Modell.
 
 Die Zuordnung berücksichtigt Namen und Modelle. Bei Mehrdeutigkeit oder schon belegter ID bleibt die bisherige Zuordnung erhalten. Im Geräteeditor **Surfaces laden** wählen und das passende Gerät auswählen. Die letzten Zeichen der ID unterscheiden gleich benannte Geräte. Ein Dock ohne eigene Prüfung bleibt **Nicht konfiguriert**. Der Verbindungsstatus des Stream Decks erscheint nur beim Deck. Eine eigene Dock-Surface bestätigt die Verbindung zu Companion. Die Surface-Liste belegt keinen physischen Signalweg zwischen Dock und Deck. Die direkte Ping-Prüfung bleibt optional und unabhängig.
+
+
+### Dock-Abhängigkeiten
+
+Bei **Jetzt synchronisieren** und alle 30 Sekunden außerhalb der Show prüft StageWatch die Standorte verbundener Elgato-Surfaces. Eine gemeinsame eindeutige IP-Adresse von Deck und Dock ersetzt die bisherige Dock-Abhängigkeit. Bei `Local` entfernt StageWatch die Dock-Abhängigkeit. Das kann auch manuell gesetzte Dock-Zuordnungen korrigieren. Andere Abhängigkeiten bleiben erhalten. Offline, bei Mehrdeutigkeit oder fehlender Standortfreigabe bleibt die bisherige Zuordnung bestehen.
+
+Wenn ein Gerät noch verwendet wird, nennt die Löschmeldung die betroffenen Geräte und Netzwerke. Eine Abhängigkeit bearbeitest du beim angegebenen Gerät unter **Meldungen, Wartung und weitere Optionen → Abhängigkeiten**.

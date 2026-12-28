@@ -5,7 +5,7 @@ import time
 
 from fastapi import HTTPException
 
-from . import autosetup, widgets
+from . import autosetup, widgets, dock_links
 from .inventory import Device, parents
 
 
@@ -40,7 +40,7 @@ def referenced(db, pid, config, items):
     return ids
 
 
-def reconcile(db, pid, origin, rows, *, periodic=False):
+def reconcile(db, pid, origin, rows, *, periodic=False, locations=None, relinked=None):
     """Only records created here and still unchanged are eligible for removal."""
     config, items, _ = autosetup.snapshot(db, pid)
     if origin != f"http://{config['companion']}:{config['companion_port']}":
@@ -70,6 +70,7 @@ def reconcile(db, pid, origin, rows, *, periodic=False):
                 db.execute("DELETE FROM devices WHERE id=?", (i,))
                 db.execute("UPDATE incidents SET end=?,closure='Companion' WHERE device=? AND end IS NULL",
                            (int(time.time()), i))
+                items.pop(i)
                 removed.append(i)
                 del owned[key]
         for row in pool:
@@ -90,7 +91,19 @@ def reconcile(db, pid, origin, rows, *, periodic=False):
             i = db.execute("INSERT INTO devices(config) VALUES(?)",
                            (device.model_dump_json(),)).lastrowid
             owned[key] = dict(id=i, config=device.model_dump(mode="json"), missing=False)
+            items[i] = device.model_dump(mode="json")
             added.append(i)
+        for i, deps in dock_links.links(items, rows, locations or {}):
+            d = items[i]
+            d["dependencies"] = deps
+            entry = owned.get(d["instance"])
+            if entry and entry["id"] == i:
+                entry["config"]["dependencies"] = deps
+            db.execute("UPDATE devices SET config=? WHERE id=?", (json.dumps(d), i))
+            db.execute("INSERT INTO audit(stamp,pid,action,actor) VALUES(?,?,?,?)",
+                       (int(time.time()), pid, f"Dock-Abgleich {i} → {deps}", "Companion"))
+            if relinked is not None:
+                relinked.append(i)
         if json.dumps(owned) != before:
             db.execute("INSERT OR REPLACE INTO preferences(pid,section,value) VALUES(?,?,?)",
                        (pid, section, json.dumps(owned)))

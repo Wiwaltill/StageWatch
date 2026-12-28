@@ -24,7 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
-from . import surfaces, local_apps, deck_sync, timer_sync
+from . import surfaces, local_apps, deck_sync, timer_sync, dock_links
 from .networks import group_for
 from . import phases as ph
 from . import (
@@ -384,14 +384,16 @@ def refresh_setup(state, report):
         changed()
 
 
-def sync_decks(db, pid, state, origin, rows, *, periodic=False):
+def sync_decks(db, pid, state, origin, rows, *, periodic=False, locations=None):
     pool = deck_sync.validated_surfaces(rows)
     changes, report = autosetup.plan(state, {"Stream Decks": pool}, [], {})
     changes = {i: d for i, d in changes.items() if "Oberfläche" in d.checks}
     if changes:
         autosetup.persist(db, pid, "Companion", state, changes, report)
-    added, removed = deck_sync.reconcile(db, pid, origin, rows, periodic=periodic)
-    if changes or added or removed:
+    relinked = []
+    added, removed = deck_sync.reconcile(db, pid, origin, rows, periodic=periodic,
+                                         locations=locations, relinked=relinked)
+    if changes or added or removed or relinked:
         for i in [*changes, *removed]:
             app.state.values.pop(i, None)
             app.state.pending.pop(i, None)
@@ -434,8 +436,9 @@ async def deck_loop(db):
                 if not token:
                     continue
                 rows = await surfaces.read_list(origin, token)
+                locations = await dock_links.locations(origin, rows)
                 if token == surfaces.credential(origin) and state == autosetup.snapshot(db, pid):
-                    sync_decks(db, pid, state, origin, rows, periodic=True)
+                    sync_decks(db, pid, state, origin, rows, periodic=True, locations=locations)
             except HTTPException:
                 continue
             except Exception:
@@ -701,6 +704,7 @@ async def surface_setup(pid: int, request: Request, body: dict):
         surfaces.save_credential(origin, "")
         return dict(added=0, devices=[])
     rows = await surfaces.read_list(origin, new or surfaces.credential(origin))
+    locations = await dock_links.locations(origin, rows) if body.get("assign") is True else {}
     user = access.identity(request)
     if not user or user[:2] != (request.state.name, "admin"):
         raise HTTPException(403)
@@ -710,7 +714,7 @@ async def surface_setup(pid: int, request: Request, body: dict):
         deck_sync.validated_surfaces(rows)
     if new:
         surfaces.save_credential(origin, new)
-    added = sync_decks(db, pid, state, origin, rows) if body.get("assign") is True else 0
+    added = sync_decks(db, pid, state, origin, rows, locations=locations) if body.get("assign") is True else 0
     return dict(persistent=surfaces.private_folder() is not None, added=added, devices=[
         dict(id=x["id"], name=x.get("name") or x.get("type") or x["id"],
              connected=x["isConnected"]) for x in rows
