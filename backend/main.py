@@ -460,7 +460,7 @@ async def discovery_loop(state):
             ).fetchall():
                 try:
                     report = await autosetup.apply(
-                        state.db, pid, "Netzsuche", network_only=True
+                        state.db, pid, "Netzsuche", network_only=True, readings=state.values
                     )
                     refresh_setup(state, report)
                     state.discovery[pid] = dict(
@@ -728,7 +728,14 @@ async def magewell_access(pid: int, device_id: int, request: Request, body: dict
         raise HTTPException(409)
     for d in devices(db):
         if d["id"] == device_id and d["production"] == pid:
-            return magewell.configure(d, body)
+            result = magewell.configure(d, body)
+            if body.get("action") != "status":
+                app.state.values.pop(device_id, None)
+                app.state.due.pop(device_id, None)
+                task = app.state.inflight.get(device_id)
+                if task:
+                    task.cancel()
+            return result
     raise HTTPException(404)
 
 
@@ -924,6 +931,8 @@ async def save(d: Device, id: Optional[int] = None):
     )
     items = {x["id"]: x for x in devices(db) if x["production"] == d.production}
     require(id is None or id in items)
+    if id is not None and items[id]["options"].get("discoveryMac") and not d.options.get("discoveryMac"):
+        d.options["learnMac"] = "0"
     if "ArtTimeCode" in d.checks and d.host:
         broadcasts = autosetup.timecode_setup.broadcast_addresses(app.state.subnets)
         require(

@@ -99,7 +99,7 @@ def test_background_assignment_and_show_guard(monkeypatch):
         )
     calls = []
 
-    async def discover(items):
+    async def discover(items, observed):
         calls.append(True)
         return discovery.match(items, {}, {"dock 3": "10.2.0.8"}), []
 
@@ -122,13 +122,22 @@ def test_background_assignment_and_show_guard(monkeypatch):
 
 
 def test_follow_mac_without_reusing_claimed_or_ambiguous_ip():
-    item = device("Dock", host="10.2.0.2", checks=["Ping", "Oberfläche"],
-                  options={"discoveryMac": MAC})
+    item = device(
+        "Dock",
+        host="10.2.0.2",
+        checks=["Ping", "Oberfläche"],
+        options={"discoveryMac": MAC},
+    )
     ip = "10.5.0.3"
     cache = {ip: {MAC}}
     assert discovery.match({1: item}, cache, {}) == {1: (ip, "MAC-Adresse")}
-    for change in (dict(maintenance=True), dict(profile="Sony"), dict(host=ip),
-                   dict(kind="Timecode-Signal"), dict(checks=["Modul"])):
+    for change in (
+        dict(maintenance=True),
+        dict(profile="Sony"),
+        dict(host=ip),
+        dict(kind="Timecode-Signal"),
+        dict(checks=["Modul"]),
+    ):
         assert not discovery.match({1: dict(item, **change)}, cache, {})
     for other in (item, device("Other", host=ip)):
         assert not discovery.match({1: item, 2: other}, cache, {})
@@ -138,3 +147,72 @@ def test_follow_mac_without_reusing_claimed_or_ambiguous_ip():
 
     arp = "? (10.2.0.2) at 0:12:34:56:78:99 on en0"
     assert identities([dict(item, id=1)], arp) == {MAC: 1}
+
+
+def test_first_contact(monkeypatch):
+    from backend.telemetry import sample
+    from backend import mac_learning, surfaces, magewell
+    import time
+
+    ip = "10.2.0.2"
+    d = device("Decoder", host=ip, checks=["Magewell", "Ping"])
+    cache = {ip: {MAC}}
+    live = {"Ping": sample("ok")}
+    values = {90: (live,)}
+
+    def detect(items, observed=cache):
+        return list(mac_learning.candidates(items, observed, values, int(time.time())))
+
+    assert not detect({90: d})
+    live["Magewell"] = sample("ok", "error", code=37)
+    assert detect({90: d})
+    assert not detect({90: d, 91: d})
+    assert not detect({90: d}, {ip: {MAC}, "10.2.0.3": {MAC}})
+    for options in (
+        {"discoveryMac": MAC},
+        {"learnMac": "0"},
+        {"decoderVia": "companion"},
+    ):
+        assert not detect({90: dict(d, options=options)})
+    assert not detect({90: dict(d, maintenance=True)})
+    live["Magewell"]["stamp"] -= 61
+    assert not detect({90: d})
+    assert detect({90: dict(d, checks=["Ping"])})
+    live["Magewell"] = sample("ok", "ok")
+    db = sqlite3.connect(":memory:")
+    initialize(db)
+    with db:
+        db.execute("INSERT INTO productions(id,name,mode) VALUES(2,'Test','active')")
+        ensure(db, 2, False)
+        db.execute("INSERT INTO devices(id,config) VALUES(90,?)", (json.dumps(d),))
+    autosetup.set_discovery(db, 2, "test", True)
+
+    async def discover(items, observed):
+        observed.update(cache)
+        return {}, []
+
+    monkeypatch.setattr(discovery, "discover", discover)
+    monkeypatch.setattr(surfaces, "tokens", {})
+    monkeypatch.setattr(surfaces, "private_folder", lambda: None)
+    old = magewell.origin(dict(d, id=90))
+    surfaces.save_credential(old, "fixture")
+
+    def run():
+        return asyncio.run(
+            autosetup.apply(db, 2, "test", network_only=True, readings=values)
+        )
+
+    with pytest.raises(RuntimeError):
+        with mac_learning.bind_profile(dict(d, id=90), MAC, "Magewell", True):
+            raise RuntimeError()
+    assert surfaces.credential(old) == "fixture"
+    assert run()["rows"][0]["changed"]
+    saved = autosetup.snapshot(db, 2)[1][90]
+    assert saved["options"]["discoveryMac"] == MAC
+    assert not surfaces.credential(old)
+    assert (
+        surfaces.credential(magewell.origin(dict(saved, id=90, host="10.2.0.7")))
+        == "fixture"
+    )
+    assert not run()["rows"]
+    db.close()

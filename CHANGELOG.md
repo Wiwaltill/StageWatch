@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Die aktive Netzsuche lernt fehlende Geräte-MACs aus aktuellen Prüfungen und eindeutigen lokalen Nachbareinträgen. Bestehende Bindungen bleiben erhalten. 198 Tests und Frontend-Build bestanden. Hardwaretest mit bislang ausgeschalteten Decodern ausstehend.
+
 - SNMPv3 und Magewell verwenden bei hinterlegter MAC ein geräte- und produktionsgebundenes Profil mit passiver Zielprüfung. 197 Tests und Frontend bestanden. Echter DHCP-Wechsel noch offen.
 
 - MAC-Bindungen folgen eindeutigen freien IPs und erkannten Switchports. 194 Tests, Frontend, Browser in neun Größen und WKWebView bestanden. Physischer Portwechsel und DHCP-Wechsel noch offen.

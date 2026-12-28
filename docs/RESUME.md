@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Die aktive Netzsuche lernt fehlende Geräte-MACs aus aktuellen Prüfungen und eindeutigen lokalen Nachbareinträgen. Bestehende Bindungen bleiben erhalten. 198 Tests und Frontend-Build bestanden. Hardwaretest mit bislang ausgeschalteten Decodern ausstehend.
+
 - SNMPv3 und Magewell verwenden bei hinterlegter MAC ein geräte- und produktionsgebundenes Profil mit passiver Zielprüfung. 197 Tests und Frontend bestanden. Echter DHCP-Wechsel noch offen.
 
 - MAC-Bindungen folgen eindeutigen freien IPs und erkannten Switchports. 194 Tests, Frontend, Browser in neun Größen und WKWebView bestanden. Physischer Portwechsel und DHCP-Wechsel noch offen.
@@ -16,6 +18,8 @@ Nach Änderungen an der Anwendung auf Tills Mac den [lokalen Update-Ablauf](../A
 Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung. Der [Desktopbericht](DESKTOP_REPORT.md) enthält Aufnahmen, Ergebnisse, lokale Prüfsummen und die offenen Bereiche. Paketstand 7ac15ab als [Actions-Artefakt](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622/artifacts/18005407574) verfügbar. Dieses Paket liegt vor der Korrektur des Anmeldeformulars. Der [Entwurf PR 2](https://github.com/Wiwaltill/StageWatch/pull/2) bleibt offen.
 
 ## Zuletzt abgeschlossene Aufgabe
+
+- Automatische MAC-Erfassung beim ersten eindeutigen Direktkontakt. Keine zusätzlichen Geräteabfragen.
 
 - Netgear M4250-10G2F-PoE+ zeigt portgenaue Leistung, LLDP-Nachbarn und eindeutige Gerätezuordnungen anhand der Switch- und ARP-Tabellen.
 
@@ -100,6 +104,8 @@ Magewell HDMI 1 mit Live-Daten geprüft. Nächste Schritte sind die Hardwaretest
 Nach Anschluss der Timer-Clients und mit passender Companion-Lesefreigabe erneut abgleichen. Netzwerkmeldungen und Signalquellen am Gerät verifizieren. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
 
 ## Konkret nächste Schritte
+
+- Beim nächsten realen Erstkontakt die Zuordnung und nach einem DHCP-Wechsel die weitere Nutzung der Geräteprofile prüfen.
 
 1. AGENTS.md und die oben verlinkten Dokumente lesen, Arbeitsbaum und Verlauf prüfen. Die nächste Aufgabe anhand des Desktopauftrags fortsetzen.
 2. Python 3.12 und Node 22 nach README einrichten. Für Versuche immer eine temporäre STAGEWATCH_DB oder das isolierte Paketprüfprogramm verwenden. Tests immer getrennt von der Installation durchführen. Lokale Updates nach AGENTS.md. Abfragen der Veranstaltungstechnik ausschließlich lesend im freigegebenen Umfang. Pro Arbeitspaket getrennt committen, beide Protokolle aktualisieren.

@@ -39,10 +39,13 @@ def physical(d):
 
 
 def tracks_address(d):
+    return direct_host(d) and bool(d.get("options", {}).get("discoveryMac"))
+
+
+def direct_host(d):
     return (
         physical(d)
         and bool(d["host"])
-        and bool(d.get("options", {}).get("discoveryMac"))
         and bool(d["checks"])
         and set(d["checks"]) <= {
             "Ping", "TCP", "M4250", "Magewell", "BirdDog", "Oberfläche",
@@ -170,7 +173,7 @@ async def resolve(host):
         return set()
 
 
-async def discover(items):
+async def discover(items, observed=None):
     if sys.platform != "darwin" or os.getenv("STAGEWATCH_DISABLE_DISCOVERY") == "1":
         return {}, ["Netzsuche deaktiviert"]
     nets, own = await asyncio.to_thread(interfaces)
@@ -182,6 +185,8 @@ async def discover(items):
         *(output("/usr/bin/dns-sd", "-Z", service, "local.") for service in SERVICES),
     )
     cache = neighbours(arp or "", nets, own)
+    if observed is not None:
+        observed.update(cache)
     targets = defaultdict(set)
     for zone in zones:
         for name, host in announcements(zone or ""):

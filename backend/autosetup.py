@@ -6,12 +6,14 @@ import os
 import re
 import time
 from collections import Counter
+from contextlib import ExitStack
+
 from ipaddress import IPv4Address
 
 import httpx
 from fastapi import HTTPException
 
-from . import local_apps, discovery, ndi, timecode_setup, surfaces
+from . import mac_learning, local_apps, discovery, ndi, timecode_setup, surfaces
 from .networks import connected_networks
 from .inventory import Device, Settings
 from .check_defaults import prepared_checks
@@ -361,11 +363,14 @@ def set_discovery(db, pid, actor, active):
         )
 
 
-async def apply(db, pid, actor, authorize=lambda: True, *, network_only=False):
+async def apply(
+    db, pid, actor, authorize=lambda: True, *, network_only=False, readings=None
+):
     state = snapshot(db, pid)
     items = state[1]
+    observed = {}
     if network_only:
-        hits, notes = await discovery.discover(items)
+        hits, notes = await discovery.discover(items, observed)
         changes = {}
         report = {"rows": [], "notes": []}
     else:
@@ -404,10 +409,36 @@ async def apply(db, pid, actor, authorize=lambda: True, *, network_only=False):
         raise HTTPException(409, "Netzsuche deaktiviert")
     if not authorize():
         raise HTTPException(403)
-    return persist(db, pid, actor, state, changes, report)
+    learned = set()
+    with ExitStack() as stack:
+        if network_only and readings is not None:
+            for i, address, name, confirmed in mac_learning.candidates(
+                items, observed, readings, int(time.time())
+            ):
+                if i in changes:
+                    continue
+                context = mac_learning.bind_profile(
+                    dict(items[i], id=i), address, name, confirmed
+                )
+                if not stack.enter_context(context):
+                    continue
+                d = Device.model_validate(items[i])
+                d.options["discoveryMac"] = address
+                changes[i] = d
+                learned.add(i)
+                report["rows"].append(
+                    dict(
+                        id=i,
+                        name=d.name,
+                        detail="MAC-Adresse erkannt",
+                        changed=True,
+                        group="ready",
+                    )
+                )
+        return persist(db, pid, actor, state, changes, report, learned)
 
 
-def persist(db, pid, actor, state, changes, report):
+def persist(db, pid, actor, state, changes, report, learned=()):
     with db:
         db.execute("BEGIN IMMEDIATE")
         if snapshot(db, pid) != state:
@@ -417,6 +448,8 @@ def persist(db, pid, actor, state, changes, report):
             db.execute(
                 "UPDATE devices SET config=? WHERE id=?", (d.model_dump_json(), i)
             )
+            if i in learned:
+                continue
             db.execute(
                 "UPDATE incidents SET end=?,closure='Einrichtung' WHERE device=? AND end IS NULL",
                 (now, i),
