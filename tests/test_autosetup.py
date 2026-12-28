@@ -265,3 +265,54 @@ def test_deck_sync(tmp_path, monkeypatch):
     assert sync([]) == sync([]) == ([], [])
     assert len(auto.snapshot(db,pid)[1]) == 2
     db.close()
+
+
+def test_display_sync(tmp_path, monkeypatch):
+    from backend import timer_sync
+    from fastapi import HTTPException
+    path = tmp_path / "timer.sqlite"
+    monkeypatch.setenv("STAGEWATCH_DB", str(path))
+    monkeypatch.setenv("STAGEWATCH_DISABLE_DISCOVERY", "1")
+    with TestClient(app) as c:
+        pid = c.post("/api/productions", json={"name":"Test"}).json()
+        c.post(f"/api/settings/{pid}", json={"timer_port":8088}).raise_for_status()
+        c.post(f"/api/mode/{pid}?value=active").raise_for_status()
+    db = sqlite3.connect(path)
+    removed = set()
+    monkeypatch.setattr(timer_sync, "removed_ids", lambda port: removed)
+    def sync(rows):
+        return timer_sync.reconcile(db, pid, 8088, rows)
+    a = dict(id="a", name="Foyer", platform="iPad", online=True)
+    b = dict(a, id="b", online=False)
+    added, deleted, renamed = sync([a,b])
+    assert len(added) == 2 and not deleted and not renamed
+    assert sync([]) == ([], [], [])
+    assert sync([dict(a, online=False), b]) == ([], [], [])
+    assert sync([dict(a, name="Bühne"), b])[2] == [added[0]]
+    removed.add("a")
+    with pytest.raises(ValueError):
+        sync([b,b])
+    with pytest.raises(HTTPException):
+        timer_sync.reconcile(db, pid, 8089, [])
+    assert sync([b]) == ([], [added[0]], [])
+    db.execute("UPDATE devices SET config=json_set(config,'$.name','Eigener Name') WHERE id=?", (added[1],))
+    removed.add("b")
+    assert sync([]) == ([], [], [])
+    assert len(auto.snapshot(db,pid)[1]) == 1
+    db.close()
+
+
+def test_timer_removals_local_only(tmp_path, monkeypatch):
+    from backend import timer_sync
+    monkeypatch.setenv("HOME", str(tmp_path))
+    support = tmp_path / "Library/Application Support"
+    folder = support / "Show Timer"
+    folder.mkdir(parents=True)
+    path = folder / "session.displays.json"
+    path.write_text('{"removed":["a"]}')
+    assert not timer_sync.removed_ids(8088)
+    monkeypatch.setenv("STAGEWATCH_DB", str(support / "StageWatch/stagewatch.sqlite"))
+    assert timer_sync.removed_ids(8088) == {"a"}
+    assert not timer_sync.removed_ids(9090)
+    path.write_text("{")
+    assert not timer_sync.removed_ids(8088)

@@ -481,9 +481,7 @@ function App({ session }: { session: Session }) {
             failureDetail:
               live && p.mode === "active" ? failureDetail(d, s.now) : undefined,
             observation:
-              live && p.mode === "active"
-                ? observation(d, s.now)
-                : undefined,
+              live && p.mode === "active" ? observation(d, s.now) : undefined,
           }
         : {
             ...d,
@@ -532,6 +530,17 @@ function App({ session }: { session: Session }) {
   // Keep the template host as a dependency for local applications.
   const inventory = ds.filter(
     (d) =>
+      !(
+        p.mode === "active" &&
+        p.settings.timer_port &&
+        !d.instance &&
+        d.trade === "Show-Timer-Clients" &&
+        d.kind === "Anwendungsclient" &&
+        /^(iPad [123]|Apple TV)$/.test(d.name) &&
+        d.checks.length === 1 &&
+        d.checks[0] === "Timer-Client" &&
+        !d.maintenance
+      ) &&
       !(
         d.kind === "Rechner" &&
         d.name === "Haupt-MacBook" &&
@@ -1700,6 +1709,10 @@ function Configure({
             defaultValue={p.settings.timer_port || ""}
           />
         </label>
+        <small>
+          StageWatch übernimmt die Show-Timer-Displays alle 15 Sekunden
+          außerhalb der Show. Getrennte Displays bleiben als offline sichtbar.
+        </small>
         <small>Leere Felder deaktivieren die jeweilige Integration.</small>
         {local && <SurfaceAccess p={p} />}
         <div className="row">

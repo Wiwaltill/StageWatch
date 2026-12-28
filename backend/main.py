@@ -24,7 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
-from . import surfaces, local_apps, deck_sync
+from . import surfaces, local_apps, deck_sync, timer_sync
 from .networks import group_for
 from . import phases as ph
 from . import (
@@ -399,6 +399,30 @@ def sync_decks(db, pid, state, origin, rows, *, periodic=False):
     return len(changes) + len(added)
 
 
+async def timer_display_loop(db):
+    while True:
+        for (pid,) in db.execute("SELECT id FROM productions WHERE mode='active' AND demo=0").fetchall():
+            try:
+                state = autosetup.snapshot(db, pid)
+                port = state[0]["timer_port"]
+                if not port:
+                    continue
+                rows = await asyncio.wait_for(timer_sync.read(port), 5)
+                if state != autosetup.snapshot(db, pid):
+                    continue
+                added, removed, renamed = timer_sync.reconcile(db, pid, port, rows)
+                if added or removed or renamed:
+                    for i in removed:
+                        app.state.values.pop(i, None)
+                        app.state.pending.pop(i, None)
+                    changed()
+            except (HTTPException, httpx.HTTPError, TimeoutError, ValueError, KeyError, TypeError):
+                continue
+            except Exception:
+                logging.error("Display-Abgleich fehlgeschlagen für Produktion %s", pid)
+        await asyncio.sleep(15)
+
+
 async def deck_loop(db):
     while True:
         for (pid,) in db.execute("SELECT id FROM productions WHERE mode='active' AND demo=0").fetchall():
@@ -472,11 +496,15 @@ async def lifespan(app):
     timer = asyncio.create_task(tick(state))
     host = asyncio.create_task(system_metrics.monitor(state))
     state.discovery = {}
+    displays_job = asyncio.create_task(timer_display_loop(state.db))
     decks_job = asyncio.create_task(deck_loop(state.db))
     discovery_job = asyncio.create_task(discovery_loop(state))
     try:
         yield
     finally:
+        displays_job.cancel()
+        with suppress(asyncio.CancelledError):
+            await displays_job
         decks_job.cancel()
         with suppress(asyncio.CancelledError):
             await decks_job

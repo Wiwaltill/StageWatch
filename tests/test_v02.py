@@ -281,3 +281,14 @@ def test_partial_evidence_stays_unknown():
     for name, r in [("Ping", sample("ok")), ("Modul", sample("unknown", "ok", "ok"))]:
         d = dict(DEVICE, checks=[name])
         assert summarize(d, {name: r}, r["stamp"])["status"] == "unknown"
+
+
+def test_timer_offline_only_after_valid_response():
+    def handle(req):
+        assert req.method == "GET"
+        return httpx.Response(200, json={"devices": []})
+    result = run(handle, "Timer-Client")[0]
+    assert result["metrics"]["online"] is False
+    assert result["communication"] == "error"
+    failed = run(lambda req: httpx.Response(503), "Timer-Client")[0]
+    assert "online" not in failed["metrics"]

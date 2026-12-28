@@ -55,3 +55,11 @@ assert.equal(
   ),
   "Angekündigt",
 );
+const offline = {
+  checks: ["Timer-Client"],
+  status: "error",
+  results: { "Timer-Client": { stamp: 100, metrics: { online: false } } },
+};
+assert.equal(failureDetail(offline, 101), "Offline");
+assert.equal(failureDetail(offline, 131), undefined);
+assert.equal(failureDetail({ ...offline, maintenance: true }, 101), undefined);

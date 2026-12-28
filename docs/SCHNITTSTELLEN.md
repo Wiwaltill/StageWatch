@@ -28,6 +28,10 @@ Die Oberfläche bestätigt die Verbindung zu Companion. USB-Zustand, Dock-Link u
 
 ## Show-Timer
 
+Alle 15 Sekunden liest StageWatch die Displayliste für aktive reale Produktionen außerhalb der Show. Der Abgleich verwendet stabile IDs. Auch gleichnamige Displays bleiben getrennt. Nur automatisch angelegte und lokal unveränderte Einträge folgen Umbenennungen. Die regelmäßige Statusprüfung läuft unabhängig davon.
+
+Show-Timer kann vorübergehend getrennte Displays ohne gespeichertes Profil aus der Liste ausblenden. Die installierte Mac-App entfernt daher nur unveränderte automatische Einträge ohne Verweise, deren ID sowohl in der gültigen Liste fehlt als auch in `removed` unter `~/Library/Application Support/Show Timer/session.displays.json` steht. Nur dieser Löschvermerk wird aus der lokalen Datei ausgewertet. Das setzt den Standardpfad und Port 8088 voraus. Bei fehlender Bestätigung bleibt das Display erhalten. Keine Schreibzugriffe auf Show-Timer. Ein angepasster Dateipfad wird nicht automatisch erkannt.
+
 [docs/API.md](https://github.com/Wiwaltill/Show-Timer/blob/016f33f/docs/API.md) erlaubt GET /api/state per Loopback. Die vollständige Antwort wird nur für die aktuelle Prüfrunde abgerufen. Weitergegeben werden waitSeconds sowie id, code, name, platform, online, requestIntervalMs, legacy und needsReload. Keine Showinhalte, Adressen oder Token im Dashboard. Der Server entscheidet über online anhand seines Zeitfensters. Fehlende Intervalle sind zulässig. Keine Registrierung, Identifikation oder automatische Neuladung. Optional wäre ein kleiner, ausschließlich lokaler Geräte-Snapshot für geringeren Overhead sinnvoll.
 
 ## NDI-Multiview
