@@ -280,9 +280,12 @@ def verify(browser, address, output, server):
     capture("timecode-end")
     button("Online").click()
     assert page.evaluate("""() => {
-        const labels = [...document.querySelectorAll('.foh-row > span:nth-child(2)')]
-            .map(cell => cell.textContent.trim())
+        const cells = [...document.querySelectorAll('.foh-row > span:nth-child(2)')]
+        const green = getComputedStyle(document.querySelector('.foh-card.ok strong')).color
+        const labels = cells.map(cell => cell.textContent.trim())
         return labels.length === Number(document.querySelector('.foh-card.ok strong').textContent)
+            && cells.every(cell => getComputedStyle(cell).color === green
+                && getComputedStyle(cell.querySelector('i')).backgroundColor === green)
             && labels.every(label => ['Online','Läuft','Modul verbunden','Verbunden'].includes(label))
     }""")
     capture("online-filter")

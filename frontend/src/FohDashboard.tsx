@@ -228,7 +228,7 @@ function Inventory({
             <span role="columnheader">Messwert</span>
           </div>
           <div ref={scroller} className="foh-scroll" role="rowgroup">
-            {rows.map(({ d, status, incident, critical }) => {
+            {rows.map(({ d, status, category, incident, critical }) => {
               const Icon = iconFor(d);
               const partial =
                 active && (status === "unknown" || status === "unconfigured")
@@ -255,7 +255,12 @@ function Inventory({
                       <span>{d.name}</span>
                     </button>
                   </span>
-                  <span role="cell" className={partial ? "observed" : status}>
+                  <span
+                    role="cell"
+                    className={
+                      category === "ok" ? "ok" : partial ? "observed" : status
+                    }
+                  >
                     <i />
                     {text}
                     {critical && (
