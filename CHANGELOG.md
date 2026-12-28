@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- BirdDog PLAY erscheint bei bestätigtem NDI-Empfang grün. Der Signalweg zeigt für PLAY keinen HDMI-Status. Magewell behält die Ausgangsprüfung.
+
 - Signalwege zeigen den gemeldeten Decoderausgang ohne zusätzliche Bildbestätigung. Die Zielzuordnung bleibt erhalten.
 
 - Direkt abgefragte Magewell-Decoder werden bei verbundener NDI-Quelle, gültigen Videodaten und verbundenem oder aktivem Ausgang grün. Warnungen und Fehler behalten Vorrang. Der Signalweg trennt den Anschluss von der Sichtprüfung.

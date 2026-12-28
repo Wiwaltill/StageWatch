@@ -320,6 +320,18 @@ def test_play_short_status_fields(state, rate, bandwidth, signal):
     assert result["metrics"]["resolution"] == "1920x1080"
     assert result["metrics"]["fps"] == float(rate)
     assert result["signal"] == signal
+    assert result["operation"] == signal
+    assert "output" not in result["metrics"]
+    from backend.telemetry import sample, summarize
+    device = dict(checks=["BirdDog", "Ping"], maintenance=False, kind="Decoder")
+    checks = {"BirdDog": result, "Ping": sample("ok")}
+    health = summarize(device, checks, result["stamp"])
+    assert health["status"] == ("warning" if signal == "error" else signal)
+    if signal == "ok":
+        assert run("BirdDog", handle, ndiSource="Other")["operation"] == "error"
+        assert run("BirdDog", handle, ndiSize="1280x720")["operation"] == "warning"
+        assert summarize(device, checks, result["stamp"] + 600)["status"] == "stale"
+
 
 @pytest.mark.parametrize("output, expected", [
     ("connected", "ok"), ("active", "ok"), ("unconnected", "warning"),

@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| BirdDog PLAY Empfang | Live geprüft | 183 Tests, Chrome und WKWebView bestanden. Beide PLAY mit Firmware 1.0.34 per Ping und Status-GET geprüft. Isoliertes Dashboard mit aktuellen Messwerten grün bei 1080p30 und 1080p25, kein HDMI-Status im Signalweg. |
 | Signalwege ohne Bildbestätigung | Automatisch getestet | 183 Tests, Chrome und WKWebView bestanden. Simulierter Decoder mit Testbeamer zeigt den verbundenen Ausgang ohne Bildstatus oder Bestätigung. |
 | Magewell-Betriebszustand | HDMI 1 geprüft | 183 Tests, Chrome und WKWebView bestanden. HDMI 1 mit echten API- und Ping-Werten im isolierten Dashboard grün, QLab 1 mit 1080p30. HDMI 2 und SDI ausstehend. |
 | Magewell-Zugänge | Hardwaretest ausstehend | 178 Tests, Frontend, WKWebView und macOS-Build bestanden. Chrome zunächst ohne direkte Prüfungen im Entwurf, anschließend mit drei simulierten Geräten erfolgreich. Installation und Neustart im Aufbau geprüft, 47 unveränderte Geräte. Reale Anmeldung nach lokaler Eingabe offen. |

@@ -152,13 +152,13 @@ async def direct(name, d, batch):
                 )
             except (httpx.HTTPError, asyncio.TimeoutError, ValueError, AttributeError):
                 pass
-    result = assess(raw, d.get("options", {}), "ok", direct_magewell=name == "Magewell")
+    result = assess(raw, d.get("options", {}), "ok", direct_adapter=name)
     if d.get("options", {}).get("ndiSource", "").strip() and not result["metrics"].get("source"):
         result["metrics"]["Hinweis"] = "Erwartete NDI-Quelle nicht bestätigt"
     return result
 
 
-def assess(raw, options, net, *, direct_magewell=False):
+def assess(raw, options, net, *, direct_adapter=None):
     from .telemetry import sample
 
     m = {
@@ -233,11 +233,13 @@ def assess(raw, options, net, *, direct_magewell=False):
     elif warnings:
         operation = "warning"
     elif (
-        direct_magewell
-        and signal == "ok"
+        signal == "ok"
         and m.get("connected") is True
         and m.get("source")
-        and m.get("output") in ("connected", "active")
+        and (
+            direct_adapter == "BirdDog"
+            or (direct_adapter == "Magewell" and m.get("output") in ("connected", "active"))
+        )
     ):
         operation = "ok"
     result = sample(net, comm, operation, **m)

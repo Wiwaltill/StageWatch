@@ -406,20 +406,22 @@ function Route({
           Zielgerät
         </div>
         <strong>{o.ndiTarget || "Nicht zugeordnet"}</strong>
-        <Info
-          items={[
-            [
-              "Decoderausgang",
-              m.output === "connected"
-                ? "Verbunden"
-                : m.output === "active"
-                  ? "Aktiv"
-                  : m.output === "unconnected"
-                    ? "Nicht verbunden"
-                    : m.output,
-            ],
-          ]}
-        />
+        {adapter === "Magewell" && (
+          <Info
+            items={[
+              [
+                "Decoderausgang",
+                m.output === "connected"
+                  ? "Verbunden"
+                  : m.output === "active"
+                    ? "Aktiv"
+                    : m.output === "unconnected"
+                      ? "Nicht verbunden"
+                      : m.output,
+              ],
+            ]}
+          />
+        )}
       </div>
     </section>
   );
