@@ -7,6 +7,7 @@ export function observation(d: Device, now: number) {
     const r = d.results[check];
     return r && r.stamp <= now && now - r.stamp <= 30 ? r : undefined;
   };
+  if (fresh("NDI-Quelle")?.metrics.announced === true) return "Angekündigt";
   if (fresh("Mac-Prozess")?.metrics.Prozess === "läuft") return "Läuft";
   if (fresh("Modul")?.communication === "ok") return "Modul verbunden";
   if (

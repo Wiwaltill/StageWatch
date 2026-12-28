@@ -1541,6 +1541,13 @@ function App({ session }: { session: Session }) {
                   </label>
                 </div>
                 <Fields
+                  scan={
+                    session.local &&
+                    session.role === "admin" &&
+                    p.mode === "active"
+                      ? () => request("signals/" + p.id, {})
+                      : undefined
+                  }
                   name={editor.draftName ?? d?.name ?? ""}
                   p={p}
                   ds={ds}
@@ -1661,6 +1668,7 @@ function Configure({
   );
 }
 function Fields({
+  scan,
   name,
   p,
   ds,
@@ -1668,11 +1676,15 @@ function Fields({
   s,
 }: {
   p: Production;
+  scan?: () => Promise<false | { ndi: string[] }>;
   name: string;
   ds: Device[];
   d?: Device;
   s: State;
 }) {
+  const [ndiList, setNdiList] = useState<string[]>();
+  const [ndiName, setNdiName] = useState(d?.options.ndiName || "");
+  const [scanning, setScanning] = useState(false);
   const [address, setAddress] = useState(d?.host || "");
   const [manual, setManual] = useState<string[]>();
   const [via, setVia] = useState(d?.options.decoderVia || "api");
@@ -1699,6 +1711,7 @@ function Fields({
     (decoder && via === "companion");
   const network =
     !indirect &&
+    !(d?.kind === "Netzwerkstream" && !checks.length) &&
     (!checks.length ||
       has(
         "Ping",
@@ -1805,6 +1818,52 @@ function Fields({
               )}
             </details>
           </section>
+          {(objectKind === "Netzwerkstream" || has("NDI-Quelle")) && (
+            <>
+              <label>
+                NDI-Sender
+                <select
+                  name="opt.ndiName"
+                  value={ndiName}
+                  onChange={(e) => {
+                    setNdiName(e.target.value);
+                    const rest = checks.filter((x) => x !== "NDI-Quelle");
+                    setManual(e.target.value ? [...rest, "NDI-Quelle"] : rest);
+                  }}
+                >
+                  <option value="">Keine Zuordnung</option>
+                  {[...new Set([ndiName, ...(ndiList || [])])]
+                    .filter(Boolean)
+                    .map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                </select>
+              </label>
+              {scan && (
+                <button
+                  type="button"
+                  disabled={scanning}
+                  onClick={async () => {
+                    setScanning(true);
+                    try {
+                      const result = await scan();
+                      if (result) setNdiList(result.ndi);
+                    } finally {
+                      setScanning(false);
+                    }
+                  }}
+                >
+                  {scanning ? "Suche läuft …" : "NDI-Sender suchen"}
+                </button>
+              )}
+              <small>
+                {ndiList?.length === 0
+                  ? "Keine eindeutigen Sender gefunden. "
+                  : ""}
+                Nur Bonjour-Ankündigungen, kein zusätzlicher Videostream.
+              </small>
+            </>
+          )}
           {network ? (
             <label>
               {has("ArtTimeCode", "grandMA3 OSC")

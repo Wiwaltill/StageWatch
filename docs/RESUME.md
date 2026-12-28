@@ -10,6 +10,7 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- NDI-Quelle anhand eindeutiger Ankündigungen zuordnen oder im Editor wählen. Keine Aussage über Bildfluss. 140 Tests bestanden.
 - Super Timecode Converter in Vorlage, Art-Net-Quelle und Prozessanzeige einheitlich benennen. Alte Vorlagennamen werden bei der Anzeige berücksichtigt. Originalaufträge unverändert belassen.
 - Geräteeditor wählt Prüfungen anhand von Profil, Modellname und Adresse vor. Gespeicherte Prüfungen haben Vorrang. Nur passende Felder erscheinen, die manuelle Auswahl bleibt verfügbar. Regeln unter frontend/src/deviceChecks.ts, Tests unter bench/browser.py. Keine automatische Bestandsmigration.
 - Infozeile beim Scrollen oben und unten mit Abstand anzeigen. Geräteprüfungen im responsiven Raster ausrichten und die einzelne Null neben dem TCP-Port entfernen. Bei Änderungen im Geräteeditor die Browseraufnahmen banner, popup und checks vergleichen.

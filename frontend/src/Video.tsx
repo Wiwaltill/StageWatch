@@ -164,6 +164,7 @@ function Confirm() {
   );
 }
 function SourceCard({ d }: { d: Device }) {
+  const announcement = current(d, "NDI-Quelle");
   const r = current(d, "NDI-Multiview");
   const m = diagnostics(d);
   const sender =
@@ -185,7 +186,8 @@ function SourceCard({ d }: { d: Device }) {
       </small>
       <Info
         items={[
-          ["NDI-Name", m.senderSource],
+          ["NDI-Name", m.senderSource || d.options.ndiName],
+          ["Bonjour", announcement?.metrics.Hinweis],
           ["Sendeframes", m.frames],
           ["Soll-fps", m.targetFps],
           ["Framealter · s", m.frameAge],

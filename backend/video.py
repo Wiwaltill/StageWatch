@@ -6,10 +6,11 @@ import os
 import re
 import time
 from functools import lru_cache
+from . import ndi
 
 import httpx
 
-CHECKS = ["Magewell", "BirdDog", "NDI-Multiview"]
+CHECKS = [ndi.CHECK, "Magewell", "BirdDog", "NDI-Multiview"]
 MAGEWELL = {
     "device": {
         "name": "deviceName",
@@ -309,6 +310,8 @@ async def probe(name, d, c, batch):
     from .telemetry import sample
 
     opts = d.get("options", {})
+    if name == ndi.CHECK:
+        return await ndi.observe(batch, opts.get("ndiName"))
     if name == "NDI-Multiview":
         token = os.getenv("STAGEWATCH_MULTIVIEW_TOKEN")
         if not token or opts.get("ndiExport") != "1":

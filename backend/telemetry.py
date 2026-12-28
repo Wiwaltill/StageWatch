@@ -25,6 +25,8 @@ def enabled(name, d, c):
             local_apps.canonical(d.get("name", "")) is not None
             and d["kind"] == "Lokale Anwendung"
         )
+    if name == "NDI-Quelle":
+        return bool(d.get("options", {}).get("ndiName"))
     if name in ADAPTERS:
         opts = d.get("options", {})
         if name in ("ATEM", "ATEM ISO") or (

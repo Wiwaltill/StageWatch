@@ -609,6 +609,14 @@ def changed():
     targets(state)
 
 
+@app.post("/api/signals/{pid}")
+async def signal_choices(pid: int, request: Request):
+    if not access.loopback(request) or request.state.role != "admin":
+        raise HTTPException(403)
+    autosetup.snapshot(app.state.db, pid)
+    return {"ndi": await autosetup.ndi.browse() or []}
+
+
 @app.post("/api/auto-setup/{pid}")
 async def auto_setup(pid: int, request: Request):
     if not access.loopback(request) or request.state.role != "admin":
