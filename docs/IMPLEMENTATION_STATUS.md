@@ -139,3 +139,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Der Netzwerkbaum zeigt Stream Decks unter den zugeordneten Network Docks mit eigenem Companion-Status. Zwei Zuordnungen lesend bestätigt. 198 Tests, Browser in neun Größen und WKWebView bestanden. Physischer Dockwechsel noch offen.
 
 - macOS-Durchsatz aus vollständigen Link-Zählern. Die Zeitachse wächst nach dem Start, echte Ausfälle bleiben als Lücke sichtbar. 199 Tests bestanden.
+
+- Technische M4250-Felder aus der Standardmaske entfernt. Bei Bedarf unter den weiteren Optionen aufklappen. Browser an neun Größen und WKWebView bestanden.
+
+- Mac-Vergleich über 168,7 Sekunden mit 34 Messpunkten. Beim 32-Bit-Überlauf nach 122,7 Sekunden lieferte die neue Messung weiterhin 228,74 Mbit/s TX. Nach dem ersten Basiswert kein fehlender TX-Wert.

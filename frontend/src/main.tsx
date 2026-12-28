@@ -1806,6 +1806,7 @@ function Fields({
   const [ndiName, setNdiName] = useState(d?.options.ndiName || "");
   const [scanning, setScanning] = useState(false);
   const [address, setAddress] = useState(d?.host || "");
+  const [switchOptions, showSwitchOptions] = useState(false);
   const [manual, setManual] = useState<string[]>();
   const [via, setVia] = useState(d?.options.decoderVia || "api");
   const [kind, setKind] = useState(d?.kind);
@@ -2126,7 +2127,6 @@ function Fields({
             <VideoFields d={d} checks={checks} via={via} onVia={setVia} />
             <ShowFields d={d} checks={checks} />
             <RecordingFields d={d} checks={checks} />
-            <SwitchesFields d={d} checks={checks} />
           </div>
         </>
       )}
@@ -2240,6 +2240,18 @@ function Fields({
               )}
             </select>
           </label>
+          {!p.demo && has("M4250") && (
+            <details onToggle={(event) => {
+              if (event.currentTarget.open) showSwitchOptions(true);
+            }}>
+              <summary>Erweiterte Switch-Einstellungen</summary>
+              {switchOptions && (
+                <div className="adapterFields">
+                  <SwitchesFields d={d} checks={checks} />
+                </div>
+              )}
+            </details>
+          )}
           <details>
             <summary>Abhängigkeiten · Mehrfachauswahl</summary>
             <div className="dependencies">

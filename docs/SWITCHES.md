@@ -10,6 +10,8 @@ Während der aktiven Überwachung liest StageWatch zunächst die Systemwerte. Be
 
 ## Externe Profile und manuelle Zuordnung
 
+Im Geräteeditor unter **Meldungen, Wartung und weitere Optionen → Erweiterte Switch-Einstellungen** sind die technischen Felder bei Bedarf verfügbar.
+
 1. Im isolierten Netz die tatsächliche Management-IP und das Routing zum Switch bestätigen. Im Geräteeditor die Prüfung M4250 wählen. Die lokale Implementierung verwendet den unter macOS geprüften Net-SNMP-Client /usr/bin/snmpget mit UDP 161. Es gibt keine automatische Suche und keine Schreiboperationen.
 2. Pro Host ein Net-SNMP-Profil unter `~/.stagewatch/snmp/<IPv4>/snmp.conf` anlegen. Alle drei Verzeichnisse müssen dem ausführenden Benutzer gehören und Modus 0700 haben, die Datei 0600. Keine Symlinks. Zugangsdaten ausschließlich dort oder über die Net-SNMP-Schlüsselablage hinterlegen. Die Datei enthält vertrauliche Daten. FileVault verwenden und nicht ins Repository übernehmen. StageWatch übergibt ausschließlich den Profilpfad an den Systemclient.
 3. SNMPv3 authPriv mit eigenem Nutzer und reiner Lesesicht bevorzugen. Net-SNMP verwendet defSecurityName, defAuthType, defPrivType sowie die lokal konfigurierten Schlüssel oder Passphrasen. SNMPv2c mit defCommunity nur im abgeschotteten Netz verwenden. Die vom Switch und der lokalen Net-SNMP-Version gemeinsam unterstützten Verfahren prüfen. Keine Herabstufung durch StageWatch.
