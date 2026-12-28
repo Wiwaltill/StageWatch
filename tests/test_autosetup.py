@@ -193,4 +193,39 @@ def test_surface_token_pinned_and_only_apply_on_request(tmp_path, monkeypatch):
         assert surfaces.credential(data["origin"]) == data["token"]
         assert data["token"] not in result.text
         assert c.post(url,json=dict(data,token="",assign=False)).json()["added"] == 0
+        before = len(calls)
+        c.post(url, json=dict(origin=data["origin"], forget=True)).raise_for_status()
+        assert len(calls) == before
+        assert not surfaces.credential(data["origin"])
+        c.post(url, json=data).raise_for_status()
     assert not surfaces.credential(data["origin"])
+
+
+def test_private_companion_file(tmp_path, monkeypatch):
+    from backend import surfaces
+    monkeypatch.setenv("HOME", str(tmp_path))
+    support = tmp_path / "Library/Application Support"
+    support.mkdir(parents=True)
+    monkeypatch.setenv("STAGEWATCH_DB", str(support / "StageWatch/stagewatch.sqlite"))
+    origin = "http://localhost:8000"
+    surfaces.save_credential(origin, "first")
+    surfaces.tokens.clear()
+    assert surfaces.credential(origin) == "first"
+    assert not surfaces.credential(origin + "1")
+    folder = surfaces.private_folder()
+    path, = folder.iterdir()
+    assert folder.stat().st_mode & 0o777 == 0o700
+    assert path.stat().st_mode & 0o777 == 0o600
+    path.chmod(0o644)
+    assert not surfaces.credential(origin)
+    path.unlink()
+    target = tmp_path / "other"
+    target.write_text("other")
+    target.chmod(0o600)
+    path.symlink_to(target)
+    assert not surfaces.credential(origin)
+    surfaces.save_credential(origin, "replacement")
+    assert target.read_text() == "other"
+    assert surfaces.credential(origin) == "replacement"
+    surfaces.save_credential(origin, "")
+    assert not path.exists()

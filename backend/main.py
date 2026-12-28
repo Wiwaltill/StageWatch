@@ -630,6 +630,9 @@ async def surface_setup(pid: int, request: Request, body: dict):
     new = body.get("token", "")
     if not isinstance(new, str):
         raise HTTPException(400)
+    if body.get("forget") is True:
+        surfaces.save_credential(origin, "")
+        return dict(added=0, devices=[])
     rows = await surfaces.read_list(origin, new or surfaces.credential(origin))
     user = access.identity(request)
     if not user or user[:2] != (request.state.name, "admin"):
@@ -637,7 +640,7 @@ async def surface_setup(pid: int, request: Request, body: dict):
     if autosetup.snapshot(db, pid) != state:
         raise HTTPException(409, "Konfiguration geändert")
     if new:
-        surfaces.tokens[origin] = new
+        surfaces.save_credential(origin, new)
     changes, report = autosetup.plan(state, {"Stream Decks": rows}, [], {})
     changes = {i:d for i,d in changes.items() if "Oberfläche" in d.checks}
     if body.get("assign") is not True:
@@ -645,7 +648,7 @@ async def surface_setup(pid: int, request: Request, body: dict):
     if changes:
         autosetup.persist(db, pid, request.state.name, state, changes, report)
         changed()
-    return dict(added=len(changes), devices=[
+    return dict(persistent=surfaces.private_folder() is not None, added=len(changes), devices=[
         dict(id=x["id"], name=x.get("name") or x.get("type") or x["id"],
              connected=x["isConnected"]) for x in rows
     ])

@@ -2,12 +2,13 @@ import React, { useRef, useState } from "react";
 import type { Production } from "./main";
 
 type Surface = { id: string; name: string; connected: boolean };
-type Result = { devices: Surface[]; added: number };
+type Result = { devices: Surface[]; persistent?: boolean; added: number };
 
 export async function surfaces(
   p: Production,
   token = "",
   assign = false,
+  forget = false,
 ): Promise<Result> {
   const { companion, companion_port } = p.settings;
   const r = await fetch("/api/surfaces/" + p.id, {
@@ -17,6 +18,7 @@ export async function surfaces(
       origin: "http://" + companion + ":" + companion_port,
       token,
       assign,
+      forget,
     }),
   });
   const data = await r.json();
@@ -32,18 +34,22 @@ export function SurfaceAccess({ p }: { p: Production }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [list, setList] = useState<Surface[]>([]);
-  async function test() {
+  async function test(forget = false) {
     if (!field.current || busy) return;
     setBusy(true);
     setList([]);
-    setStatus("Prüfe Leserechte …");
+    setStatus(forget ? "Entferne Zugang …" : "Prüfe Leserechte …");
     try {
       const token = field.current.value.trim();
       field.current.value = "";
-      const r = await surfaces(p, token, true);
+      const r = await surfaces(p, forget ? "" : token, !forget, forget);
+      if (forget) {
+        setStatus("Lokaler Zugang für diese Adresse entfernt.");
+        return;
+      }
       setList(r.devices);
       setStatus(
-        (token ? "Bis zum Neustart aktiv. " : "") +
+        (r.persistent ? "Lokal gespeichert. " : "Bis zum Neustart aktiv. ") +
           r.devices.filter((x) => x.connected).length +
           " von " +
           r.devices.length +
@@ -83,7 +89,7 @@ export function SurfaceAccess({ p }: { p: Production }) {
                 autoComplete="off"
                 ref={field}
                 disabled={busy}
-                placeholder="Leer lassen für laufende Sitzung"
+                placeholder="Leer lassen für gespeicherten Zugang"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
@@ -93,10 +99,26 @@ export function SurfaceAccess({ p }: { p: Production }) {
               />
             </label>
             <small>
-              Nur Leserecht vergeben. Der Token bleibt im Arbeitsspeicher. Nach einem Neustart von StageWatch oder des Servers erneut eingeben.
+              Nur Leserecht vergeben. Die installierte Mac-App speichert den
+              geprüften Key unverschlüsselt in einer privaten Datei deines
+              Benutzerkontos.
             </small>
-            <button type="button" disabled={busy} onClick={test}>
+            <button type="button" disabled={busy} onClick={() => void test()}>
               Testen und Stream Decks zuordnen
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Lokalen Key für diese Companion-Adresse für alle Produktionen entfernen?",
+                  )
+                )
+                  void test(true);
+              }}
+            >
+              Lokalen Key entfernen
             </button>
             <small role="status">{status}</small>
             {list.map((x) => (
