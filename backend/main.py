@@ -453,6 +453,7 @@ async def lifespan(app):
         with suppress(asyncio.CancelledError):
             await task
         extensions.reconcile([])
+        surfaces.tokens.clear()
         state.db.close()
 
 
@@ -625,18 +626,14 @@ async def surface_setup(pid: int, request: Request, body: dict):
     new = body.get("token", "")
     if not isinstance(new, str):
         raise HTTPException(400)
-    rows = await surfaces.read_list(origin, new or await surfaces.credential(origin))
+    rows = await surfaces.read_list(origin, new or surfaces.credential(origin))
     user = access.identity(request)
     if not user or user[:2] != (request.state.name, "admin"):
         raise HTTPException(403)
     if autosetup.snapshot(db, pid) != state:
         raise HTTPException(409, "Konfiguration geändert")
     if new:
-        try:
-            await asyncio.to_thread(surfaces.keychain, origin, new)
-            surfaces.stored.cache_clear()
-        except OSError:
-            raise HTTPException(409, "Speichern im macOS-Schlüsselbund fehlgeschlagen") from None
+        surfaces.tokens[origin] = new
     changes, report = autosetup.plan(state, {"Stream Decks": rows}, [], {})
     changes = {i:d for i,d in changes.items() if "Oberfläche" in d.checks}
     if body.get("assign") is not True:

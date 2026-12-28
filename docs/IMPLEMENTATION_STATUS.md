@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 Companion-Lesetoken nur im Server-Arbeitsspeicher halten | Automatisch getestet | Keychain-Zugriff und Token aus Umgebungsvariablen entfernt. Nach dem Neustart Lesetoken erneut eingeben. 144 Tests bestanden. |
 | 1.1 Multiview als App und NDIMultiview als Prozess erkennen | Automatisch getestet | Multiview in App-Erkennung, Vorlage, Geräteeditor und Systemüberwachung vereinheitlicht. NDI-Sender separat belassen. 144 Python-Tests und neun Browsergrößen bestanden. |
 | 1.1 NDI-Namen beim Produktionsaustausch erhalten | Automatisch getestet | Signalzuordnungen und Grenzen der passiven Erkennung dokumentiert. Export-Rundlauf, Teilbefunde und 143 Tests bestanden. Livevergleich bei laufender Timeline und Surface-Freigabe noch ausstehend. |
 | 1.1 Companion-Lesetoken im Schlüsselbund und automatische Surface-Zuordnung | Automatisch getestet | Origin-gebundener GET-Test und eindeutige Stream-Deck-Zuordnung, Dock ohne IP als indirekter Teilbefund. 143 Tests und neun Browsergrößen bestanden. Erfolgreicher Hardwareabruf mit Lesetoken ausstehend. |

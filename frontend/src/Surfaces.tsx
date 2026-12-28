@@ -43,7 +43,7 @@ export function SurfaceAccess({ p }: { p: Production }) {
       const r = await surfaces(p, token, true);
       setList(r.devices);
       setStatus(
-        (token ? "Im Schlüsselbund gespeichert. " : "") +
+        (token ? "Bis zum Neustart aktiv. " : "") +
           r.devices.filter((x) => x.connected).length +
           " von " +
           r.devices.length +
@@ -83,7 +83,7 @@ export function SurfaceAccess({ p }: { p: Production }) {
                 autoComplete="off"
                 ref={field}
                 disabled={busy}
-                placeholder="Leer lassen für gespeicherten Zugang"
+                placeholder="Leer lassen für laufende Sitzung"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
@@ -93,9 +93,7 @@ export function SurfaceAccess({ p }: { p: Production }) {
               />
             </label>
             <small>
-              Nur Leserecht vergeben. Nach erfolgreichem Test speichert
-              StageWatch den Token im macOS-Schlüsselbund und ordnet eindeutige
-              Geräte zu.
+              Nur Leserecht vergeben. Der Token bleibt im Arbeitsspeicher. Nach einem Neustart von StageWatch oder des Servers erneut eingeben.
             </small>
             <button type="button" disabled={busy} onClick={test}>
               Testen und Stream Decks zuordnen

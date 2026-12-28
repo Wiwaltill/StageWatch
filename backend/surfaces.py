@@ -1,63 +1,16 @@
 """Origin-pinned Companion GET access. No secrets in URLs, SQLite or process arguments."""
 import asyncio
-import ctypes as ct
-from functools import lru_cache
-import os
 import re
-import sys
 
 import httpx
 from fastapi import HTTPException
 
-
-def keychain(origin, value=None):
-    if sys.platform != "darwin":
-        raise OSError("macOS")
-    security = ct.CDLL("/System/Library/Frameworks/Security.framework/Security")
-    core = ct.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
-    service = b"StageWatch Companion Surfaces"
-    account = origin.encode()
-    args = (len(service), service, len(account), account)
-    item, data, size = ct.c_void_p(), ct.c_void_p(), ct.c_uint32()
-    status = security.SecKeychainFindGenericPassword(
-        None, *args, ct.byref(size), ct.byref(data), ct.byref(item)
-    )
-    if status == -25300:
-        if value is None:
-            return ""
-        secret = value.encode()
-        if security.SecKeychainAddGenericPassword(None, *args, len(secret), secret, None):
-            raise OSError("Keychain")
-        return value
-    if status:
-        raise OSError("Keychain")
-    try:
-        if value is None:
-            return ct.string_at(data, size.value).decode()
-        secret = value.encode()
-        if security.SecKeychainItemModifyAttributesAndData(item, None, len(secret), secret):
-            raise OSError("Keychain")
-        return value
-    finally:
-        security.SecKeychainItemFreeContent(None, data)
-        core.CFRelease(item)
+# Process lifetime only. Never read credentials from disk or the environment.
+tokens: dict[str, str] = {}
 
 
-@lru_cache(maxsize=32)
-def stored(origin):
-    if sys.platform == "darwin" and getattr(sys, "frozen", False) and not os.getenv("STAGEWATCH_SUPPORT"):
-        try:
-            return keychain(origin)
-        except OSError:
-            return ""
-    return ""
-
-
-async def credential(origin):
-    token = await asyncio.to_thread(stored, origin)
-    if not token and os.getenv("STAGEWATCH_COMPANION_ORIGIN") == origin:
-        token = os.getenv("STAGEWATCH_SURFACE_TOKEN", "")
-    return token
+def credential(origin):
+    return tokens.get(origin, "")
 
 
 async def read_list(origin, token):

@@ -98,12 +98,12 @@ def test_get_only(monkeypatch):
 
     monkeypatch.setattr(httpx.AsyncClient, "get", get)
     monkeypatch.setattr(auto.local_apps, "detect", lambda: {})
-    monkeypatch.setenv("STAGEWATCH_SURFACE_TOKEN", "test")
+    from backend import surfaces
     config = dict(companion="127.0.0.1", companion_port=8000, timer_port=8088)
-    monkeypatch.setenv("STAGEWATCH_COMPANION_ORIGIN", "http://localhost:8000")
+    monkeypatch.setitem(surfaces.tokens, "http://localhost:8000", "test")
     asyncio.run(auto.collect(config))
     assert len(calls) == 2 and all(not h for _, h in calls)
-    monkeypatch.setenv("STAGEWATCH_COMPANION_ORIGIN", "http://127.0.0.1:8000")
+    monkeypatch.setitem(surfaces.tokens, "http://127.0.0.1:8000", "test")
     asyncio.run(auto.collect(config))
     assert len(calls) == 5
     assert [url for url, h in calls if h] == [
@@ -177,7 +177,6 @@ def test_surface_token_pinned_and_only_apply_on_request(tmp_path, monkeypatch):
         calls.append((origin, token))
         return [dict(id="surface-1", name="FOH", type="Elgato Stream Deck XL", isConnected=True)]
     monkeypatch.setattr(surfaces, "read_list", read)
-    monkeypatch.setattr(surfaces, "keychain", lambda origin, token: calls.append("saved"))
     with TestClient(app) as c:
         pid = c.post("/api/productions", json={"name":"Test"}).json()
         url = f"/api/surfaces/{pid}"
@@ -190,6 +189,8 @@ def test_surface_token_pinned_and_only_apply_on_request(tmp_path, monkeypatch):
         assert not calls
         result=c.post(url,json=data)
         assert result.json()["added"] == 1
-        assert calls == [(data["origin"], data["token"]), "saved"]
+        assert calls == [(data["origin"], data["token"])]
+        assert surfaces.credential(data["origin"]) == data["token"]
         assert data["token"] not in result.text
         assert c.post(url,json=dict(data,token="",assign=False)).json()["added"] == 0
+    assert not surfaces.credential(data["origin"])

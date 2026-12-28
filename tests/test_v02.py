@@ -154,8 +154,8 @@ def test_hdmi_and_mqtt():
 
 
 def test_surface(monkeypatch):
-    monkeypatch.setenv("STAGEWATCH_SURFACE_TOKEN", "test")
-    monkeypatch.setenv("STAGEWATCH_COMPANION_ORIGIN", "http://127.0.0.1:8000")
+    from backend import surfaces
+    monkeypatch.setitem(surfaces.tokens, "http://127.0.0.1:8000", "test")
 
     def handle(req):
         assert req.headers["authorization"] == "Bearer test"

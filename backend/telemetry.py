@@ -170,7 +170,7 @@ class Round:
         label = d["instance"]
         if name == "Oberfläche":
             # Never forward a bearer credential to a browser-selected host.
-            token = await surfaces.credential(base)
+            token = surfaces.credential(base)
             if not token:
                 return sample(Hinweis="Token oder Serverfreigabe fehlt")
             surface = (

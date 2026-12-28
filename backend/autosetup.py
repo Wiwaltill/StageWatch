@@ -92,7 +92,7 @@ async def collect(c):
         if c["companion"] and c["companion_port"]:
             base = f"http://{c['companion']}:{c['companion_port']}"
             jobs.append(read("Companion", base + "/api/connections"))
-            token = await surfaces.credential(base)
+            token = surfaces.credential(base)
             if token:
                 jobs.append(
                     read("Stream Decks", base + "/api/v2/surfaces/v1", "data", token)
