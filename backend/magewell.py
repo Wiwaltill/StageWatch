@@ -8,17 +8,17 @@ import time
 from dataclasses import dataclass
 from http.client import HTTPConnection, HTTPException
 from http.cookies import SimpleCookie, CookieError
-from ipaddress import IPv4Address
 from urllib.parse import urlencode
 
 import httpx
 from fastapi import HTTPException as ApiError
 
-from . import surfaces
+from . import device_access, surfaces
 
 
 @dataclass
 class Session:
+    host: str = ""
     sid: str = ""
     rejected: bool = False
     retry: float = 0
@@ -28,13 +28,7 @@ sessions: dict[str, Session] = {}
 
 
 def origin(d):
-    try:
-        ip = IPv4Address(d["host"])
-    except (ValueError, KeyError):
-        return None
-    if not ip.is_private or ip.is_loopback or ip.is_unspecified or ip.is_reserved:
-        return None
-    return f"magewell:{d['production']}:{d['id']}:{ip}"
+    return device_access.origin("magewell", d)
 
 
 def configure(d, body):
@@ -103,8 +97,13 @@ async def summary(d, batch):
     secret = surfaces.credential(key) if key else ""
     if not secret:
         return (await batch.read(f"http://{host}/mwapi?method=get-summary-info")).json()
-    session = sessions.setdefault(key, Session())
     async with batch.limit:
+        if not await device_access.verified(d) or surfaces.credential(key) != secret:
+            sessions.pop(key, None)
+            raise httpx.RequestError("Magewell-Ziel nicht bestätigt")
+        session = sessions.get(key)
+        if not session or session.host != host:
+            session = sessions[key] = Session(host=host)
         data, _ = await asyncio.to_thread(read, host, session.sid)
         if data.get("status") != 37 or sessions.get(key) is not session:
             return data
@@ -114,6 +113,8 @@ async def summary(d, batch):
         if time.monotonic() < session.retry:
             return data
         session.retry = time.monotonic() + 60
+        if not await device_access.verified(d) or sessions.get(key) is not session:
+            return data
         result, sid = await asyncio.to_thread(read, host, "", secret)
         if result.get("status") == 36:
             session.rejected = True

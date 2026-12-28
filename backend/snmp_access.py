@@ -4,27 +4,15 @@ import base64
 import re
 import tempfile
 from contextlib import contextmanager
-from ipaddress import IPv4Address
 from pathlib import Path
 
 from fastapi import HTTPException
 
-from . import surfaces
+from . import device_access, surfaces
 
 
 def key(d):
-    try:
-        host = IPv4Address(d["host"])
-        if (
-            not host.is_private
-            or host.is_loopback
-            or host.is_unspecified
-            or host.is_reserved
-        ):
-            return None
-        return f"snmpv3-sha:{d['production']}:{d['id']}:{host}"
-    except (ValueError, KeyError):
-        return None
+    return device_access.origin("snmpv3-sha", d)
 
 
 def credentials(d):

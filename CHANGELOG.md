@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- SNMPv3 und Magewell verwenden bei hinterlegter MAC ein geräte- und produktionsgebundenes Profil mit passiver Zielprüfung. 197 Tests und Frontend bestanden. Echter DHCP-Wechsel noch offen.
+
 - MAC-Bindungen folgen eindeutigen freien IPs und erkannten Switchports. 194 Tests, Frontend, Browser in neun Größen und WKWebView bestanden. Physischer Portwechsel und DHCP-Wechsel noch offen.
 
 - Topologie nur noch unter Netzwerk. Alte Fenster-ID 16 führt zu Netzwerk.

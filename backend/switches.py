@@ -2,7 +2,7 @@
 
 import asyncio
 import re
-from . import snmp_access
+from . import device_access, snmp_access
 import os
 import time
 from functools import lru_cache
@@ -219,6 +219,7 @@ async def probe(name, d, c, batch):
             d["production"],
             d["id"],
             host,
+            snmp_access.key(d),
             version,
             indices,
             poe,
@@ -231,6 +232,8 @@ async def probe(name, d, c, batch):
         return memory["result"]
     try:
         async with batch.limit:
+            if token and not await device_access.verified(d):
+                return sample(Hinweis="Switch-MAC nicht eindeutig bestätigt")
             if token.count(":") == 2:
                 from .snmp_sha512 import reader
 
