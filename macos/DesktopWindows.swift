@@ -52,7 +52,7 @@ private struct MonitorState: Codable {
   var visibleFrame: NSRect?
 
   mutating func update(_ data: [String: Any]) {
-    if let value = data["page"] as? Int, (0...23).contains(value) { page = value }
+    if let value = data["page"] as? Int, (0...23).contains(value) { page = value == 16 ? 15 : value }
     if let value = data["production"] as? Int, value > 0 { production = value }
     if let value = data["layout"] as? String, value.count <= 128 { layout = value }
   }

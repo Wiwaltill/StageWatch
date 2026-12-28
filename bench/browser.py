@@ -25,7 +25,6 @@ PAGES = {
     "Übersicht": ["Systemcheck", "Störungen", "Ereignisprotokoll"],
     "Monitoring": [
         "Systemperformance",
-        "Netzwerktopologie",
         "Video und NDI",
         "Netzwerk",
         "Recording",
@@ -164,6 +163,8 @@ def verify(browser, address, output, server):
                         "button", name=title, exact=True
                     ).click()
                     heading(title).wait_for()
+                    if title == "Netzwerk":
+                        page.get_by_role("heading", name="Netzwerktopologie", level=2).wait_for()
                     if group == "System":
                         layout = page.locator(".systemLayout")
                         layout.wait_for()

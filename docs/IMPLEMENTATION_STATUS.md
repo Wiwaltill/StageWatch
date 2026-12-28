@@ -121,3 +121,5 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Geräteerkennung | Aktuelle Teilbefunde für Mac-Prozesse, Ping und Kommunikation in Dashboard und Geräteansicht anzeigen. Betriebsbewertung bleibt getrennt. |
 | Geräteerkennung | Lokale Netzsuche mit eindeutigem Namens- oder MAC-Abgleich und optionaler Wiederholung je Minute ergänzt. 135 Python-Tests, Statusprüfung, Frontend-Build und neun Browsergrößen bestanden. |
 | Navigation und Dialoge | Scrollposition und Ebenen mit Infozeile im Geräteeditor bei 820 und 1440 Pixeln überprüft. 135 Python-Tests, Frontend-Build und neun Browsergrößen bestanden. |
+
+- Topologie nur noch unter Netzwerk. Alte Fenster-ID 16 führt zu Netzwerk. Als Nächstes MAC-Abgleich und gemeinsame Tests.

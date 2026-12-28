@@ -17,7 +17,7 @@ import "./navigation.css";
 
 const groups = [
   { label: "Übersicht", items: [0, 4, 3, 23] },
-  { label: "Monitoring", items: [7, 15, 16, 14, 17, 8, 10, 9] },
+  { label: "Monitoring", items: [7, 15, 14, 17, 8, 10, 9] },
   { label: "Produktion", items: [2, 1, 6, 5, 18, 20] },
   { label: "System", items: [11, 21, 12, 13, 22] },
 ];

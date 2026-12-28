@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Topologie nur noch unter Netzwerk. Alte Fenster-ID 16 führt zu Netzwerk. Als Nächstes MAC-Abgleich und gemeinsame Tests.
+
 - Netgear M4250-10G2F-PoE+ zeigt portgenaue Leistung, LLDP-Nachbarn und eindeutige Gerätezuordnungen anhand der Switch- und ARP-Tabellen.
 
 - Netgear M4250 unterstützt SNMPv3 mit SHA512 und Encryption None über den eingebetteten PySNMP-Client. Bestehende SHA-1-Profile bleiben lesbar.

@@ -12,7 +12,6 @@ import {
   localAction,
 } from "./Desktop";
 import { ExternalLink, PanelsTopLeft } from "lucide-react";
-import { MapView } from "./Switches";
 import Extras from "./Extras";
 import Navigation from "./Navigation";
 import Widgets from "./Widgets";
@@ -111,7 +110,7 @@ const pages = [
   "Diagnose",
   "Recording",
   "Netzwerk",
-  "Netzwerktopologie",
+  "", // Reserved desktop ID 16, now part of Network.
   "Video und NDI",
   "Checklisten",
   "", // Retired page 19. Keep persisted desktop page IDs stable.
@@ -1371,7 +1370,6 @@ function App({ session }: { session: Session }) {
             <Account session={session} usersPage />
           </div>
         )}
-        {page === 16 && <MapView p={p} ds={ds} />}
         {page === 17 && <Video p={p} ds={ds} sourcesOnly />}
         {[18, 20, 22, 23].includes(page) && (
           <Extras
