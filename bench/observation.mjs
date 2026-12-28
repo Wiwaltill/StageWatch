@@ -127,3 +127,33 @@ pair[0].difference = { id: 2, name: "MIDI-Timecode", frames: 0.4 };
 assert.equal(diff().text, "Δ ≈ -0,4 F");
 grouped[1].options.tc_group = "Andere";
 assert.equal(diff(), undefined);
+
+import { dashboardCategory } from "../frontend/src/observation.ts";
+const moduleDevice = {
+  status: "unknown",
+  results: { Modul: { stamp: 100, communication: "ok" } },
+};
+const timerDevice = {
+  status: "unknown",
+  results: { "Timer-Client": { stamp: 100, communication: "ok" } },
+};
+for (const d of [app, moduleDevice, surface, timerDevice]) {
+  const row = { ...d, observation: observation(d, 101) };
+  assert.equal(dashboardCategory(row, "unknown", true), "ok");
+  assert.equal(dashboardCategory(row, "unknown", false), "unknown");
+  for (const status of ["warning", "error", "maintenance", "stale"])
+    assert.equal(dashboardCategory(row, status, true), status);
+  assert.equal(
+    dashboardCategory(
+      { ...d, observation: observation(d, 131) },
+      "unknown",
+      true,
+    ),
+    "unknown",
+  );
+}
+for (const label of ["Angekündigt", "TCP erreichbar", "Erreichbar", undefined])
+  assert.equal(
+    dashboardCategory({ observation: label }, "unknown", true),
+    "unknown",
+  );

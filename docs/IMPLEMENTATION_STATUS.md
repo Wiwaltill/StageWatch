@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| 1.1 Laufende Apps und bestätigte Verbindungen in der Online-Kachel zählen | Automatisch getestet | Online-Zähler und Filter berücksichtigen Läuft, Modul verbunden und Verbunden. Technischer Status bleibt separat. 154 Tests, JS-Tests, neun Browsergrößen, WKWebView und Pakettest bestanden. Lokales Update einschließlich Framevergleich installiert und Neustart geprüft. |
 | 1.1 MTC und Art-Net im Dashboard in Frames vergleichen | Automatisch getestet | Laufend geschätzte Abweichung und direkter Vergleich der angezeigten Endframes für eindeutige Paare gleicher Gruppe und Rate. 154 Tests, JS-Vergleichstests, neun Browsergrößen und WKWebView bestanden. Simulierter MTC-Vorsprung von einem Frame im Dashboard bestätigt. |
 | 1.1 Letzten empfangenen Timecode im Dashboard behalten | Automatisch getestet | FOH und Widget zeigen bei unterbrochenem MTC oder ArtTimeCode den letzten empfangenen Frame mit Quelle und Phasenwarnung. 154 Tests, WKWebView und neun Browsergrößen bestanden. Simulierter MTC-Stopp im Dashboard bestätigt, keine Zeitgeber gesteuert. |
 | 1.1 Elgato-Dock-Abhängigkeiten über Companion-Standorte abgleichen | Automatisch getestet | Standortvariablen per GET auswerten, bei eindeutigen Paaren Dock-Verknüpfungen nachführen und bei Local lösen. 154 Tests, neun Browsergrößen und WKWebView bestanden. In der Produktionskopie zwei korrigierte Zuordnungen und das Entfernen des unbenutzten dritten Docks geprüft. |

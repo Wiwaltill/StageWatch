@@ -1,3 +1,4 @@
+import { dashboardCategory } from "./observation";
 import { frameOffset, lastTimecode, type Frame } from "./lastTimecode";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import {
@@ -140,8 +141,9 @@ function Inventory({
   const rows = ds
     .map((d) => {
       const status = technical(d, active, now);
-      if (status === "ok" || status === "warning" || status === "error")
-        counts[status]++;
+      const category = dashboardCategory(d, status, active);
+      if (category === "ok" || category === "warning" || category === "error")
+        counts[category]++;
       const incident = incidents.get(d.id);
       const critical = incident?.level === "critical";
       const rank = critical
@@ -151,9 +153,9 @@ function Inventory({
           : status === "warning"
             ? 2
             : 3;
-      return { d, status, incident, critical, rank };
+      return { d, status, category, incident, critical, rank };
     })
-    .filter((row) => filter === "total" || row.status === filter);
+    .filter((row) => filter === "total" || row.category === filter);
   if (priority) rows.sort((a, b) => a.rank - b.rank);
   const other = ds.length - counts.ok - counts.warning - counts.error;
 
@@ -178,7 +180,9 @@ function Inventory({
                 ? "Alle Geräte · " +
                   other +
                   " ohne eindeutigen Befund oder in Wartung"
-                : "Filtern · " + text
+                : key === "ok"
+                  ? "Online · einschließlich laufender Anwendungen und bestätigter Verbindungen"
+                  : "Filtern · " + text
             }
             onClick={() => {
               select(filter === key ? "total" : key);

@@ -278,6 +278,15 @@ def verify(browser, address, output, server):
     expect(page.locator(".foh-timecode > span > span")).to_have_text("MTC · Letzter Stand")
     expect(page.locator(".foh-timecode strong")).to_have_text("Δ +1 F")
     capture("timecode-end")
+    button("Online").click()
+    assert page.evaluate("""() => {
+        const labels = [...document.querySelectorAll('.foh-row > span:nth-child(2)')]
+            .map(cell => cell.textContent.trim())
+        return labels.length === Number(document.querySelector('.foh-card.ok strong').textContent)
+            && labels.every(label => ['Online','Läuft','Modul verbunden','Verbunden'].includes(label))
+    }""")
+    capture("online-filter")
+    button("Online").click()
     page.unroute(path)
     expect(page.locator(".foh-timecode output")).to_have_text("--:--:--:--")
     assert page.request.delete(f"{address}/api/devices/{device}").ok

@@ -46,3 +46,24 @@ export function failureDetail(d: Device, now: number) {
   )
     return "Keine Ping-Antwort";
 }
+
+// Group live observations for the FOH counter without changing device health.
+export function dashboardCategory(
+  d: Device,
+  status: Device["status"],
+  active: boolean,
+) {
+  if (
+    active &&
+    status === "unknown" &&
+    !d.maintenance &&
+    !d.stale &&
+    !d.outage &&
+    (d.observation === "Läuft" ||
+      d.observation === "Modul verbunden" ||
+      d.observation === "Verbunden" ||
+      d.timecodeLabel === "Läuft")
+  )
+    return "ok";
+  return status;
+}
