@@ -1,7 +1,7 @@
 import { clientName } from "./clientName";
 import { SurfaceAccess, SurfaceChoice } from "./Surfaces";
 import { suggestCheck, defaultKind } from "./deviceChecks";
-import { observation, failureDetail } from "./observation";
+import { observation, failureDetail, badgeStatus } from "./observation";
 import { AutoSetup } from "./AutoSetup";
 import FohDashboard from "./FohDashboard";
 import {
@@ -238,13 +238,6 @@ const duration = (n: number) =>
   [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60]
     .map((x) => String(x).padStart(2, "0"))
     .join(":");
-function badgeStatus(d: Device) {
-  return d.observation === "Online"
-    ? "ok"
-    : d.observation
-      ? "observed"
-      : d.status;
-}
 function Badge({ device }: { device: Device }) {
   return (
     <span
@@ -1209,7 +1202,10 @@ function App({ session }: { session: Session }) {
                                       : "Kein erfolgreicher Abruf"}
                                   </small>
                                   {deps.map((dep) => (
-                                    <small key={dep.id} className={dep.status}>
+                                    <small
+                                      key={dep.id}
+                                      className={badgeStatus(dep)}
+                                    >
                                       ↳ {dep.name} ·{" "}
                                       {dep.observation ||
                                         dep.failureDetail ||
@@ -1318,7 +1314,7 @@ function App({ session }: { session: Session }) {
                         {groupDs.map((x) => (
                           <i
                             key={x.id}
-                            className={x.status}
+                            className={badgeStatus(x)}
                             title={
                               x.name +
                               " · " +

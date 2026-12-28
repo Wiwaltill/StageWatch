@@ -222,3 +222,73 @@ assert.equal(
   "unknown",
 );
 assert.equal(dashboardCategory(router, "error", true), "error");
+
+import { badgeStatus } from "../frontend/src/observation.ts";
+for (const [label, checks] of [
+  [
+    "Modul verbunden",
+    ["Modul", "ATEM", "ATEM ISO", "Sony", "Hisense", "BirdDog", "Magewell"],
+  ],
+  [
+    "Verbunden",
+    [
+      "Oberfläche",
+      "Timer-Client",
+      "Companion",
+      "Show-Timer",
+      "Shure QLXD4",
+      "Midas M32R",
+      "M4250",
+      "QLab OSC",
+      "grandMA3 OSC",
+      "NDI-Multiview",
+    ],
+  ],
+]) {
+  for (const check of checks) {
+    const d = {
+      status: "unknown",
+      checks: [check],
+      options: { decoderVia: "companion" },
+      results: {
+        [check]: {
+          stamp: 100,
+          communication: "ok",
+          operation: "unknown",
+          metrics: {},
+        },
+      },
+    };
+    const row = { ...d, observation: observation(d, 101) };
+    assert.equal(row.observation, label, check);
+    assert.equal(badgeStatus(row), "ok", check);
+    assert.equal(dashboardCategory(row, "unknown", true), "ok", check);
+    assert.equal(dashboardCategory(row, "unknown", false), "unknown");
+    assert.equal(observation(d, 131), undefined);
+    assert.equal(observation(d, 99), undefined);
+    for (const status of [
+      "warning",
+      "error",
+      "critical",
+      "stale",
+      "maintenance",
+    ]) {
+      assert.equal(observation({ ...d, status }, 101), undefined);
+      assert.equal(badgeStatus({ ...row, status }), status);
+    }
+    for (const communication of ["unknown", "error", "warning"]) {
+      d.results[check].communication = communication;
+      assert.equal(observation(d, 101), undefined);
+    }
+  }
+}
+for (const check of ["MIDI-Timecode", "ArtTimeCode", "TCP", "Ping"]) {
+  const d = {
+    status: "unknown",
+    results: { [check]: { stamp: 100, communication: "ok", metrics: {} } },
+  };
+  assert.notEqual(
+    badgeStatus({ ...d, observation: observation(d, 101) }),
+    "ok",
+  );
+}

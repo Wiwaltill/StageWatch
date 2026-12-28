@@ -11,6 +11,7 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Aktuelle Modulverbindungen beider ATEM-Adapter und weiterer Integrationen erscheinen grün und zählen im Dashboard als online. Betriebszustand, Signal und Aufnahme bleiben getrennt. Warnungen und Fehler haben Vorrang. Live-Test des verbundenen SDI Pro ISO offen.
 - Breitere Eingabemasken, getrennte Aktionsleisten, flexible Feldgruppen und mehr Platz in Alarmen und der automatischen Einrichtung. Bei sehr niedrigen Fenstern scrollen die Leisten mit. Sichtprüfung auf einem realen iPad offen.
 - Erwartungsmatrix mit getrennten Werkzeugen, Hinweisen und gleich breiten Phasen. Flexible Spalten für Betriebsphasen, Checklisten, Produktionen, Switches und Systemperformance. Arbeitsfläche auch über 2160 px. Browser und WKWebView geprüft.
 - Alle fünf Systemseiten nutzen die Fensterbreite. Ab 800 px stehen zwei Spalten bereit, die Diagnose zeigt ab 1160 px drei Gruppen und darunter die Lesefehler je Adapter. Browser und WKWebView geprüft.

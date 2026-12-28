@@ -1,5 +1,21 @@
 import type { Device } from "./main";
 
+// Only adapters with explicit module/device communication qualify.
+// Ping, TCP, timecode and NDI discovery have separate evidence rules.
+const modules = ["Modul", "ATEM", "ATEM ISO", "Sony", "Hisense"];
+const connections = [
+  "Companion",
+  "Show-Timer",
+  "Timer-Client",
+  "Oberfläche",
+  "Shure QLXD4",
+  "Midas M32R",
+  "M4250",
+  "QLab OSC",
+  "grandMA3 OSC",
+  "NDI-Multiview",
+];
+
 // A partial observation is a display hint, never a new operating state.
 export function observation(d: Device, now: number) {
   if (d.status !== "unknown" || d.maintenance || d.stale || d.outage) return;
@@ -12,12 +28,13 @@ export function observation(d: Device, now: number) {
     return decoder.communication === "ok" ? "Online" : undefined;
   if (fresh("NDI-Quelle")?.metrics.announced === true) return "Online";
   if (fresh("Mac-Prozess")?.metrics.Prozess === "läuft") return "Läuft";
-  if (fresh("Modul")?.communication === "ok") return "Modul verbunden";
+  const connected = (key: string) => fresh(key)?.communication === "ok";
   if (
-    fresh("Oberfläche")?.communication === "ok" ||
-    fresh("Timer-Client")?.communication === "ok"
+    modules.some(connected) ||
+    (d.options?.decoderVia === "companion" && decoder?.communication === "ok")
   )
-    return "Verbunden";
+    return "Modul verbunden";
+  if (connections.some(connected)) return "Verbunden";
   if (fresh("TCP")?.communication === "ok") return "TCP erreichbar";
   if (fresh("Ping")?.network === "ok") return "Erreichbar";
 }
@@ -67,6 +84,13 @@ export function failureDetail(d: Device, now: number) {
     now - ping.stamp <= 30
   )
     return "Keine Ping-Antwort";
+}
+
+export function badgeStatus(d: Device) {
+  if (d.status !== "unknown" || !d.observation) return d.status;
+  return ["Online", "Modul verbunden", "Verbunden"].includes(d.observation)
+    ? "ok"
+    : "observed";
 }
 
 // Group live observations for the FOH counter without changing device health.

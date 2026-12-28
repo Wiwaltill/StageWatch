@@ -183,7 +183,7 @@ Der Mac liest seinen lokalen ARP-Zwischenspeicher und fragt über Bonjour nach a
 - Bei Netzwerkgeräten und Rechnern mit leerer IP kann StageWatch einen eindeutig passenden Bonjour-Gerätenamen oder Hostnamen zuordnen. Nummern bleiben relevant. Vorhandene Adressen, eigene Adapter, Geräte in Wartung und indirekte Companion-Ziele bleiben geschützt.
 - Alternativ im Gerät unter **Meldungen, Wartung und weitere Optionen → MAC-Adresse für die Netzsuche** die am Gerät bestätigte MAC-Adresse eintragen. Sie hat Vorrang. Bei widersprüchlichen Treffern wird nichts übernommen. Die MAC-Adresse bleibt in der lokalen Datenbank und ihren Sicherungen, der Produktionsexport enthält sie nicht.
 - Neue Treffer erhalten eine Ping-Prüfung. Bei Änderungen der IP eine alte Zuordnung zuerst prüfen und bei Bedarf manuell korrigieren. Namen und MAC-Adressen sind Zuordnungshilfen und kein Identitätsnachweis. Die Automatik nur in vertrauenswürdigen Techniknetzen einschalten.
-- Türkise Statusangaben wie **Läuft**, **Erreichbar** oder **Modul verbunden** beschreiben eine aktuelle Einzelmessung. Sie zählen nicht als bestätigter Gesamtbetrieb. **Keine Ping-Antwort** kann auch eine gesperrte ICMP-Antwort oder veraltete Zieladresse bedeuten.
+- Grüne Angaben **Modul verbunden** und **Verbunden** zeigen eine aktuelle Kommunikationsbestätigung, auch bei beiden ATEM-Modellen. Warnungen und Fehler haben Vorrang. Die Verbindungsanzeige und die türkis dargestellten Einzelmessungen **Läuft** und **Erreichbar** sind Teilbefunde. Sie zählen nicht als bestätigter Gesamtbetrieb. **Keine Ping-Antwort** kann auch eine gesperrte ICMP-Antwort oder veraltete Zieladresse bedeuten.
 
 ### Stream Decks und Network Docks
 
