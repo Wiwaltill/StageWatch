@@ -522,7 +522,19 @@ function App({ session }: { session: Session }) {
     Timecode: (x) => x.kind === "Timecode-Signal",
     Abhängigkeiten: (x) => !!(x.blocked.length || x.outage),
   };
-  const visible = ds.filter(
+  // Keep the template host as a dependency for local applications.
+  const inventory = ds.filter(
+    (d) =>
+      !(
+        d.kind === "Rechner" &&
+        d.name === "Haupt-MacBook" &&
+        d.trade === "Show-Control" &&
+        !d.host &&
+        d.checks.every((c) => c === "Ping") &&
+        !d.maintenance
+      ),
+  );
+  const visible = inventory.filter(
     (d) =>
       views[view](d) &&
       (!filter || (d.observation ? "observed" : d.status) === filter) &&
@@ -885,7 +897,7 @@ function App({ session }: { session: Session }) {
           <FohDashboard
             visible={rendering}
             p={p}
-            ds={ds}
+            ds={inventory}
             s={s}
             events={events}
             live={live}
@@ -911,14 +923,27 @@ function App({ session }: { session: Session }) {
                 key={p.id}
                 name={p.name}
                 active={p.mode === "active"}
-                devices={live ? ds : []}
+                devices={live ? inventory : []}
                 automatic={!!p.auto_network}
                 last={p.network_run}
                 show={phase?.base === 3}
                 toggle={(value) =>
                   request("discovery/" + p.id + "?active=" + value, {})
                 }
-                run={() => request("auto-setup/" + p.id, {})}
+                run={async () => {
+                  const report = await request("auto-setup/" + p.id, {});
+                  if (!report) return false;
+                  const hidden = new Set(
+                    ds.filter((d) => !inventory.includes(d)).map((d) => d.id),
+                  );
+                  return {
+                    ...report,
+                    rows: report.rows.filter(
+                      (row: { id: number; changed: boolean }) =>
+                        row.changed || !hidden.has(row.id),
+                    ),
+                  };
+                }}
                 edit={(id) => {
                   const item = ds.find((x) => x.id === id);
                   if (item) edit({ kind: "devices", item });
@@ -1004,7 +1029,7 @@ function App({ session }: { session: Session }) {
                 >
                   {k}
                   {k === "Abhängigkeiten"
-                    ? " · " + ds.filter(views[k]).length
+                    ? " · " + inventory.filter(views[k]).length
                     : ""}
                 </button>
               ))}
@@ -1031,7 +1056,7 @@ function App({ session }: { session: Session }) {
                 <h2>
                   Geräteübersicht{" "}
                   <small>
-                    {visible.length} / {ds.length}
+                    {visible.length} / {inventory.length}
                   </small>
                 </h2>
               </div>

@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Der Vorlageneintrag bleibt für Abhängigkeiten erhalten. 45 sichtbare Geräte, MacBook Licht weiterhin aufgeführt. 145 Python-Tests und neun Browsergrößen bestanden.
 - Art-Net-Suche wertet lokale Broadcast-Ziele und vorhandene StageWatch-Sockets aus. Absenderprüfung bleibt strikt. 145 Tests einschließlich 25-fps-Broadcast bestanden.
 - Keychain-Zugriff und Token aus Umgebungsvariablen entfernt. Nach dem Neustart Lesetoken erneut eingeben. 144 Tests bestanden.
 - Multiview in App-Erkennung, Vorlage, Geräteeditor und Systemüberwachung vereinheitlicht. NDI-Sender separat belassen. 144 Python-Tests und neun Browsergrößen bestanden.
