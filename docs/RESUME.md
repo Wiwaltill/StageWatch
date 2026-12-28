@@ -10,7 +10,7 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-- Anzeige und Alarme für dedizierte Timecode-Signale getrennt. 147 Tests und neun Browsergrößen bestanden. Erster Testlauf mit fehlendem Gerätetyp im Scheduler korrigiert. Liveprüfung in Aufbau vorgesehen.
+- Anzeige und Alarme für dedizierte Timecode-Signale getrennt. 147 Tests und neun Browsergrößen bestanden. Erster Testlauf mit fehlendem Gerätetyp im Scheduler korrigiert. Liveprüfung in Aufbau bestanden. Zunächst beide unbekannt ohne Pakete, dann beide grün „Läuft“ bei 25 fps in einer isolierten Browseransicht der zwei Produktionseinträge mit echten Eingangsdaten. Art-Net passiv mitgelesen, MTC über CoreMIDI. Phasenwechsel nur simuliert. Installierte App neu gestartet, 46 Konfigurationen unverändert.
 - Der Vorlageneintrag bleibt für Abhängigkeiten erhalten. 45 sichtbare Geräte, MacBook Licht weiterhin aufgeführt. 145 Python-Tests und neun Browsergrößen bestanden.
 - Art-Net-Suche wertet lokale Broadcast-Ziele und vorhandene StageWatch-Sockets aus. Absenderprüfung bleibt strikt. 145 Tests einschließlich 25-fps-Broadcast bestanden.
 - Keychain-Zugriff und Token aus Umgebungsvariablen entfernt. Nach dem Neustart Lesetoken erneut eingeben. 144 Tests bestanden.
