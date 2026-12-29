@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Separater Fehlerzähler in der macOS-Menüleiste für offene, phasenbewertete Fehler der ausgewählten aktiven Produktion. Standardmäßig aktiv, bei null ausgeblendet.
+
 - QLab akzeptiert jetzt auch `ok:` im Verbindungsdialog. Der bisherige Sperrvermerk enthält keinen Code. Nach dem Update den View-Code im Gerät einmal neu speichern und die Cue-Anzeige am realen Workspace prüfen.
 
 - Die macOS-Menüleiste zeigt den Warnungszähler erst ab einer offenen Warnung. Das Symbol und andere ausgewählte Anzeigen bleiben sichtbar.
@@ -56,6 +58,8 @@ Nach Änderungen an der Anwendung auf Tills Mac den [lokalen Update-Ablauf](../A
 Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung. Der [Desktopbericht](DESKTOP_REPORT.md) enthält Aufnahmen, Ergebnisse, lokale Prüfsummen und die offenen Bereiche. Paketstand 7ac15ab als [Actions-Artefakt](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622/artifacts/18005407574) verfügbar. Dieses Paket liegt vor der Korrektur des Anmeldeformulars. Der [Entwurf PR 2](https://github.com/Wiwaltill/StageWatch/pull/2) bleibt offen.
 
 ## Zuletzt abgeschlossene Aufgabe
+
+- Separater Fehlerzähler in der macOS-Menüleiste für offene, phasenbewertete Fehler der ausgewählten aktiven Produktion. Standardmäßig aktiv, bei null ausgeblendet.
 
 - Die macOS-Menüleiste zeigt den Warnungszähler erst ab einer offenen Warnung. Das Symbol und andere ausgewählte Anzeigen bleiben sichtbar.
 

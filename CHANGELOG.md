@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Separater Fehlerzähler in der macOS-Menüleiste für offene, phasenbewertete Fehler der ausgewählten aktiven Produktion. Standardmäßig aktiv, bei null ausgeblendet.
+
 - QLab-Anmeldung akzeptiert auch die OSC-Erfolgsantwort `ok:`. Unklare Antworten werden getrennt von einer Ablehnung angezeigt. Bei einer alten Sperre den View-Code einmal neu speichern.
 
 - Die macOS-Menüleiste zeigt den Warnungszähler erst ab einer offenen Warnung. Das Symbol und andere ausgewählte Anzeigen bleiben sichtbar.

@@ -208,3 +208,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 - Bisher nur exakt `ok` akzeptiert. Das installierte Companion-Modul erkennt auch `ok:`. Die konkrete Antwort der früheren Sitzung ist nicht protokolliert. Der lokale Sperrvermerk enthält keinen Code. Einmalige Neueingabe nach Update erforderlich.
 - Auch `ok:` mit optionalem Zusatz lässt die folgenden Leseabfragen zu. Unklare Antworten pausieren die Anmeldung getrennt von badpass und denied. 220 Python-Tests, Frontend, Chrome an neun Größen und verdeckter WKWebView-Test bestanden. Authentifizierung simuliert. Abgleich mit realem View-Code noch offen.
+
+## Fehlerzähler in der Menüleiste
+
+- Aktive Produktion, offene Stufe error aus der Phasenbewertung. AppKit prüft Einzelanzeige, Kombination, Abwahl und Rückkehr auf null. SwiftUI verdeckt geprüft. 220 Python-Tests, Frontend, WKWebView und Paketbau bestanden. Gemeinsames Update mit QLab verifiziert, kein zweiter Neustart.

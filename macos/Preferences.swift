@@ -17,7 +17,7 @@ final class Preferences: ObservableObject {
   private static let defaults: [String: Any] = [
     "open": true, "loadLastProduction": true, "restore": true, "background": true,
     "scale": 1.0, "font": 1.0, "density": "Normal", "dashboardMinutes": 1, "animations": false,
-    "menuStatus": true, "menuWarnings": false, "menuCritical": true, "menuRecording": false,
+    "menuStatus": true, "menuWarnings": false, "menuErrors": true, "menuCritical": true, "menuRecording": false,
     "menuPhase": false,
     "notifications": false, "sound": false, "volume": 0.12, "repeat": 60, "subtle": false,
     "critical": true, "error": true, "warning": false, "info": false, "dockAttention": false,
@@ -119,6 +119,7 @@ private struct PreferencesView: View {
           HStack(spacing: 24) {
             option("Gesamtstatus", "menuStatus")
             option("Warnungen", "menuWarnings")
+            option("Fehler", "menuErrors")
             option("Kritisch", "menuCritical")
           }.toggleStyle(.checkbox).fixedSize()
           HStack(spacing: 24) {

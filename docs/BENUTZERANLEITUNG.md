@@ -21,7 +21,7 @@ Mit **⌘N** oder dem Pfeilsymbol neben der Überschrift die Ansicht in einem ei
 
 Ein Klick auf die Signalkurve in der macOS-Menüleiste zeigt die ausgewählte Produktion, den Zustand des Servers und die bestätigten Aufnahmen im Verhältnis zum Bedarf der Phase. Die kritische Gesamtzahl berücksichtigt alle aktiven realen Produktionen. Solange keine reale Produktion aktiv ist, sind Demo-Meldungen möglich. Mit Rechtsklick das Servermenü öffnen.
 
-Der Gesamtstatus und der Warnungszähler verwenden die offenen Meldungen der Phasenbewertung einschließlich Verzögerung und Eskalation. Quittierte und stummgeschaltete Meldungen bleiben bis zur Behebung sichtbar. Hinweise setzen den Gesamtstatus nicht auf Fehler. Offene Pflichtanforderungen ohne höherwertige Meldung ergeben „Unvollständig“. „Keine Alarme“ kann auch dann erscheinen, wenn optionale Geräte ausgeschaltet sind. Die Online-Zahl bleibt unabhängig davon. Unter Darstellung → Menüleiste steuern die Checkboxen nur die Anzeige.
+Der Gesamtstatus sowie die Zähler für Warnungen und Fehler verwenden die offenen Meldungen der Phasenbewertung einschließlich Verzögerung und Eskalation. Quittierte und stummgeschaltete Meldungen bleiben bis zur Behebung sichtbar. Hinweise setzen den Gesamtstatus nicht auf Fehler. Offene Pflichtanforderungen ohne höherwertige Meldung ergeben „Unvollständig“. „Keine Alarme“ kann auch dann erscheinen, wenn optionale Geräte ausgeschaltet sind. Die Online-Zahl bleibt unabhängig davon. Unter Darstellung → Menüleiste steuern die Checkboxen nur die Anzeige. „Fehler“ ist standardmäßig aktiviert. Fehler und Warnungen der ausgewählten aktiven Produktion erscheinen erst ab dem ersten offenen Eintrag. Kritische Störungen werden separat gezählt.
 
 ### Alarmierung ohne Fokuswechsel
 

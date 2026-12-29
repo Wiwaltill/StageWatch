@@ -114,6 +114,19 @@ struct StatusTest {
     precondition(status.menuButton.title.isEmpty)
     setup["errors"] = 1
     try expectState("Fehler")
+    precondition(status.menuButton.title == " 1 Fehler")
+    setup["warnings"] = 2
+    setup["errors"] = 3
+    setup["critical"] = 1
+    try expectState("Kritische Störung")
+    precondition(status.menuButton.title == " 2 Warn. · 3 Fehler · 1 krit.")
+    status.preferences(["menuStatus": false, "menuWarnings": true, "menuErrors": false])
+    precondition(status.menuButton.title == " 2 Warn. · 1 krit.")
+    status.preferences(["menuStatus": false, "menuErrors": true])
+    setup["errors"] = 0
+    setup["critical"] = 0
+    try expectState("Warnung")
+    precondition(status.menuButton.title.isEmpty)
     var unhealthy = payload
     unhealthy["ok"] = false
     status.update(try JSONSerialization.data(withJSONObject: unhealthy))
