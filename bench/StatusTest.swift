@@ -101,11 +101,17 @@ struct StatusTest {
       status.update(try JSONSerialization.data(withJSONObject: ["ok": true, "lan": true, "productions": [setup]]))
       precondition(values().contains(label))
     }
+    status.preferences(["menuStatus": false, "menuWarnings": true])
     try expectState("Keine Alarme")
+    precondition(status.menuButton.title.isEmpty && status.menuButton.image != nil)
     setup["incomplete"] = true
     try expectState("Unvollständig")
     setup["warnings"] = 1
     try expectState("Warnung")
+    precondition(status.menuButton.title == " 1 Warn.")
+    setup["warnings"] = 0
+    try expectState("Unvollständig")
+    precondition(status.menuButton.title.isEmpty)
     setup["errors"] = 1
     try expectState("Fehler")
     var unhealthy = payload

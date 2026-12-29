@@ -201,7 +201,7 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
       if option("menuStatus", true) {
         segments.append(current.active ? "\(current.total) Geräte" : current.state)
       }
-      if current.active && option("menuWarnings") { segments.append("\(current.warnings) Warn.") }
+      if current.active && current.warnings > 0 && option("menuWarnings") { segments.append("\(current.warnings) Warn.") }
       if option("menuCritical", true) && totalCritical > 0 { segments.append("\(totalCritical) krit.") }
       if current.active && option("menuRecording") {
         segments.append(current.required > 0 ? "REC \(current.recording)/\(current.required)" : "REC –")

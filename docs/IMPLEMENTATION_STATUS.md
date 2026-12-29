@@ -199,3 +199,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Zuerst zwei fehlerhafte Testannahmen zu Thread-Zugriff und Reihenfolge der Playhead-Abfragen korrigiert. 220 Python-Tests und Frontend-Build bestanden. Beim ersten Chrome-Durchlauf funktionierte der Editor, danach falscher DELETE-Pfad in der Testbereinigung. Korrigierter Durchlauf mit neun Größen und temporärer Datenbank erfolgreich. QLab im Editor mit Test-Workspace simuliert. Verdeckter WKWebView-Test bestanden.
 - Ausstehend sind ein eigener vierstelliger View-Code in QLab und der reale Vergleich von Cue-Liste, laufenden Cues und Playhead. Kein produktiver Passcode im Test verwendet.
 - macOS-Paket mit paralleler Änderung am Warnungszähler bestanden, inklusive Signatur, Upgrade, eingebettetem Server, DMG und ZIP. In Phase 0 nach privater Sicherung installiert. App, einzelner Server, lokale HTTP-Antwort, ausgelieferte Dateien, Datenbankintegrität und beide Produktionsbestände geprüft.
+
+## Warnungszähler in der Menüleiste
+
+- AppKit prüft den Wechsel von null auf eine Warnung und zurück inklusive Symbol. 220 Python-Tests und Frontend-Build auf dem aktuellen Stand bestanden. Menüleistencode beider Builds verglichen und Installation des gemeinsamen Pakets bestätigt. Kein weiterer Neustart erforderlich.

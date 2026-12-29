@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Die macOS-Menüleiste zeigt den Warnungszähler erst ab einer offenen Warnung. Das Symbol und andere ausgewählte Anzeigen bleiben sichtbar.
+
 - In der Geräteverwaltung einen eigenen QLab-Passcode mit View-Rechten für den lokalen Workspace speichern und entfernen. [Anleitung](docs/SHOW.md#qlab-passcode-für-den-lokalen-mac)
 
 - Menüleiste bewertet offene Phasenmeldungen und Pflichtregeln. Optionale Geräte allein lösen keinen roten Gesamtstatus aus. Checkboxen für Menüleiste und Alarmtöne stehen direkt vor dem Text.

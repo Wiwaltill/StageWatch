@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Die macOS-Menüleiste zeigt den Warnungszähler erst ab einer offenen Warnung. Das Symbol und andere ausgewählte Anzeigen bleiben sichtbar.
+
 - QLab 5 auf demselben Mac unterstützt einen eigenen View-Passcode. In der Geräteverwaltung den erkannten Workspace kontrollieren und den vierstelligen Code separat speichern. [Anleitung](SHOW.md#qlab-passcode-für-den-lokalen-mac). Anmeldung und Cue-Abgleich am realen Workspace stehen noch aus.
 
 - Menüleiste bewertet offene Phasenmeldungen und Pflichtregeln. Optionale Geräte allein lösen keinen roten Gesamtstatus aus. Checkboxen für Menüleiste und Alarmtöne stehen direkt vor dem Text.
@@ -52,6 +54,8 @@ Nach Änderungen an der Anwendung auf Tills Mac den [lokalen Update-Ablauf](../A
 Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung. Der [Desktopbericht](DESKTOP_REPORT.md) enthält Aufnahmen, Ergebnisse, lokale Prüfsummen und die offenen Bereiche. Paketstand 7ac15ab als [Actions-Artefakt](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622/artifacts/18005407574) verfügbar. Dieses Paket liegt vor der Korrektur des Anmeldeformulars. Der [Entwurf PR 2](https://github.com/Wiwaltill/StageWatch/pull/2) bleibt offen.
 
 ## Zuletzt abgeschlossene Aufgabe
+
+- Die macOS-Menüleiste zeigt den Warnungszähler erst ab einer offenen Warnung. Das Symbol und andere ausgewählte Anzeigen bleiben sichtbar.
 
 - Menüleiste bewertet offene Phasenmeldungen und Pflichtregeln. Optionale Geräte allein lösen keinen roten Gesamtstatus aus. Checkboxen für Menüleiste und Alarmtöne stehen direkt vor dem Text.
 
