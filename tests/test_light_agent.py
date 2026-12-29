@@ -78,3 +78,33 @@ def test_heartbeat_timeout_and_invalid_interval(monkeypatch):
             receiver.latest[HOST] = time.monotonic() - age, fields
             result = asyncio.run(agent.probe(agent.CHECKS[0], device(0), {}, None))
             assert result["operation"] == expected
+
+
+def test_one_light_mac_creates_or_reuses_children(tmp_path, monkeypatch):
+    from backend.main import app, devices
+    from tests.client import TestClient
+
+    monkeypatch.setenv("STAGEWATCH_DB", str(tmp_path / "test.sqlite"))
+    with TestClient(app) as c:
+        for template in ("", "?template=karneval"):
+            pid = c.post("/api/productions" + template, json={"name": "Test" + template}).json()
+            def items():
+                return [d for d in c.portal.call(devices, app.state.db) if d["production"] == pid]
+
+            existing = next((d for d in items() if d["name"] == "MacBook Licht"), None)
+            path = "/api/devices" + (f"?id={existing['id']}" if existing else "")
+            body = dict(production=pid, name="MacBook Licht", kind="Rechner", trade="Licht",
+                        host=HOST, checks=["Ping"], options={"lightAgent": "1", "listen_ip": LOCAL})
+            response = c.post(path, json=body)
+            response.raise_for_status()
+            parent = response.json()
+            children = [d for d in items() if d["dependencies"] == [parent]]
+            assert [d["checks"] for d in children] == [[k] for k in agent.CHECKS]
+            assert all(d["host"] == HOST and d["options"]["listen_ip"] == LOCAL for d in children)
+            path = f"/api/devices?id={parent}"
+            c.post(path, json=dict(body, host="192.168.10.3")).raise_for_status()
+            after = [d for d in items() if d["dependencies"] == [parent]]
+            assert [d["id"] for d in after] == [d["id"] for d in children]
+            assert all(d["host"] == "192.168.10.3" for d in after)
+            assert c.post(path, json=dict(body, host=LOCAL)).status_code == 400
+            assert next(d for d in items() if d["id"] == parent)["host"] == "192.168.10.3"

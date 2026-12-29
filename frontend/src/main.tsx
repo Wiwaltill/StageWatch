@@ -676,6 +676,7 @@ function App({ session }: { session: Session }) {
         options.autoPort = "0";
       } else if (editor.item.portObserved) options.autoPort = "1";
     }
+    if (!options.lightAgent) delete options.lightAgent;
     if (!options.discoveryMac) delete options.discoveryMac;
     const template = data.template;
     delete data.template;
@@ -1806,6 +1807,7 @@ function Fields({
   const [ndiName, setNdiName] = useState(d?.options.ndiName || "");
   const [scanning, setScanning] = useState(false);
   const [address, setAddress] = useState(d?.host || "");
+  const [lightAgent, setLightAgent] = useState(d?.options.lightAgent === "1");
   const [switchOptions, showSwitchOptions] = useState(false);
   const [manual, setManual] = useState<string[]>();
   const [via, setVia] = useState(d?.options.decoderVia || "api");
@@ -1854,7 +1856,7 @@ function Fields({
       (decoder && via !== "companion"));
   const objectKind = has("Mac-Prozess")
     ? "Lokale Anwendung"
-    : (kind ?? defaultKind(checks));
+    : (kind ?? (/^(MacBook Licht|Licht-Mac)$/i.test(name.trim()) ? "Rechner" : defaultKind(checks)));
   const [linkedSwitch, setSwitch] = useState(String(d?.switch || ""));
   const others = ds.filter((x) => x.id !== d?.id);
   const options = (xs: Device[]) =>
@@ -2123,6 +2125,23 @@ function Fields({
                 placeholder="Name oder ID"
               />
             </label>
+          )}
+          <input type="hidden" name="opt.lightAgent" value={objectKind === "Rechner" && lightAgent ? "1" : ""} />
+          {objectKind === "Rechner" && (
+            <fieldset>
+              <legend>StageWatch Agent</legend>
+              <label className="row">
+                <input type="checkbox" checked={lightAgent}
+                  onChange={(e) => setLightAgent(e.target.checked)} />
+                grandMA3 und DMX-Key automatisch verknüpfen
+              </label>
+              {lightAgent && (
+                <label>
+                  Lokale IPv4 des StageWatch-Macs · UDP 9031
+                  <input name="opt.listen_ip" required defaultValue={d?.options.listen_ip || ""} />
+                </label>
+              )}
+            </fieldset>
           )}
           <div className="adapterFields">
             <AudioFields d={d} checks={checks} />

@@ -21,7 +21,7 @@ OPTIONS = set(
     """
 snmpVersion snmpInterval ifIndices linkRequired snmpPoe portDiscovery autoPort minMinutes expectedVolume
 decoderVia ndiName ndiSource ndiSize ndiFps ndiExport ndiTarget qlab_port qlab_workspace
-listen_ip ma_port art_stream midi_uid tc_group shure_port radio_slot midas_port
+lightAgent listen_ip ma_port art_stream midi_uid tc_group shure_port radio_slot midas_port
 midas_channels midas_buses
 """.split()
 )

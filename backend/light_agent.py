@@ -113,3 +113,51 @@ async def probe(name, d, c, batch):
     ok = value == "1"
     labels = ("Läuft", "Nicht gestartet") if index == 0 else ("USB verbunden", "USB getrennt")
     return sample("ok", "ok", "ok" if ok else "error", Agent=labels[0 if ok else 1])
+
+
+def linked_devices(db, parent_id, parent, items, *, create=True):
+    """Update only direct, unambiguous agent children of this production's Mac."""
+    from fastapi import HTTPException
+    from .inventory import Device
+
+    if parent.options.get("lightAgent") != "1":
+        return []
+    try:
+        if parent.kind != "Rechner":
+            raise ValueError
+        local, host = endpoint(parent.model_dump(mode="json"))
+    except (ValueError, KeyError, TypeError):
+        raise HTTPException(400, "Licht-Mac und lokale StageWatch-IP prüfen.") from None
+
+    updated = []
+    for check, name, kind in zip(CHECKS, ("grandMA3 onPC", "grandMA3 DMX-Key"),
+                                 ("Lokale Anwendung", "USB-Gerät")):
+        matches = [(i, d) for i, d in items.items()
+                   if d["production"] == parent.production and parent_id in d["dependencies"]
+                   and (check in d["checks"] or d["name"] == name)]
+        if len(matches) > 1:
+            raise HTTPException(409, f"Mehrere Zuordnungen für {name} am Licht-Mac.")
+        if matches:
+            i, raw = matches[0]
+            if (raw["kind"] != kind or raw["dependencies"] != [parent_id]
+                    or raw["checks"] not in ([], [check])):
+                raise HTTPException(409, f"Eigene Prüfung für {name} zuerst prüfen.")
+            child = Device.model_validate({k: v for k, v in raw.items() if k != "id"})
+            if child.checks == [check] and str(child.host) == host and child.options.get("listen_ip") == local:
+                continue
+        elif create:
+            i = None
+            child = Device(name=name, production=parent.production, trade=parent.trade,
+                           location=parent.location, kind=kind, dependencies=[parent_id])
+        else:
+            continue
+        child.host = parent.host
+        child.checks = [check]
+        child.options["listen_ip"] = local
+        encoded = child.model_dump_json()
+        if i is None:
+            i = db.execute("INSERT INTO devices(config) VALUES(?)", (encoded,)).lastrowid
+        else:
+            db.execute("UPDATE devices SET config=? WHERE id=?", (encoded, i))
+        updated.append(i)
+    return updated

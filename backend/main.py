@@ -24,7 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
-from . import snmp_access, switch_links, switches, magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
+from . import light_agent, snmp_access, switch_links, switches, magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
 from .networks import group_for
 from . import phases as ph
 from . import (
@@ -995,6 +995,9 @@ async def save(d: Device, id: Optional[int] = None):
                 )
             ):
                 invalidate(db, id)
+        if not p["demo"]:
+            for child_id in light_agent.linked_devices(db, id, d, items):
+                invalidate(db, child_id)
         changed()
         return id
 

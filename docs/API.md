@@ -56,3 +56,8 @@ Der native Statuskanal ist eine lokale Prozess-Pipe. Browser und iPad verwenden 
 ## Lokale M4250-Zugänge
 
 `POST /api/snmp/{pid}/{device_id}` nur als lokaler Admin für reale M4250. JSON mit host und action (status, save, forget), bei save zusätzlich level=authNoPriv, protocol (SHA512 oder SHA), user und password. Fehlt protocol bei älteren Clients, wird SHA verwendet. Antwort enthält nur saved, protocol und persistent. Keine SNMP-Abfrage im Endpunkt. Der Scheduler führt die GET-Abfragen nur bei aktiver Überwachung aus.
+
+
+### Licht-Mac
+
+Bei `POST /api/devices` mit Typ Rechner und `options.lightAgent="1"` werden die beiden dedizierten Agent-Prüfungen an direkten abhängigen Geräten in derselben Transaktion eingerichtet. `host` ist die private Sender-IP, `options.listen_ip` die lokale Empfangsadresse. Bei Mehrdeutigkeit oder konkurrierenden Prüfungen wird mit 409 abgebrochen. Kein Import aktiviert Monitoring. Die Verknüpfung verwendet die vorhandenen Geräteabhängigkeiten.

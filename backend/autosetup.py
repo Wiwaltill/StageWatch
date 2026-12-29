@@ -13,7 +13,7 @@ from ipaddress import IPv4Address
 import httpx
 from fastapi import HTTPException
 
-from . import mac_learning, local_apps, discovery, ndi, timecode_setup, surfaces
+from . import light_agent, mac_learning, local_apps, discovery, ndi, timecode_setup, surfaces
 from .networks import connected_networks
 from .inventory import Device, Settings
 from .check_defaults import prepared_checks
@@ -456,6 +456,17 @@ def persist(db, pid, actor, state, changes, report, learned=()):
                 "UPDATE incidents SET end=?,closure='Einrichtung' WHERE device=? AND end IS NULL",
                 (now, i),
             )
+        for i, d in changes.items():
+            if str(d.host) == state[1][i].get("host"):
+                continue
+            for child in light_agent.linked_devices(db, i, d, state[1], create=False):
+                db.execute(
+                    "UPDATE incidents SET end=?,closure='Einrichtung' WHERE device=? AND end IS NULL",
+                    (now, child),
+                )
+                report["rows"].append(dict(id=child, name=state[1][child]["name"],
+                                           detail="Adresse vom Licht-Mac übernommen",
+                                           changed=True, group="ready"))
         if changes:
             db.execute(
                 "INSERT INTO audit(stamp,pid,action,actor) VALUES(?,?,?,?)",

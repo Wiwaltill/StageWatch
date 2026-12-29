@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Eine Verknüpfung am Licht-Mac legt grandMA3 und DMX-Key als abhängige Geräte an oder aktualisiert ihre Agent-Adressen.
+
 - Licht-Agent 0.2.0 sendet bei Statuswechsel und mit wählbarem Lebenszeichen (2, 30 oder 60 Sekunden). Empfänger unterstützt weiterhin 0.1.0.
 
 - Große ARP-Tabellen werden zeilenweise gelesen. Die MAC-Prüfung für Magewell und M4250 behält nur relevante Einträge und prüft auch Konflikte am Tabellenende. Bei Abbruch oder Zeitüberschreitung bleibt der Zugang gesperrt.
@@ -39,6 +41,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Agent 0.2.0 mit Statuswechseln und Intervallen paketiert. Automatische Verknüpfung am Rechner getestet, Haupt-App installiert und Empfangssocket verifiziert. Laufende Produktion nicht umkonfiguriert.
+
 - ARP-Lesen für große Tabellen korrigiert, App gesichert und aktualisiert. Beide M4250 und Magewell HDMI 1 nach Neustart lesend bestätigt. Die verbleibende Warnung betrifft den vom Decoder als unverbunden gemeldeten Ausgang.
 
 - Licht-Agent und Empfänger installiert bzw. paketiert. Haupt-App gesichert, aktualisiert, neu gestartet und UDP-Bindung geprüft. Agent nur als DMG gebaut. [Anleitung](LIGHT_AGENT.md).
@@ -49,7 +53,7 @@ M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Swi
 
 ## Aktuell bearbeitete Aufgabe
 
-Licht-Agent wartet auf Hardwareabnahme. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
+Licht-Agent 0.2.0 wartet auf Hardwareabnahme. Session und Showdatei bleiben ohne belastbare Datenquelle offen. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
 
 ## Konkret nächste Schritte
 
