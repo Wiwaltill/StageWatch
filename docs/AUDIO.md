@@ -1,4 +1,13 @@
-# Funk und Mischpult · 0.10.0
+# Audio und Funk
+
+## Schallpegel Schorsch
+
+Auf dem StageWatch-Mac unter Geräte „Schallpegel Schorsch“ mit Gewerk Audio anlegen. Die Prüfung „Mac-Prozess“ erkennt die lokale Anwendung. Unter **Monitoring → Audio und Funk** stehen App-Status und letzter gespeicherter Messpunkt. Die Aufzeichnung in Schorsch selbst starten und beenden. Im Aufbau und Abbau ist die Prüfung standardmäßig optional. In der Show werden zusätzlich zur App aktuelle Messpunkte erwartet. Eigene Phasenregeln haben Vorrang.
+
+StageWatch liest bei laufender App ausschließlich die lokale Datei `~/Library/Application Support/Schallpegel Schorsch/paul-daten.json` (Format v1, maximal 16 MiB). Schorsch bündelt die Messung in Zehnsekundenblöcken und speichert typischerweise nach 30 bis 40 Sekunden. Ein offenes Protokoll mit einem höchstens 75 Sekunden alten Messpunkt gilt als aktuell. Der Zeitstempel entsteht aus Messbeginn und Sekundenoffset. Bei mehreren offenen Protokollen zählt der jüngste gültige Punkt. Der Zeitpunkt einer Dateiänderung allein reicht nicht aus.
+
+Fehlt die Datei, ist sie unlesbar oder sind noch keine gültigen Punkte vorhanden, bleibt der Nachweis offen. Die Prüfung bewertet weder Kalibrierung, Schallpegelgrenzen noch den Zustand des Mikrofons. Keine Aufnahme, kein Zugriff auf den Audioeingang, keine Cloud-Abfrage und keine Übernahme von Projektnamen oder Messreihen in StageWatch.
+
 
 ## Funkübersicht einrichten
 

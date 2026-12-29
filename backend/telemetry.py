@@ -103,6 +103,12 @@ class Round:
                 app = apps.get(local_apps.canonical(d["name"]))
                 if not app:
                     return sample(Hinweis="Anwendung nicht erkannt")
+                if local_apps.canonical(d["name"]) == local_apps.schorsch.NAME:
+                    if not app["running"]:
+                        return sample(op="warning", Prozess="nicht gestartet",
+                                      Messung="App beendet", messprotokoll=False)
+                    values = await asyncio.to_thread(local_apps.schorsch.recording)
+                    return sample(Prozess="läuft", **values)
                 return sample(
                     op="unknown" if app["running"] else "warning",
                     Prozess="läuft" if app["running"] else "nicht gestartet",

@@ -258,3 +258,8 @@ Die Stände 0c22b5d und 6c4e18c sind in `main` enthalten. Nach Prüfung der Hist
 - Swift-Zählertest, Heartbeat-Test, Swift-Python-Loopback, Signatur und DMG-Prüfung bestanden. Hauptanwendung mit 231 Python-Tests, Frontend, WKWebView und neun Browsergrößen geprüft. Vergleich im Browser mit simulierten Licht-Mac-Werten bei 390, 820, 1440 und 2560 Pixeln getestet.
 - Hardwareabnahme offen. Auf dem Licht-Mac Agent 0.4 außerhalb der Show installieren und Erfassung des gewählten grandMA3-Prozesses sowie Ablauf bei ausbleibendem Heartbeat bestätigen.
 - Haupt-Mac nach Aufbauprüfung und Sicherung aktualisiert. Pakettest, Neustart, lokale HTTP-Antwort, Dateivergleich und SQLite-Integrität bestanden. Bestehende Agentenverknüpfungen lesend bestätigt.
+
+## Schallpegel Schorsch · Audio
+
+- Prozess und aktuelle Messpunkte aus lokalem Protokoll v1 lesend bestätigt. 232 Python-Tests, Frontend, Browserlauf in neun Größen, WKWebView und Pakettest bestanden. Zusätzlicher Test mit laufender App und isoliertem Server bei 390, 820 und 1440 Pixeln.
+- In Aufbau gesichert und aktualisiert. Nur lokale StageWatch-Produktion ergänzt, SQLite und Serverdateien geprüft. Beide Show-Regeln mit gespeicherter Gerätekonfiguration ohne Phasenwechsel erfüllt. Ende und veraltete Messpunkte nur mit Testdaten geprüft.

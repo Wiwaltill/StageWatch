@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Schallpegel Schorsch wird als lokale Audio-App erkannt. „Audio und Funk“ zeigt App-Status und den letzten gespeicherten Messpunkt getrennt. In der Show prüft die Erwartungsmatrix die Aktualität des Messprotokolls.
+
 - Agent 0.4 liefert Systemwerte und den Ressourcenverbrauch der ausgewählten App im bestehenden Heartbeat. Die Systemperformance vergleicht Haupt- und Licht-Mac.
 
 - Alle sechs macOS-Einstellungen nutzen flexible Spalten und gruppierte Optionen. Das Fenster merkt sich Größe und Position. Checkboxen stehen direkt neben ihrem Text.
@@ -74,6 +76,8 @@ Nach Änderungen an der Anwendung auf Tills Mac den [lokalen Update-Ablauf](../A
 Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung. Der [Desktopbericht](DESKTOP_REPORT.md) enthält Aufnahmen, Ergebnisse, lokale Prüfsummen und die offenen Bereiche. Paketstand 7ac15ab als [Actions-Artefakt](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622/artifacts/18005407574) verfügbar. Dieses Paket liegt vor der Korrektur des Anmeldeformulars. Der [Entwurf PR 2](https://github.com/Wiwaltill/StageWatch/pull/2) bleibt offen.
 
 ## Zuletzt abgeschlossene Aufgabe
+
+- Schallpegel Schorsch wird als lokale Audio-App erkannt. „Audio und Funk“ zeigt App-Status und den letzten gespeicherten Messpunkt getrennt. In der Show prüft die Erwartungsmatrix die Aktualität des Messprotokolls.
 
 - Agent 0.4 liefert Systemwerte und den Ressourcenverbrauch der ausgewählten App im bestehenden Heartbeat. Die Systemperformance vergleicht Haupt- und Licht-Mac.
 

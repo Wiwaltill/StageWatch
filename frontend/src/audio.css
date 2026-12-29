@@ -114,3 +114,14 @@
   min-height: 110px;
   text-align: center;
 }
+.radioPage .schorsch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px;
+  margin-bottom: 6px;
+}
+.schorsch small {
+  margin-left: auto;
+}

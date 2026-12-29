@@ -34,6 +34,7 @@ LABELS = {
     "reach": "Erreichbar",
     "link": "Verbunden",
     "process": "App läuft",
+    "messprotokoll": "Aktuelle Schallpegel-Messpunkte",
     "announced": "NDI online",
     "ready": "Betriebsbereit",
     "on": "Eingeschaltet",
@@ -253,6 +254,9 @@ def capabilities(d):
         keys.append("reach")
     if "Mac-Prozess" in checks:
         keys.append("process")
+        from . import local_apps
+        if local_apps.canonical(d.get("name", "")) == local_apps.schorsch.NAME:
+            keys.append("messprotokoll")
     if "NDI-Quelle" in checks:
         keys.append("announced")
     if checks - {"Ping"}:
@@ -334,6 +338,8 @@ def resolve(d, p, plan, pre):
     else:
         if "process" in keys:
             req.append("process")
+            if b == 3 and not pre and "messprotokoll" in keys:
+                req.append("messprotokoll")
         if "announced" in keys:
             req.append("announced")
         links = set(d["checks"]) - {"Mac-Prozess", "NDI-Quelle", "Ping"}
@@ -369,13 +375,15 @@ def measure(d, r, now):
     k = r["key"]
     if k not in capabilities(d)[0]:
         return None
-    if k in ("process", "announced"):
+    if k in ("process", "messprotokoll", "announced"):
         from .telemetry import TTL
 
-        adapter = "Mac-Prozess" if k == "process" else "NDI-Quelle"
+        adapter = "NDI-Quelle" if k == "announced" else "Mac-Prozess"
         result = d["results"].get(adapter)
         if not result or not 0 <= now - result["stamp"] <= TTL:
             return None
+        if k == "messprotokoll":
+            return result["metrics"].get("messprotokoll")
         if k == "process":
             return {"läuft": True, "nicht gestartet": False}.get(result["metrics"].get("Prozess"))
         visible = result["metrics"].get("announced")

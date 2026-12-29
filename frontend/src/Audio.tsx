@@ -282,6 +282,25 @@ export default function AudioPage({
   const phase = p.ops.plan.phases.find((x) => x.id === p.ops.active);
   return (
     <section className="radioPage">
+      {ds.map((d) => {
+        const metrics = d.results["Mac-Prozess"]?.metrics;
+        if (!d.checks.includes("Mac-Prozess") || (!metrics?.Messung &&
+            d.name.toLowerCase() !== "schallpegel schorsch")) return null;
+        const live = !d.stale && !d.maintenance && metrics;
+        return (
+          <section className="schorsch" key={d.id}>
+            <h2>{d.name}</h2>
+            <span>{d.maintenance ? "Wartung" : live ? "App " + String(live.Prozess) : "Keine aktuellen Daten"}</span>
+            {live && <>
+              <b className={live.messprotokoll === true ? "ok" : live.messprotokoll === false ? "warning" : ""}>
+                {String(live.Messung)}
+              </b>
+              {typeof live.letzterMesspunkt === "number" &&
+                <small>Letzter Messpunkt · {new Date(live.letzterMesspunkt * 1000).toLocaleString("de-DE")}</small>}
+            </>}
+          </section>
+        );
+      })}
       <h2>Funkübersicht</h2>
       <p>
         {phase?.name} ·{" "}

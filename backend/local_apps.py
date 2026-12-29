@@ -6,7 +6,10 @@ from pathlib import Path
 
 import psutil
 
+from . import schorsch
+
 APPS = {
+    schorsch.NAME: (schorsch.NAME,),
     "Wireless Workbench": (
         "Wireless Workbench",
         "Wireless Workbench 6",
