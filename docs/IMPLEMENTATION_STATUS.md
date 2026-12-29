@@ -150,3 +150,5 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | M4250 mit mehreren VLAN-Adressen | Automatisch und live getestet | 201 Tests, Frontend, WKWebView und Paket bestanden. Sandbox blockierte zunächst Testport und SNMP, außerhalb erfolgreich. Beide Switches mit je zwölf Ports verbunden. |
 | grandMA3 XML | Paket getestet | XML und Lua identisch nach Dekodierung. 202 Tests und Frontend bestanden. Import und OSC-Livetest ausstehend. |
+
+| Licht-Agent 0.1.0 | Hardwaretest ausstehend | 205 Tests nach Korrektur des fehlenden Testgewerks, Frontend, Browser an neun Größen, WKWebView, Paket und Swift-Python-Loopback bestanden. Universelles DMG und Signatur geprüft. Haupt-App aktualisiert, Dateien, DB-Integrität und Empfangssocket verifiziert. Licht-Mac, Key, Autostart und Langzeitbetrieb noch offen. |

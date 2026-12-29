@@ -42,6 +42,8 @@ export default function Extras({
       case "MIDI-Timecode":
         return "MIDI-Quelle wählen";
       case "ArtTimeCode":
+      case "Agent · grandMA3":
+      case "Agent · DMX-Key":
       case "grandMA3 OSC":
         return [
           !d.host && "Sender-IP",

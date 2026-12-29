@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- StageWatch Agent 0.1.0 als separate macOS-App mit optionalem Anmeldestart, Prozess- und USB-Prüfung über UDP 9031. Kein Lua für diese Prüfungen erforderlich.
+
 - grandMA3 onPC 2.5.1.1 · [StageWatch.xml](docs/grandma3/StageWatch.xml) enthält den OSC-Sender vollständig. Kein separater Lua-Import nötig.
 
 - M4250 akzeptiert dieselbe MAC in weiteren VLAN-Netzen, wenn die Management-IP eindeutig zur hinterlegten MAC gehört. Bei weiteren Treffern im Management-Subnetz bleibt der SNMP-Zugang gesperrt. Automatischer IP-Wechsel und Magewell bleiben unverändert.

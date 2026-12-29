@@ -1,0 +1,150 @@
+import SwiftUI
+import ServiceManagement
+
+final class Monitor: ObservableObject {
+    @Published var apps = [String:String]()
+    @Published var keys: [Key]?
+    @Published var last = "Noch nicht gesendet"
+    @AppStorage("application") var app = ""
+    @AppStorage("key") var key = ""
+    @AppStorage("target") var target = ""
+    @AppStorage("sending") var sending = false
+    var process: Presence { presence(app, Array(apps.keys)) }
+    var usb: Presence { presence(key, keys?.map(\.identity)) }
+    private var timer: Timer?
+    private var activity: NSObjectProtocol?
+
+    init() {
+        tick()
+        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
+        timer.tolerance = 0.2
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    func tick() {
+        var found = [String:String]()
+        for item in NSWorkspace.shared.runningApplications where !item.isTerminated && item.isFinishedLaunching {
+            guard let name = item.localizedName, let url = item.bundleURL,
+                  item.activationPolicy == .regular else { continue }
+            let id = item.bundleIdentifier ?? url.path
+            found[id] = name
+        }
+        apps = found
+        keys = Key.scan()
+        if sending {
+            if activity == nil {
+                activity = ProcessInfo.processInfo.beginActivity(
+                    options: .userInitiatedAllowingIdleSystemSleep,
+                    reason: "Regelmäßige Statusmeldung an StageWatch")
+            }
+            last = sendStatus(packet(process, usb), to: target)
+                ? "Gesendet · " + Date().formatted(date: .omitted, time: .standard)
+                : "Senden fehlgeschlagen · Netzwerk prüfen"
+        } else {
+            if let activity {
+                ProcessInfo.processInfo.endActivity(activity)
+                self.activity = nil
+            }
+            last = "Versand aus"
+        }
+    }
+}
+
+struct Panel: View {
+    @ObservedObject var model: Monitor
+    @State private var address = ""
+    @State private var login = SMAppService.mainApp.status == .enabled
+    @State private var error = ""
+
+    func row(_ title: String, _ state: Presence, _ yes: String, _ no: String) -> some View {
+        HStack {
+            Text(title).font(.headline)
+            Spacer()
+            Text(state == .yes ? yes : state == .no ? no : "Unbekannt")
+                .foregroundColor(state == .yes ? .mint : state == .no ? .red : .secondary)
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 15) {
+            Label("StageWatch Agent", systemImage: "waveform.path.ecg")
+                .font(.title.bold()).foregroundColor(.mint)
+            Text("Licht-Mac   /   Lokale Überwachung").foregroundStyle(.secondary)
+            Divider()
+            row("grandMA3 onPC", model.process, "Läuft", "Nicht gestartet")
+            Picker("App", selection: $model.app) {
+                Text("Laufende App auswählen").tag("")
+                if !model.app.isEmpty && model.apps[model.app] == nil {
+                    Text("Gespeicherte App · inaktiv").tag(model.app)
+                }
+                ForEach(model.apps.keys.sorted(), id: \.self) { id in
+                    Text(model.apps[id] ?? id).tag(id)
+                }
+            }.labelsHidden()
+            row("DMX-Key", model.usb, "USB verbunden", "Getrennt")
+            Picker("USB-Gerät", selection: $model.key) {
+                Text("USB-Gerät auswählen").tag("")
+                if !model.key.isEmpty && !(model.keys ?? []).contains(where: { $0.identity == model.key }) {
+                    Text("Gespeicherter Key · nicht sichtbar").tag(model.key)
+                }
+                ForEach(Array(Set(model.keys ?? [])).sorted { $0.label < $1.label }, id: \.self) { key in
+                    Text(key.label).tag(key.identity)
+                }
+            }.labelsHidden()
+            Text(model.keys == nil ? "USB-Liste nicht lesbar." :
+                 model.key.hasSuffix("/") ? "Ohne Seriennummer zählt das Modell. Mehrere Treffer bleiben unbekannt." :
+                 "Nur USB-Verbindung. Die Parameterfreigabe wird nicht geprüft.")
+                .font(.callout).foregroundStyle(.secondary)
+            Divider()
+            HStack {
+                TextField("StageWatch-IP", text: $address, prompt: Text("Private IPv4"))
+                    .textFieldStyle(.roundedBorder).disabled(model.sending)
+                Text("UDP 9031").foregroundStyle(.secondary)
+                Button(model.sending ? "Stoppen" : "Senden") {
+                    model.target = address
+                    model.sending.toggle()
+                    model.tick()
+                }.disabled(!model.sending && destination(address) == nil)
+            }
+            Text(model.last).font(.callout).foregroundStyle(.secondary)
+            Text("Alle 2 Sekunden nur beide Zustände. Keine Empfangsbestätigung. Nur im vertrauten Techniknetz verwenden.")
+                .font(.callout).fixedSize(horizontal: false, vertical: true)
+            Divider()
+            Toggle("Bei der Anmeldung starten", isOn: Binding(get: { login }, set: { enabled in
+                let service = SMAppService.mainApp
+                do {
+                    if enabled { try service.register() } else { try service.unregister() }
+                    error = ""
+                    if service.status == .requiresApproval {
+                        error = "Anmeldeobjekt in den Systemeinstellungen erlauben."
+                        SMAppService.openSystemSettingsLoginItems()
+                    }
+                } catch { self.error = "Anmeldeobjekt prüfen. App aus Programme starten." }
+                login = service.status == .enabled
+            }))
+            if !error.isEmpty { Text(error).foregroundStyle(.orange) }
+            Text("Beim Schließen bleibt der Agent in der Menüleiste.").font(.caption)
+        }
+        .padding(24).frame(width: 490).preferredColorScheme(.dark)
+        .onAppear { address = model.target }
+    }
+}
+
+@main
+struct Agent: App {
+    @StateObject private var model = Monitor()
+    @Environment(\.openWindow) private var openWindow
+    var body: some Scene {
+        Window("StageWatch Agent", id: "agent") {
+            Panel(model: model)
+        }.windowResizability(.contentSize)
+        MenuBarExtra("StageWatch Agent", systemImage: "waveform.path.ecg") {
+            Button("StageWatch Agent öffnen") {
+                openWindow(id: "agent")
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            Button("Agent beenden") { NSApp.terminate(nil) }
+        }
+    }
+}

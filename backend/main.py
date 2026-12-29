@@ -274,10 +274,10 @@ def schedule(state, client, items, configs):
                 )
                 state.failures_by_device[key] = retry
                 # Read only the already running local receivers on each scheduler pass.
-                cached_tc = d.get("kind") == "Timecode-Signal" and d["checks"] in (
+                cached_local = (d.get("kind") == "Timecode-Signal" and d["checks"] in (
                     ["MIDI-Timecode"], ["ArtTimeCode"]
-                )
-                state.due[key] = time.monotonic() + (0 if cached_tc else (5, 5, 10, 20)[retry])
+                )) or d["checks"] in (["Agent · grandMA3"], ["Agent · DMX-Key"])
+                state.due[key] = time.monotonic() + (0 if cached_local else (5, 5, 10, 20)[retry])
                 if value[1]:
                     state.last_update = int(time.time())
                 state.generation += 1

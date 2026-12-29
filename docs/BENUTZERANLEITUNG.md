@@ -29,7 +29,7 @@ Unter **Einstellungen → Alarmierung** native Mitteilungen, Dock-Aufmerksamkeit
 
 Unter **Produktion → Integrationen → Noch einzurichten** stehen in jeder realen Produktion Geräte ohne Prüfung und Prüfungen mit fehlenden Pflichtangaben. Ein Klick öffnet das Gerät. Pro Integration steht die Anzahl offener Geräte daneben. Die Übersicht prüft die Konfiguration. Ob ein Gerät antwortet oder eine Leseberechtigung gültig ist, zeigt das Monitoring. Die Adressen bleiben pro Produktion getrennt.
 
-Die Karneval-Vorlage und die automatische Einrichtung bereiten bei eindeutigen Namen Shure QLXD4, Netgear M4250 mit Ping, MacBook Licht mit Ping und grandMA3 onPC mit passivem OSC-Empfang vor. Geräte ohne Adresse bleiben inaktiv. Die Netzsuche darf eindeutige Bonjour- oder MAC-Treffer übernehmen. Für den Switch genügt zunächst die IP für Ping. SNMP benötigt zusätzlich zwölf Portindizes und ein lokales Leseprofil. Für grandMA3 sind Sender, Empfangsadresse, UDP-Port und ein vorhandener OSC-Export nötig. Der Export liefert keinen DMX-Key-Status.
+Die Karneval-Vorlage und die automatische Einrichtung bereiten bei eindeutigen Namen Shure QLXD4, Netgear M4250 mit Ping, MacBook Licht mit Ping und grandMA3 onPC und DMX-Key mit dem [StageWatch Agent](LIGHT_AGENT.md) vor. Geräte ohne Adresse bleiben inaktiv. Die Netzsuche darf eindeutige Bonjour- oder MAC-Treffer übernehmen. Für den Switch genügt zunächst die IP für Ping. SNMP benötigt zusätzlich zwölf Portindizes und ein lokales Leseprofil. Für den Agenten sind Sender und Empfangsadresse nötig. Nur für die optionale Sequenz- und Cue-Anzeige wird ein OSC-Export benötigt.
 
 ## Geräte schnell finden und anlegen
 

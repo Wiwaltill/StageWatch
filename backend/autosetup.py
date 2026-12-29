@@ -299,6 +299,8 @@ def plan(state, sources, notes, apps):
         if not ready and not why:
             if decoder:
                 why = "Decoder-IP für Geräte-API und Ping ergänzen"
+            elif any(k.startswith("Agent · ") for k in d["checks"]):
+                why = "Agent · Licht-Mac und lokale Empfangsadresse ergänzen"
             elif name == "grandMA3 onPC":
                 why = "Passiver OSC-Empfang · Licht-Mac, lokale IP und Port fehlen"
             elif name == "grandMA3 DMX-Key":

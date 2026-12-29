@@ -6,7 +6,9 @@ def prepared_checks(name, kind):
     if kind == "Rechner" and name == "MacBook Licht":
         return ["Ping"]
     if kind == "Lokale Anwendung" and name == "grandMA3 onPC":
-        return ["grandMA3 OSC"]
+        return ["Agent · grandMA3"]
+    if kind == "USB-Gerät" and name == "grandMA3 DMX-Key":
+        return ["Agent · DMX-Key"]
     if kind == "Netzwerkgerät":
         if re.match(r"^(?:Sennheiser )?(?:SR |ew )?IEM G4\b", name, re.I):
             return ["Sennheiser SR IEM G4"]

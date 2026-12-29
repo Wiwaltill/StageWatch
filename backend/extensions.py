@@ -1,6 +1,6 @@
 """Static adapter registry. Only code shipped with StageWatch can register."""
 
-from . import switches
+from . import switches, light_agent
 
 from . import recording
 
@@ -17,6 +17,7 @@ MODULES = [
     show,
     recording,
     switches,
+    light_agent,
 ]
 ADAPTERS = {name: mod for mod in MODULES for name in mod.CHECKS}
 

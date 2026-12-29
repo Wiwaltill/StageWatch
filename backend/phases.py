@@ -257,7 +257,7 @@ def capabilities(d):
         keys.append("announced")
     if checks - {"Ping"}:
         keys.append("link")
-    if checks & {"Demo", "Show-Timer", "Companion", "Sony"}:
+    if checks & {"Demo", "Show-Timer", "Companion", "Sony", "Agent · grandMA3", "Agent · DMX-Key"}:
         keys.append("ready")
     if checks & {"Sony", "ATEM ISO"} or (
         "Demo" in checks and d["name"] in DEMO_RECORDERS

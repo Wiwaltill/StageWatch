@@ -32,7 +32,7 @@ Der Selbsttest arbeitet ohne MIDI-Verbindung. Alternativer Pfad über die Server
 3. Zeitbereiche 01, 10 und 11 Stunden sowie Titelwechsel und Rücksprung prüfen. Negative Schritte oder mehr als vier zusätzliche Frames gegenüber dem erwarteten Fortschritt gelten als Sprung. Vergleiche pausieren danach mindestens 500 ms. Bei über 500 ms Paketabstand wird eine Lücke gezählt. Nach einer Sekunde ohne Werte ist der Empfang unterbrochen. Bei fortlaufend identischen Paketen ab 250 ms Stillstand, bei ausbleibenden Paketen kein nachgewiesener Stillstand.
 4. Über „Timecode bei Bedarf“ und den Schalter „Timecode-Bedarf“ die Erwartung gezielt während der Show aktivieren. Vor geplanten Pausen ausschalten. Sprünge sind Hinweise, keine eigenen Alarme. Gegen einen Referenzmonitor prüfen. An der realen Hardware stehen Laufzeitmessung, Portkonflikte und Langzeittest noch aus.
 
-Für grandMA3 siehe [separate Installation und Test](grandma3/README.md).
+Für die Überwachung von Prozess und USB-Gerät siehe [Agent](LIGHT_AGENT.md). Für den optionalen OSC-Export von grandMA3 siehe [separate Installation und Test](grandma3/README.md).
 
 ## Automatisch einrichten
 

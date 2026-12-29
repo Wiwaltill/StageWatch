@@ -126,9 +126,10 @@ export function Fields({
           </p>
         </fieldset>
       )}
-      {(has(art) || has(ma)) && (
+      {(has(art) || has(ma) || checks.some(x => x.startsWith("Agent · "))) && (
         <fieldset>
           <legend>Passiver UDP-Empfang</legend>
+          {checks.some(x => x.startsWith("Agent · ")) && <p>Agent am Licht-Mac auf diese lokale IPv4 senden lassen · UDP 9031.</p>}
           <p>
             {has(art)
               ? "Sender ist die IP des Converters. Als Empfangsziel die lokale IP für Unicast oder die Broadcast-Adresse des Netzes wählen."
@@ -180,6 +181,20 @@ function details(m: Record<string, unknown>, key: string) {
 function Playback({ d, name }: { d: Device; name: string }) {
   const result = d.results[name],
     m = result?.metrics || {};
+  if (name.startsWith("Agent · ")) {
+    const live = !d.stale && !d.maintenance && result?.communication === "ok";
+    return (
+      <article>
+        <small>{name} · {stamp(result?.stamp)}</small>
+        <h3>{d.name}</h3>
+        <strong className={live ? result.operation : "unknown"}>
+          {d.maintenance ? "Wartung" : d.stale ? "Veraltet" :
+            String((live && m.Agent) || m.Hinweis || "Kein Agentensignal")}
+        </strong>
+        <p>{name.endsWith("Key") ? "USB-Präsenz · keine Aussage zur DMX-Ausgabe" : "Prozess am Licht-Mac"}</p>
+      </article>
+    );
+  }
   const current =
     !d.stale && !d.maintenance && result?.communication === "ok" && !m.Hinweis;
   return (
@@ -238,7 +253,7 @@ export default function Show({ p, ds }: { p: Production; ds: Device[] }) {
       .map((name) => ({ d, name })),
   );
   const playback = ds.flatMap((d) =>
-    [qlab, ma]
+    [qlab, ma, "Agent · grandMA3", "Agent · DMX-Key"]
       .filter((name) => d.checks.includes(name))
       .map((name) => ({ d, name })),
   );
@@ -402,8 +417,7 @@ export default function Show({ p, ds }: { p: Production; ds: Device[] }) {
       <h2>QLab &amp; grandMA3</h2>
       {!playback.length && (
         <p>
-          QLab OSC oder grandMA3 OSC in den Geräteprüfungen wählen. Der
-          grandMA3-Export erfordert das optionale Lua-Plugin.
+          Für den Licht-Mac die Agent-Prüfungen wählen. Nur Sequenz und Cue benötigen den optionalen OSC-Export.
         </p>
       )}
       <div className="showGrid">

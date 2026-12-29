@@ -50,6 +50,12 @@ jobs:
           npm ci --prefix frontend
           npm run build --prefix frontend
       - run: python -m pytest -q
+      - run: bash macos/agent/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StageWatch-Agent
+          path: dist/agent.*/StageWatch-Agent.dmg
+          if-no-files-found: error
       - name: Optionales Signieren auf dem temporären Runner vorbereiten
         if: github.event_name == 'workflow_dispatch' && (inputs.sign || inputs.notarize)
         env:

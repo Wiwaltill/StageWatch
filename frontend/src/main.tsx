@@ -1848,6 +1848,8 @@ function Fields({
         "QLab OSC",
         "ArtTimeCode",
         "grandMA3 OSC",
+        "Agent · grandMA3",
+        "Agent · DMX-Key",
       ) ||
       (decoder && via !== "companion"));
   const objectKind = has("Mac-Prozess")
@@ -2055,7 +2057,7 @@ function Fields({
             </details>
           ) : network ? (
             <label>
-              {has("ArtTimeCode", "grandMA3 OSC")
+              {has("ArtTimeCode", "grandMA3 OSC", "Agent · grandMA3", "Agent · DMX-Key")
                 ? "IPv4-Adresse des Senders"
                 : "IPv4-Adresse"}
               <input

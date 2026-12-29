@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- StageWatch Agent 0.1.0 als separate macOS-App mit optionalem Anmeldestart, Prozess- und USB-Prüfung über UDP 9031. Kein Lua für diese Prüfungen erforderlich.
+
 - M4250 akzeptiert dieselbe MAC in weiteren VLAN-Netzen, wenn die Management-IP eindeutig zur hinterlegten MAC gehört. Bei weiteren Treffern im Management-Subnetz bleibt der SNMP-Zugang gesperrt. Automatischer IP-Wechsel und Magewell bleiben unverändert.
 
 - Dashboard zeigt standardmäßig die letzte Minute für CPU und Netzwerk. Eigene Mac-Auswahl unter Darstellung. Längere Systemverläufe unverändert.
@@ -33,15 +35,19 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Licht-Agent und Empfänger installiert bzw. paketiert. Haupt-App gesichert, aktualisiert, neu gestartet und UDP-Bindung geprüft. Agent nur als DMG gebaut. [Anleitung](LIGHT_AGENT.md).
+
 - grandMA3 onPC 2.5.1.1 · [StageWatch.xml](grandma3/StageWatch.xml) enthält den OSC-Sender vollständig. Kein separater Lua-Import nötig.
 
 M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Switches über Ping und SNMPv3 geprüft. Je zwölf Ports und grüne Anzeige per Frontendlogik bestätigt, keine Sichtprüfung im angemeldeten Fenster.
 
 ## Aktuell bearbeitete Aufgabe
 
-Ein-Datei-Plugin paketiert und mit dem Quelltext verglichen. Als Nächstes Import in einer Testshow und OSC-Empfang nach Konfiguration des StageWatch-Empfängers prüfen. Ohne Freigabe keine Installation auf dem Lichtsystem.
+Licht-Agent wartet auf Hardwareabnahme. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
 
 ## Konkret nächste Schritte
+
+- Agent auf dem separaten Licht-Mac manuell installieren und App sowie USB-Gerät zuordnen. In einer Testumgebung getrennte Ausfälle, Hintergrundbetrieb und optionalen Anmeldestart prüfen. Keine DMX-Freigabe aus der USB-Präsenz ableiten.
 
 - Beim nächsten realen Erstkontakt die Zuordnung und nach einem DHCP-Wechsel die weitere Nutzung der Geräteprofile prüfen.
 

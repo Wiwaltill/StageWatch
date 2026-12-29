@@ -346,7 +346,7 @@ def test_prepared_checks_are_inactive_until_assigned():
                device("Shure QLXD4 8", maintenance=True)]
     changes, report = setup(devices, {})
     assert [d.checks for d in changes.values()] == [
-        ["Shure QLXD4"], ["M4250", "Ping"], ["Ping"], ["grandMA3 OSC"]]
+        ["Shure QLXD4"], ["M4250", "Ping"], ["Ping"], ["Agent · grandMA3"], ["Agent · DMX-Key"]]
     assert all(r["group"] == "open" for r in report["rows"])
     for i, d in changes.items():
         devices[i] = d.model_dump(mode="json")

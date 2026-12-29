@@ -22,7 +22,7 @@ Beim Start erscheint ein eigenes Fenster. ⌘N öffnet eine weitere Ansicht, ⌘
 
 ## Integrationen
 
-[Haupt-Mac](docs/SYSTEM.md) · [Netgear und Topologie](docs/SWITCHES.md) · [Companion, Sony, Hisense, Show-Timer](docs/SCHNITTSTELLEN.md) · [ATEM und Recording](docs/RECORDING.md) · [Decoder und NDI](docs/VIDEO.md) · [QLab, grandMA3 und Timecode](docs/SHOW.md) · [Shure und Midas](docs/AUDIO.md)
+[Licht-Mac und DMX-Key](docs/LIGHT_AGENT.md) · [Haupt-Mac](docs/SYSTEM.md) · [Netgear und Topologie](docs/SWITCHES.md) · [Companion, Sony, Hisense, Show-Timer](docs/SCHNITTSTELLEN.md) · [ATEM und Recording](docs/RECORDING.md) · [Decoder und NDI](docs/VIDEO.md) · [QLab, grandMA3 und Timecode](docs/SHOW.md) · [Shure und Midas](docs/AUDIO.md)
 
 Nur Leseprüfungen an freigegebenen Zielen. StageWatch sendet keine Showbefehle und öffnet keine weiteren NDI-Videoabonnements. Alle Ressourcen für das Dashboard werden mitgeliefert. Im Betrieb sind keine Cloud-Dienste erforderlich.
 
