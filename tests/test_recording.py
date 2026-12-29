@@ -136,3 +136,19 @@ def test_iso_duration_between_reports(monkeypatch):
     state.update(b"RTMS", b"\0\1")
     now += 3
     assert state.snapshot(True)["recording_time"] == "00:00:03"
+
+
+@pytest.mark.parametrize("flags, status", [
+    (0, "Unbekannt"), (1, "Bereit"), (5, "Aktiv"), (8, "Aufnahme"),
+    (12, "Aufnahme"), (14, "Unformatiert"), (28, "Unbekannt"),
+])
+def test_iso_disk_flags(flags, status):
+    state = atem.State()
+    state.update(b"RMSu", struct.pack(">128xI", 8))
+    state.update(b"RTMD", struct.pack(">IIH64s", 8, 850, flags, b"T9"))
+    metrics = state.snapshot(True)
+    assert metrics["disk_status"] == status
+    assert (metrics.get("disk_error") == "true") == bool(flags & 2)
+    assert "recording" not in metrics
+    state.update(b"RTMD", struct.pack(">IIH", 8, 850, flags | 32))
+    assert "disk_status" not in state.snapshot(True)

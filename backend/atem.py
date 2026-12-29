@@ -102,11 +102,20 @@ class State:
                 result["volume"] = ""
             elif disk:
                 flags, result["volume"] = disk
-                result["disk_status"] = {
-                    1: "Bereit", 2: "Unformatiert", 4: "Aktiv", 8: "Aufnahme"
-                }.get(flags, "Unbekannt")
+                # RTMD flags can coexist (active + recording = 0x0c).
                 if flags & 2:
+                    result["disk_status"] = "Unformatiert"
                     result["disk_error"] = "true"
+                elif flags & ~0x0f:
+                    result["disk_status"] = "Unbekannt"
+                elif flags & 8:
+                    result["disk_status"] = "Aufnahme"
+                elif flags & 4:
+                    result["disk_status"] = "Aktiv"
+                elif flags & 1:
+                    result["disk_status"] = "Bereit"
+                else:
+                    result["disk_status"] = "Unbekannt"
                 if flags & 13:
                     result["disk_connected"] = "true"
             elif self.working is not None:

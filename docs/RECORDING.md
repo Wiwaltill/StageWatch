@@ -8,6 +8,8 @@
 
 ## Direkte Messwerte
 
+Der Datenträger kann mehrere Zustände gleichzeitig melden. Bei „Aktiv“ und „Aufnahme“ (RTMD 12) zeigt StageWatch „Aufnahme“. „Unformatiert“ hat Vorrang. Unbekannte Zusatzbits bleiben ungeklärt. Der globale REC-Status wird separat ausgewertet.
+
 Pro aktiver Zieladresse hält der Server eine ATEM-Sitzung über UDP 9910. Sie benötigt einen freien Clientplatz. Gesendet werden nur Verbindungsaufbau und Empfangsbestätigungen. Nach vollständigem Initialzustand aktualisieren Ereignisse die Eingangsbezeichnungen, Programm und Vorschau (beim Constellation beide M/E). Die Auswahl bestätigt kein Videosignal. Bei einer Lücke oder drei Sekunden ohne neue Pakete verwirft der Adapter den Zustand und verbindet sich bei der nächsten Prüfung neu. Bei Wartung oder Deaktivierung aller zugehörigen Prüfungen schließt er die Sitzung.
 
 Der SDI Pro ISO liefert je nach Firmware globales REC, Aufnahmedauer, Restzeit, Arbeitsvolume, Datenträgerstatus und ISO-Modus. Während des Stoppens bleibt REC unbekannt. Bei bestätigtem REC schätzt StageWatch die Dauer (≈) bei jedem Abruf aus einem festen Startzeitpunkt. Dieser ergibt sich aus der gemeldeten Dauer oder einem beobachteten Wechsel von STOP zu REC. Identische Zeitmeldungen verschieben den Start nicht. Eine geänderte Dauer kann ihn bei mehr als einer Sekunde Abweichung korrigieren. Bei STOP, unklarem Status oder Verbindungsabbruch verfällt die Schätzung. Beim Verbinden während einer Aufnahme bleibt die Anzeige ohne Dauermeldung leer. Keine aktive Abfrage über Steuerbefehle. Weder ISO-Modus noch globales REC belegen vier intakte Dateien.

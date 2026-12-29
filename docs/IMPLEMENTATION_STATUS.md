@@ -4,6 +4,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Paket | Stand | Nachweis oder nächster Schritt |
 |---|---|---|
+| ATEM ISO · Datenträger | Live geprüft | RTMD 0x000C und RTMS 3 passiv empfangen. Zweite T9-Meldung mit korrigiertem Decoder als verbunden und aufzeichnend erkannt. Erster Testlauf mit fehlender SSD-Verlustwarnung, Leerwert für verschwundenes Arbeitsvolume wiederhergestellt. 229 Tests und WKWebView bestanden. Chrome nach Timeout beim simulierten QLab-Dialog im zweiten Lauf fehlerfrei. Paket, Installation, HTTP, Frontend, SQLite und Aufbauphasen geprüft. |
 | ATEM ISO · Aufnahmedauer | Hardwaretest ausstehend | 221 Python-Tests, darunter wiederholte RTMR-Werte, Korrektur und Neustart der Aufnahme. Frontend und WKWebView bestanden. Chrome nach Timeout im simulierten QLab-Dialog bei Wiederholung in neun Größen bestanden. Mac-Paket geprüft und nach Sicherung installiert. Prozesse, HTTP, Frontend, SQLite und beide Aufbauphasen geprüft. |
 | M4250 Portbelegung und PoE | Live geprüft | Beide Switches, acht PoE-Ports je Switch, zwei Verbindungswege über LLDP. 193 Tests nach Korrektur der Zyklusprüfung, Chrome und WKWebView bestanden. Isolierter Live-Test mit vervollständigten Testzeilen bestätigt Watt und Nachbarn. |
 | M4250 SHA512/authNoPriv | Live geprüft | Auf beiden Switches je zwölf Portnamen und Zähler gelesen. 189 Tests, Chrome, WKWebView und eingebetteter SNMP-Starttest bestanden. Keine Schreibbefehle. PoE-Zuordnung bleibt offen. |

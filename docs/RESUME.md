@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- ATEM ISO meldete für die T9 während REC den Datenträgerwert 12. Mac-Paket installiert und neu gestartet. Der Decoder bestätigte mit einer weiteren passiv empfangenen Meldung „Aufnahme“.
+
 - Das Menüleistenfenster zeigt die betroffenen Geräte der ausgewählten Produktion nach Schweregrad mit Kategorie und Quittierungsstatus. Leere Listen bleiben verborgen.
 
 - QLab-View-Zugriff und Cue-Daten direkt bestätigt. Die Playhead-Antwort nennt in JSON die Cue-Nummer. Noch offen sind der Sichtvergleich im angemeldeten Fenster und Cue-Wechsel im Betrieb.
