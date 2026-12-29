@@ -187,3 +187,8 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Gemeinsame Anzeigeentscheidung in backend/online.py nach Geräte-, Abhängigkeits- und Phasenbewertung. WebSocket liefert dashboardOnline, der lokale Status verwendet dieselbe Funktion.
 - 217 Python-Tests, Node-Anzeigetests, Frontend-Build, Browser in neun Größen, WKWebView und Paketprüfung bestanden. Installation gesichert, aktualisiert und neu gestartet. Datenbank und ausgelieferte Dateien geprüft.
 - Beide Serverausgaben im selben Zyklus nach dem Start für die aktive reale Produktion identisch. Keine gleichzeitige Sichtprüfung beider Fenster. Kurzzeitige Unterschiede bei Statuswechseln bleiben wegen der unterschiedlichen Aktualisierungsintervalle möglich.
+
+## Gesamtstatus nach Erwartungsmatrix
+
+- Menüleiste verwendet offene Meldungen einschließlich Warnungen und Eskalationen. Pflichtanforderungen separat geprüft. Online-Zahl und Alarmversand bleiben unabhängig. Native Checkboxgruppen für Darstellung und Alarmierung.
+- 218 Python-Tests, Browser in neun Größen, WKWebView, AppKit-Statusfälle und Paketbau bestanden. SwiftUI-Darstellung verdeckt gerendert. AppKit-Popover mit gespeicherten Aufbau-Regeln und offenen Meldungen ohne Live-Gerätemesswerte geprüft. App gesichert, installiert und neu gestartet. Datenbank, Frontend und Aufbau-Regeln nach Neustart geprüft. Reale Phasenwechsel nicht ausgelöst.

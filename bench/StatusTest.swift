@@ -44,7 +44,7 @@ struct StatusTest {
     status.preferences(["menuRecording": true, "menuPhase": true, "menuWarnings": true])
     let live: [String: Any] = [
       "id": 2, "name": "Bühne", "phase": "Show", "mode": "active", "demo": false,
-      "total": 46, "online": 44, "warnings": 2, "errors": 0, "required": 3, "recording": 2,
+      "incomplete": true, "total": 46, "online": 44, "warnings": 2, "errors": 0, "required": 3, "recording": 2,
       "critical": 1, "firstCritical": 7, "alerts": [["id": 7, "level": "critical"]],
     ]
     var demo = live
@@ -92,6 +92,22 @@ struct StatusTest {
     status.select(2)
     status.preferences(["menuCritical": false, "menuStatus": false])
     precondition(status.menuButton.title.isEmpty)
+    var setup = live
+    setup["phase"] = "Aufbau"
+    setup["alerts"] = []
+    for key in ["critical", "warnings", "required", "recording"] { setup[key] = 0 }
+    setup["incomplete"] = false
+    func expectState(_ label: String) throws {
+      status.update(try JSONSerialization.data(withJSONObject: ["ok": true, "lan": true, "productions": [setup]]))
+      precondition(values().contains(label))
+    }
+    try expectState("Keine Alarme")
+    setup["incomplete"] = true
+    try expectState("Unvollständig")
+    setup["warnings"] = 1
+    try expectState("Warnung")
+    setup["errors"] = 1
+    try expectState("Fehler")
     var unhealthy = payload
     unhealthy["ok"] = false
     status.update(try JSONSerialization.data(withJSONObject: unhealthy))

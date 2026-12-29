@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Menüleiste bewertet offene Phasenmeldungen und Pflichtregeln. Optionale Geräte allein lösen keinen roten Gesamtstatus aus. Checkboxen für Menüleiste und Alarmtöne stehen direkt vor dem Text.
+
 - Menüleiste und Dashboard verwenden dieselbe serverseitige Online-Zählung für laufende Anwendungen, verbundene Module, NDI und den Stage Router. Die technische Betriebsbewertung bleibt getrennt.
 
 - Beide ATEM-Prüfungen arbeiten direkt über UDP 9910. Bei bisherigen Einträgen ohne IP einmal außerhalb der Show **Automatische Einrichtung starten** oder die IP manuell ergänzen. Keine Companion-Livewerte. [Einrichtung und Abnahme](RECORDING.md). Beide Modelle direkt erreicht, PGM/PVW empfangen. Beim ISO kein Medium. Companion-API verweigerte den Import (403). Adresszuordnung, Aufnahme- und Ausfalltest offen.
@@ -49,6 +51,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Menüleiste bewertet offene Phasenmeldungen und Pflichtregeln. Optionale Geräte allein lösen keinen roten Gesamtstatus aus. Checkboxen für Menüleiste und Alarmtöne stehen direkt vor dem Text.
+
 - Menüleiste und Dashboard verwenden dieselbe serverseitige Online-Zählung für laufende Anwendungen, verbundene Module, NDI und den Stage Router. Die technische Betriebsbewertung bleibt getrennt.
 
 - MA-Net3 zeigt Showfile und Sessionverkehr am grandMA3-Agentengerät. Empfang über zwei Standardgruppen auf dem Haupt-Mac, ohne Lua. [Einrichtung](LIGHT_AGENT.md#ma-net3-auf-dem-haupt-mac)
@@ -67,7 +71,7 @@ M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Swi
 
 ## Aktuell bearbeitete Aufgabe
 
-Online-Zählung vereinheitlicht. Einmaliger Vergleich der beiden Serverausgaben nach 40 Sekunden im lokalen Serverprotokoll. Weitere Hardwareabnahme offen.
+Menüleistenstatus und Checkboxen geprüft. Nächste Abnahme bei regulärem Phasenwechsel mit individuell verpflichtenden Geräten. Kein automatischer Wechsel.
 
 MA-Net3 mit grandMA3 onPC 2.5.1.1 geprüft. Sessionrolle bleibt offen. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
 

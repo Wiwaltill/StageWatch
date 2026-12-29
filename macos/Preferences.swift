@@ -116,15 +116,15 @@ private struct PreferencesView: View {
           ForEach([5, 10, 30, 60, 180, 360], id: \.self) { Text("\($0) Minuten") }
         }
         Section("Menüleiste") {
-          HStack {
+          HStack(spacing: 24) {
             option("Gesamtstatus", "menuStatus")
             option("Warnungen", "menuWarnings")
             option("Kritisch", "menuCritical")
-          }
-          HStack {
-            option("Recording", "menuRecording")
+          }.toggleStyle(.checkbox).fixedSize()
+          HStack(spacing: 24) {
+            option("Aufnahme", "menuRecording")
             option("Betriebsphase", "menuPhase")
-          }
+          }.toggleStyle(.checkbox).fixedSize()
         }
       }.tabItem { Label("Darstellung", systemImage: "display") }
       Form {
@@ -134,12 +134,12 @@ private struct PreferencesView: View {
         Section("Ein gemeinsamer Alarmton für diesen Mac") {
           option("Alarmton aktivieren", "sound")
           percent("Lautstärke", "volume", 0...1)
-          HStack {
+          HStack(spacing: 24) {
             option("Kritisch", "critical")
             option("Fehler", "error")
             option("Warnung", "warning")
             option("Info", "info")
-          }
+          }.toggleStyle(.checkbox).fixedSize()
           Picker("Kritische Alarme wiederholen", selection: model.bind("repeat", 60)) {
             Text("Nie").tag(0)
             ForEach([15, 30, 60, 120, 300], id: \.self) { Text("Nach \($0) Sekunden") }

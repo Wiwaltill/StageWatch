@@ -81,7 +81,7 @@ def test_recording_uses_current_evidence_and_phase_requirements(state):
     assert state.db.total_changes == before
     assert summary["total"] == 11
     assert summary["required"] == 10 and summary["recording"] == 2
-    assert summary["errors"] == 1
+    assert summary["errors"] == 0 and summary["incomplete"]
     assert summary["phase"] == "Show"
     state.db.execute("UPDATE operations SET active='0' WHERE pid=2")
     summary = desktop_status.snapshot(state)["productions"][0]
@@ -180,7 +180,7 @@ def test_online_same_snapshot_for_menu_and_dashboard(state, monkeypatch):
     rows = [d for d in main.snapshot(False)["devices"] if d["production"] == 2]
     assert menu["online"] == sum(d["dashboardOnline"] for d in rows) == 5
     assert menu["total"] == len(rows) == 9
-    assert menu["errors"] == menu["warnings"] == 1
+    assert menu["errors"] == menu["warnings"] == 0
     assert rows[0]["status"] == "unknown"
 
 
@@ -195,3 +195,22 @@ def test_online_router_exception_and_freshness():
     for change in (dict(name="Dock"), dict(checks=["Ping", "TCP"]), dict(outage=True),
                    dict(maintenance=True), dict(stale=True), dict(status="warning")):
         assert not dashboard_online(dict(d, **change), 101)
+
+
+def test_setup_uses_phase_incidents_instead_of_raw_errors(state):
+    state.db.execute("UPDATE operations SET active='0' WHERE pid=2")
+    key = add_device(state, "Ping")
+    now = int(time.time())
+    state.values[key] = ({"Ping": sample("error")}, now, None)
+    incident(state, key, "info")
+    def current():
+        return desktop_status.snapshot(state)["productions"][0]
+    summary = current()
+    assert summary["online"] == 0 and not summary["incomplete"]
+    assert summary["errors"] == summary["warnings"] == 0
+    state.db.execute("UPDATE incidents SET level='warning',ack=1")
+    assert current()["warnings"] == 1
+    state.db.execute("UPDATE incidents SET level='error'")
+    assert current()["errors"] == 1 and current()["warnings"] == 0
+    state.db.execute("UPDATE incidents SET end=2")
+    assert current()["errors"] == 0

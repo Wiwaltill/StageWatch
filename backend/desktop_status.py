@@ -45,6 +45,7 @@ def snapshot(state):
             online=0,
             warnings=0,
             errors=0,
+            incomplete=False,
             incidentLevel=None,
             critical=0,
             firstCritical=None,
@@ -71,15 +72,13 @@ def snapshot(state):
         if summary["demo"]:
             phases.simulate(device, ops["scene"])
         phases.timecode_status(device, ops, now)
-        status = device["status"]
         summary["online"] += dashboard_online(device, now)
-        summary["warnings"] += status == "warning"
-        summary["errors"] += status == "error"
-        if "rec" in phases.capabilities(device)[0]:
-            rules, _ = phases.resolve(device, active[pid], ops["plan"], False)
-            if any(r["key"] == "rec" for r in rules):
-                summary["required"] += 1
-                summary["recording"] += _recording(device, now)
+        assessment = phases.evaluate(device, active[pid], ops["plan"], now, demand=ops["demand"])
+        if assessment["required"] and assessment["state"] != "Erfüllt":
+            summary["incomplete"] = True
+        if any(r["key"] == "rec" for r in assessment["rules"]) and "rec" in phases.capabilities(device)[0]:
+            summary["required"] += 1
+            summary["recording"] += _recording(device, now)
 
     # Do not let a running simulation alert the operator over a real production.
     real = {pid for pid in active if not summaries[pid]["demo"]}
@@ -97,6 +96,10 @@ def snapshot(state):
             or phases.LEVELS.index(level) > phases.LEVELS.index(summary["incidentLevel"])
         ):
             summary["incidentLevel"] = level
+        # Open incidents already include phase rules, delay and escalation.
+        # Acknowledging or muting affects notifications only.
+        summary["warnings"] += level == "warning"
+        summary["errors"] += level == "error"
         if level == "critical":
             summary["critical"] += 1
             if summary["firstCritical"] is None:

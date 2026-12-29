@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Menüleiste bewertet offene Phasenmeldungen und Pflichtregeln. Optionale Geräte allein lösen keinen roten Gesamtstatus aus. Checkboxen für Menüleiste und Alarmtöne stehen direkt vor dem Text.
+
 - Menüleiste und Dashboard verwenden dieselbe serverseitige Online-Zählung für laufende Anwendungen, verbundene Module, NDI und den Stage Router. Die technische Betriebsbewertung bleibt getrennt.
 
 - Beide ATEMs direkt über UDP überwachen. Die automatische Einrichtung kann Name und IPv4-Adresse aus Companion übernehmen. Für bestehende Einträge ohne Adresse einmal einrichten. [Anleitung](docs/RECORDING.md)

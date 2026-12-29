@@ -8,7 +8,7 @@ private enum Signal: Int {
 
   var label: String {
     switch self {
-    case .ok: return "Funktionsfähig"
+    case .ok: return "Keine Alarme"
     case .unknown: return "Unvollständig"
     case .warning: return "Warnung"
     case .error: return "Fehler"
@@ -43,6 +43,7 @@ private struct ProductionSummary: Decodable {
   let id, total, online, warnings, errors, critical, recording, required: Int
   let name, mode, phase: String
   let demo: Bool
+  let incomplete: Bool
   let incidentLevel: String?
   let firstCritical: Int?
   let alerts: [DesktopAlert]
@@ -53,7 +54,7 @@ private struct ProductionSummary: Decodable {
     if critical > 0 { return .critical }
     if errors > 0 || incidentLevel == "error" { return .error }
     if warnings > 0 || incidentLevel == "warning" { return .warning }
-    return total > 0 && online == total && recording == required ? .ok : .unknown
+    return total > 0 && !incomplete && recording == required ? .ok : .unknown
   }
   var state: String {
     switch mode {
