@@ -175,3 +175,9 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Simulierte Zustandsdaten für beide M/E, ISO, Medium, Stopp, Fehler, Duplikate und Paketverlust. 215 Python-Tests, Node-Prüfung der Statusanzeige, Frontend mit Node 22, Chrome in neun Größen sowie verdeckter WKWebView-Test bestanden. Das erste Starten der Browser- und nativen Tests in der Sandbox scheiterte am lokalen Port. Wiederholung außerhalb der Sandbox mit temporären Daten erfolgreich.
 - Live-Abgleich von Companion-Import, Firmware, gleichzeitigen Clients, PGM/PVW, REC, SSD und Ausfallverhalten offen. Keine realen ATEM-Prüfungen ausgelöst.
 - Vollständiger macOS-Build inklusive Upgrade, eingebettetem WKWebView-Test, Signatur, DMG und ZIP bestanden. Bei Phase 0 gesichert, installiert und regulär neu gestartet. App, einzelner Server, lokale HTTP-Antwort, ausgelieferte Dateien, Datenbankintegrität und beide Produktionsbestände geprüft. Die zwei bestehenden Geräte benötigen einmalig die IP-Zuordnung.
+
+### ATEM · lesender Hardwaretest
+
+- Companion-GET für die Verbindungen mit vorhandenem Lesetoken ergab HTTP 403. Beide Zieladressen anhand der zugeordneten Labels aus der lokalen Companion-Konfiguration schreibgeschützt ermittelt. Keine produktiven Einstellungen geändert.
+- Direkter StageWatch-Adapter mit temporärem Datenpfad, ohne Companion-Messwerte. Constellation über 10,2 s mit 301 Datagrammen, 57 Quellen und PGM/PVW beider M/E. SDI Pro ISO über 10,0 s mit 270 Datagrammen, 19 Quellen und PGM/PVW. Beide Sitzungen durchgehend stabil und anschließend geschlossen.
+- ISO-Modus aktiv, kein Medium gemeldet, Zähler null, REC unbekannt, Restdauer nicht verfügbar. Keine Schalt- oder Aufnahmebefehle. Bildnachweis, Umschalten, SSD mit REC, Wiederverbindung und Langzeitbetrieb weiterhin offen.
