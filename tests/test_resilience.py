@@ -70,7 +70,7 @@ def test_simultaneous_operators_ack_exactly_once(isolated):
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         statuses = list(pool.map(acknowledge, tokens))
-    assert statuses.count(200) == 1 and set(statuses) <= {200, 400, 409}
+    assert statuses == [200, 200]
     acknowledgments = db.execute(
         "SELECT id,ack FROM incidents WHERE ack IS NOT NULL"
     ).fetchall()
@@ -79,6 +79,10 @@ def test_simultaneous_operators_ack_exactly_once(isolated):
         and acknowledgments[0][0] == incident
         and acknowledgments[0][1]
     )
+    with db:
+        db.execute("UPDATE incidents SET ack=123 WHERE id=?", (incident,))
+    client.post(f"/api/ack/{incident}").raise_for_status()
+    assert db.execute("SELECT ack FROM incidents WHERE id=?", (incident,)).fetchone()[0] == 123
     # A stale group acknowledgment must not touch the new alarm on another object.
     client.post("/api/ack-all/1", json=dict(ids=[incident])).raise_for_status()
     assert (

@@ -93,6 +93,8 @@ struct StatusTest {
     func issueLabels() -> [String] {
       descendants(list).compactMap { ($0 as? NSTextField)?.stringValue }
     }
+    precondition(list.isHidden && issueLabels().isEmpty)
+    status.prepareIssues()
     precondition(!list.isHidden && issueLabels().contains("Quittiert · Betrieb"))
     precondition(issueLabels().contains("Kamera 1"))
     view.layoutSubtreeIfNeeded()
@@ -129,6 +131,7 @@ struct StatusTest {
     setup["incomplete"] = false
     func expectState(_ label: String) throws {
       status.update(try JSONSerialization.data(withJSONObject: ["ok": true, "lan": true, "productions": [setup]]))
+      status.prepareIssues()
       precondition(values().contains(label))
     }
     status.preferences(["menuStatus": false, "menuWarnings": true])

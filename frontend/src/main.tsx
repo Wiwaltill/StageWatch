@@ -765,7 +765,7 @@ function App({ session }: { session: Session }) {
             disabled={session.role === "view"}
             title="Quittieren"
             aria-label={"Quittieren " + e.name}
-            onClick={() => request("ack/" + e.id)}
+            onClick={(event) => { if (event.detail <= 1) request("ack/" + e.id); }}
           >
             <Check size={16} />
           </button>

@@ -109,6 +109,7 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
   private let turquoise = NSColor(srgbRed: 0.34, green: 0.86, blue: 0.79, alpha: 1)
   private let issueList = NSScrollView()
   private var listHeight: NSLayoutConstraint!
+  private var pendingIssues: [MenuIssue] = []
   private var displayed: [MenuIssue] = []
   private let contentWidth: CGFloat = 324
   private let criticalButton = NSButton()
@@ -239,7 +240,8 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
     show("Aufnahme", current?.rec)
     show("Server", server, pulse == nil ? Signal.warning.color : Signal.ok.color)
     show("Mitteilungen", option("notifications") ? (authorized ? "Aktiv" : "Freigabe prüfen") : "Aus")
-    displayIssues(current?.active == true ? current?.issues ?? [] : [])
+    pendingIssues = current?.active == true ? current?.issues ?? [] : []
+    if popover.isShown { prepareIssues() }
     let target = monitored.first { $0.id == selection && $0.critical > 0 }
       ?? monitored.first { $0.critical > 0 }
     criticalAction = target.flatMap { p in p.firstCritical.map { "incidents:\(p.id):\($0)" } }
@@ -257,7 +259,8 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
     label.textColor = color
   }
 
-  private func displayIssues(_ issues: [MenuIssue]) {
+  func prepareIssues() {
+    let issues = pendingIssues
     guard displayed != issues, let stack = popover.contentViewController?.view else { return }
     displayed = issues
     let rowHeight: CGFloat = 43
@@ -377,6 +380,7 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
     } else if popover.isShown {
       popover.performClose(nil)
     } else {
+      prepareIssues()
       popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
     }
   }

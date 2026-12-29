@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Mehrfaches Quittieren derselben Störung erhält den ersten Zeitstempel. Die geschlossene Menüleiste bereitet die Geräteliste erst beim Öffnen auf.
+
 - Show-Modus für Haupt-Mac und Licht-Agent 0.5.0 mit automatischem Wachschutz für Rechner und Display von Einlass bis einschließlich Showende und lokaler manueller Auswahl.
 
 - Schallpegel Schorsch wird als lokale Audio-App erkannt. „Audio und Funk“ zeigt App-Status und den letzten gespeicherten Messpunkt getrennt. In der Show prüft die Erwartungsmatrix die Aktualität des Messprotokolls.
@@ -79,6 +81,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Quittierung und Menüleistenaufwand überarbeitet. 234 Tests, Frontend und WKWebView bestanden.
+
 - Show-Modus für Haupt-Mac und Licht-Agent 0.5.0 mit automatischem Wachschutz für Rechner und Display von Einlass bis einschließlich Showende und lokaler manueller Auswahl.
 
 - Schallpegel Schorsch wird als lokale Audio-App erkannt. „Audio und Funk“ zeigt App-Status und den letzten gespeicherten Messpunkt getrennt. In der Show prüft die Erwartungsmatrix die Aktualität des Messprotokolls.
@@ -119,7 +123,7 @@ M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Swi
 
 ## Aktuell bearbeitete Aufgabe
 
-Agent 0.4 lieferte gültige Systemdaten. Die Bestätigung beider Wachsperren auf dem Licht-Mac mit Agent 0.5 steht aus.
+Wachschutz bei Einlass auf beiden Macs bestätigt. Update wegen aktivem Wachschutz zurückgestellt.
 
 Menüleistenstatus und Checkboxen geprüft. Nächste Abnahme bei regulärem Phasenwechsel mit individuell verpflichtenden Geräten. Kein automatischer Wechsel.
 
@@ -127,7 +131,9 @@ MA-Net3 mit grandMA3 onPC 2.5.1.1 geprüft. Sessionrolle bleibt offen. Frühere 
 
 ## Konkret nächste Schritte
 
-Agent 0.5 auf dem Licht-Mac installieren. Bei regulärem Einlass, Showende und Abbau beide Wachmeldungen prüfen. Kein automatischer Phasenwechsel.
+Nach Ende des Wachschutzes Update installieren und Einlass mit Alarmen erneut prüfen.
+
+Agent 0.5 beim Einlass bestätigt. Bei Showende und Abbau beide Wachmeldungen prüfen. Kein automatischer Phasenwechsel.
 
 - Bei verbundenem HDMI-Ziel erneut den Ausgangsstatus prüfen. Kein zusätzlicher NDI-Empfänger.
 
@@ -140,6 +146,8 @@ Agent 0.5 auf dem Licht-Mac installieren. Bei regulärem Einlass, Showende und A
 3. Vor Push `python -m pytest -q` und `npm run build --prefix frontend` ausführen. [Browserprüfung](MONITOR.md), [Mac-Paket](INSTALLATION_MACOS.md) und Actions kontrollieren. [Abnahme](ABNAHME.md) und [Dauerlast](LASTTEST.md) separat im Wartungsfenster.
 
 ## Offene Fehler
+
+Kurzer Hänger beim Einlass gemeldet, Ursache offen. Kein passender macOS-Hangbericht gefunden.
 
 [Grenzen der Integrationen](KNOWN_LIMITATIONS.md) gelten weiter. Keine positiven Betriebsannahmen aus Ping, Prozesslauf oder Quellenauswahl ableiten. Einzelne Bedienfelder für eingeschränkte Rollen bleiben sichtbar, der Server prüft Schreibrechte.
 
@@ -254,4 +262,4 @@ Magewell HDMI 1 mit Live-Daten geprüft. Nächste Schritte sind die Hardwaretest
 Nach Anschluss der Timer-Clients und mit passender Companion-Lesefreigabe erneut abgleichen. Netzwerkmeldungen und Signalquellen am Gerät verifizieren. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
 
 ### Nachtrag Show-Modus
-Haupt-App installiert und geprüft. Beim Update war die konfigurierte Lichtnetz-Schnittstelle nicht verfügbar. Beim nächsten Aufbau Lichtnetz, Agent 0.5 und Rückmeldung prüfen. Bis zur ersten bestätigten Wachmeldung bei Bedarf lokal „Immer wach“ wählen.
+Haupt-App installiert und geprüft. Beim Update war die konfigurierte Lichtnetz-Schnittstelle nicht verfügbar. Lichtnetz und Rückmeldung inzwischen bei Einlass bestätigt. Bis zur ersten bestätigten Wachmeldung bei Bedarf lokal „Immer wach“ wählen.

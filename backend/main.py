@@ -1105,7 +1105,7 @@ async def acknowledge(id: int):
     with db:
         require(
             db.execute(
-                "UPDATE incidents SET ack=? WHERE id=? AND ack IS NULL",
+                "UPDATE incidents SET ack=COALESCE(ack, ?) WHERE id=?",
                 (int(time.time()), id),
             ).rowcount
         )

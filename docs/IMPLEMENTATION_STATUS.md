@@ -1,5 +1,7 @@
 # Fortschrittsprotokoll
 
+- Mehrfaches Quittieren derselben Störung erhält den ersten Zeitstempel. Die geschlossene Menüleiste bereitet die Geräteliste erst beim Öffnen auf.
+
 Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Hardwaretest ausstehend, Blockiert und Abgeschlossen. Die letzte Zeile pro Paket ist maßgeblich. Automatische Tests ersetzen keine Hardwareabnahme.
 
 | Paket | Stand | Nachweis oder nächster Schritt |

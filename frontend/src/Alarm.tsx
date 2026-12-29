@@ -399,7 +399,7 @@ export default function Alarm({
                       <button
                         disabled={viewOnly}
                         className="primary"
-                        onClick={() => request("ack/" + current.id)}
+                        onClick={(event) => { if (event.detail <= 1) request("ack/" + current.id); }}
                       >
                         Quittieren
                       </button>
