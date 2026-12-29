@@ -156,3 +156,42 @@ def test_startup_database_check_preserves_existing_store(tmp_path):
         check_database(store)
     assert result.value.code == 79
     assert store.read_bytes() == invalid
+
+
+def test_online_same_snapshot_for_menu_and_dashboard(state, monkeypatch):
+    now = int(time.time())
+    for check, reading in [
+        ("Mac-Prozess", sample(Prozess="läuft")),
+        ("Modul", sample("ok", "ok")),
+        ("ATEM", sample("ok", "ok")),
+        ("NDI-Quelle", sample(announced=True)),
+        ("Oberfläche", sample("ok", "ok")),
+        ("Ping", sample("ok")),
+        ("TCP", sample("ok", "ok")),
+        ("Sony", sample("ok", "ok", "warning")),
+        ("Sony", sample("ok", "ok", "error")),
+    ]:
+        key = add_device(state, check)
+        state.values[key] = ({check: reading}, now, now)
+    state.discovery = {}
+    state.subnets = []
+    monkeypatch.setattr(main.app, "state", state)
+    menu = desktop_status.snapshot(state)["productions"][0]
+    rows = [d for d in main.snapshot(False)["devices"] if d["production"] == 2]
+    assert menu["online"] == sum(d["dashboardOnline"] for d in rows) == 5
+    assert menu["total"] == len(rows) == 9
+    assert menu["errors"] == menu["warnings"] == 1
+    assert rows[0]["status"] == "unknown"
+
+
+def test_online_router_exception_and_freshness():
+    from backend.online import dashboard_online
+    d = dict(status="unknown", maintenance=False, stale=False, checks=["Ping"],
+             kind="Netzwerkgerät", name="Swissonic Stage Router 2 MKII",
+             results={"Ping": dict(stamp=100, network="ok")})
+    assert dashboard_online(d, 130)
+    assert not dashboard_online(d, 131)
+    assert not dashboard_online(d, 99)
+    for change in (dict(name="Dock"), dict(checks=["Ping", "TCP"]), dict(outage=True),
+                   dict(maintenance=True), dict(stale=True), dict(status="warning")):
+        assert not dashboard_online(dict(d, **change), 101)

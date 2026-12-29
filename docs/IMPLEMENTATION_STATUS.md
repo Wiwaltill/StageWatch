@@ -181,3 +181,9 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Companion-GET für die Verbindungen mit vorhandenem Lesetoken ergab HTTP 403. Beide Zieladressen anhand der zugeordneten Labels aus der lokalen Companion-Konfiguration schreibgeschützt ermittelt. Keine produktiven Einstellungen geändert.
 - Direkter StageWatch-Adapter mit temporärem Datenpfad, ohne Companion-Messwerte. Constellation über 10,2 s mit 301 Datagrammen, 57 Quellen und PGM/PVW beider M/E. SDI Pro ISO über 10,0 s mit 270 Datagrammen, 19 Quellen und PGM/PVW. Beide Sitzungen durchgehend stabil und anschließend geschlossen.
 - ISO-Modus aktiv, kein Medium gemeldet, Zähler null, REC unbekannt, Restdauer nicht verfügbar. Keine Schalt- oder Aufnahmebefehle. Bildnachweis, Umschalten, SSD mit REC, Wiederverbindung und Langzeitbetrieb weiterhin offen.
+
+## Online-Zähler der Menüleiste
+
+- Gemeinsame Anzeigeentscheidung in backend/online.py nach Geräte-, Abhängigkeits- und Phasenbewertung. WebSocket liefert dashboardOnline, der lokale Status verwendet dieselbe Funktion.
+- 217 Python-Tests, Node-Anzeigetests, Frontend-Build, Browser in neun Größen, WKWebView und Paketprüfung bestanden. Installation gesichert, aktualisiert und neu gestartet. Datenbank und ausgelieferte Dateien geprüft.
+- Beide Serverausgaben im selben Zyklus nach dem Start für die aktive reale Produktion identisch. Keine gleichzeitige Sichtprüfung beider Fenster. Kurzzeitige Unterschiede bei Statuswechseln bleiben wegen der unterschiedlichen Aktualisierungsintervalle möglich.

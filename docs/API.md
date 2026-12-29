@@ -61,3 +61,7 @@ Der native Statuskanal ist eine lokale Prozess-Pipe. Browser und iPad verwenden 
 ### Licht-Mac
 
 Bei `POST /api/devices` mit Typ Rechner und `options.lightAgent="1"` werden die beiden dedizierten Agent-Prüfungen an direkten abhängigen Geräten in derselben Transaktion eingerichtet. `host` ist die private Sender-IP, `options.listen_ip` die lokale Empfangsadresse. Bei Mehrdeutigkeit oder konkurrierenden Prüfungen wird mit 409 abgebrochen. Kein Import aktiviert Monitoring. Die Verknüpfung verwendet die vorhandenen Geräteabhängigkeiten.
+
+### Online-Zählung
+
+Geräte in den Dashboard-Snapshots enthalten das boolesche Feld `dashboardOnline`. Die Menüleiste verwendet dieselbe Funktion aus `backend/online.py`. Das Feld dient der Anzeige, der technische Status bleibt maßgeblich für die Betriebsbewertung. Bei fehlendem Live-Puls oder inaktiver Produktion keine Online-Werte bestätigen. Nach dem Start protokolliert die Desktop-App einmalig die Zähler pro aktiver realer Produktions-ID ohne Gerätenamen und ohne neue Geräteabfragen.

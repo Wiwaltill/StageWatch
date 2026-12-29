@@ -95,29 +95,13 @@ export function badgeStatus(d: Device) {
     : "observed";
 }
 
-// Group live observations for the FOH counter without changing device health.
+// Server classification is shared with the macOS menu. Never revive stale rows.
 export function dashboardCategory(
   d: Device,
   status: Device["status"],
   active: boolean,
 ) {
-  if (
-    active &&
-    status === "unknown" &&
-    !d.maintenance &&
-    !d.stale &&
-    !d.outage &&
-    ((d.observation === "Erreichbar" &&
-      d.kind === "Netzwerkgerät" &&
-      /^Swissonic Stage Router\b/i.test(d.name) &&
-      d.checks.length === 1 &&
-      d.checks[0] === "Ping") ||
-      d.observation === "Online" ||
-      d.observation === "Läuft" ||
-      d.observation === "Modul verbunden" ||
-      d.observation === "Verbunden" ||
-      d.timecodeLabel === "Läuft")
-  )
-    return "ok";
+  if (status === "unknown" || status === "ok")
+    return active && d.dashboardOnline ? "ok" : "unknown";
   return status;
 }

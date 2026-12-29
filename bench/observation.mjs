@@ -138,7 +138,7 @@ const timerDevice = {
   results: { "Timer-Client": { stamp: 100, communication: "ok" } },
 };
 for (const d of [app, moduleDevice, surface, timerDevice]) {
-  const row = { ...d, observation: observation(d, 101) };
+  const row = { ...d, observation: observation(d, 101), dashboardOnline: true };
   assert.equal(dashboardCategory(row, "unknown", true), "ok");
   assert.equal(dashboardCategory(row, "unknown", false), "unknown");
   for (const status of ["warning", "error", "maintenance", "stale"])
@@ -162,7 +162,7 @@ import { clientName } from "../frontend/src/clientName.ts";
 assert.equal(clientName("Foyer"), "Show Timer · Foyer");
 assert.equal(clientName("Show Timer · Foyer"), "Show Timer · Foyer");
 assert.equal(
-  dashboardCategory({ observation: "Online" }, "unknown", true),
+  dashboardCategory({ dashboardOnline: true }, "unknown", true),
   "ok",
 );
 const ndiOffline = {
@@ -194,34 +194,8 @@ for (const brand of ["Magewell", "BirdDog"]) {
   assert.equal(failureDetail(decoder, 101), "Offline");
 }
 
-const router = {
-  ...dock,
-  kind: "Netzwerkgerät",
-  name: "Swissonic Stage Router 2 MKII",
-  observation: observation(dock, 101),
-};
-assert.equal(dashboardCategory(router, "unknown", true), "ok");
-assert.equal(
-  dashboardCategory(
-    { ...router, name: "Elgato Network Dock 1" },
-    "unknown",
-    true,
-  ),
-  "unknown",
-);
-assert.equal(
-  dashboardCategory({ ...router, checks: ["Ping", "TCP"] }, "unknown", true),
-  "unknown",
-);
-assert.equal(
-  dashboardCategory(
-    { ...router, observation: observation(router, 131) },
-    "unknown",
-    true,
-  ),
-  "unknown",
-);
-assert.equal(dashboardCategory(router, "error", true), "error");
+// Router exceptions and freshness are evaluated by backend.online.
+assert.equal(dashboardCategory({dashboardOnline: false}, "unknown", true), "unknown");
 
 import { badgeStatus } from "../frontend/src/observation.ts";
 for (const [label, checks] of [
@@ -261,7 +235,7 @@ for (const [label, checks] of [
         },
       },
     };
-    const row = { ...d, observation: observation(d, 101) };
+    const row = { ...d, observation: observation(d, 101), dashboardOnline: true };
     assert.equal(row.observation, label, check);
     assert.equal(badgeStatus(row), "ok", check);
     assert.equal(dashboardCategory(row, "unknown", true), "ok", check);

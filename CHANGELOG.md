@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Menüleiste und Dashboard verwenden dieselbe serverseitige Online-Zählung für laufende Anwendungen, verbundene Module, NDI und den Stage Router. Die technische Betriebsbewertung bleibt getrennt.
+
 - Beide ATEMs direkt über UDP überwachen. Die automatische Einrichtung kann Name und IPv4-Adresse aus Companion übernehmen. Für bestehende Einträge ohne Adresse einmal einrichten. [Anleitung](docs/RECORDING.md)
 
 - MA-Net3 zeigt Showfile und Sessionverkehr am grandMA3-Agentengerät. Empfang über zwei Standardgruppen auf dem Haupt-Mac, ohne Lua. [Einrichtung](docs/LIGHT_AGENT.md#ma-net3-auf-dem-haupt-mac)

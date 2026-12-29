@@ -3,8 +3,8 @@
 import time
 
 from . import phases
-from .main import devices
-from .telemetry import summarize
+from .main import annotate, devices, productions
+from .online import dashboard_online
 
 
 def _recording(device, now):
@@ -57,7 +57,9 @@ def snapshot(state):
             active[pid] = phase
 
     preferences = {}
-    for device in devices(db):
+    items = devices(db)
+    annotate(state, items, {p["id"]: p["settings"] for p in productions(db)}, now)
+    for device in items:
         pid = device["production"]
         summary = summaries[pid]
         summary["total"] += 1
@@ -65,15 +67,12 @@ def snapshot(state):
             continue
         key = device["id"]
         preferences[key] = device.get("alerts", "all")
-        # Only the temporary inventory copy is annotated. Never write into state.values.
-        readings = state.values.get(key, ({}, None, None))[0]
-        device.update(summarize(device, readings, now), results=readings)
         ops = operations[pid]
         if summary["demo"]:
             phases.simulate(device, ops["scene"])
         phases.timecode_status(device, ops, now)
         status = device["status"]
-        summary["online"] += status == "ok"
+        summary["online"] += dashboard_online(device, now)
         summary["warnings"] += status == "warning"
         summary["errors"] += status == "error"
         if "rec" in phases.capabilities(device)[0]:

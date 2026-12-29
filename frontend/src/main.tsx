@@ -178,6 +178,7 @@ export type Device = {
     state: string;
     ambiguous: boolean;
   };
+  dashboardOnline: boolean;
   timecodeLabel?: string;
   observation?: string;
   failureDetail?: string;

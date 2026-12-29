@@ -24,6 +24,7 @@ from .inventory import (
 from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
+from .online import dashboard_online
 from . import ma_monitor, light_agent, snmp_access, switch_links, switches, magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
 from .networks import group_for
 from . import phases as ph
@@ -602,6 +603,9 @@ def snapshot(include_history=True):
         if target:
             device["automatic_network"] = group_for(target, state.subnets)
     ops = ph.enrich(db, items, now)
+    active = {p["id"] for p in ps if p["mode"] == "active"}
+    for d in items:
+        d["dashboardOnline"] = d["production"] in active and dashboard_online(d, now)
     for p in ps:
         o = ops[p["id"]]
         ph.describe(db, o, [d for d in items if d["production"] == p["id"]], now)

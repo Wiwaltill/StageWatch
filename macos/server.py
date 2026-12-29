@@ -91,6 +91,7 @@ async def serve(hosts, port, tls, sockets):
     parent = os.getenv("STAGEWATCH_PARENT")
     task = asyncio.create_task(server.serve(sockets=sockets))
     try:
+        check_at = asyncio.get_running_loop().time() + 40
         while not task.done():
             # Never keep an orphaned server running after the menu process exits.
             if parent and str(os.getppid()) != parent:
@@ -106,6 +107,22 @@ async def serve(hosts, port, tls, sockets):
                     log.error("Menüleistenstatus nicht verfügbar (%s)", type(exc).__name__)
                     snapshot.update(ok=False, show=True)
                     summary = {}
+                # Once after warm-up, compare both projections without probing devices.
+                if summary and check_at and asyncio.get_running_loop().time() >= check_at:
+                    check_at = None
+                    try:
+                        rows = main.snapshot(include_history=False)["devices"]
+                        for prod in summary["productions"]:
+                            if prod["demo"] or prod["mode"] != "active":
+                                continue
+                            group = [d for d in rows if d["production"] == prod["id"]]
+                            log.info(
+                                "Online-Abgleich ID %d: Menü %d/%d, Dashboard %d/%d",
+                                prod["id"], prod["online"], prod["total"],
+                                sum(d["dashboardOnline"] for d in group), len(group),
+                            )
+                    except Exception as exc:
+                        log.warning("Online-Abgleich fehlgeschlagen (%s)", type(exc).__name__)
                 snapshot.update(productions=[], audible=[])
                 snapshot.update(summary)
                 snapshot["lan"] = len(hosts) > 1 and hosts[
