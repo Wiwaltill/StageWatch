@@ -524,7 +524,7 @@ export default function Show({ p, ds }: { p: Production; ds: Device[] }) {
           Für den Licht-Mac die Agent-Prüfungen wählen. Nur Sequenz und Cue benötigen den optionalen OSC-Export.
         </p>
       )}
-      <div className="showGrid">
+      <div className="showGrid playback">
         {playback.map(({ d, name }) => (
           <Playback key={d.id + name} name={name} d={d} />
         ))}

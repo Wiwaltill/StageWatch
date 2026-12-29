@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- MA-Net3 und System Monitor mit umlaufendem Innenabstand und gestapelten Werten in schmalen Karten. Der QLab-Passcodebereich trennt Eingabe, Aktionen und Rückmeldung.
+
 - ATEM ISO erkennt kombinierte Datenträgerzustände. Eine aktive, aufzeichnende SSD erscheint als „Aufnahme“.
 
 - Das Menüleistenfenster zeigt die betroffenen Geräte der ausgewählten Produktion nach Schweregrad mit Kategorie und Quittierungsstatus. Leere Listen bleiben verborgen.

@@ -492,8 +492,18 @@ def verify(browser, address, output, server):
         button("Passcode speichern").click()
         expect(button("Passcode entfernen")).to_be_visible()
         expect(secret).to_have_value("")
-        secret.scroll_into_view_if_needed()
-        capture("qlab-passcode")
+        previous = page.viewport_size
+        for width in (1180, 820, 390):
+            page.set_viewport_size({"width":width, "height":844})
+            button("Passcode speichern").scroll_into_view_if_needed()
+            assert page.locator(".qlabAccess").evaluate("""el => {
+                const box = s => el.querySelector(s).getBoundingClientRect()
+                return el.scrollWidth <= el.clientWidth + 1
+                  && box(".qlabActions").top - box("input").bottom >= 12
+                  && box("[role=status]").top - box(".qlabActions").bottom >= 10
+            }"""), width
+            capture(f"qlab-passcode-{width}")
+        page.set_viewport_size(previous)
         button("Passcode entfernen").click()
         expect(button("Passcode entfernen")).to_have_count(0)
         page.locator("form.wide > .row").first.locator("button").click()
@@ -526,16 +536,29 @@ def verify(browser, address, output, server):
     async def station_fixture(*args):
         return telemetry.sample("ok", "ok", "ok", Agent="Läuft", maNet=dict(
             show="Testshow_Abendveranstaltung_2027", session="Lichtplatz",
-            admin="ok", traffic="ok"))
+            admin="ok", traffic="ok"), sysmonVia="Agent", sysmon=dict(
+                monitor="received", session="12:10:11 Lichtpult-Hauptrechner-Produktionsnetz",
+                parameters="12:11:12 1024", login="12:11:13 in", jump="12:11:14 1 13"))
 
     with patch.object(light_agent, "probe", station_fixture), patch.object(light_agent, "reconcile"):
         ma = page.request.post(f"{address}/api/devices", data=dict(
             name="MA Test", production=int(pid), trade="Test", kind="Lokale Anwendung",
             host="192.168.10.2", options={"listen_ip":"192.168.10.1"}, checks=["Agent · grandMA3"])).json()
-        expect(page.locator(".maHistory")).to_contain_text("Testshow_Abendveranstaltung_2027")
-        expect(page.locator(".maHistory")).to_contain_text("Aktiv")
-        page.locator(".maHistory").scroll_into_view_if_needed()
-        capture("station")
+        expect(page.locator(".maHistory").first).to_contain_text("Testshow_Abendveranstaltung_2027")
+        expect(page.locator(".maHistory").last).to_contain_text("1024")
+        previous = page.viewport_size
+        for width in (1440, 820, 390):
+            page.set_viewport_size({"width":width, "height":900})
+            page.locator(".maHistory").first.evaluate("el => el.scrollIntoView({block:'center'})")
+            assert page.locator(".maHistory").evaluate_all("""nodes => nodes.every(el =>
+                el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1 &&
+                ["Left","Right","Top","Bottom"].every(side =>
+                  parseFloat(getComputedStyle(el)["padding"+side]) >= 12))"""), width
+            if width == 1440:
+                assert page.locator(".maHistory").first.locator("dd").first.evaluate(
+                    "el => el.clientHeight < 1.5 * parseFloat(getComputedStyle(el).lineHeight)")
+            capture(f"station-{width}")
+        page.set_viewport_size(previous)
         assert page.request.delete(f"{address}/api/devices/{ma}").ok
     previous = page.viewport_size
     for width in (1440, 820, 435, 390):

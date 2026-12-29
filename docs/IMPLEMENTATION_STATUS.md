@@ -226,3 +226,8 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Die private Statusverbindung liefert Gerätenamen und gefilterte Kategorien ausschließlich für offene Warnungen, Fehler und kritische Störungen. Die Benachrichtigungs- und Tonlisten bleiben getrennt. Maximal vier Zeilen gleichzeitig, darüber scrollen.
 - 222 Python-Tests, Frontend, WKWebView und Paketbau bestanden. AppKit mit synthetischen Störungen und zehn Einträgen geprüft. Beim ersten erweiterten Test war der Fehlerzähler der leeren Testproduktion nicht zurückgesetzt. Testdaten korrigiert und erneut bestanden.
 - App gesichert, installiert und nach Aufbau-Prüfung gestartet. Datenbank, Produktionsbestand und Frontend geprüft. Das verdeckte Popover blieb bei reinen Hinweisen ohne Liste. Keine realen Alarme ausgelöst.
+
+## Abstände bei grandMA3 und QLab
+
+- Lange Namen und beide MA-Bereiche sowie QLab-Passcode mit Testdaten geprüft. Die erste feste Spaltenbreite brach den Beispielnamen ungünstig um. Nach Umstellung auf inhaltsabhängige Spalten bestand auch der Einzeilentest bei 1440 Pixeln.
+- 229 Python-Tests, Frontend, Browser in neun Größen, WKWebView und Paketbau bestanden. Nach Sicherung in Aufbau installiert, neu gestartet und ausgelieferte Dateien sowie Datenbank geprüft.

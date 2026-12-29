@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- MA-Net3 und System Monitor mit umlaufendem Innenabstand und gestapelten Werten in schmalen Karten. Der QLab-Passcodebereich trennt Eingabe, Aktionen und Rückmeldung.
+
 - ATEM ISO meldete für die T9 während REC den Datenträgerwert 12. Mac-Paket installiert und neu gestartet. Der Decoder bestätigte mit einer weiteren passiv empfangenen Meldung „Aufnahme“.
 
 - Das Menüleistenfenster zeigt die betroffenen Geräte der ausgewählten Produktion nach Schweregrad mit Kategorie und Quittierungsstatus. Leere Listen bleiben verborgen.
@@ -66,6 +68,8 @@ Nach Änderungen an der Anwendung auf Tills Mac den [lokalen Update-Ablauf](../A
 Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung. Der [Desktopbericht](DESKTOP_REPORT.md) enthält Aufnahmen, Ergebnisse, lokale Prüfsummen und die offenen Bereiche. Paketstand 7ac15ab als [Actions-Artefakt](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622/artifacts/18005407574) verfügbar. Dieses Paket liegt vor der Korrektur des Anmeldeformulars. Der [Entwurf PR 2](https://github.com/Wiwaltill/StageWatch/pull/2) bleibt offen.
 
 ## Zuletzt abgeschlossene Aufgabe
+
+- MA-Net3 und System Monitor mit umlaufendem Innenabstand und gestapelten Werten in schmalen Karten. Der QLab-Passcodebereich trennt Eingabe, Aktionen und Rückmeldung.
 
 - Das Menüleistenfenster zeigt die betroffenen Geräte der ausgewählten Produktion nach Schweregrad mit Kategorie und Quittierungsstatus. Leere Listen bleiben verborgen.
 

@@ -62,7 +62,7 @@ export function QLabAccess({ d }: { d: Device }) {
 
   useEffect(() => { void send("status"); }, []);
   return (
-    <div>
+    <div className="qlabAccess">
       <strong>QLab-Passcode · nur auf diesem Mac</strong>
       <p>In QLab unter Network → OSC Access einen eigenen Passcode mit „View“ anlegen.
         „Edit“ und „Control“ ausgeschaltet lassen.</p>
@@ -88,7 +88,7 @@ export function QLabAccess({ d }: { d: Device }) {
           )}
         </>
       )}
-      <div className="row">
+      <div className="qlabActions">
         {status?.uid && <button type="button" disabled={busy} onClick={() => send("save")}>Passcode speichern</button>}
         <button type="button" disabled={busy} onClick={() => send("status")}>Status aktualisieren</button>
         {status?.saved && <button type="button" disabled={busy} onClick={() => send("forget")}>Passcode entfernen</button>}
