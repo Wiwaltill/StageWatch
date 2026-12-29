@@ -126,7 +126,39 @@ def announcements(text):
             yield key(name), m[2].lower()
 
 
-async def output(*args):
+async def arp_output(proc, target=None):
+    """Keep resolved neighbours only. Never authorize from a partial snapshot."""
+    data = bytearray()
+    try:
+        async with asyncio.timeout(5):
+            async for line in proc.stdout:
+                if b"(incomplete)" in line:
+                    continue
+                if target:
+                    # Keep conflicts at the target IP and aliases of the target MAC,
+                    # including entries at the very end of a large table.
+                    match = re.search(rb"\(([0-9.]+)\) at (\S+) on ", line)
+                    if not match:
+                        continue
+                    host, address = target
+                    if match[1].decode() != host and mac(match[2].decode()) != address:
+                        continue
+                data.extend(line)
+            if await proc.wait() != 0:
+                return None
+    except (TimeoutError, ValueError, OSError):
+        return None
+    finally:
+        if proc.returncode is None:
+            try:
+                proc.kill()
+            except ProcessLookupError:
+                pass
+            await proc.communicate()
+    return data.decode(errors="replace")
+
+
+async def output(*args, target=None):
     # Fixed system executables only. Never invoke a shell or open advertised URLs.
     try:
         proc = await asyncio.create_subprocess_exec(
@@ -137,6 +169,8 @@ async def output(*args):
         )
     except OSError:
         return None
+    if args == ("/usr/sbin/arp", "-an"):
+        return await arp_output(proc, target)
     data = bytearray()
     try:
         try:

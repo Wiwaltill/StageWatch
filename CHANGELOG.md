@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Große ARP-Tabellen werden zeilenweise gelesen. Die MAC-Prüfung für Magewell und M4250 behält nur relevante Einträge und prüft auch Konflikte am Tabellenende. Bei Abbruch oder Zeitüberschreitung bleibt der Zugang gesperrt.
+
 - StageWatch Agent 0.1.0 als separate macOS-App mit optionalem Anmeldestart, Prozess- und USB-Prüfung über UDP 9031. Kein Lua für diese Prüfungen erforderlich.
 
 - grandMA3 onPC 2.5.1.1 · [StageWatch.xml](docs/grandma3/StageWatch.xml) enthält den OSC-Sender vollständig. Kein separater Lua-Import nötig.

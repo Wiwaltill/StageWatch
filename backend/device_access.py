@@ -30,7 +30,7 @@ async def verified(d, *, switch=False):
         return False
     try:
         nets, own = await asyncio.to_thread(discovery.interfaces)
-        arp = await discovery.output("/usr/sbin/arp", "-an")
+        arp = await discovery.output("/usr/sbin/arp", "-an", target=(str(d["host"]), address))
         cache = discovery.neighbours(arp or "", nets, own)
     except OSError:
         return False
