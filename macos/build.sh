@@ -30,7 +30,7 @@ python -m PyInstaller --icon "$dest/StageWatch.icns" --clean --windowed --onedir
 app="$dest/StageWatch.app"
 bin="$app/Contents/MacOS"
 mv "$bin/StageWatch" "$bin/StageWatchServer"
-swiftc -O -target arm64-apple-macos13.0 macos/{Launcher,DesktopWindows,Status,Menu,Alarm,Preferences}.swift -o "$bin/StageWatch"
+swiftc -O -target arm64-apple-macos13.0 macos/{ShowWake,Launcher,DesktopWindows,Status,Menu,Alarm,Preferences}.swift -o "$bin/StageWatch"
 swiftc -O -target arm64-apple-macos13.0 backend/StageWatchMTC.swift -o "$bin/StageWatchMTC"
 swiftc -enable-bare-slash-regex -O -target arm64-apple-macos13.0 macos/agent/{SystemMonitor,Bridge}.swift -o "$bin/StageWatchSysmon"
 python - "$app/Contents/Info.plist" "$version" <<'PY'
@@ -49,7 +49,7 @@ cp docs/BENUTZERANLEITUNG.md "$app/Contents/Resources/Benutzerhandbuch.txt"
 test -s "$app/Contents/Resources/frontend/dist/index.html"
 test -s "$app/Contents/Resources/StageWatch.icns"
 lipo "$bin/StageWatch" -verify_arch arm64
-swiftc -target arm64-apple-macos13.0 macos/Status.swift macos/Alarm.swift bench/StatusTest.swift -o "$dest/StatusTest"
+swiftc -target arm64-apple-macos13.0 macos/ShowWake.swift macos/Status.swift macos/Alarm.swift bench/StatusTest.swift -o "$dest/StatusTest"
 mkdir -p "$dest/native"
 "$dest/StatusTest" "$dest/native/AppKit-Menueleiste.png"
 codesign "${sign[@]}" "$bin/StageWatchServer"

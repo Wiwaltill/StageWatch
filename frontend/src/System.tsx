@@ -37,6 +37,7 @@ type App = {
   stopped: boolean;
 };
 type MacStats = {
+  wake?: "on" | "off" | "error" | "unknown";
   model?: string | null;
   count: number;
   total: number;
@@ -415,6 +416,12 @@ function MacPanel({ title, stats, note, light }: {
             <dd>{stats.pressure == null ? "–" : ["Normal", "Erhöht", "Kritisch"][stats.pressure]}</dd>
             <dt>Swap</dt><dd>{gib(stats.swap)}</dd>
           </dl>
+          {light && (
+            <small>Show-Modus · {stats.wake === "on" ? "Mac und Display wach"
+              : stats.wake === "off" ? "Wachschutz aus"
+              : stats.wake === "error" ? "Wachschutz nicht vollständig bestätigt"
+              : "Keine Bestätigung"}</small>
+          )}
           {light && (
             <small>{light.name} · CPU {fmt(stats.appCpu, " %")} · RAM {gib(stats.appRam)}</small>
           )}

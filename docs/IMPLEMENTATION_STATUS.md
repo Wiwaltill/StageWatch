@@ -263,3 +263,9 @@ Die Stände 0c22b5d und 6c4e18c sind in `main` enthalten. Nach Prüfung der Hist
 
 - Prozess und aktuelle Messpunkte aus lokalem Protokoll v1 lesend bestätigt. 232 Python-Tests, Frontend, Browserlauf in neun Größen, WKWebView und Pakettest bestanden. Zusätzlicher Test mit laufender App und isoliertem Server bei 390, 820 und 1440 Pixeln.
 - In Aufbau gesichert und aktualisiert. Nur lokale StageWatch-Produktion ergänzt, SQLite und Serverdateien geprüft. Beide Show-Regeln mit gespeicherter Gerätekonfiguration ohne Phasenwechsel erfüllt. Ende und veraltete Messpunkte nur mit Testdaten geprüft.
+
+## Show-Modus und Agent 0.5.0
+
+- Automatischer Leerlaufschutz für Mac und Display bei Einlass, Show, Pause und Showende. Rückmeldung über private Statusleitung und UDP-Antwort nur an anfragende Agenten. Keine Befehle an Veranstaltungstechnik.
+- Erstlauf mit alter Feldliste des internen Statusvertrags fehlgeschlagen. Nach Ergänzung 234 Python-Tests, Frontend, Browser in neun Größen, WKWebView, AppKit, Server- und Pakettests bestanden. Sechs Sekunden lokaler IOKit-Test mit pmset bestätigten beide Sperren, Halten ohne Antwort und Freigabe. Zusätzlicher Swift-Python-Loopback mit simulierten Phasen bestätigt Einschalten und Freigabe.
+- Haupt-App in Aufbau nach Sicherung aktualisiert. HTTP-Dateien, laufender Server, SQLite und alle sieben Phasenzuordnungen geprüft. Zusätzliche Health-Anfrage ohne Anmeldung lieferte 401. Lichtnetz-Adresse am Haupt-Mac nicht verfügbar, daher kein gebundener Agentenport. Agent-Installation und Live-Abnahme auf dem Licht-Mac offen. Keine Betriebsphase geändert.

@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Show-Modus für Haupt-Mac und Licht-Agent 0.5.0 mit automatischem Wachschutz für Rechner und Display von Einlass bis einschließlich Showende und lokaler manueller Auswahl.
+
 - Schallpegel Schorsch wird als lokale Audio-App erkannt. „Audio und Funk“ zeigt App-Status und den letzten gespeicherten Messpunkt getrennt. In der Show prüft die Erwartungsmatrix die Aktualität des Messprotokolls.
 
 - Agent 0.4 liefert Systemwerte und den Ressourcenverbrauch der ausgewählten App im bestehenden Heartbeat. Die Systemperformance vergleicht Haupt- und Licht-Mac.
@@ -77,6 +79,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Show-Modus für Haupt-Mac und Licht-Agent 0.5.0 mit automatischem Wachschutz für Rechner und Display von Einlass bis einschließlich Showende und lokaler manueller Auswahl.
+
 - Schallpegel Schorsch wird als lokale Audio-App erkannt. „Audio und Funk“ zeigt App-Status und den letzten gespeicherten Messpunkt getrennt. In der Show prüft die Erwartungsmatrix die Aktualität des Messprotokolls.
 
 - Agent 0.4 liefert Systemwerte und den Ressourcenverbrauch der ausgewählten App im bestehenden Heartbeat. Die Systemperformance vergleicht Haupt- und Licht-Mac.
@@ -115,7 +119,7 @@ M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Swi
 
 ## Aktuell bearbeitete Aufgabe
 
-Hardwareabnahme des Mac-Vergleichs nach manuellem Agentenupdate auf dem Licht-Mac steht aus.
+Agent 0.4 lieferte gültige Systemdaten. Die Bestätigung beider Wachsperren auf dem Licht-Mac mit Agent 0.5 steht aus.
 
 Menüleistenstatus und Checkboxen geprüft. Nächste Abnahme bei regulärem Phasenwechsel mit individuell verpflichtenden Geräten. Kein automatischer Wechsel.
 
@@ -123,7 +127,7 @@ MA-Net3 mit grandMA3 onPC 2.5.1.1 geprüft. Sessionrolle bleibt offen. Frühere 
 
 ## Konkret nächste Schritte
 
-Agent 0.4 auf dem Licht-Mac installieren, zwei Heartbeats abwarten und CPU, RAM und grandMA3-Prozess mit Aktivitätsanzeige vergleichen.
+Agent 0.5 auf dem Licht-Mac installieren. Bei regulärem Einlass, Showende und Abbau beide Wachmeldungen prüfen. Kein automatischer Phasenwechsel.
 
 - Bei verbundenem HDMI-Ziel erneut den Ausgangsstatus prüfen. Kein zusätzlicher NDI-Empfänger.
 
@@ -248,3 +252,6 @@ IEM-G4-Adapter mit Sender getestet. Weitere Firmwarevarianten und reale HF-Stumm
 Magewell HDMI 1 mit Live-Daten geprüft. Nächste Schritte sind die Hardwaretests für HDMI 2 und SDI, sobald verfügbar. Ausgangsstatus der SDI-Firmware prüfen. Einen Bildstatus am Ziel erst bei einer passenden Zielgeräteintegration wieder vorsehen.
 
 Nach Anschluss der Timer-Clients und mit passender Companion-Lesefreigabe erneut abgleichen. Netzwerkmeldungen und Signalquellen am Gerät verifizieren. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
+
+### Nachtrag Show-Modus
+Haupt-App installiert und geprüft. Beim Update war die konfigurierte Lichtnetz-Schnittstelle nicht verfügbar. Beim nächsten Aufbau Lichtnetz, Agent 0.5 und Rückmeldung prüfen. Bis zur ersten bestätigten Wachmeldung bei Bedarf lokal „Immer wach“ wählen.

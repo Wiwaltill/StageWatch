@@ -179,3 +179,65 @@ final class MacSampler {
         return result
     }
 }
+
+// A connected UDP socket accepts only replies from the configured StageWatch server.
+// Each successful heartbeat replaces the previous reply token.
+final class WakeChannel {
+    private var fd: Int32 = -1
+    private var target = ""
+    private var token = ""
+    private var sequence = 0
+    private(set) var received: TimeInterval?
+
+    func reset() {
+        if fd >= 0 { Darwin.close(fd) }
+        fd = -1
+        target = ""
+        token = ""
+        received = nil
+    }
+    deinit { reset() }
+
+    func transmit(_ text: String, to ip: String, status: String) -> Bool {
+        guard var addr = destination(ip) else { return false }
+        if target != ip || fd < 0 {
+            reset()
+            fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
+            guard fd >= 0 else { return false }
+            let rc = withUnsafePointer(to: &addr) { p in
+                p.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                    Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+                }
+            }
+            guard rc == 0 else { reset(); return false }
+            target = ip
+        }
+        let nonce = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        let wrapped = "SWQ:\(nonce):\(status):" + text
+        let payload = wrapped.utf8.count <= 1400 ? wrapped : text
+        let sent = payload.withCString { Darwin.send(fd, $0, payload.utf8.count, MSG_DONTWAIT) }
+        guard sent == payload.utf8.count else { reset(); return false }
+        token = nonce
+        sequence = 0
+        return true
+    }
+
+    func poll() -> Bool? {
+        guard fd >= 0 else { return nil }
+        var result: Bool?
+        var buf = [UInt8](repeating: 0, count: 96)
+        for _ in 0..<12 {
+            let count = recv(fd, &buf, 96, MSG_DONTWAIT)
+            if count <= 0 { break }
+            let fields = String(decoding: buf.prefix(count), as: UTF8.self)
+                .split(separator: ":", omittingEmptySubsequences: false)
+            guard fields.count == 4, fields[0] == "SWR", fields[1] == token,
+                  let next = Int(fields[2]), next > sequence,
+                  fields[3] == "0" || fields[3] == "1" else { continue }
+            sequence = next
+            result = fields[3] == "1"
+            received = ProcessInfo.processInfo.systemUptime
+        }
+        return result
+    }
+}

@@ -6,6 +6,23 @@ import AppKit
 struct StatusTest {
   @MainActor
   static func main() throws {
+    let wake = ShowWake()
+    wake.update(mode: "Automatisch", demand: nil)
+    precondition(wake.status == "unknown")
+    wake.update(mode: "Automatisch", demand: true)
+    precondition(wake.status == "on")
+    wake.update(mode: "Automatisch", demand: nil)
+    precondition(wake.status == "on")
+    wake.update(mode: "Aus", demand: nil)
+    precondition(wake.status == "off")
+    wake.update(mode: "Automatisch", demand: nil)
+    precondition(wake.status == "on")
+    wake.update(mode: "Automatisch", demand: false)
+    precondition(wake.status == "off")
+    wake.update(mode: "Immer wach", demand: false)
+    precondition(wake.status == "on")
+    wake.stop()
+    precondition(wake.status == "off")
     NSApplication.shared.setActivationPolicy(.prohibited)
     NSApp.appearance = NSAppearance(named: .darkAqua)
     let alarm = LocalAlarm()

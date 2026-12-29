@@ -342,6 +342,10 @@ def evaluate_alarms(state):
     for d in items:
         o = ops[d["production"]]
         ph.alarm(state.db, d, ph.phase(o), o, now, state.pending)
+    return light_agent.wake_targets(items, {
+        pid: ph.keep_awake(ph.phase(ops[pid]))
+        for (pid,) in state.db.execute("SELECT id FROM productions WHERE demo=0 AND mode='active'")
+    })
 
 
 async def tick(state):
@@ -349,7 +353,8 @@ async def tick(state):
         await asyncio.sleep(1)
         try:
             with state.db:
-                evaluate_alarms(state)
+                wake = evaluate_alarms(state)
+            light_agent.publish_wake(wake)
             state.last_tick = time.monotonic()
         except Exception:
             state.logs.append([int(time.time()), "alarm"])

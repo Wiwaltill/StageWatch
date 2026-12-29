@@ -5,6 +5,10 @@ import time
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, Literal
 
+def keep_awake(phase):
+    return phase["base"] in (2, 3, 4, 5)
+
+
 LEVELS = ["info", "warning", "error", "critical"]
 DEMO_RECORDERS = ("Media Server A", "Media Server B", "Videomischer")
 NAMES = ["Aufbau", "Systemcheck", "Einlass", "Show", "Pause", "Showende", "Abbau"]

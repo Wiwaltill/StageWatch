@@ -120,7 +120,7 @@ def test_native_alerts_respect_ack_mute_visibility_and_phase(state):
     assert issues[-1]["name"] == "Nur intern"
     assert sum(i["acknowledged"] for i in issues) == 1
     assert "Nur intern" not in json.dumps(pulse["audible"] + summary["alerts"])
-    assert set(pulse) == {"productions", "audible"}
+    assert set(pulse) == {"productions", "audible", "wake", "lightWake"}
     assert all(
         private not in json.dumps(pulse)
         for private in ("Interner Fehlertext", "Privat")
@@ -221,3 +221,12 @@ def test_setup_uses_phase_incidents_instead_of_raw_errors(state):
     assert current()["errors"] == 1 and current()["warnings"] == 0
     state.db.execute("UPDATE incidents SET end=2")
     assert current()["errors"] == 0 and not current()["issues"]
+
+
+def test_wake_includes_exit_ignores_demo_and_drafts(state):
+    for base in range(7):
+        state.db.execute("UPDATE operations SET active=? WHERE pid=2", (str(base),))
+        assert desktop_status.snapshot(state)["wake"] == (base in (2, 3, 4, 5))
+    state.db.execute("UPDATE operations SET active='5' WHERE pid=2")
+    state.db.execute("UPDATE productions SET mode='draft' WHERE id=2")
+    assert desktop_status.snapshot(state)["wake"] is False

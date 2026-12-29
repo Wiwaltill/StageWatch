@@ -30,6 +30,7 @@ def main():
         sources = [
             Path("macos") / (name + ".swift")
             for name in [
+                "ShowWake",
                 "Launcher",
                 "Menu",
                 "Preferences",

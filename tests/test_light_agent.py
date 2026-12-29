@@ -227,3 +227,33 @@ def test_system_comparison_only_for_selected_active_production(monkeypatch):
         db.execute("UPDATE productions SET mode=?, demo=?", (mode, demo))
         assert not asyncio.run(read(1))["lights"]
     db.close()
+
+
+def test_wake_routing_and_phase_change(monkeypatch):
+    from unittest.mock import Mock
+    r = agent.Listener.__new__(agent.Listener)
+    r.allowed = {HOST}
+    r.latest, r.wanted, r.channels = {}, {}, {}
+    r.sock = Mock()
+    monkeypatch.setattr(agent, "listeners", {LOCAL: r})
+    d = device(0)
+    assert not agent.wake_targets([d], {})
+    assert not agent.wake_targets([dict(d, maintenance=True)], {1: True})
+    targets = agent.wake_targets([d, dict(d, production=2)], {1: False, 2: True})
+    assert targets == {LOCAL: {HOST: True}}
+    agent.publish_wake(targets)
+    packet = b'SWA3:1:0:30:{"monitor":"off"}\n{"total":1024,"count":8}'
+    tag = b'A' * 32
+    query = b'SWQ:' + tag + b':off:' + packet
+    r.receive_packet(HOST, 55000, packet)
+    r.receive_packet(LOCAL, 55000, query)
+    r.receive_packet(HOST, 55000, query + b'!')
+    r.sock.sendto.assert_not_called()
+    r.receive_packet(HOST, 55000, query)
+    r.sock.sendto.assert_called_once_with(b'SWR:' + tag + b':1:1', (HOST, 55000))
+    assert agent.performance([d])[0]["sample"]["wake"] == "off"
+    agent.publish_wake({LOCAL: {HOST: False}})
+    r.sock.sendto.assert_called_with(b'SWR:' + tag + b':2:0', (HOST, 55000))
+    r.latest[HOST] = (time.monotonic() - 40, *r.latest[HOST][1:])
+    agent.publish_wake(targets)
+    assert r.sock.sendto.call_count == 2

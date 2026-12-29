@@ -9,12 +9,14 @@ async def run():
     receiver = agent.Listener(ip)
     try:
         receiver.allowed = {ip}
+        receiver.wanted = {ip: True}
         process = await asyncio.create_subprocess_exec(sys.argv[1])
         assert await process.wait() == 0
         await asyncio.sleep(.2)
         assert receiver.latest[ip][1] == ["1", "0", "30"]
         assert receiver.latest[ip][2]["parameters"] == "12:34:56 1024"
         assert receiver.latest[ip][3]["total"] > 0
+        assert receiver.latest[ip][3]["wake"] == "off"
         print("StageWatch Agent: UDP-Übertragung an lokalen Python-Empfänger bestanden")
     finally:
         receiver.close()

@@ -14,6 +14,10 @@ final class Monitor: ObservableObject {
     @Published var diagnostic = "Inaktiv"
     private let reader = SystemMonitor()
     private let sampler = MacSampler()
+    @AppStorage("wakeMode") var wakeMode = "Automatisch"
+    @Published var wakeLabel = ""
+    private let wake = ShowWake()
+    private let channel = WakeChannel()
     private var heartbeat = Heartbeat()
     var process: Presence { presence(app, Array(apps.keys)) }
     var usb: Presence { presence(key, keys?.map(\.identity)) }
@@ -54,6 +58,14 @@ final class Monitor: ObservableObject {
         case "waiting": diagnostic = "Warte auf Protokoll"
         default: diagnostic = "Inaktiv"
         }
+        let before = wake.status
+        let now = ProcessInfo.processInfo.systemUptime
+        let demand = sending ? channel.poll() : nil
+        if !sending { channel.reset(); wake.forgetPhase() }
+        wake.update(mode: wakeMode, demand: demand)
+        let missing = sending && now - (channel.received ?? -.infinity) > Double(interval + 7)
+        wakeLabel = ShowWake.label(wake.status) + (missing ? " · Keine aktuelle Antwort" : "")
+        if before != wake.status { heartbeat = Heartbeat() }
         if sending {
             if activity == nil {
                 activity = ProcessInfo.processInfo.beginActivity(
@@ -64,7 +76,7 @@ final class Monitor: ObservableObject {
             if let sent = heartbeat.update(process, usb, interval: interval, history: events,
                                            now: ProcessInfo.processInfo.systemUptime,
                                            metrics: { self.sampler.sample(pid: matches.count == 1 ? matches.first : nil) },
-                                           send: { sendStatus($0, to: ip) }) {
+                                           send: { self.channel.transmit($0, to: ip, status: self.wake.status) }) {
                 last = sent ? "Gesendet · " + Date().formatted(date: .omitted, time: .standard)
                             : "Senden fehlgeschlagen · Netzwerk prüfen"
             }
@@ -145,8 +157,14 @@ struct Panel: View {
             Picker("Lebenszeichen", selection: $model.interval) {
                 ForEach([2, 30, 60], id: \.self) { value in Text("\(value) s").tag(value) }
             }.pickerStyle(.segmented)
+            Picker("Show-Modus", selection: $model.wakeMode) {
+                ForEach(ShowWake.modes, id: \.self) { Text($0) }
+            }.pickerStyle(.segmented)
+            Text(model.wakeLabel).font(.callout)
+            Text("Automatisch mit Versand ab Einlass bis einschließlich Showende. Bei Verbindungsverlust bleibt der letzte Zustand erhalten.")
+                .font(.caption).foregroundStyle(.secondary)
             Text(model.last).font(.callout).foregroundStyle(.secondary)
-            Text("Änderungen werden bei der nächsten lokalen Prüfung gesendet (alle 2 s). Keine Empfangsbestätigung. Nur im vertrauten Techniknetz verwenden.")
+            Text("Lokale Prüfung alle 2 s. StageWatch antwortet mit dem Wachbedarf. Nur im vertrauten Techniknetz verwenden.")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
             Divider()
             Toggle("Bei der Anmeldung starten", isOn: Binding(get: { login }, set: { enabled in
@@ -178,6 +196,7 @@ struct Agent: App {
             Panel(model: model)
         }.windowResizability(.contentSize)
         MenuBarExtra("StageWatch Agent", systemImage: "waveform.path.ecg") {
+            Text(model.wakeLabel)
             Button("StageWatch Agent öffnen") {
                 openWindow(id: "agent")
                 NSApp.activate(ignoringOtherApps: true)

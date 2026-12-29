@@ -5,6 +5,8 @@ import SwiftUI
 @MainActor
 final class Preferences: ObservableObject {
   @Published private(set) var options: [String: Any]
+  @Published var wake = ""
+  @Published var lights: [String] = []
   @Published var server = "Server startet …"
   @Published var network = ""
   @Published var lan = false
@@ -16,7 +18,7 @@ final class Preferences: ObservableObject {
   private static let key = "StageWatch.Preferences"
   static let defaultDashboardMinutes = 5
   private static let defaults: [String: Any] = [
-    "open": true, "loadLastProduction": true, "restore": true, "background": true,
+    "wakeMode": "Automatisch", "open": true, "loadLastProduction": true, "restore": true, "background": true,
     "scale": 1.0, "font": 1.0, "density": "Normal", "dashboardMinutes": defaultDashboardMinutes, "animations": false,
     "menuStatus": true, "menuWarnings": false, "menuErrors": true, "menuCritical": true, "menuRecording": false,
     "menuPhase": false,
@@ -137,6 +139,17 @@ private struct PreferencesView: View {
             isOn: Binding(get: { model.login }, set: { _ in model.action?("login") }))
           option("Hauptfenster beim Start öffnen", "open")
           option("Letzte Produktion laden", "loadLastProduction")
+        }
+        panel("Show-Modus") {
+          Picker("Haupt-Mac", selection: model.bind("wakeMode", "Automatisch")) {
+            forEachText(ShowWake.modes)
+          }
+          Text("Haupt-Mac · " + model.wake)
+          ForEach(model.lights.indices, id: \.self) { i in
+            Text("Licht-Mac · " + model.lights[i])
+          }
+          Text("Automatisch ab Einlass bis einschließlich Showende. Bei Verbindungsverlust bleibt der letzte Zustand erhalten.")
+            .foregroundStyle(.secondary)
         }
         panel("Fenster und Hintergrund") {
           option("Fenster und Ansichten wiederherstellen", "restore")

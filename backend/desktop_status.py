@@ -2,7 +2,7 @@
 
 import time
 
-from . import phases
+from . import phases, light_agent
 from .main import annotate, devices, productions
 from .online import dashboard_online
 
@@ -139,4 +139,8 @@ def snapshot(state):
 
     for summary in summaries.values():
         summary["issues"].sort(key=lambda issue: phases.LEVELS.index(issue["level"]), reverse=True)
-    return dict(productions=list(summaries.values()), audible=audible)
+    real = {pid for pid in active if not summaries[pid]["demo"]}
+    lights = light_agent.performance(d for d in items if d["production"] in real)
+    return dict(productions=list(summaries.values()), audible=audible,
+                wake=any(phases.keep_awake(active[pid]) for pid in real),
+                lightWake=[row.get("sample", {}).get("wake", "unknown") for row in lights])

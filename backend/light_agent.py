@@ -1,4 +1,4 @@
-"""Receive-only StageWatch Agent on a trusted private lighting VLAN."""
+"""StageWatch heartbeat and opt-in wake replies on a trusted private lighting VLAN."""
 import asyncio
 import ipaddress
 import json
@@ -30,6 +30,8 @@ def endpoint(d):
 class Listener:
     def __init__(self, local):
         self.allowed = set()
+        self.wanted = {}
+        self.channels = {}
         self.latest = {}
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
@@ -47,10 +49,46 @@ class Listener:
     def receive(self):
         for _ in range(32):
             try:
-                payload, (ip, _) = self.sock.recvfrom(1536)
+                payload, (ip, port) = self.sock.recvfrom(1536)
             except OSError:
                 break
-            self.accept(ip, payload)
+            self.receive_packet(ip, port, payload)
+
+    def receive_packet(self, ip, port, payload):
+        if ip not in self.allowed or len(payload) > 1400:
+            return
+        header = re.match(rb"SWQ:([A-F0-9]{32}):(on|off|error|unknown):(?=SWA3:)", payload)
+        previous = self.latest.get(ip)
+        self.accept(ip, payload[header.end():] if header else payload)
+        entry = self.latest.get(ip)
+        if entry is previous:
+            return
+        self.channels.pop(ip, None)
+        if header and len(entry) == 4 and port >= 1024:
+            entry[3]["wake"] = header[2].decode()
+            self.channels[ip] = dict(port=port, token=header[1].decode(), seq=0, demand=None)
+            self.reply(ip)
+
+    def reply(self, ip):
+        entry = self.latest.get(ip)
+        channel = self.channels.get(ip)
+        if not entry or not channel or ip not in self.allowed or ip not in self.wanted:
+            return
+        if time.monotonic() - entry[0] >= expiry(entry):
+            self.channels.pop(ip, None)
+            return
+        demand = self.wanted[ip]
+        if channel["demand"] != demand:
+            channel.update(demand=demand, attempts=0)
+        elif channel["attempts"] >= 3 or entry[3]["wake"] == ("on" if demand else "off"):
+            return
+        channel["seq"] += 1
+        channel["attempts"] += 1
+        message = f"SWR:{channel['token']}:{channel['seq']}:{int(demand)}"
+        try:
+            self.sock.sendto(message.encode(), (ip, channel["port"]))
+        except OSError:
+            pass
 
     def accept(self, ip, payload):
         if ip not in self.allowed or len(payload) > 1400:
@@ -129,6 +167,28 @@ def performance(items):
 
 def expiry(entry):
     return int(entry[1][2]) + 7 if len(entry[1]) == 3 else 7
+
+
+def wake_targets(items, demands):
+    by_local = {}
+    for d in items:
+        if (d["production"] not in demands or d.get("maintenance")
+                or CHECKS[0] not in d["checks"] or "Demo" in d["checks"]):
+            continue
+        try:
+            local, host = endpoint(d)
+        except (ValueError, KeyError, TypeError):
+            continue
+        hosts = by_local.setdefault(local, {})
+        hosts[host] = hosts.get(host, False) or demands[d["production"]]
+    return by_local
+
+
+def publish_wake(targets):
+    for local, receiver in listeners.items():
+        receiver.wanted = targets.get(local, {})
+        for ip in list(receiver.channels):
+            receiver.reply(ip)
 
 
 def bind(local):

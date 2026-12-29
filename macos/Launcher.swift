@@ -10,6 +10,8 @@ private struct Health: Decodable {
   let audible: [Audible]
   let show: Bool
   let lan: Bool
+  let wake: Bool?
+  let lightWake: [String]?
 }
 
 private struct Settings: Codable {
@@ -38,6 +40,7 @@ private final class FileButton: NSButton {
     private let data = FileManager.default.homeDirectoryForCurrentUser
       .appendingPathComponent("Library/Application Support/StageWatch")
   #endif
+  private let showWake = ShowWake()
   private let preferencesModel = Preferences()
   private let menuBar = ApplicationMenu()
   private let alarm = LocalAlarm()
@@ -118,6 +121,7 @@ private final class FileButton: NSButton {
 
   private func applyPreferences() {
     let settings = preferencesModel.options
+    updateWake()
     status.preferences(settings)
     alarm.preferences(settings)
     windows.setPreferences(settings)
@@ -129,6 +133,7 @@ private final class FileButton: NSButton {
     return false
   }
   func applicationWillTerminate(_ notification: Notification) {
+    showWake.stop()
     path.cancel()
     retry?.invalidate()
     windows.shutdown()
@@ -185,7 +190,15 @@ private final class FileButton: NSButton {
     line.isEnabled = selector != nil && enabled
   }
 
+  private func updateWake() {
+    let mode = preferencesModel.options["wakeMode"] as? String ?? "Automatisch"
+    showWake.update(mode: mode, demand: fresh ? health?.wake : nil)
+    preferencesModel.wake = ShowWake.label(showWake.status) + (fresh ? "" : " · Kein Serverkontakt")
+    preferencesModel.lights = fresh ? (health?.lightWake ?? []).map(ShowWake.label) : []
+  }
+
   private func refresh() {
+    updateWake()
     let state =
       fresh
       ? (health?.show == true ? "Server aktiv · Show" : "Server aktiv")
