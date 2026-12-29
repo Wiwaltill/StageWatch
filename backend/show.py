@@ -44,7 +44,20 @@ def slip(data):
     )
 
 
-async def ask(reader, writer, path, *, passcode=None):
+def reply_matches(path, response, playhead_number=None):
+    # QLab 5.6.6 keeps /playhead/ in the OSC envelope but resolves it
+    # to the actual cue number in the JSON address.
+    actual = response.get("address")
+    if actual == path:
+        return True
+    if not path.endswith(("/cue/playhead/number", "/cue/playhead/name")):
+        return False
+    number = response.get("data") if path.endswith("/number") else playhead_number
+    return (isinstance(number, str) and "/" not in number
+            and actual == path.replace("/cue/playhead/", f"/cue/{number}/"))
+
+
+async def ask(reader, writer, path, *, passcode=None, playhead_number=None):
     if passcode is None:
         packet = osc.message(path)
     else:
@@ -63,7 +76,10 @@ async def ask(reader, writer, path, *, passcode=None):
         if address != "/reply" + path or len(args) != 1 or not isinstance(args[0], str):
             continue
         response = json.loads(args[0])
-        if response.get("address") != path:
+        if not reply_matches(path, response, playhead_number):
+            if path.endswith("/cue/playhead/name"):
+                # The playhead may have moved between the two reads.
+                return None
             continue
         if passcode is not None and response.get("status") == "badpass":
             return "badpass"
@@ -139,14 +155,16 @@ async def qlab(host, options, key=None):
         if not isinstance(running, list):
             return reading("ok", "ok", Hinweis="Laufende Cues nicht lesbar", **info)
         info["Laufende Cues"] = [
-            (str(x.get("number", "")) + " · " + str(x.get("name", "")))[:128]
+            " · ".join(str(x[k]) for k in ("number", "name") if x.get(k))[:128]
             for x in running[:24]
         ]
         info["Anzahl laufender Cues"] = len(running)
-        for key, prop in [("Nächste Cue", "number"), ("Name am Playhead", "name")]:
-            val = await ask(reader, writer, base + "/cue/playhead/" + prop)
-            if isinstance(val, str):
-                info[key] = val[:128]
+        number = await ask(reader, writer, base + "/cue/playhead/number")
+        name = await ask(reader, writer, base + "/cue/playhead/name", playhead_number=number)
+        if isinstance(number, str):
+            info["Nächste Cue"] = number[:128]
+        if isinstance(name, str):
+            info["Name am Playhead"] = name[:128]
         return reading("ok", "ok", **info)
     except PermissionError:
         return reading("ok", "warning", Hinweis="QLab verweigert Lesezugriff", **info)

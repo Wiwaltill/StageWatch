@@ -74,7 +74,8 @@ def test_authentication(monkeypatch):
                 path, args = osc.decode(data[1:-1])
                 assert args == (["0123"] if path.endswith("/connect") else [])
                 calls.append(path)
-                reply = json.dumps(dict(address=path, status="ok", data=responses[path]))
+                resolved = path.replace("/cue/playhead/", "/cue/2/")
+                reply = json.dumps(dict(address=resolved, status="ok", data=responses[path]))
                 reader.feed_data(show.slip(osc.string("/reply"+path) + osc.string(",s") + osc.string(reply)))
 
             async def drain(self):
@@ -98,7 +99,8 @@ def test_authentication(monkeypatch):
 
     for reply in ("ok", "ok:", "ok:view"):
         responses["/workspace/ws1/connect"] = reply
-        assert read()["metrics"]["Nächste Cue"] == "2"
+        metrics = read()["metrics"]
+        assert metrics["Nächste Cue"] == "2" and metrics["Name am Playhead"] == "Start"
         assert calls == list(responses)
         assert surfaces.credential(key) == "ws1:0123"
     spaces[0]["uniqueID"] = "ws2"
@@ -125,3 +127,15 @@ def test_authentication(monkeypatch):
     qlab_access.configure(DEVICE, SAVE, True)
     responses["/workspace/ws1/connect"] = "ok:"
     assert read()["metrics"]["Nächste Cue"] == "2"
+
+
+def test_playhead_reply_scope():
+    path = "/workspace/ws1/cue/playhead/"
+    resolved = "/workspace/ws1/cue/0.1/"
+    assert show.reply_matches(path + "number", dict(address=resolved + "number", data="0.1"))
+    reply = dict(address=resolved + "name", data="Intro")
+    assert show.reply_matches(path + "name", reply, "0.1")
+    assert not show.reply_matches(path + "name", reply, "0.2")
+    assert not show.reply_matches(path.replace("ws1", "ws2") + "name", reply, "0.1")
+    assert not show.reply_matches(path + "number", reply)
+    assert not show.reply_matches("/workspace/ws1/connect", reply)

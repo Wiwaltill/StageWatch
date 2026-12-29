@@ -213,3 +213,8 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 ## Fehlerzähler in der Menüleiste
 
 - Aktive Produktion, offene Stufe error aus der Phasenbewertung. AppKit prüft Einzelanzeige, Kombination, Abwahl und Rückkehr auf null. SwiftUI verdeckt geprüft. 220 Python-Tests, Frontend, WKWebView und Paketbau bestanden. Gemeinsames Update mit QLab verifiziert, kein zweiter Neustart.
+
+## QLab 5.6.6 · Playhead-Zuordnung
+
+- Lokale Anmeldung erfolgreich. Die Prüfung lief zunächst beim Playhead in eine Zeitüberschreitung. Die OSC-Antwort trägt den Playhead-Pfad, die JSON-Adresse die aufgelöste Cue-Nummer. Nur bei gleichem Workspace, passender Nummer und Eigenschaft zuordnen. Bei Wechsel zwischen den Abfragen keinen fremden Namen übernehmen.
+- Korrigierter Adapter live geprüft. Eine laufende Cue ohne Nummer, aktive Liste ohne Nummer und Playhead mit Nummer und Name stimmen mit den direkten Antworten überein. Kein Steuerbefehl. Keine persönlichen Showdaten im Testbestand.

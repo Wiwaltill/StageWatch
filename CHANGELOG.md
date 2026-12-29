@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- QLab 5.6.6 liefert bei Playhead-Abfragen die konkrete Cue-Nummer in der JSON-Adresse. Die Live-Anzeige ordnet sie der OSC-Antwort zu und zeigt laufende Cues ohne Nummer ohne führendes Trennzeichen.
+
 - ATEM ISO zeigt bei laufendem REC eine fortlaufende geschätzte Dauer. Wiederholte Abrufe ohne neue Zeitmeldung verschieben die Startzeit nicht mehr.
 
 - Separater Fehlerzähler in der macOS-Menüleiste für offene, phasenbewertete Fehler der ausgewählten aktiven Produktion. Standardmäßig aktiv, bei null ausgeblendet.
