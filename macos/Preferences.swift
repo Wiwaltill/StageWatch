@@ -45,7 +45,10 @@ final class Preferences: ObservableObject {
     if controller == nil {
       let window = NSWindow(
         contentViewController: NSHostingController(rootView: PreferencesView(model: self)))
-      window.styleMask = [.titled, .closable, .miniaturizable]
+      window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+      window.contentMinSize = PreferencesView.minimum
+      window.setContentSize(NSSize(width: 1060, height: 540))
+      window.setFrameAutosaveName("StageWatchPreferences")
       window.title = "StageWatch – Einstellungen"
       window.isReleasedWhenClosed = false
       window.center()
@@ -76,7 +79,41 @@ final class Preferences: ObservableObject {
 }
 
 private struct PreferencesView: View {
+  static let minimum = NSSize(width: 660, height: 440)
   @ObservedObject var model: Preferences
+
+  private func columns<Content: View>(
+    minimum: CGFloat, @ViewBuilder content: () -> Content
+  ) -> some View {
+    LazyVGrid(
+      columns: [GridItem(.adaptive(minimum: minimum), spacing: 18, alignment: .leading)],
+      alignment: .leading, spacing: 14, content: content
+    )
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.vertical, 6)
+  }
+
+  private func page<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    ScrollView {
+      LazyVGrid(
+        columns: [GridItem(.adaptive(minimum: 440), spacing: 18, alignment: .topLeading)],
+        spacing: 18, content: content
+      ).padding(20)
+    }.background(Color(nsColor: .windowBackgroundColor))
+  }
+
+  private func panel<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    GroupBox {
+      VStack(alignment: .leading, spacing: 16) {
+        Text(title).font(.headline)
+        Divider()
+        content()
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(12)
+    }
+  }
+
   private func option(_ title: String, _ name: String) -> some View {
     Toggle(title, isOn: model.bind(name, false))
   }
@@ -85,63 +122,69 @@ private struct PreferencesView: View {
   }
   private func percent(_ title: String, _ key: String, _ range: ClosedRange<Double>) -> some View {
     let v = model.bind(key, 1.0)
-    return HStack {
-      Text(title)
-      Slider(value: v, in: range, step: 0.05)
+    return HStack(spacing: 16) {
+      Text(title).frame(width: 88, alignment: .leading)
+      Slider(value: v, in: range, step: 0.05).accessibilityLabel(Text(title))
       Text("\(Int((100*v.wrappedValue).rounded())) %").monospacedDigit().frame(width: 60)
     }
   }
   var body: some View {
     TabView {
-      Form {
-        Toggle(
-          "Bei der Anmeldung starten",
-          isOn: Binding(get: { model.login }, set: { _ in model.action?("login") }))
-        option("Hauptfenster beim Start öffnen", "open")
-        option("Letzte Produktion laden", "loadLastProduction")
-        option("Fenster und Ansichten wiederherstellen", "restore")
-        option("Nach Schließen des letzten Fensters weiter überwachen", "background")
-        Text(
-          "Im Hintergrund bleiben Server, iPad-Zugriff und Alarme aktiv. Mit ⌘Q beenden Sie StageWatch vollständig."
-        ).foregroundStyle(.secondary)
+      page {
+        panel("Start") {
+          Toggle(
+            "Bei der Anmeldung starten",
+            isOn: Binding(get: { model.login }, set: { _ in model.action?("login") }))
+          option("Hauptfenster beim Start öffnen", "open")
+          option("Letzte Produktion laden", "loadLastProduction")
+        }
+        panel("Fenster und Hintergrund") {
+          option("Fenster und Ansichten wiederherstellen", "restore")
+          option("Nach Schließen des letzten Fensters weiter überwachen", "background")
+          Text(
+            "Im Hintergrund bleiben Server, iPad-Zugriff und Alarme aktiv. Mit ⌘Q beenden Sie StageWatch vollständig."
+          ).foregroundStyle(.secondary)
+        }
       }.tabItem { Label("Allgemein", systemImage: "gearshape") }
-      Form {
-        percent("Skalierung", "scale", 0.8...1.4)
-        percent("Schrift", "font", 0.85...1.3)
-        Picker("Informationsdichte", selection: model.bind("density", "Normal")) {
-          forEachText(["Kompakt", "Normal", "Großzügig"])
+      page {
+        panel("Oberfläche") {
+          percent("Skalierung", "scale", 0.8...1.4)
+          percent("Schrift", "font", 0.85...1.3)
+          Picker("Informationsdichte", selection: model.bind("density", "Normal")) {
+            forEachText(["Kompakt", "Normal", "Großzügig"])
+          }
+          option("Alarmanimationen zulassen", "animations")
+          Picker("Dashboard-Diagramme", selection: model.bind("dashboardMinutes", Preferences.defaultDashboardMinutes)) {
+            Text("1 Minute").tag(1)
+            ForEach([5, 10, 30, 60, 180, 360], id: \.self) { Text("\($0) Minuten") }
+          }
         }
-        option("Alarmanimationen zulassen", "animations")
-        Picker("Dashboard-Diagramme", selection: model.bind("dashboardMinutes", Preferences.defaultDashboardMinutes)) {
-          Text("1 Minute").tag(1)
-          ForEach([5, 10, 30, 60, 180, 360], id: \.self) { Text("\($0) Minuten") }
-        }
-        Section("Menüleiste") {
-          HStack(spacing: 24) {
+        panel("Menüleiste") {
+          columns(minimum: 180) {
             option("Gesamtstatus", "menuStatus")
             option("Warnungen", "menuWarnings")
             option("Fehler", "menuErrors")
             option("Kritisch", "menuCritical")
-          }.toggleStyle(.checkbox).fixedSize()
-          HStack(spacing: 24) {
             option("Aufnahme", "menuRecording")
             option("Betriebsphase", "menuPhase")
-          }.toggleStyle(.checkbox).fixedSize()
+          }
         }
       }.tabItem { Label("Darstellung", systemImage: "display") }
-      Form {
-        option("macOS-Mitteilungen", "notifications")
-        option("Einmalig über das Dock aufmerksam machen", "dockAttention")
-        option("Dezenter Alarmrahmen", "subtle")
-        Section("Ein gemeinsamer Alarmton für diesen Mac") {
+      page {
+        panel("Hinweise") {
+          option("macOS-Mitteilungen", "notifications")
+          option("Einmalig über das Dock aufmerksam machen", "dockAttention")
+          option("Dezenter Alarmrahmen", "subtle")
+        }
+        panel("Ein gemeinsamer Alarmton für diesen Mac") {
           option("Alarmton aktivieren", "sound")
           percent("Lautstärke", "volume", 0...1)
-          HStack(spacing: 24) {
+          columns(minimum: 145) {
             option("Kritisch", "critical")
             option("Fehler", "error")
             option("Warnung", "warning")
             option("Info", "info")
-          }.toggleStyle(.checkbox).fixedSize()
+          }
           Picker("Kritische Alarme wiederholen", selection: model.bind("repeat", 60)) {
             Text("Nie").tag(0)
             ForEach([15, 30, 60, 120, 300], id: \.self) { Text("Nach \($0) Sekunden") }
@@ -149,61 +192,74 @@ private struct PreferencesView: View {
           command("Alarmtest auswählen …", "alarm")
         }
       }.tabItem { Label("Alarmierung", systemImage: "bell") }
-      Form {
-        Section("Server und TLS") {
+      page {
+        panel("Server und TLS") {
           Text(model.server).bold()
           Text(model.network).textSelection(.enabled)
-          command("Port, Netzwerk und TLS bearbeiten …", "network")
-          command("QR-Code für iPad …", "qr").disabled(!model.lan)
+          VStack(alignment: .leading, spacing: 12) {
+            command("Port, Netzwerk und TLS bearbeiten …", "network")
+            command("QR-Code für iPad …", "qr").disabled(!model.lan)
+          }
         }
-        Section("Aktive IPv4-Schnittstellen") {
-          ForEach(model.interfaces, id: \.self) {
-            Text($0).monospacedDigit().textSelection(.enabled)
+        panel("Aktive IPv4-Schnittstellen") {
+          if !model.interfaces.isEmpty {
+            columns(minimum: 185) {
+              ForEach(model.interfaces, id: \.self) {
+                Text($0).monospacedDigit().textSelection(.enabled)
+              }
+            }
           }
           command("Aktualisieren", "refresh")
         }
       }.tabItem { Label("Netzwerk", systemImage: "network") }
-      Form {
-        Section("SQLite-Datenbank") {
+      page {
+        panel("SQLite-Datenbank") {
           Text("~/Library/Application Support/StageWatch/stagewatch.sqlite").textSelection(.enabled)
-          HStack {
+          HStack(spacing: 14) {
             command("Datenordner", "folder")
             command("Sicherungen und Rotation", "backups")
           }
         }
-        Section("Systemmessungen im Arbeitsspeicher") {
+        panel("Systemmessungen im Arbeitsspeicher") {
           Picker("Historie aufbewahren", selection: model.bind("historyDays", 30)) {
             ForEach([1, 3, 7, 14, 30], id: \.self) { Text($0 == 1 ? "1 Tag" : "\($0) Tage") }
           }
           Text(
             "Ab dem nächsten Serverstart. Das Störungsprotokoll und Prüfberichte bleiben dauerhaft erhalten."
           ).foregroundStyle(.secondary)
+          command("Diagnose exportieren …", "diagnosticExport")
         }
-        command("Diagnose exportieren …", "diagnosticExport")
       }.tabItem { Label("Daten", systemImage: "externaldrive") }
-      Form {
-        Section("Backend") {
+      page {
+        panel("Backend") {
           Text(model.server)
-          HStack {
+          HStack(spacing: 14) {
             command("Starten", "start")
             command("Stoppen", "stop")
             command("Neu starten", "restart")
           }
-          HStack {
+          HStack(spacing: 14) {
             command("Ressourcenverbrauch", "resources")
             command("Diagnose", "diagnostics")
           }
         }
-        option("Ausführliches Logging ab nächstem Serverstart", "debugLogging")
-        command("Protokolle öffnen", "logs")
-        Section("Migration und Wiederherstellung") {
+        panel("Protokollierung") {
+          option("Ausführliches Logging ab nächstem Serverstart", "debugLogging")
+          command("Protokolle öffnen", "logs")
+        }
+        panel("Migration und Wiederherstellung") {
           Text(
             "StageWatch prüft die Datenbank beim Start und sichert sie vor einer Schemamigration.")
           command("Sicherung prüfen oder wiederherstellen …", "backups")
         }
       }.tabItem { Label("Erweitert", systemImage: "switch.2") }
     }
-    .formStyle(.grouped).frame(width: 700, height: 510).padding(16).preferredColorScheme(.dark)
+    .toggleStyle(.checkbox)
+    .padding(.horizontal, 20)
+    .padding(.vertical, 16)
+    .frame(minWidth: Self.minimum.width, maxWidth: .infinity,
+           minHeight: Self.minimum.height, maxHeight: .infinity)
+    .preferredColorScheme(.dark)
   }
   private func forEachText(_ values: [String]) -> some View {
     ForEach(values, id: \.self) { Text($0) }

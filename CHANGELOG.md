@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Alle sechs macOS-Einstellungen nutzen flexible Spalten und gruppierte Optionen. Das Fenster merkt sich Größe und Position. Checkboxen stehen direkt neben ihrem Text.
+
 - Integrationen nutzen je nach Fensterbreite eine bis vier Spalten. Geräteeditor, Companion, Show-Timer, Magewell, SNMP und Widget-Einstellungen erhalten mehr Platz für Felder und Beschriftungen.
 
 - MA-Net3 und System Monitor mit umlaufendem Innenabstand und gestapelten Werten in schmalen Karten. Der QLab-Passcodebereich trennt Eingabe, Aktionen und Rückmeldung.
