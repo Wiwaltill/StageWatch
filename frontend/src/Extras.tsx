@@ -199,7 +199,7 @@ export default function Extras({
             (c) => {
               const used = ds.filter((d) => d.checks.includes(c));
               return (
-                <details key={c}>
+                <details className="integrationItem" key={c}>
                   <summary>
                     {c} · {used.length} Geräte
                     {used.some((d) => d.pendingChecks?.includes(c)) &&

@@ -10,16 +10,32 @@
   min-width: 0;
   max-width: none;
   max-height: none;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  align-items: end;
+  gap: 14px 16px;
   padding: 16px;
   overflow-wrap: anywhere;
 }
 :is(.magewellAccess, .snmpAccess) form > div {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 :is(.magewellAccess, .snmpAccess) p {
   margin: 12px 0;
   line-height: 1.5;
+}
+:is(.magewellAccess, .snmpAccess) form > :not(label) {
+  grid-column: 1 / -1;
+}
+:is(.magewellAccess, .snmpAccess) form label {
+  min-width: 0;
+  gap: 8px;
+}
+:is(.magewellAccess, .snmpAccess) form :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.integrations small[role="status"]:empty {
+  display: none;
 }

@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Integrationen nutzen je nach Fensterbreite eine bis vier Spalten. Geräteeditor, Companion, Show-Timer, Magewell, SNMP und Widget-Einstellungen erhalten mehr Platz für Felder und Beschriftungen.
+
 - MA-Net3 und System Monitor mit umlaufendem Innenabstand und gestapelten Werten in schmalen Karten. Der QLab-Passcodebereich trennt Eingabe, Aktionen und Rückmeldung.
 
 - ATEM ISO meldete für die T9 während REC den Datenträgerwert 12. Mac-Paket installiert und neu gestartet. Der Decoder bestätigte mit einer weiteren passiv empfangenen Meldung „Aufnahme“.
@@ -42,7 +44,7 @@
 
 - M4250 akzeptiert dieselbe MAC in weiteren VLAN-Netzen, wenn die Management-IP eindeutig zur hinterlegten MAC gehört. Bei weiteren Treffern im Management-Subnetz bleibt der SNMP-Zugang gesperrt. Automatischer IP-Wechsel und Magewell bleiben unverändert.
 
-- Dashboard zeigt standardmäßig die letzte Minute für CPU und Netzwerk. Eigene Mac-Auswahl unter Darstellung. Längere Systemverläufe unverändert.
+- CPU und Netzwerk im Dashboard zeigen standardmäßig die letzten fünf Minuten. Gespeicherte Mac-Einstellungen und die Zeitwahl der Systemperformance bleiben erhalten.
 
 - Technische M4250-Felder aus der Standardmaske entfernt. Bei Bedarf unter den weiteren Optionen aufklappen. Browser an neun Größen und WKWebView bestanden.
 
@@ -68,6 +70,8 @@ Nach Änderungen an der Anwendung auf Tills Mac den [lokalen Update-Ablauf](../A
 Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung. Der [Desktopbericht](DESKTOP_REPORT.md) enthält Aufnahmen, Ergebnisse, lokale Prüfsummen und die offenen Bereiche. Paketstand 7ac15ab als [Actions-Artefakt](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622/artifacts/18005407574) verfügbar. Dieses Paket liegt vor der Korrektur des Anmeldeformulars. Der [Entwurf PR 2](https://github.com/Wiwaltill/StageWatch/pull/2) bleibt offen.
 
 ## Zuletzt abgeschlossene Aufgabe
+
+- Integrationen nutzen je nach Fensterbreite eine bis vier Spalten. Geräteeditor, Companion, Show-Timer, Magewell, SNMP und Widget-Einstellungen erhalten mehr Platz für Felder und Beschriftungen.
 
 - MA-Net3 und System Monitor mit umlaufendem Innenabstand und gestapelten Werten in schmalen Karten. Der QLab-Passcodebereich trennt Eingabe, Aktionen und Rückmeldung.
 
@@ -133,7 +137,7 @@ Die bisherige Installation speichert unter Application Support, getrennt vom ign
 
 ### Abgeschlossene Arbeiten
 
-- Rollende Dashboard-Minute. Die neue Mac-Einstellung dashboardMinutes startet auch bei einer bisherigen längeren Einstellung mit einer Minute.
+- Dashboard-Diagramme starten ohne gespeicherte Zeitwahl mit fünf Minuten. Eine Minute bleibt auswählbar.
 
 - Netzwerkverlauf und Switch-Editor. Reale Messung über eine 32-Bit-Grenze ohne Ausfall der neuen Rate bestätigt.
 

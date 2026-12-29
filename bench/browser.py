@@ -206,7 +206,7 @@ def verify(browser, address, output, server):
         data["sample"] = data["chart"][-1]
         route.fulfill(json=data)
 
-    tablet.route("**/api/system/*?dashboard=true&minutes=1", short_history)
+    tablet.route("**/api/system/*?dashboard=true&minutes=5", short_history)
     tablet.goto(address)
     expect(tablet.locator("main[data-role=view] .foh-card")).to_have_count(4)
     expect(tablet.locator(".foh-trace")).to_have_count(2)
@@ -249,6 +249,12 @@ def verify(browser, address, output, server):
             [...grid.children].every(b => b.scrollWidth <= b.clientWidth + 1 &&
                 b.lastElementChild.getBoundingClientRect().top > b.firstElementChild.getBoundingClientRect().bottom)
         """), width
+        assert page.locator(".integrations").evaluate("""grid => {
+            const cards = [...grid.querySelectorAll(".integrationItem")];
+            const columns = cards.filter(c => c.offsetTop === cards[0].offsetTop).length;
+            return (grid.clientWidth < 610 ? columns === 1 : columns >= 2) &&
+                cards.every(c => c.scrollWidth <= c.clientWidth + 1);
+        }"""), width
         capture(f"integrations-{width}")
     page.set_viewport_size(previous)
     page.get_by_role("button", name="Shure QLXD4 1 IP ergänzen", exact=True).click()

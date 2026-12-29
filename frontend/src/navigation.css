@@ -793,8 +793,28 @@ main.workspace.bigscreen {
 
 .workspace .integrations {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(292px, 23%)), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.integrations > :not(.integrationItem) {
+  grid-column: 1 / -1;
+}
+.integrations details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.integrations .integrationItem .views {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+}
+.integrations .integrationItem button {
+  justify-content: flex-start;
+  text-align: left;
+  min-width: 0;
+  height: auto;
+  padding: 10px 12px;
 }
 .integrations > button {
   justify-self: start;

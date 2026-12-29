@@ -231,3 +231,8 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 - Lange Namen und beide MA-Bereiche sowie QLab-Passcode mit Testdaten geprüft. Die erste feste Spaltenbreite brach den Beispielnamen ungünstig um. Nach Umstellung auf inhaltsabhängige Spalten bestand auch der Einzeilentest bei 1440 Pixeln.
 - 229 Python-Tests, Frontend, Browser in neun Größen, WKWebView und Paketbau bestanden. Nach Sicherung in Aufbau installiert, neu gestartet und ausgelieferte Dateien sowie Datenbank geprüft.
+
+## Integrationen und Eingabemasken
+
+- Responsives Raster für Adapter, Zugänge und Gerätefelder. Browser prüft Spalten und Überlauf bei 390, 820 und 1440 Pixeln.
+- Frontend, 229 Python-Tests, Browserlauf in neun Größen, WKWebView und Paketbau bestanden. Testdaten ohne Hardwareabfrage. Beide aktiven Produktionen im Aufbau. Nach Sicherung installiert, neu gestartet, ausgelieferte Dateien und Datenbank geprüft.

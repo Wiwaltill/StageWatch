@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Integrationen nutzen je nach Fensterbreite eine bis vier Spalten. Geräteeditor, Companion, Show-Timer, Magewell, SNMP und Widget-Einstellungen erhalten mehr Platz für Felder und Beschriftungen.
+
 - MA-Net3 und System Monitor mit umlaufendem Innenabstand und gestapelten Werten in schmalen Karten. Der QLab-Passcodebereich trennt Eingabe, Aktionen und Rückmeldung.
 
 - ATEM ISO erkennt kombinierte Datenträgerzustände. Eine aktive, aufzeichnende SSD erscheint als „Aufnahme“.
@@ -42,7 +44,7 @@
 
 - M4250 akzeptiert dieselbe MAC in weiteren VLAN-Netzen, wenn die Management-IP eindeutig zur hinterlegten MAC gehört. Bei weiteren Treffern im Management-Subnetz bleibt der SNMP-Zugang gesperrt. Automatischer IP-Wechsel und Magewell bleiben unverändert.
 
-- Dashboard zeigt standardmäßig die letzte Minute für CPU und Netzwerk. Eigene Mac-Auswahl unter Darstellung. Längere Systemverläufe unverändert.
+- CPU und Netzwerk im Dashboard zeigen standardmäßig die letzten fünf Minuten. Gespeicherte Mac-Einstellungen und die Zeitwahl der Systemperformance bleiben erhalten.
 
 - Technische M4250-Felder aus der Standardmaske entfernt. Bei Bedarf unter den weiteren Optionen aufklappen. Browser an neun Größen und WKWebView bestanden.
 

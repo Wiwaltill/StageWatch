@@ -26,7 +26,7 @@ dialog.setupPanel {
   width: min(100%, 540px);
 }
 .overlay > form.wide {
-  width: min(100%, 920px);
+  width: min(100%, 1060px);
 }
 .overlay > form.connections,
 .ops .overlay .sheet,
@@ -155,6 +155,9 @@ dialog.setupPanel details[open] > summary {
   gap: 9px;
 }
 .overlay select,
+.integrations form select,
+.sw-controls select,
+.sw-edit select,
 .workspace form.inline select,
 .systemLayout select,
 .gate select {
@@ -261,4 +264,47 @@ dialog.setupPanel > p {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
   gap: 10px;
   margin-top: 2px;
+}
+
+.overlay fieldset legend {
+  max-width: 100%;
+  line-height: 1.4;
+}
+.overlay :is(.pair, fieldset) > label:not(.row) {
+  align-self: end;
+  gap: 8px;
+}
+.overlay .adapterFields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+}
+.overlay .adapterFields > :not(label),
+.overlay .surfaceAccess .optionFields > :is(label, small) {
+  grid-column: 1 / -1;
+}
+.overlay .surfaceAccess .optionFields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(225px, 40%)), 1fr));
+  gap: 14px;
+}
+.overlay .surfaceAccess .optionFields > div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.overlay .surfaceAccess small[role="status"]:empty {
+  display: none;
+}
+@media (min-width: 760px) {
+  .overlay .connections > .pair {
+    grid-template-columns: 1fr .7fr 1.35fr;
+  }
+  .overlay fieldset:has(> label:nth-of-type(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.sw-controls, .sw-edit, .sw-add {
+  gap: 12px;
+}
+.sw-edit select {
+  min-width: 0;
+  max-width: 100%;
 }
