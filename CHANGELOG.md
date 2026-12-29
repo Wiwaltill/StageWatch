@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Das Menüleistenfenster zeigt die betroffenen Geräte der ausgewählten Produktion nach Schweregrad mit Kategorie und Quittierungsstatus. Leere Listen bleiben verborgen.
+
 - QLab 5.6.6 liefert bei Playhead-Abfragen die konkrete Cue-Nummer in der JSON-Adresse. Die Live-Anzeige ordnet sie der OSC-Antwort zu und zeigt laufende Cues ohne Nummer ohne führendes Trennzeichen.
 
 - ATEM ISO zeigt bei laufendem REC eine fortlaufende geschätzte Dauer. Wiederholte Abrufe ohne neue Zeitmeldung verschieben die Startzeit nicht mehr.

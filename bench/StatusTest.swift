@@ -44,7 +44,13 @@ struct StatusTest {
     status.preferences(["menuRecording": true, "menuPhase": true, "menuWarnings": true])
     let live: [String: Any] = [
       "id": 2, "name": "Bühne", "phase": "Show", "mode": "active", "demo": false,
-      "incomplete": true, "total": 46, "online": 44, "warnings": 2, "errors": 0, "required": 3, "recording": 2,
+      "incomplete": true, "total": 46, "online": 44, "warnings": 2, "errors": 1, "required": 3, "recording": 2,
+      "issues": [
+        ["level": "critical", "name": "Kamera 1", "reason": "Signal", "acknowledged": false],
+        ["level": "error", "name": "Decoder Regie", "reason": "Kommunikation", "acknowledged": false],
+        ["level": "warning", "name": "Funkmikrofon 2", "reason": "Betrieb", "acknowledged": true],
+        ["level": "warning", "name": "Switch Bühne", "reason": "Netzwerk", "acknowledged": false],
+      ],
       "critical": 1, "firstCritical": 7, "alerts": [["id": 7, "level": "critical"]],
     ]
     var demo = live
@@ -63,9 +69,15 @@ struct StatusTest {
       values().isSuperset(of: [
         "Bühne", "Show", "Kritische Störung", "44 von 46", "2/3 bestätigt", "Lokal und LAN",
       ]))
-    for segment in ["46 Geräte", "2 Warn.", "1 krit.", "REC 2/3", "Show"] {
+    for segment in ["46 Geräte", "2 Warn.", "1 Fehler", "1 krit.", "REC 2/3", "Show"] {
       precondition(status.menuButton.title.contains(segment))
     }
+    let list = descendants(view).compactMap { $0 as? NSScrollView }.first!
+    func issueLabels() -> [String] {
+      descendants(list).compactMap { ($0 as? NSTextField)?.stringValue }
+    }
+    precondition(!list.isHidden && issueLabels().contains("Quittiert · Betrieb"))
+    precondition(issueLabels().contains("Kamera 1"))
     view.layoutSubtreeIfNeeded()
     precondition(view.frame.width >= 300 && view.frame.height >= 300)
     for button in buttons {
@@ -90,12 +102,13 @@ struct StatusTest {
     status.select(1)
     precondition(values().contains("Demo · Simulation") && status.badge == "1")
     status.select(2)
-    status.preferences(["menuCritical": false, "menuStatus": false])
+    status.preferences(["menuCritical": false, "menuErrors": false, "menuStatus": false])
     precondition(status.menuButton.title.isEmpty)
     var setup = live
     setup["phase"] = "Aufbau"
     setup["alerts"] = []
-    for key in ["critical", "warnings", "required", "recording"] { setup[key] = 0 }
+    setup["issues"] = []
+    for key in ["critical", "warnings", "errors", "required", "recording"] { setup[key] = 0 }
     setup["incomplete"] = false
     func expectState(_ label: String) throws {
       status.update(try JSONSerialization.data(withJSONObject: ["ok": true, "lan": true, "productions": [setup]]))
@@ -103,6 +116,7 @@ struct StatusTest {
     }
     status.preferences(["menuStatus": false, "menuWarnings": true])
     try expectState("Keine Alarme")
+    precondition(list.isHidden && !issueLabels().contains("Kamera 1"))
     precondition(status.menuButton.title.isEmpty && status.menuButton.image != nil)
     setup["incomplete"] = true
     try expectState("Unvollständig")
@@ -112,9 +126,13 @@ struct StatusTest {
     setup["warnings"] = 0
     try expectState("Unvollständig")
     precondition(status.menuButton.title.isEmpty)
+    setup["issues"] = (1...10).map { ["name": "Gerät "+String($0), "level": "error",
+                                     "reason": "Netzwerk", "acknowledged": false] as [String: Any] }
     setup["errors"] = 1
     try expectState("Fehler")
     precondition(status.menuButton.title == " 1 Fehler")
+    precondition(issueLabels().contains("Gerät 10") && list.documentView!.frame.height > list.frame.height)
+    setup["issues"] = []
     setup["warnings"] = 2
     setup["errors"] = 3
     setup["critical"] = 1

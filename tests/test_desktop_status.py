@@ -114,10 +114,16 @@ def test_native_alerts_respect_ack_mute_visibility_and_phase(state):
     assert desktop_status.snapshot(state)["audible"] == []
     state.db.execute("UPDATE incidents SET level='critical' WHERE id=?", (error,))
     assert desktop_status.snapshot(state)["productions"][0]["critical"] == 5
+    issues = summary["issues"]
+    assert [i["level"] for i in issues] == ["critical"] * 4 + ["error", "warning"]
+    assert issues[0]["name"] == "System"
+    assert issues[-1]["name"] == "Nur intern"
+    assert sum(i["acknowledged"] for i in issues) == 1
+    assert "Nur intern" not in json.dumps(pulse["audible"] + summary["alerts"])
     assert set(pulse) == {"productions", "audible"}
     assert all(
         private not in json.dumps(pulse)
-        for private in ("Nur intern", "Interner Fehlertext", "Privat")
+        for private in ("Interner Fehlertext", "Privat")
     )
 
 
@@ -210,7 +216,8 @@ def test_setup_uses_phase_incidents_instead_of_raw_errors(state):
     assert summary["errors"] == summary["warnings"] == 0
     state.db.execute("UPDATE incidents SET level='warning',ack=1")
     assert current()["warnings"] == 1
+    assert current()["issues"][0]["acknowledged"]
     state.db.execute("UPDATE incidents SET level='error'")
     assert current()["errors"] == 1 and current()["warnings"] == 0
     state.db.execute("UPDATE incidents SET end=2")
-    assert current()["errors"] == 0
+    assert current()["errors"] == 0 and not current()["issues"]

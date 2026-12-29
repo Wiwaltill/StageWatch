@@ -7,6 +7,17 @@ from .main import annotate, devices, productions
 from .online import dashboard_online
 
 
+def _reason(text):
+    # Only send known categories, never raw log text or user-defined metric values.
+    if text in ("Netzwerk", "Kommunikation", "Signal", "Betrieb", "Veraltet",
+                "Timecode · Signalverlust", "Timecode · Stillstand", "Folgefehler"):
+        return text
+    labels = [label for label in phases.LABELS.values()
+              if any(part.strip() == label or part.strip().startswith(label + " ")
+                     for part in (text or "").split(","))]
+    return "Erwartung · " + ", ".join(labels) if labels else "Technischer Zustand"
+
+
 def _recording(device, now):
     """Apply the same freshness, pending and connection checks as Recording."""
     if device["maintenance"] or device["stale"]:
@@ -52,11 +63,13 @@ def snapshot(state):
             recording=0,
             required=0,
             alerts=[],
+            issues=[],
         )
         if mode == "active":
             operations[pid] = ops
             active[pid] = phase
 
+    names = {}
     preferences = {}
     items = devices(db)
     annotate(state, items, {p["id"]: p["settings"] for p in productions(db)}, now)
@@ -67,6 +80,7 @@ def snapshot(state):
         if pid not in active:
             continue
         key = device["id"]
+        names[pid, key] = device["name"]
         preferences[key] = device.get("alerts", "all")
         ops = operations[pid]
         if summary["demo"]:
@@ -84,10 +98,10 @@ def snapshot(state):
     real = {pid for pid in active if not summaries[pid]["demo"]}
     audible = []
     for row in db.execute(
-        """SELECT id,production,device,level,ack,mute FROM incidents
+        """SELECT id,production,device,level,ack,mute,reason FROM incidents
            WHERE end IS NULL ORDER BY id DESC"""
     ):
-        iid, pid, device, level, ack, mute = row
+        iid, pid, device, level, ack, mute, reason = row
         if pid not in active:
             continue
         summary = summaries[pid]
@@ -104,6 +118,10 @@ def snapshot(state):
             summary["critical"] += 1
             if summary["firstCritical"] is None:
                 summary["firstCritical"] = iid
+        if level in ("critical", "error", "warning"):
+            name = names.get((pid, device), "System" if device and device < 0 else "Gerät")
+            summary["issues"].append(dict(level=level, name=" ".join(name.split())[:128],
+                                          reason=_reason(reason), acknowledged=ack is not None))
         visibility = preferences.get(device, "all")
         if (
             (real and pid not in real)
@@ -119,4 +137,6 @@ def snapshot(state):
         if level in ("critical", "error", "warning"):
             summary["alerts"].append(alert)
 
+    for summary in summaries.values():
+        summary["issues"].sort(key=lambda issue: phases.LEVELS.index(issue["level"]), reverse=True)
     return dict(productions=list(summaries.values()), audible=audible)

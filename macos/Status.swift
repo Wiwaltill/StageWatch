@@ -39,6 +39,15 @@ private struct DesktopAlert: Decodable, Hashable {
   var identifier: String { "StageWatch.\(id).\(level)" }
 }
 
+private struct MenuIssue: Decodable, Equatable {
+  let name, level, reason: String
+  let acknowledged: Bool
+}
+
+private final class IssueDocument: NSView {
+  override var isFlipped: Bool { true }
+}
+
 private struct ProductionSummary: Decodable {
   let id, total, online, warnings, errors, critical, recording, required: Int
   let name, mode, phase: String
@@ -47,6 +56,7 @@ private struct ProductionSummary: Decodable {
   let incidentLevel: String?
   let firstCritical: Int?
   let alerts: [DesktopAlert]
+  let issues: [MenuIssue]?
 
   var active: Bool { mode == "active" }
   var signal: Signal {
@@ -97,6 +107,10 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
   private var authorized = false
   private var previous = Set<DesktopAlert>()
   private let turquoise = NSColor(srgbRed: 0.34, green: 0.86, blue: 0.79, alpha: 1)
+  private let issueList = NSScrollView()
+  private var listHeight: NSLayoutConstraint!
+  private var displayed: [MenuIssue] = []
+  private let contentWidth: CGFloat = 324
   private let criticalButton = NSButton()
   private var criticalAction: String?
 
@@ -225,6 +239,7 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
     show("Aufnahme", current?.rec)
     show("Server", server, pulse == nil ? Signal.warning.color : Signal.ok.color)
     show("Mitteilungen", option("notifications") ? (authorized ? "Aktiv" : "Freigabe prüfen") : "Aus")
+    displayIssues(current?.active == true ? current?.issues ?? [] : [])
     let target = monitored.first { $0.id == selection && $0.critical > 0 }
       ?? monitored.first { $0.critical > 0 }
     criticalAction = target.flatMap { p in p.firstCritical.map { "incidents:\(p.id):\($0)" } }
@@ -242,8 +257,44 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
     label.textColor = color
   }
 
+  private func displayIssues(_ issues: [MenuIssue]) {
+    guard displayed != issues, let stack = popover.contentViewController?.view else { return }
+    displayed = issues
+    let rowHeight: CGFloat = 43
+    let height = CGFloat(issues.count) * rowHeight
+    let document = IssueDocument(frame: NSRect(x: 0, y: 0, width: contentWidth - 16, height: height))
+    for (index, issue) in issues.enumerated() {
+      let top = CGFloat(index) * rowHeight
+      let level: Signal = issue.level == "critical" ? .critical : issue.level == "error" ? .error : .warning
+      func label(_ text: String, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ size: CGFloat,
+                 _ color: NSColor, _ weight: NSFont.Weight) {
+        let field = NSTextField(labelWithString: text)
+        field.font = .systemFont(ofSize: size, weight: weight)
+        field.textColor = color
+        field.maximumNumberOfLines = 1
+        field.lineBreakMode = .byTruncatingTail
+        field.frame = NSRect(x: x, y: top + y, width: w, height: 17)
+        field.toolTip = text
+        document.addSubview(field)
+      }
+      label(level == .critical ? "Kritisch" : level.label, 0, 3, 68, 12, level.color, .semibold)
+      label(issue.name, 71, 2, contentWidth - 87, 13, .labelColor, .semibold)
+      let detail = (issue.acknowledged ? "Quittiert · " : "") + issue.reason
+      label(detail, 71, 20, contentWidth - 87, 12, .secondaryLabelColor, .regular)
+    }
+    issueList.documentView = document
+    listHeight.constant = min(height, 4 * rowHeight)
+    issueList.isHidden = issues.isEmpty
+    stack.layoutSubtreeIfNeeded()
+    let size = stack.fittingSize
+    stack.setFrameSize(size)
+    popover.contentViewController?.preferredContentSize = size
+    popover.contentSize = size
+    issueList.contentView.scroll(to: .zero)
+  }
+
   private func makePopover() {
-    let width: CGFloat = 294
+    let width = contentWidth
     let stack = NSStackView()
     stack.orientation = .vertical
     stack.spacing = 10
@@ -278,6 +329,14 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
     grid.xPlacement = .fill
     grid.rowSpacing = 7
     add(grid)
+    issueList.drawsBackground = false
+    issueList.hasVerticalScroller = true
+    issueList.autohidesScrollers = true
+    issueList.setAccessibilityLabel("Offene Störungen")
+    listHeight = issueList.heightAnchor.constraint(equalToConstant: 0)
+    listHeight.isActive = true
+    add(issueList)
+    issueList.isHidden = true
     criticalButton.target = self
     criticalButton.action = #selector(openCritical)
     criticalButton.bezelStyle = .rounded
