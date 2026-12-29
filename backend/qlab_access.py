@@ -43,6 +43,9 @@ def configure(d, body, active):
     elif action != "status":
         raise HTTPException(400)
     saved = surfaces.credential(key)
-    return dict(saved=bool(saved), rejected=saved == "rejected",
-                mismatch=bool(uid and saved and saved != "rejected" and not saved.startswith(uid + ":")),
+    paused = saved.startswith("paused:")
+    bound = saved.removeprefix("paused:")
+    return dict(saved=bool(saved), rejected=saved == "denied",
+                unconfirmed=paused or saved == "rejected",
+                mismatch=bool(uid and ":" in bound and not bound.startswith(uid + ":")),
                 uid=uid, name=name, persistent=surfaces.private_folder() is not None)

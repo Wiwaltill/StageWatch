@@ -65,6 +65,8 @@ async def ask(reader, writer, path, *, passcode=None):
         response = json.loads(args[0])
         if response.get("address") != path:
             continue
+        if passcode is not None and response.get("status") == "badpass":
+            return "badpass"
         if response.get("status") == "denied":
             raise PermissionError
         if response.get("status") != "ok":
@@ -108,7 +110,9 @@ async def qlab(host, options, key=None):
         if key:
             qlab_access.observed[key] = (uid, info["Workspace"], time.monotonic())
             saved = surfaces.credential(key)
-            if saved == "rejected":
+            if saved.startswith("paused:"):
+                return reading("ok", "warning", Hinweis="QLab-Anmeldung unbestätigt · Prüfung pausiert", **info)
+            if saved in ("denied", "rejected"):
                 return reading("ok", "warning", Hinweis="QLab-Passcode erneut eingeben", **info)
             if saved:
                 bound, _, code = saved.partition(":")
@@ -118,10 +122,16 @@ async def qlab(host, options, key=None):
                     accepted = await ask(reader, writer, base + "/connect", passcode=code)
                 except PermissionError:
                     accepted = "denied"
-                if accepted != "ok":
+                # QLab also returns "ok:" with an optional connection suffix.
+                # Only the subsequent read queries confirm access to cue data.
+                if not (isinstance(accepted, str) and
+                        (accepted == "ok" or accepted.startswith("ok:"))):
+                    denied = accepted in ("badpass", "denied")
                     if surfaces.credential(key) == saved:
-                        surfaces.save_credential(key, "rejected")
-                    return reading("ok", "warning", Hinweis="QLab-Anmeldung abgelehnt · Passcode prüfen", **info)
+                        surfaces.save_credential(key, "denied" if denied else "paused:" + saved)
+                    reason = ("QLab-Anmeldung abgelehnt · Passcode und View prüfen" if denied
+                              else "QLab-Antwort unklar · Anmeldung pausiert")
+                    return reading("ok", "warning", Hinweis=reason, **info)
         current = await ask(reader, writer, base + "/currentCueList")
         if isinstance(current, str):
             info["Aktive Cue-Liste"] = current[:128] or "Ohne Nummer"

@@ -203,3 +203,8 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 ## Warnungszähler in der Menüleiste
 
 - AppKit prüft den Wechsel von null auf eine Warnung und zurück inklusive Symbol. 220 Python-Tests und Frontend-Build auf dem aktuellen Stand bestanden. Menüleistencode beider Builds verglichen und Installation des gemeinsamen Pakets bestätigt. Kein weiterer Neustart erforderlich.
+
+## QLab · OSC-Erfolgsantwort
+
+- Bisher nur exakt `ok` akzeptiert. Das installierte Companion-Modul erkennt auch `ok:`. Die konkrete Antwort der früheren Sitzung ist nicht protokolliert. Der lokale Sperrvermerk enthält keinen Code. Einmalige Neueingabe nach Update erforderlich.
+- Auch `ok:` mit optionalem Zusatz lässt die folgenden Leseabfragen zu. Unklare Antworten pausieren die Anmeldung getrennt von badpass und denied. 220 Python-Tests, Frontend, Chrome an neun Größen und verdeckter WKWebView-Test bestanden. Authentifizierung simuliert. Abgleich mit realem View-Code noch offen.

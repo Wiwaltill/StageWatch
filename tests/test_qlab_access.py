@@ -96,12 +96,32 @@ def test_authentication(monkeypatch):
         assert "0123" not in json.dumps(result)
         return result
 
-    assert read()["metrics"]["Nächste Cue"] == "2"
-    assert calls == list(responses)
+    for reply in ("ok", "ok:", "ok:view"):
+        responses["/workspace/ws1/connect"] = reply
+        assert read()["metrics"]["Nächste Cue"] == "2"
+        assert calls == list(responses)
+        assert surfaces.credential(key) == "ws1:0123"
     spaces[0]["uniqueID"] = "ws2"
     assert read()["communication"] == "warning" and calls == ["/workspaces"]
     spaces[0]["uniqueID"] = "ws1"
     responses["/workspace/ws1/connect"] = "badpass"
     assert read()["communication"] == "warning" and calls == list(responses)[:2]
     assert read()["communication"] == "warning" and calls == ["/workspaces"]
-    assert surfaces.credential(key) == "rejected"
+    assert surfaces.credential(key) == "denied"
+    assert qlab_access.configure(DEVICE, dict(SAVE, action="status"), True)["rejected"]
+
+    for reply in ("okay", "error", None, {"unexpected": True}):
+        qlab_access.configure(DEVICE, SAVE, True)
+        responses["/workspace/ws1/connect"] = reply
+        assert read()["communication"] == "warning" and calls == list(responses)[:2]
+        status = qlab_access.configure(DEVICE, dict(SAVE, action="status"), True)
+        assert status["unconfirmed"] and not status["rejected"]
+        assert "0123" not in json.dumps(status)
+        assert read()["communication"] == "warning" and calls == ["/workspaces"]
+
+    surfaces.save_credential(key, "rejected")
+    assert qlab_access.configure(DEVICE, dict(SAVE, action="status"), True)["unconfirmed"]
+    assert read()["communication"] == "warning" and calls == ["/workspaces"]
+    qlab_access.configure(DEVICE, SAVE, True)
+    responses["/workspace/ws1/connect"] = "ok:"
+    assert read()["metrics"]["Nächste Cue"] == "2"

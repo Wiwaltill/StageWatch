@@ -4,6 +4,7 @@ import type { Device } from "./main";
 type Status = {
   saved: boolean;
   rejected: boolean;
+  unconfirmed: boolean;
   mismatch: boolean;
   persistent: boolean;
   uid: string;
@@ -69,7 +70,8 @@ export function QLabAccess({ d }: { d: Device }) {
         <>
           <p>{status.uid ? `Workspace · ${status.name}` : "Kein eindeutiger aktueller Workspace. QLab öffnen und Status aktualisieren."}</p>
           <small>
-            {status.rejected ? "Anmeldung abgelehnt. Bitte neu eingeben."
+            {status.rejected ? "QLab hat die Anmeldung abgelehnt. Passcode und View-Recht prüfen."
+              : status.unconfirmed ? "Anmeldung nicht bestätigt. Bitte den View-Passcode einmal neu speichern."
               : status.mismatch ? "Der gespeicherte Passcode gehört zu einem anderen Workspace."
               : status.saved ? (status.persistent ? "Lokal hinterlegt" : "Bis zum Neustart hinterlegt")
               : "Kein Passcode hinterlegt"}

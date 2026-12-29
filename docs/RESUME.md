@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- QLab akzeptiert jetzt auch `ok:` im Verbindungsdialog. Der bisherige Sperrvermerk enthält keinen Code. Nach dem Update den View-Code im Gerät einmal neu speichern und die Cue-Anzeige am realen Workspace prüfen.
+
 - Die macOS-Menüleiste zeigt den Warnungszähler erst ab einer offenen Warnung. Das Symbol und andere ausgewählte Anzeigen bleiben sichtbar.
 
 - QLab 5 auf demselben Mac unterstützt einen eigenen View-Passcode. In der Geräteverwaltung den erkannten Workspace kontrollieren und den vierstelligen Code separat speichern. [Anleitung](SHOW.md#qlab-passcode-für-den-lokalen-mac). Anmeldung und Cue-Abgleich am realen Workspace stehen noch aus.

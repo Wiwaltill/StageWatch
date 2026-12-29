@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- QLab-Anmeldung akzeptiert auch die OSC-Erfolgsantwort `ok:`. Unklare Antworten werden getrennt von einer Ablehnung angezeigt. Bei einer alten Sperre den View-Code einmal neu speichern.
+
 - Die macOS-Menüleiste zeigt den Warnungszähler erst ab einer offenen Warnung. Das Symbol und andere ausgewählte Anzeigen bleiben sichtbar.
 
 - In der Geräteverwaltung einen eigenen QLab-Passcode mit View-Rechten für den lokalen Workspace speichern und entfernen. [Anleitung](docs/SHOW.md#qlab-passcode-für-den-lokalen-mac)
