@@ -247,3 +247,7 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 - Sechs Reiter mit flexiblen Gruppen und direkt beschrifteten Checkboxen. Separater Swift-Test nach MainActor-Korrektur am Testprogramm in 660 × 440, 820 × 620 und 1060 × 540 Punkten mit simulierten Schnittstellen. Tab-Texte in den Offscreen-Aufnahmen nicht lesbar.
 - Erster Browserlauf vor Zusammenführung mit 7a12252 fand den QLab-Passcode nicht. Aktueller Stand mit 7a12252 bestand neun Browsergrößen, 229 Python-Tests, Frontend, WKWebView und Paketbau. Nach Sicherung in Aufbau installiert, neu gestartet und Serverdateien und Datenbank geprüft.
+
+## Entwicklung auf main
+
+Die Stände 0c22b5d und 6c4e18c sind in `main` enthalten. Nach Prüfung der Historie wurden beide Entwicklungsbranches lokal und auf GitHub entfernt. Künftige Änderungen gehen direkt auf `main`.

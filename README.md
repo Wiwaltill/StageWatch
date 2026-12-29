@@ -2,7 +2,7 @@
 
 Lokales, deutschsprachiges Monitoring für die technische Veranstaltungsleitung auf Apple Silicon. **Entwicklungskandidat 1.1.0-rc.1** für die Hardwareabnahme. Keine Freigabe für den Showbetrieb und kein öffentliches Release.
 
-**Mac-App installieren** · Im [macOS-Workflow](https://github.com/Wiwaltill/StageWatch/actions/workflows/macos.yml) den letzten erfolgreichen Build von `development/1.1-desktop` auswählen und das Artefakt StageWatch-macOS-arm64 herunterladen. DMG oder ZIP enthalten die App für Apple Silicon ab macOS 13 einschließlich des lokalen Servers. Die [Installations- und Updateanleitung](docs/INSTALLATION_MACOS.md) beschreibt Signatur, Prüfsummen und den Erhalt vorhandener Produktionen.
+**Mac-App installieren** · Im [macOS-Workflow](https://github.com/Wiwaltill/StageWatch/actions/workflows/macos.yml) den letzten erfolgreichen Build von `main` auswählen und das Artefakt StageWatch-macOS-arm64 herunterladen. DMG oder ZIP enthalten die App für Apple Silicon ab macOS 13 einschließlich des lokalen Servers. Die [Installations- und Updateanleitung](docs/INSTALLATION_MACOS.md) beschreibt Signatur, Prüfsummen und den Erhalt vorhandener Produktionen.
 
 Auf persönlichen Geräten hält „Angemeldet bleiben“ die Sitzung bis zu 30 Tage über Neustarts hinweg offen. Auf gemeinsam genutzten FOH-Rechnern die Option ausgeschaltet lassen und nach dem Einsatz abmelden. [Zugriff und Rollen](docs/ZUGRIFF.md)
 

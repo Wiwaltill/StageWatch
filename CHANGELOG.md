@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Desktopentwicklung bis 6c4e18c vollständig in `main` übernommen. Beide früheren Entwicklungsbranches lokal und auf GitHub entfernt.
+
 - Alle sechs macOS-Einstellungen nutzen flexible Spalten und gruppierte Optionen. Das Fenster merkt sich Größe und Position. Checkboxen stehen direkt neben ihrem Text.
 
 - Integrationen nutzen je nach Fensterbreite eine bis vier Spalten. Geräteeditor, Companion, Show-Timer, Magewell, SNMP und Widget-Einstellungen erhalten mehr Platz für Felder und Beschriftungen.

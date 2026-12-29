@@ -1,6 +1,6 @@
 # StageWatch · Fortsetzung
 
-1. Zuerst docs/RESUME.md, docs/MASTER_DEVELOPMENT_TASK.md, docs/IMPLEMENTATION_STATUS.md und diese Datei lesen. Arbeitsbaum und Verlauf prüfen. Den aktuellen Desktopauftrag in docs/DESKTOP_DEVELOPMENT_TASK.md beachten. Der Entwicklungszweig ist development/1.1-desktop. Keine ungesicherten Änderungen verwerfen.
+1. Zuerst docs/RESUME.md, docs/MASTER_DEVELOPMENT_TASK.md, docs/IMPLEMENTATION_STATUS.md und diese Datei lesen. Arbeitsbaum und Verlauf prüfen. Den aktuellen Desktopauftrag in docs/DESKTOP_DEVELOPMENT_TASK.md beachten. Direkt auf `main` arbeiten, committen und nach Tests auf `origin/main` pushen. Keine ungesicherten Änderungen verwerfen.
 2. README.md, CHANGELOG.md, docs/ARCHITEKTUR.md, docs/ARCHITECTURE_DECISIONS.md, docs/API.md, docs/SCHNITTSTELLEN.md, docs/BENUTZERANLEITUNG.md, docs/ABNAHME.md und die zu betroffenen Adaptern gehörenden Anleitungen lesen.
 3. Pro Version oder Integration getrennt committen. Nach jeder Phase und bei Kontextwechsel docs/RESUME.md und docs/IMPLEMENTATION_STATUS.md aktualisieren. Änderungen im CHANGELOG nachführen. Tests vor Push ausführen. Kein Force-Push, kein öffentliches Release. Erst nach dokumentierter Hardwareabnahme und ausdrücklicher Nutzerfreigabe eine stabile Version freigeben.
 
@@ -34,6 +34,6 @@ Python 3.12 und Node 22 verwenden. Befehle in README.md und docs/INSTALLATION_MA
 
 ## Desktop ab 1.1.0-rc.1
 
-- [Desktopbericht](docs/DESKTOP_REPORT.md), [Entscheidungen](docs/ARCHITECTURE_DECISIONS.md) und [Installationsanleitung](docs/INSTALLATION_MACOS.md) lesen. Für die Differenz des Desktop-PR ist die Basis development/1.0-rc. Nicht mit dem älteren main überschreiben.
+- [Desktopbericht](docs/DESKTOP_REPORT.md), [Entscheidungen](docs/ARCHITECTURE_DECISIONS.md) und [Installationsanleitung](docs/INSTALLATION_MACOS.md) lesen. Historischer Vergleich der Desktopentwicklung mit 1.0 RC über `git diff 0c22b5d..6c4e18c`.
 - Bei neuen Seiten die IDs in main.tsx stabil halten, die Bereichszuordnung in Navigation.tsx, die erlaubten IDs in DesktopWindows.swift und die Prüfungen unter bench anpassen. Nur eng definierte Benutzeraktionen aus dem lokalen Hauptdokument annehmen. Keine Steuerfunktionen für externe Showprogramme.
 - Auf dem Mac nach Frontend-Build den verdeckten Test `python -m bench.native` im Projektordner ausführen. `macos/build.sh` prüft zusätzlich die eingebettete Serverdatei, Statusanzeige, Signalplanung und den App-Lebenszyklus. Nur die Testkompilierung mit LAUNCHER_TEST erlaubt einen separaten Arbeitsordner. Die Produktiv-App nie für unbeaufsichtigte Tests verwenden. Screenshot-Belege nach Browser, WKWebView und AppKit unterscheiden. Keine personenbezogenen Daten einchecken.
