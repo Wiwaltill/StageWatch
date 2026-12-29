@@ -236,3 +236,9 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 - Responsives Raster für Adapter, Zugänge und Gerätefelder. Browser prüft Spalten und Überlauf bei 390, 820 und 1440 Pixeln.
 - Frontend, 229 Python-Tests, Browserlauf in neun Größen, WKWebView und Paketbau bestanden. Testdaten ohne Hardwareabfrage. Beide aktiven Produktionen im Aufbau. Nach Sicherung installiert, neu gestartet, ausgelieferte Dateien und Datenbank geprüft.
+
+## Dashboard · fünf Minuten als Standard
+
+- CPU- und Netzwerkdiagramme starten ohne gespeicherte Auswahl in der Mac-App und im Browser mit fünf Minuten. Eine Minute bleibt wählbar. Systemperformance unverändert.
+- Frontend und 229 Python-Tests bestanden. Erster Browserlauf zeigte fünf Minuten, erwartete im Titel noch eine Minute. Nach Korrektur der Testvorgabe neun Größen erfolgreich. WKWebView, App-Lebenszyklus, Signatur, ZIP und DMG geprüft.
+- In Phase 0 nach privater Sicherung installiert. App, einzelner Server, lokale HTTP-Antwort, ausgelieferte Dateien, Datenbankintegrität, Produktionsbestände und gespeicherter Wert 5 nach Neustart bestätigt.

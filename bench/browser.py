@@ -138,7 +138,7 @@ def verify(browser, address, output, server):
     expect(page.get_by_text("Verbunden", exact=True)).to_be_visible()
     expect(page.locator(".foh-card")).to_have_count(4)
     expect(page.locator(".foh-chart svg")).to_have_count(2)
-    expect(page.locator(".foh-chart-link")).to_have_attribute("title", "Demo · Simulation · 1 min · Netzwerk RX + TX")
+    expect(page.locator(".foh-chart-link")).to_have_attribute("title", "Demo · Simulation · 5 min · Netzwerk RX + TX")
     for label in ("Online", "Warnungen", "Fehler", "Gesamt"):
         button(label).click()
         expect(button(label)).to_have_attribute("aria-pressed", "true")
@@ -206,7 +206,7 @@ def verify(browser, address, output, server):
         data["sample"] = data["chart"][-1]
         route.fulfill(json=data)
 
-    tablet.route("**/api/system/*?dashboard=true&minutes=1", short_history)
+    tablet.route("**/api/system/*?dashboard=true&minutes=5", short_history)
     tablet.goto(address)
     expect(tablet.locator("main[data-role=view] .foh-card")).to_have_count(4)
     expect(tablet.locator(".foh-trace")).to_have_count(2)

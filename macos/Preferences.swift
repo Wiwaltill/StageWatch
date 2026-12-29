@@ -14,9 +14,10 @@ final class Preferences: ObservableObject {
   var changed: (() -> Void)?
   private var controller: NSWindowController?
   private static let key = "StageWatch.Preferences"
+  static let defaultDashboardMinutes = 5
   private static let defaults: [String: Any] = [
     "open": true, "loadLastProduction": true, "restore": true, "background": true,
-    "scale": 1.0, "font": 1.0, "density": "Normal", "dashboardMinutes": 1, "animations": false,
+    "scale": 1.0, "font": 1.0, "density": "Normal", "dashboardMinutes": defaultDashboardMinutes, "animations": false,
     "menuStatus": true, "menuWarnings": false, "menuErrors": true, "menuCritical": true, "menuRecording": false,
     "menuPhase": false,
     "notifications": false, "sound": false, "volume": 0.12, "repeat": 60, "subtle": false,
@@ -111,7 +112,7 @@ private struct PreferencesView: View {
           forEachText(["Kompakt", "Normal", "Großzügig"])
         }
         option("Alarmanimationen zulassen", "animations")
-        Picker("Dashboard-Diagramme", selection: model.bind("dashboardMinutes", 1)) {
+        Picker("Dashboard-Diagramme", selection: model.bind("dashboardMinutes", Preferences.defaultDashboardMinutes)) {
           Text("1 Minute").tag(1)
           ForEach([5, 10, 30, 60, 180, 360], id: \.self) { Text("\($0) Minuten") }
         }

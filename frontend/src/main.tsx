@@ -955,7 +955,7 @@ function App({ session }: { session: Session }) {
             live={live}
             open={(item: Device) => edit({ kind: "devices", item })}
             go={navigate}
-            minutes={prefs.dashboardMinutes || 1}
+            minutes={prefs.dashboardMinutes}
           />
         )}
         {page === 1 && (
