@@ -53,3 +53,35 @@
 .mac-metrics p {
   margin: 12px 0;
 }
+.mac-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.mac-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mac-panel > small, .mac-panel > strong {
+  display: block;
+  margin-top: 10px;
+}
+.mac-panel > strong {
+  color: var(--accent);
+}
+.mac-panel dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.mac-panel dt {
+  color: var(--muted);
+}
+.mac-panel dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

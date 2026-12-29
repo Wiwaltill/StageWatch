@@ -16,6 +16,7 @@ from collections import deque
 from typing import Optional
 
 import psutil
+from . import light_agent
 from .local_apps import app_label
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -114,9 +115,14 @@ def sysctl(key):
         value = buf.raw[: size.value]
         return (
             value.rstrip(b"\x00").decode("ascii")
-            if key.endswith(".name")
+            if key.endswith((".name", ".brand_string"))
             else int.from_bytes(value, "little")
         )
+
+
+@functools.lru_cache(maxsize=1)
+def cpu_model():
+    return optional(sysctl, "machdep.cpu.brand_string")
 
 
 @functools.lru_cache(maxsize=1)
@@ -393,6 +399,7 @@ class LocalCollector:
             cpu=cpu,
             cores=percentages,
             count=len(cores),
+            model=cpu_model(),
             coreTypes=core_types(),
             gpu=optional(gpu),
             ram=round(100 * (1 - vm.available / vm.total), 1),
@@ -694,6 +701,11 @@ def install(app):
             }
         hist = state.host_history.get(pid)
         return dict(
+            lights=light_agent.performance(
+                json.loads(row[0]) for row in state.db.execute(
+                    "SELECT config FROM devices WHERE json_extract(config, '$.production')=?", (pid,)
+                )
+            ) if active else [],
             sample=snapshot,
             active=active,
             config=settings.model_dump(),

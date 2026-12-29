@@ -60,6 +60,8 @@ Der native Statuskanal ist eine lokale Prozess-Pipe. Browser und iPad verwenden 
 
 ### Licht-Mac
 
+Ab Agent 0.4 folgt bei SWA3 auf den bisherigen SWA2-Inhalt mit geändertem Präfix ein LF und ein JSON-Objekt mit Mac-Messwerten. Ein UDP-Datagramm bleibt auf 1400 Bytes begrenzt. Der Empfänger akzeptiert weiterhin SWA1 und SWA2. `GET /api/system/{pid}` liefert in der Detailansicht `lights` als Liste je eindeutigem Empfangs- und Senderadresspaar mit grandMA3-Agentenprüfung. Nur aktive reale Produktionen ohne Wartung der jeweiligen Prüfung liefern Einträge. `missing` und `legacy` enthalten keine Messwerte. `ok` bezeichnet einen aktuellen Messbericht mit Empfangszeit `stamp`, Intervall in Sekunden und `sample`. CPU und RAM in Prozent, Speichergrößen in Bytes, Speicherdruck 0 bis 2. Fehlende Einzelwerte bleiben offen. Keine neuen Netzwerkabfragen.
+
 Bei `POST /api/devices` mit Typ Rechner und `options.lightAgent="1"` werden die beiden dedizierten Agent-Prüfungen an direkten abhängigen Geräten in derselben Transaktion eingerichtet. `host` ist die private Sender-IP, `options.listen_ip` die lokale Empfangsadresse. Bei Mehrdeutigkeit oder konkurrierenden Prüfungen wird mit 409 abgebrochen. Kein Import aktiviert Monitoring. Die Verknüpfung verwendet die vorhandenen Geräteabhängigkeiten.
 
 ### Online-Zählung

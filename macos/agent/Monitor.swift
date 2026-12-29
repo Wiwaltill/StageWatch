@@ -82,7 +82,7 @@ struct Heartbeat {
     private var repeatChange = false
 
     mutating func update(_ app: Presence, _ key: Presence, interval: Int, history: [String:String]? = nil,
-                         now: TimeInterval, send: (String) -> Bool) -> Bool? {
+                         now: TimeInterval, metrics: (() -> [String: Any])? = nil, send: (String) -> Bool) -> Bool? {
         let seconds = [2, 30, 60].contains(interval) ? interval : 30
         let text: String
         if let history {
@@ -92,10 +92,90 @@ struct Heartbeat {
         }
         let changed = text != previous
         guard changed || repeatChange || now - last >= Double(seconds) else { return nil }
-        guard send(text) else { return false }
+        var payload = text
+        if history != nil, let metrics,
+           let data = try? JSONSerialization.data(withJSONObject: metrics()) {
+            let extended = "SWA3" + text.dropFirst(4) + "\n" + String(decoding: data, as: UTF8.self)
+            if extended.utf8.count <= 1400 { payload = extended }
+        }
+        guard send(payload) else { return false }
         previous = text
         repeatChange = changed && seconds > 2
         last = now
         return true
+    }
+}
+
+// Read cumulative counters only when a heartbeat is already due.
+final class MacSampler {
+    private var ticks: (UInt64, UInt64)?
+    private var task: (pid_t, UInt64, TimeInterval)?
+    private let host = mach_host_self()
+    deinit { mach_port_deallocate(mach_task_self_, host) }
+
+    private func read<T>(_ name: String, _ initial: T) -> T? {
+        var value = initial
+        var size = MemoryLayout<T>.size
+        let result = withUnsafeMutableBytes(of: &value) {
+            sysctlbyname(name, $0.baseAddress, &size, nil, 0)
+        }
+        return result == 0 && size == MemoryLayout<T>.size ? value : nil
+    }
+
+    private lazy var model: String? = {
+        var bytes = [CChar](repeating: 0, count: 128)
+        var size = bytes.count
+        guard sysctlbyname("machdep.cpu.brand_string", &bytes, &size, nil, 0) == 0 else { return nil }
+        return String(cString: bytes)
+    }()
+
+    func sample(pid: pid_t?) -> [String: Any] {
+        let system = ProcessInfo.processInfo
+        var result: [String: Any] = ["count": system.processorCount, "total": system.physicalMemory]
+        result["model"] = model
+        var cpu = host_cpu_load_info()
+        var n = mach_msg_type_number_t(MemoryLayout.size(ofValue: cpu) / 4)
+        let cpuOK = withUnsafeMutablePointer(to: &cpu) { p in
+            p.withMemoryRebound(to: integer_t.self, capacity: Int(n)) {
+                host_statistics(host, HOST_CPU_LOAD_INFO, $0, &n)
+            }
+        }
+        if cpuOK == KERN_SUCCESS {
+            let (user, kernel, idle, nice) = cpu.cpu_ticks
+            let busy = UInt64(user) + UInt64(kernel) + UInt64(nice)
+            let total = busy + UInt64(idle)
+            if let (b, t) = ticks, total > t, busy >= b, total - t >= busy - b {
+                result["cpu"] = 100 * Double(busy - b) / Double(total - t)
+            }
+            ticks = (busy, total)
+        }
+        var vm = vm_statistics64()
+        n = mach_msg_type_number_t(MemoryLayout.size(ofValue: vm) / 4)
+        let vmOK = withUnsafeMutablePointer(to: &vm) { p in
+            p.withMemoryRebound(to: integer_t.self, capacity: Int(n)) {
+                host_statistics64(host, HOST_VM_INFO64, $0, &n)
+            }
+        }
+        if vmOK == KERN_SUCCESS {
+            result["available"] = (UInt64(vm.free_count) + UInt64(vm.inactive_count)) * UInt64(vm_page_size)
+        }
+        if let level = read("kern.memorystatus_vm_pressure_level", Int32(0)) {
+            result["pressure"] = [1: 0, 2: 1, 4: 2][Int(level)]
+        }
+        result["swap"] = read("vm.swapusage", xsw_usage())?.xsu_used
+        var info = proc_taskinfo()
+        let size = Int32(MemoryLayout.size(ofValue: info))
+        if let pid, proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &info, size) == size {
+            let now = system.systemUptime
+            let runtime = info.pti_total_user + info.pti_total_system
+            result["appRam"] = info.pti_resident_size
+            if let (oldPID, before, stamp) = task, oldPID == pid, runtime >= before, now > stamp {
+                result["appCpu"] = Double(runtime - before) / 1e7 / (now - stamp)
+            }
+            task = (pid, runtime, now)
+        } else {
+            task = nil
+        }
+        return result
     }
 }

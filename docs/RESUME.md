@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Agent 0.4 liefert Systemwerte und den Ressourcenverbrauch der ausgewählten App im bestehenden Heartbeat. Die Systemperformance vergleicht Haupt- und Licht-Mac.
+
 - Alle sechs macOS-Einstellungen nutzen flexible Spalten und gruppierte Optionen. Das Fenster merkt sich Größe und Position. Checkboxen stehen direkt neben ihrem Text.
 
 - Integrationen nutzen je nach Fensterbreite eine bis vier Spalten. Geräteeditor, Companion, Show-Timer, Magewell, SNMP und Widget-Einstellungen erhalten mehr Platz für Felder und Beschriftungen.
@@ -73,6 +75,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Agent 0.4 liefert Systemwerte und den Ressourcenverbrauch der ausgewählten App im bestehenden Heartbeat. Die Systemperformance vergleicht Haupt- und Licht-Mac.
+
 - Desktopentwicklung bis 6c4e18c vollständig in `main` übernommen. Beide früheren Entwicklungsbranches lokal und auf GitHub entfernt.
 
 - Alle sechs macOS-Einstellungen nutzen flexible Spalten und gruppierte Optionen. Das Fenster merkt sich Größe und Position. Checkboxen stehen direkt neben ihrem Text.
@@ -107,11 +111,15 @@ M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Swi
 
 ## Aktuell bearbeitete Aufgabe
 
+Hardwareabnahme des Mac-Vergleichs nach manuellem Agentenupdate auf dem Licht-Mac steht aus.
+
 Menüleistenstatus und Checkboxen geprüft. Nächste Abnahme bei regulärem Phasenwechsel mit individuell verpflichtenden Geräten. Kein automatischer Wechsel.
 
 MA-Net3 mit grandMA3 onPC 2.5.1.1 geprüft. Sessionrolle bleibt offen. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
 
 ## Konkret nächste Schritte
+
+Agent 0.4 auf dem Licht-Mac installieren, zwei Heartbeats abwarten und CPU, RAM und grandMA3-Prozess mit Aktivitätsanzeige vergleichen.
 
 - Bei verbundenem HDMI-Ziel erneut den Ausgangsstatus prüfen. Kein zusätzlicher NDI-Empfänger.
 

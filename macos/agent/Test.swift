@@ -12,6 +12,22 @@ struct Test {
         precondition(destination("224.0.0.1") == nil)
         precondition(destination("8.8.8.8") == nil)
         precondition(packet(.yes, .unknown) == "SWA1:1:?")
+        var heartbeat = Heartbeat()
+        var reads = 0
+        for second in stride(from: 0, through: 32, by: 2) {
+            _ = heartbeat.update(.yes, .yes, interval: 30, history: ["monitor":"off"],
+                now: Double(second), metrics: { reads += 1; return ["cpu":reads] },
+                send: { $0.hasPrefix("SWA3:") && $0.utf8.count <= 1400 })
+        }
+        precondition(reads == 3)
+        let sampler = MacSampler()
+        let first = sampler.sample(pid: getpid())
+        precondition(first["cpu"] == nil && first["appCpu"] == nil)
+        precondition(first["appRam"] != nil && first["available"] != nil)
+        Thread.sleep(forTimeInterval: 0.2)
+        let next = sampler.sample(pid: getpid())
+        precondition(next["cpu"] != nil && next["appCpu"] != nil)
+        precondition(sampler.sample(pid: nil)["appRam"] == nil)
         var ma = MAHistory()
         let messages = """
         12h02m28.709s DBWorker : detected change in session name ([; 0] => [Test-FOH; 0])

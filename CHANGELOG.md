@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Agent 0.4 liefert Systemwerte und den Ressourcenverbrauch der ausgewählten App im bestehenden Heartbeat. Die Systemperformance vergleicht Haupt- und Licht-Mac.
+
 - Desktopentwicklung bis 6c4e18c vollständig in `main` übernommen. Beide früheren Entwicklungsbranches lokal und auf GitHub entfernt.
 
 - Alle sechs macOS-Einstellungen nutzen flexible Spalten und gruppierte Optionen. Das Fenster merkt sich Größe und Position. Checkboxen stehen direkt neben ihrem Text.

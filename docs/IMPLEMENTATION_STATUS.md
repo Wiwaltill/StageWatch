@@ -251,3 +251,10 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 ## Entwicklung auf main
 
 Die Stände 0c22b5d und 6c4e18c sind in `main` enthalten. Nach Prüfung der Historie wurden beide Entwicklungsbranches lokal und auf GitHub entfernt. Künftige Änderungen gehen direkt auf `main`.
+
+## Licht-Agent 0.4 und Systemperformance
+
+- SWA3 erweitert den bestehenden UDP-Heartbeat. Der Versand bleibt an Statusänderungen, Wiederholung und Intervall gekoppelt. Der Vergleich nutzt die vorhandene Systemabfrage. Keine neuen Netzwerkziele, Schreibbefehle oder Verlaufsspeicherung.
+- Swift-Zählertest, Heartbeat-Test, Swift-Python-Loopback, Signatur und DMG-Prüfung bestanden. Hauptanwendung mit 231 Python-Tests, Frontend, WKWebView und neun Browsergrößen geprüft. Vergleich im Browser mit simulierten Licht-Mac-Werten bei 390, 820, 1440 und 2560 Pixeln getestet.
+- Hardwareabnahme offen. Auf dem Licht-Mac Agent 0.4 außerhalb der Show installieren und Erfassung des gewählten grandMA3-Prozesses sowie Ablauf bei ausbleibendem Heartbeat bestätigen.
+- Haupt-Mac nach Aufbauprüfung und Sicherung aktualisiert. Pakettest, Neustart, lokale HTTP-Antwort, Dateivergleich und SQLite-Integrität bestanden. Bestehende Agentenverknüpfungen lesend bestätigt.

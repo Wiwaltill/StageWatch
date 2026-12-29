@@ -13,6 +13,7 @@ final class Monitor: ObservableObject {
     @AppStorage("sysmon") var sysmon = true
     @Published var diagnostic = "Inaktiv"
     private let reader = SystemMonitor()
+    private let sampler = MacSampler()
     private var heartbeat = Heartbeat()
     var process: Presence { presence(app, Array(apps.keys)) }
     var usb: Presence { presence(key, keys?.map(\.identity)) }
@@ -30,11 +31,13 @@ final class Monitor: ObservableObject {
     }
 
     func tick() {
+        var matches = [pid_t]()
         var found = [String:String]()
         for item in NSWorkspace.shared.runningApplications where !item.isTerminated && item.isFinishedLaunching {
             guard let name = item.localizedName, let url = item.bundleURL,
                   item.activationPolicy == .regular else { continue }
             let id = item.bundleIdentifier ?? url.path
+            if id == app { matches.append(item.processIdentifier) }
             found[id] = name
         }
         apps = found
@@ -60,6 +63,7 @@ final class Monitor: ObservableObject {
             let ip = target
             if let sent = heartbeat.update(process, usb, interval: interval, history: events,
                                            now: ProcessInfo.processInfo.systemUptime,
+                                           metrics: { self.sampler.sample(pid: matches.count == 1 ? matches.first : nil) },
                                            send: { sendStatus($0, to: ip) }) {
                 last = sent ? "Gesendet · " + Date().formatted(date: .omitted, time: .standard)
                             : "Senden fehlgeschlagen · Netzwerk prüfen"
@@ -94,7 +98,7 @@ struct Panel: View {
         VStack(alignment: .leading, spacing: 15) {
             Label("StageWatch Agent", systemImage: "waveform.path.ecg")
                 .font(.title.bold()).foregroundColor(.mint)
-            Text("Licht-Mac   /   Lokale Überwachung").foregroundStyle(.secondary)
+            Text("Heartbeat mit Mac-Auslastung und CPU/RAM der gewählten App").foregroundStyle(.secondary)
             Divider()
             row("grandMA3 onPC", model.process, "Läuft", "Nicht gestartet")
             Picker("App", selection: $model.app) {

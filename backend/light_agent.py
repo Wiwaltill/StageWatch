@@ -1,6 +1,7 @@
 """Receive-only StageWatch Agent on a trusted private lighting VLAN."""
 import asyncio
 import ipaddress
+import json
 import re
 import socket
 import time
@@ -54,16 +55,80 @@ class Listener:
     def accept(self, ip, payload):
         if ip not in self.allowed or len(payload) > 1400:
             return
-        if payload.startswith(b"SWA2:"):
+        if payload.startswith((b"SWA2:", b"SWA3:")):
+            extra = ()
+            if payload.startswith(b"SWA3:"):
+                payload, _, raw = payload.partition(b"\n")
+                metrics = decode_metrics(raw)
+                if metrics is None:
+                    return
+                extra = (metrics,)
             parts = payload.split(b":", 4)
             if (len(parts) != 5 or parts[1] not in (b"0", b"1", b"?")
                     or parts[2] not in (b"0", b"1", b"?") or parts[3] not in (b"2", b"30", b"60")):
                 return
             event = ma_monitor.decode(parts[4])
             if event is not None:
-                self.latest[ip] = time.monotonic(), [x.decode() for x in parts[1:4]], event
+                self.latest[ip] = (time.monotonic(), [x.decode() for x in parts[1:4]], event, *extra)
         elif re.fullmatch(rb"SWA1:[01?]:[01?](?::(?:30|60))?", payload):
             self.latest[ip] = time.monotonic(), payload.decode().split(":")[1:]
+
+
+def decode_metrics(raw):
+    try:
+        data = json.loads(raw)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    if "model" in data and (not isinstance(data["model"], str) or not re.fullmatch(
+            r"[A-Za-z0-9 .()@+_-]{1,127}", data["model"])):
+        return None
+    bounds = {"count": 1024, "total": 2**50, "available": 2**50, "swap": 2**50,
+              "appRam": 2**50, "pressure": 2, "cpu": 100, "appCpu": 102400}
+    for key, value in data.items():
+        if key == "model":
+            continue
+        if key not in bounds or type(value) not in (int, float) or not 0 <= value <= bounds[key]:
+            return None
+        if key not in ("cpu", "appCpu") and type(value) is not int:
+            return None
+    if not data.get("count") or not data.get("total") or data.get("available", 0) > data["total"]:
+        return None
+    if "available" in data:
+        data["ram"] = round(100 * (1 - data["available"] / data["total"]), 1)
+    return data
+
+
+def performance(items):
+    result = []
+    seen = set()
+    for d in items:
+        if d.get("maintenance") or CHECKS[0] not in d["checks"] or "Demo" in d["checks"]:
+            continue
+        try:
+            local, host = endpoint(d)
+        except (ValueError, KeyError, TypeError):
+            continue
+        if (local, host) in seen:
+            continue
+        seen.add((local, host))
+        receiver = listeners.get(local)
+        entry = receiver.latest.get(host) if receiver and host in receiver.allowed else None
+        row = dict(name=d["name"], status="missing")
+        if entry:
+            age = time.monotonic() - entry[0]
+            if 0 <= age < expiry(entry):
+                row.update(status="legacy")
+                if len(entry) == 4:
+                    row.update(status="ok", sample=entry[3], stamp=time.time() - age,
+                               interval=int(entry[1][2]))
+        result.append(row)
+    return result
+
+
+def expiry(entry):
+    return int(entry[1][2]) + 7 if len(entry[1]) == 3 else 7
 
 
 def bind(local):
@@ -120,12 +185,11 @@ async def probe(name, d, c, batch):
     if not receiver:
         return sample(Hinweis="Lokale IP und UDP-Port 9031 prüfen")
     entry = receiver.latest.get(host)
-    timeout = int(entry[1][2]) + 7 if entry and len(entry[1]) == 3 else 7
-    fresh = entry and 0 <= time.monotonic() - entry[0] < timeout
+    fresh = entry and 0 <= time.monotonic() - entry[0] < expiry(entry)
     extra = {}
     if name == CHECKS[0]:
         extra = ma_monitor.diagnostic(d, host, fresh and entry[1][0] == "1",
-                                      entry[2] if fresh and len(entry) == 3 else None)
+                                      entry[2] if fresh and len(entry) >= 3 else None)
     if not fresh:
         return sample(Hinweis="Kein aktuelles Agentensignal")
     index = CHECKS.index(name)

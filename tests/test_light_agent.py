@@ -169,3 +169,61 @@ def test_sysmon_reader_only_until_handover(monkeypatch):
         await ma_monitor.shutdown()
 
     asyncio.run(test())
+
+
+def test_mac_metrics_scope_expiry_and_compatibility(monkeypatch):
+    receiver = agent.Listener.__new__(agent.Listener)
+    receiver.allowed = {HOST}
+    receiver.latest = {}
+    monkeypatch.setattr(agent, "listeners", {LOCAL: receiver})
+    devices = [device(0), device(1), device(0)]
+    prefix = b'SWA3:1:0:30:{"monitor":"off"}\n'
+    values = b'{"total":1024,"available":256,"count":8,"model":"Apple M1 Pro","appCpu":132}'
+    for bad in [b'{}', values[:-1] + b',"cpu":NaN}', values[:-1] + b',"extra":"raw"}',
+                values.replace(b'256', b'2000'), values.replace(b'132', b'true')]:
+        receiver.accept(HOST, prefix + bad)
+    receiver.accept(LOCAL, prefix + values)
+    assert not receiver.latest
+    receiver.accept(HOST, prefix + values)
+    row, = agent.performance(devices)
+    assert row["sample"]["ram"] == 75 and row["sample"]["appCpu"] == 132
+    assert "cpu" not in row["sample"] and row["interval"] == 30
+    assert not agent.performance([dict(device(0), maintenance=True), device(1)])
+    assert receiver.latest[HOST][2] == {"monitor": "off"}
+    receiver.latest[HOST] = (time.monotonic() - 38, *receiver.latest[HOST][1:])
+    assert agent.performance(devices) == [dict(name="Licht", status="missing")]
+    receiver.accept(HOST, b'SWA2:1:1:60:{"monitor":"off"}')
+    assert agent.performance(devices) == [dict(name="Licht", status="legacy")]
+
+
+def test_system_comparison_only_for_selected_active_production(monkeypatch):
+    import json
+    import sqlite3
+    from fastapi import FastAPI
+    from backend import system_metrics
+
+    app = FastAPI()
+    system_metrics.install(app)
+    db = app.state.db = sqlite3.connect(":memory:")
+    db.executescript("""
+        CREATE TABLE productions(id INTEGER, demo INTEGER, mode TEXT);
+        INSERT INTO productions VALUES (1,0,'active'),(2,0,'active');
+        CREATE TABLE devices(config TEXT);
+    """)
+    system_metrics.configure(db)
+    db.execute("INSERT INTO devices VALUES (?)", (json.dumps(device(0)),))
+    app.state.host_latest = dict(stamp=1)
+    app.state.host_history = {}
+    app.state.host_alarms = {}
+    receiver = agent.Listener.__new__(agent.Listener)
+    receiver.allowed = {HOST}
+    receiver.latest = {}
+    monkeypatch.setattr(agent, "listeners", {LOCAL: receiver})
+    receiver.accept(HOST, b'SWA3:1:0:60:{"monitor":"off"}\n{"total":1024,"count":8,"cpu":24}')
+    read = next(r.endpoint for r in app.routes if r.path == "/api/system/{pid}" and "GET" in r.methods)
+    assert asyncio.run(read(1))["lights"][0]["sample"]["cpu"] == 24
+    assert not asyncio.run(read(2))["lights"]
+    for mode, demo in [("draft", 0), ("active", 1)]:
+        db.execute("UPDATE productions SET mode=?, demo=?", (mode, demo))
+        assert not asyncio.run(read(1))["lights"]
+    db.close()

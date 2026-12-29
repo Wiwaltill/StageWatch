@@ -36,13 +36,33 @@ type App = {
   restarts: number;
   stopped: boolean;
 };
+type MacStats = {
+  model?: string | null;
+  count: number;
+  total: number;
+  cpu?: Value;
+  ram?: Value;
+  available?: Value;
+  pressure?: Value;
+  swap?: Value;
+  appCpu?: Value;
+  appRam?: Value;
+};
+type Light = {
+  name: string;
+  status: "missing" | "legacy" | "ok";
+  stamp?: number;
+  interval?: number;
+  sample?: MacStats;
+};
 type Data = {
+  lights?: Light[];
   active: boolean;
   chart: Trend[];
   config: Config;
   peaks: Trend;
   levels: Record<string, string>;
-  sample: {
+  sample: MacStats & {
     stamp: number;
     cpu: Value;
     count: number;
@@ -372,6 +392,38 @@ function Chart({
     </section>
   );
 }
+const gib = (n?: Value) => fmt(n == null ? null : n / 2 ** 30, " GiB", 2);
+
+function MacPanel({ title, stats, note, light }: {
+  title: string;
+  stats?: MacStats;
+  note: string;
+  light?: Light;
+}) {
+  return (
+    <section className="mac-panel">
+      <h2>{title}</h2>
+      <small>{note}</small>
+      {stats && (
+        <>
+          <strong>{stats.model || "Prozessor unbekannt"} · {stats.count} Kerne</strong>
+          <dl>
+            <dt>CPU</dt><dd>{fmt(stats.cpu, " %")}</dd>
+            <dt>RAM</dt><dd>{fmt(stats.ram, " %")} von {gib(stats.total)}</dd>
+            <dt>Verfügbar</dt><dd>{gib(stats.available)}</dd>
+            <dt>Speicherdruck</dt>
+            <dd>{stats.pressure == null ? "–" : ["Normal", "Erhöht", "Kritisch"][stats.pressure]}</dd>
+            <dt>Swap</dt><dd>{gib(stats.swap)}</dd>
+          </dl>
+          {light && (
+            <small>{light.name} · CPU {fmt(stats.appCpu, " %")} · RAM {gib(stats.appRam)}</small>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 function Dashboard({ pid }: { pid: number }) {
   const [data, set] = useState<Data>(),
     [minutes, change] = useState(5),
@@ -432,11 +484,11 @@ function Dashboard({ pid }: { pid: number }) {
     [
       "ram",
       fmt(d.ram, "%"),
-      gb(d.total - d.available) +
+      gib(d.total - d.available) +
         " / " +
-        gb(d.total) +
+        gib(d.total) +
         " · " +
-        gb(d.available) +
+        gib(d.available) +
         " verfügbar",
     ],
     [
@@ -453,7 +505,7 @@ function Dashboard({ pid }: { pid: number }) {
       d.pressure == null
         ? unavailable
         : ["Normal", "Erhöht", "Kritisch"][d.pressure],
-      "Swap " + gb(d.swap) + (d.pressure == null ? " · kein Drucksensor" : ""),
+      "Swap " + gib(d.swap) + (d.pressure == null ? " · kein Drucksensor" : ""),
     ],
     [
       "thermal",
@@ -488,9 +540,9 @@ function Dashboard({ pid }: { pid: number }) {
     <div className="mac-metrics">
       <div className="views">
         <div className="grow">
-          <h2>Server · Lokale Live-Daten</h2>
+          <h2>{data.lights?.length ? "Mac-Vergleich" : "Server · Lokale Live-Daten"}</h2>
           <small>
-            Stand {new Date(d.stamp * 1000).toLocaleTimeString("de-DE")} ·{" "}
+            Haupt-Mac · Stand {new Date(d.stamp * 1000).toLocaleTimeString("de-DE")} ·{" "}
             {d.boot
               ? "Start " +
                 new Date(d.boot * 1000).toLocaleString("de-DE") +
@@ -509,6 +561,22 @@ function Dashboard({ pid }: { pid: number }) {
         <p role="alert">
           Messung veraltet oder Verbindung verloren · letzter Stand
         </p>
+      )}
+      {!!data.lights?.length && !lost && (
+        <>
+          <div className="mac-comparison">
+            <MacPanel title="Haupt-Mac" stats={d} note="StageWatch · alle 5 s" />
+            {data.lights.map((light, i) => (
+              <MacPanel key={i} title={data.lights!.length > 1 ? "Licht-Mac · " + light.name : "Licht-Mac"}
+                light={light} stats={light.sample}
+                note={light.status === "legacy" ? "Agent verbunden · Für Systemwerte auf Version 0.4 aktualisieren"
+                  : light.status === "ok" && light.stamp
+                    ? "Empfangen " + new Date(light.stamp * 1000).toLocaleTimeString("de-DE") + " · Intervall " + light.interval + " s"
+                    : "Kein aktueller Heartbeat"} />
+            ))}
+          </div>
+          <small>CPU seit der vorigen Messung · App-CPU je Kern (über 100 % möglich) · Die folgenden Details und Grenzen gelten für den Haupt-Mac.</small>
+        </>
       )}
       <div className="mac-cards">
         {cards.map(([k, v, hint]) => (
@@ -574,7 +642,7 @@ function Dashboard({ pid }: { pid: number }) {
                   <td>{x.processes}</td>
                   <td>{age(x.uptime)}</td>
                   <td>{fmt(x.cpu, "%")}</td>
-                  <td>{gb(x.ram)}</td>
+                  <td>{gib(x.ram)}</td>
                   <td>{x.restarts}</td>
                 </tr>
               ))}

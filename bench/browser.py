@@ -145,6 +145,15 @@ def verify(browser, address, output, server):
     page.locator(".phaseChoice").click()
     expect(page.get_by_label("Aktive Phase")).to_be_visible()
     page.locator(".phaseChoice").click()
+    def simulated_light(route):
+        response = route.fetch()
+        data = response.json()
+        data["lights"] = [dict(name="grandMA3 onPC", status="ok", interval=30,
+                               stamp=data["sample"]["stamp"], sample=dict(
+                                   model="Apple M1 Pro", count=10, total=16*2**30, available=6*2**30,
+                                   ram=62.5, pressure=0, swap=0, cpu=25, appCpu=125, appRam=2**30))]
+        route.fulfill(response=response, json=data)
+
     for w, h in SIZES:
         page.set_viewport_size(dict(width=w, height=h))
         expect(page.locator(".foh-chart svg")).to_have_count(2)
@@ -157,6 +166,8 @@ def verify(browser, address, output, server):
         if w in (390, 820, 1440, 2560):
             for group, pages in PAGES.items():
                 for title in pages:
+                    if title == "Systemperformance":
+                        page.route("**/api/system/*?minutes=*", simulated_light)
                     page.locator("nav").get_by_role(
                         "button", name=group, exact=True
                     ).click()
@@ -164,6 +175,14 @@ def verify(browser, address, output, server):
                         "button", name=title, exact=True
                     ).click()
                     heading(title).wait_for()
+                    if title == "Systemperformance":
+                        panels = page.locator(".mac-comparison .mac-panel")
+                        expect(panels).to_have_count(2)
+                        expect(panels.last).to_contain_text("125 %")
+                        assert panels.evaluate_all("""([a,b], side) =>
+                            (a.offsetTop === b.offsetTop) === side &&
+                            [a,b].every(p => p.scrollWidth <= p.clientWidth + 1)""", w >= 820), w
+                        page.unroute("**/api/system/*?minutes=*", simulated_light)
                     if title == "Netzwerk":
                         page.get_by_role("heading", name="Netzwerktopologie", level=2).wait_for()
                     if group == "System":

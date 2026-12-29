@@ -14,6 +14,7 @@ async def run():
         await asyncio.sleep(.2)
         assert receiver.latest[ip][1] == ["1", "0", "30"]
         assert receiver.latest[ip][2]["parameters"] == "12:34:56 1024"
+        assert receiver.latest[ip][3]["total"] > 0
         print("StageWatch Agent: UDP-Übertragung an lokalen Python-Empfänger bestanden")
     finally:
         receiver.close()
