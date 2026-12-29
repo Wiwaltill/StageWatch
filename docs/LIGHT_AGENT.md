@@ -13,7 +13,7 @@ Lokaler Testbuild 0.5.0 für macOS 13 oder neuer auf Apple Silicon und Intel. Ad
 
 ## Show-Modus ab 0.5
 
-Zuerst die Haupt-App aktualisieren, anschließend den Agenten außerhalb der Show ersetzen. Die vorhandene grandMA3-Agentenprüfung reicht aus. Im Agenten **Senden** aktivieren und **Automatisch** wählen. Am Haupt-Mac unter **Einstellungen → Allgemein → Show-Modus** beide Rückmeldungen prüfen. Der Licht-Mac meldet seinen Schutz auch unter **Monitoring → Systemperformance**. Frühere Agenten bestätigen keinen Wachschutz.
+Zuerst die Haupt-App aktualisieren, anschließend den Agenten außerhalb der Show ersetzen. Die vorhandene grandMA3-Agentenprüfung reicht aus. Im Agenten **Senden** aktivieren und **Automatisch** wählen. Am Haupt-Mac auf das StageWatch-Symbol in der Menüleiste klicken. **Haupt-Mac** und **Licht-Mac** zeigen den Wachschutz für Rechner und Display. „Aus“ bestätigt die Freigabe durch StageWatch. Andere Apps können den Ruhezustand weiterhin verhindern. Bei fehlender oder abgelaufener Agentenmeldung erscheint „Unbekannt“. „Gemischt“ steht für unterschiedliche bestätigte Zustände mehrerer Licht-Macs. Die Einstellungen liegen unter **Einstellungen → Allgemein → Show-Modus**. Der Licht-Mac meldet seinen Schutz auch unter **Monitoring → Systemperformance**. Frühere Agenten bestätigen keinen Wachschutz.
 
 Im Automatikmodus bleiben Mac und Display bei Einlass, Show, Pause und Showende wach. Erst nach dem Auslass auf Abbau schalten. Auch ein Wechsel zurück zu Aufbau oder Systemcheck gibt den Schutz frei. Maßgeblich ist die Basisphase. Eine aktive reale Produktion mit Wachbedarf genügt. Beim Licht-Mac zählen nur passende aktive grandMA3-Agentenprüfungen außerhalb der Wartung. Die jeweils ausgewählte Bildschirmansicht ändert daran nichts.
 

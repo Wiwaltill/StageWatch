@@ -252,6 +252,27 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
     criticalButton.contentTintColor = totalCritical > 0 ? Signal.critical.color : nil
   }
 
+  func updateWake(local: String, lights: [String]) {
+    func display(_ key: String, _ state: String) {
+      switch state {
+      case "on": show(key, "Wachschutz aktiv", Signal.ok.color)
+      case "off": show(key, "Wachschutz aus")
+      case "error": show(key, "Wachschutz fehlerhaft", Signal.error.color)
+      case "mixed": show(key, "Wachschutz gemischt", Signal.warning.color)
+      default: show(key, "Wachschutz unbekannt", Signal.warning.color)
+      }
+    }
+    display("Haupt-Mac", local)
+    let states = Set(lights)
+    if states.contains("error") {
+      display("Licht-Mac", "error")
+    } else if states == ["on", "off"] {
+      display("Licht-Mac", "mixed")
+    } else {
+      display("Licht-Mac", states.count == 1 ? lights[0] : "unknown")
+    }
+  }
+
   private func show(_ key: String, _ value: String?, _ color: NSColor = .labelColor) {
     guard let label = labels[key] else { return }
     label.stringValue = value ?? "–"
@@ -315,7 +336,7 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
     let header = NSStackView(views: [mark, brand, NSView()])
     add(header)
     let rows = ["Produktion", "Betriebsphase", "Gesamtstatus", "Geräte online", "Aufnahme",
-                "Server", "Mitteilungen"].map { key -> [NSView] in
+                "Haupt-Mac", "Licht-Mac", "Server", "Mitteilungen"].map { key -> [NSView] in
       let name = NSTextField(labelWithString: key)
       name.textColor = .secondaryLabelColor
       let label = NSTextField(labelWithString: "–")

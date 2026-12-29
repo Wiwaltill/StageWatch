@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Das Menüleistenfenster zeigt den Wachschutz für Haupt-Mac und Licht-Mac getrennt über die vorhandenen Statusmeldungen.
+
 - „Alle quittieren“ erfasst alle noch unquittierten aktiven Meldungen der ausgewählten Produktion einschließlich Informationen, Folgefehlern und stummgeschalteten Meldungen.
 
 - Mehrfaches Quittieren derselben Störung erhält den ersten Zeitstempel. Die geschlossene Menüleiste bereitet die Geräteliste erst beim Öffnen auf.
@@ -83,6 +85,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Wachschutzanzeige im Menüleistenfenster ergänzt.
+
 - Sammelquittierung getestet und installiert. Einlass und lokaler Wachschutz nach Neustart bestätigt.
 
 - Quittierung und Menüleistenaufwand überarbeitet. 234 Tests, Frontend und WKWebView bestanden.
@@ -137,7 +141,7 @@ MA-Net3 mit grandMA3 onPC 2.5.1.1 geprüft. Sessionrolle bleibt offen. Frühere 
 
 Beim nächsten regulären Wechsel auf Einlass die Reaktionszeit prüfen.
 
-Agent 0.5 beim Einlass bestätigt. Bei Showende und Abbau beide Wachmeldungen prüfen. Kein automatischer Phasenwechsel.
+Agent 0.5 bei Einlass, Showende und Abbau bestätigt. Beim nächsten Test die beiden Menüleistenwerte vergleichen. Kein automatischer Phasenwechsel.
 
 - Bei verbundenem HDMI-Ziel erneut den Ausgangsstatus prüfen. Kein zusätzlicher NDI-Empfänger.
 

@@ -194,7 +194,9 @@ private final class FileButton: NSButton {
     let mode = preferencesModel.options["wakeMode"] as? String ?? "Automatisch"
     showWake.update(mode: mode, demand: fresh ? health?.wake : nil)
     preferencesModel.wake = ShowWake.label(showWake.status) + (fresh ? "" : " · Kein Serverkontakt")
-    preferencesModel.lights = fresh ? (health?.lightWake ?? []).map(ShowWake.label) : []
+    let lights = fresh ? (health?.lightWake ?? []) : []
+    status.updateWake(local: showWake.status, lights: lights)
+    preferencesModel.lights = lights.map(ShowWake.label)
   }
 
   private func refresh() {

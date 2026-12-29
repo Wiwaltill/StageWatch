@@ -50,6 +50,15 @@ struct StatusTest {
     func values() -> Set<String> {
       Set(controls.compactMap { ($0 as? NSTextField)?.stringValue })
     }
+    status.updateWake(local: "off", lights: [])
+    precondition(values().isSuperset(of: ["Haupt-Mac", "Licht-Mac", "Wachschutz aus", "Wachschutz unbekannt"]))
+    status.updateWake(local: "error", lights: ["on", "off"])
+    precondition(values().isSuperset(of: ["Wachschutz fehlerhaft", "Wachschutz gemischt"]))
+    status.updateWake(local: "on", lights: ["on"])
+    precondition(controls.compactMap { ($0 as? NSTextField)?.stringValue }.filter { $0 == "Wachschutz aktiv" }.count == 2)
+    status.updateWake(local: "on", lights: ["unknown"])
+    precondition(values().contains("Wachschutz unbekannt"))
+    status.updateWake(local: "on", lights: ["on"])
     func click(_ title: String) {
       guard let button = buttons.first(where: { $0.title.hasPrefix(title) }),
         button.isEnabled, let action = button.action
