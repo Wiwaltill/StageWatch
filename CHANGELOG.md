@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- „Alle quittieren“ erfasst alle noch unquittierten aktiven Meldungen der ausgewählten Produktion einschließlich Informationen, Folgefehlern und stummgeschalteten Meldungen.
+
 - Mehrfaches Quittieren derselben Störung erhält den ersten Zeitstempel. Die geschlossene Menüleiste bereitet die Geräteliste erst beim Öffnen auf.
 
 - Show-Modus für Haupt-Mac und Licht-Agent 0.5.0 mit automatischem Wachschutz für Rechner und Display von Einlass bis einschließlich Showende und lokaler manueller Auswahl.

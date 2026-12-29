@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- „Alle quittieren“ erfasst alle noch unquittierten aktiven Meldungen der ausgewählten Produktion einschließlich Informationen, Folgefehlern und stummgeschalteten Meldungen.
+
 - Mehrfaches Quittieren derselben Störung erhält den ersten Zeitstempel. Die geschlossene Menüleiste bereitet die Geräteliste erst beim Öffnen auf.
 
 - Show-Modus für Haupt-Mac und Licht-Agent 0.5.0 mit automatischem Wachschutz für Rechner und Display von Einlass bis einschließlich Showende und lokaler manueller Auswahl.
@@ -81,6 +83,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Sammelquittierung getestet und installiert. Einlass und lokaler Wachschutz nach Neustart bestätigt.
+
 - Quittierung und Menüleistenaufwand überarbeitet. 234 Tests, Frontend und WKWebView bestanden.
 
 - Show-Modus für Haupt-Mac und Licht-Agent 0.5.0 mit automatischem Wachschutz für Rechner und Display von Einlass bis einschließlich Showende und lokaler manueller Auswahl.
@@ -123,7 +127,7 @@ M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Swi
 
 ## Aktuell bearbeitete Aufgabe
 
-Wachschutz bei Einlass auf beiden Macs bestätigt. Update wegen aktivem Wachschutz zurückgestellt.
+Wachschutz bei Einlass auf beiden Macs bestätigt. Update im Testbetrieb mit Freigabe installiert. Beobachtung des gemeldeten Hängers offen.
 
 Menüleistenstatus und Checkboxen geprüft. Nächste Abnahme bei regulärem Phasenwechsel mit individuell verpflichtenden Geräten. Kein automatischer Wechsel.
 
@@ -131,7 +135,7 @@ MA-Net3 mit grandMA3 onPC 2.5.1.1 geprüft. Sessionrolle bleibt offen. Frühere 
 
 ## Konkret nächste Schritte
 
-Nach Ende des Wachschutzes Update installieren und Einlass mit Alarmen erneut prüfen.
+Beim nächsten regulären Wechsel auf Einlass die Reaktionszeit prüfen.
 
 Agent 0.5 beim Einlass bestätigt. Bei Showende und Abbau beide Wachmeldungen prüfen. Kein automatischer Phasenwechsel.
 

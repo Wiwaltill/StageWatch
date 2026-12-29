@@ -1,5 +1,7 @@
 # Fortschrittsprotokoll
 
+- „Alle quittieren“ erfasst alle noch unquittierten aktiven Meldungen der ausgewählten Produktion einschließlich Informationen, Folgefehlern und stummgeschalteten Meldungen. 235 Tests, WKWebView, Paket und Installation geprüft. Zwei Chrome-Versuche mit extern eingefügten Testdaten ohne sichtbare Meldungen. Über den Testserver bestanden beide Fälle mit gemischten und ausschließlich informativen Meldungen.
+
 - Mehrfaches Quittieren derselben Störung erhält den ersten Zeitstempel. Die geschlossene Menüleiste bereitet die Geräteliste erst beim Öffnen auf.
 
 Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Hardwaretest ausstehend, Blockiert und Abgeschlossen. Die letzte Zeile pro Paket ist maßgeblich. Automatische Tests ersetzen keine Hardwareabnahme.

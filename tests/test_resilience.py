@@ -44,6 +44,27 @@ def open_failure(c, db):
     ).fetchone()[0]
 
 
+def test_ack_all_includes_information_and_dependent_failures(isolated):
+    client, db = isolated
+    with db:
+        db.executemany(
+            "INSERT INTO incidents(production,name,level,reason,start,end,ack) VALUES(1,?,?,?,1,?,?)",
+            [
+                ("QLab", "error", "Betrieb", None, None),
+                ("NDI · QLab 1", "info", "Folgefehler", None, None),
+                ("NDI · QLab 2", "info", "Folgefehler", None, None),
+                ("Hinweis", "info", "Netzwerk", None, None),
+                ("Alt", "warning", "Netzwerk", 2, None),
+                ("Bestätigt", "error", "Betrieb", None, 3),
+            ],
+        )
+    ids = [row[0] for row in db.execute("SELECT id FROM incidents WHERE start=1")]
+    client.post("/api/ack-all/1", json=dict(ids=ids)).raise_for_status()
+    stamps = dict(db.execute("SELECT name,ack FROM incidents WHERE start=1"))
+    assert stamps["QLab"] and stamps["QLab"] == stamps["NDI · QLab 1"] == stamps["NDI · QLab 2"]
+    assert stamps["Hinweis"] and stamps["Alt"] is None and stamps["Bestätigt"] == 3
+
+
 def test_simultaneous_operators_ack_exactly_once(isolated):
     client, db = isolated
     incident = open_failure(client, db)

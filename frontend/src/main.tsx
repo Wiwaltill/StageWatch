@@ -517,6 +517,7 @@ function App({ session }: { session: Session }) {
     .filter((e) => e.production === p.id)
     .map(eventLabel);
   const active = events.filter((e) => !e.end);
+  const unacknowledged = active.filter((e) => !e.ack);
   const alerts = active.filter((e) => {
     const a = ds.find((d) => d.id === e.device)?.alerts || "all";
     return (
@@ -1467,16 +1468,16 @@ function App({ session }: { session: Session }) {
                 {active.length} aktive Störungen
               </h2>
             </div>
-            {session.role !== "view" && alerts.length > 0 && (
+            {session.role !== "view" && live && unacknowledged.length > 0 && (
               <button
                 onClick={() => {
                   if (
                     confirm(
-                      "Alle angezeigten aktiven Meldungen global quittieren?",
+                      `Alle offenen Meldungen in „${p.name}“ quittieren (${unacknowledged.length}), einschließlich Informationen und Folgefehlern?`,
                     )
                   )
                     request("ack-all/" + p.id, {
-                      ids: alerts.map((x) => x.id),
+                      ids: unacknowledged.map((x) => x.id),
                     });
                 }}
               >
