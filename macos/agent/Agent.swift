@@ -10,6 +10,9 @@ final class Monitor: ObservableObject {
     @AppStorage("target") var target = ""
     @AppStorage("sending") var sending = false
     @AppStorage("interval") var interval = 30
+    @AppStorage("sysmon") var sysmon = true
+    @Published var diagnostic = "Inaktiv"
+    private let reader = SystemMonitor()
     private var heartbeat = Heartbeat()
     var process: Presence { presence(app, Array(apps.keys)) }
     var usb: Presence { presence(key, keys?.map(\.identity)) }
@@ -17,6 +20,8 @@ final class Monitor: ObservableObject {
     private var activity: NSObjectProtocol?
 
     init() {
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification,
+            object: nil, queue: .main) { [weak self] _ in self?.reader.stop() }
         tick()
         let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
         timer.tolerance = 0.2
@@ -34,6 +39,18 @@ final class Monitor: ObservableObject {
         }
         apps = found
         keys = Key.scan()
+        var events = ["monitor": "off"]
+        if sending && sysmon && process == .yes {
+            events = reader.snapshot("127.0.0.1")
+        } else {
+            reader.stop()
+        }
+        switch events["monitor"] {
+        case "received": diagnostic = "Protokoll empfangen"
+        case "missing": diagnostic = "MA Terminal 2.5.1.1 prüfen"
+        case "waiting": diagnostic = "Warte auf Protokoll"
+        default: diagnostic = "Inaktiv"
+        }
         if sending {
             if activity == nil {
                 activity = ProcessInfo.processInfo.beginActivity(
@@ -41,7 +58,7 @@ final class Monitor: ObservableObject {
                     reason: "Regelmäßige Statusmeldung an StageWatch")
             }
             let ip = target
-            if let sent = heartbeat.update(process, usb, interval: interval,
+            if let sent = heartbeat.update(process, usb, interval: interval, history: events,
                                            now: ProcessInfo.processInfo.systemUptime,
                                            send: { sendStatus($0, to: ip) }) {
                 last = sent ? "Gesendet · " + Date().formatted(date: .omitted, time: .standard)
@@ -114,6 +131,13 @@ struct Panel: View {
                     model.tick()
                 }.disabled(!model.sending && destination(address) == nil)
             }
+            HStack {
+                Toggle("MA System Monitor", isOn: $model.sysmon)
+                Spacer()
+                Text(model.diagnostic).font(.callout).foregroundStyle(.secondary)
+            }
+            Text("Nur lesend · sendet auch Session-Name und letzte MA-Ereignisse.")
+                .font(.caption).foregroundStyle(.secondary)
             Picker("Lebenszeichen", selection: $model.interval) {
                 ForEach([2, 30, 60], id: \.self) { value in Text("\(value) s").tag(value) }
             }.pickerStyle(.segmented)

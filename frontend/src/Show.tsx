@@ -113,6 +113,15 @@ export function Fields({
   );
   return (
     <>
+      {has("Agent · grandMA3") && (
+        <label>
+          System Monitor für ältere Agenten
+          <select name="opt.maSysmon" defaultValue={d?.options.maSysmon || "0"}>
+            <option value="0">Nur vom Agenten empfangen</option>
+            <option value="1">Bei Agent 0.1/0.2 vom Haupt-Mac mitlesen</option>
+          </select>
+        </label>
+      )}
       {has(qlab) && (
         <fieldset>
           <legend>QLab 5 · OSC über TCP</legend>
@@ -178,6 +187,57 @@ function details(m: Record<string, unknown>, key: string) {
   );
 }
 
+function MonitorHistory({ data, via }: { data: Record<string, string>; via: string }) {
+  const title = "MA System Monitor · " + via;
+  if (data.monitor !== "received") {
+    return (
+      <section className="maHistory">
+        <strong>{title}</strong>
+        <p>{data.monitor === "missing" ? "MA Terminal 2.5.1.1 oder Signatur prüfen" :
+          data.monitor === "off" ? "Am Agenten deaktiviert" : "Warte auf Protokoll"}</p>
+      </section>
+    );
+  }
+  const descriptions: Record<string, string> = {
+    in: "Benutzer angemeldet", out: "Benutzer abgemeldet",
+    starter: "DMX-key starter verbunden", connected: "DMX-Key verbunden",
+    disconnected: "DMX-Key getrennt", "Show loaded": "Geladen",
+    "No show": "Keine Show", "Show loading": "Laden", "Show saving": "Speichern",
+  };
+  function row(key: string, label: string, fixed?: string) {
+    const raw = data[key];
+    if (!raw) return null;
+    const value = raw.slice(9);
+    const [slot, count] = value.split(" ");
+    const text = key === "jump" ? count + " insgesamt · zuletzt Slot " + slot :
+      key === "session" ? value : fixed ?? descriptions[value] ?? value;
+    return (
+      <div key={key}>
+        <dt>{label}</dt>
+        <dd>{text} <time>{raw.slice(0, 8)}</time></dd>
+      </div>
+    );
+  }
+  return (
+    <section className="maHistory">
+      <strong>{title}</strong>
+      <p>Letzte protokollierte Ereignisse · Uhrzeit des Licht-Macs</p>
+      <dl>
+        {row("session", "Session-Name")}
+        {row("login", "Session")}
+        {row("show", "Show")}
+        {row("key", "MA-Hardware")}
+        {row("parameters", "Parameterzahl")}
+        {row("jump", "Timecode-Sprünge")}
+        {row("loss", "DMX-Empfang", "Verlust gemeldet")}
+        {row("network", "MA-Net", "Netzwerkhinweis")}
+        {row("lua", "Lua", "Fehler protokolliert")}
+      </dl>
+      <small>Historie des System Monitors. Aktuelle Session-Rolle, Dateiname und DMX-Ausgabe bleiben ungeprüft.</small>
+    </section>
+  );
+}
+
 function Playback({ d, name }: { d: Device; name: string }) {
   const result = d.results[name],
     m = result?.metrics || {};
@@ -192,6 +252,9 @@ function Playback({ d, name }: { d: Device; name: string }) {
             String((live && m.Agent) || m.Hinweis || "Kein Agentensignal")}
         </strong>
         <p>{name.endsWith("Key") ? "USB-Präsenz · keine Aussage zur DMX-Ausgabe" : "Prozess am Licht-Mac"}</p>
+        {live && m.sysmon && typeof m.sysmon === "object" ? (
+          <MonitorHistory data={m.sysmon as Record<string, string>} via={String(m.sysmonVia)} />
+        ) : null}
       </article>
     );
   }

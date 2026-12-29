@@ -155,3 +155,9 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 | Große ARP-Tabellen | Live geprüft | 206 Tests, Frontend, WKWebView und Paket bestanden. Über 12.900 Einträge, zweimal beide M4250 über SNMP und Magewell per API bestätigt. Anzeigelogik mit Livewerten geprüft. HDMI-Ausgang ohne Verbindung. |
 | Licht-Agent 0.2.0 | Paket geprüft | 207 Tests, Frontend, Swift und UDP-Loopback bestanden. Erster Test las zu früh, jetzt poll mit Zeitlimit. DMG ad hoc signiert. Langzeitbetrieb offen. |
 | Verknüpfung Licht-Mac | Lokal geprüft | Nach Korrektur des DB-Zugriffs im Test 208 Tests, Frontend, Browser an neun Größen, WKWebView und Paket bestanden. Installation und UDP-Port geprüft. Echte Hardwareabnahme ausstehend. |
+
+## Licht-Agent 0.3.0 und MA System Monitor
+
+- Gemeinsamer Swift-Leser für Agent und Desktop, gefilterte SWA2-Diagnosen und Übergabe vom Desktop bei SWA2. Keine Lua-Abhängigkeit.
+- Live über den Haupt-Mac mit grandMA3 Terminal 2.5.1.1 erfolgreich gelesen. Anmeldung, Show-Ladeereignis, Parameterzahl, Hardware und Sprünge im Protokoll erkannt. Kein Beleg für Showdateiname, aktuelle Rolle oder tatsächliche Ausgabe.
+- Swift-Tests, Loopback, Universal-DMG mit Signaturprüfung, 210 Python-Tests, Frontend-Build, Browser in neun Größen und WKWebView bestanden. Lokaler Leser auf separatem Licht-Mac, reale Übergabe und Langzeitbetrieb noch offen.

@@ -141,6 +141,7 @@ def run():
     os.environ["STAGEWATCH_MTC_HELPER"] = str(
         Path(sys.executable).with_name("StageWatchMTC")
     )
+    os.environ["STAGEWATCH_MA_HELPER"] = str(Path(sys.executable).with_name("StageWatchSysmon"))
     os.chdir(support)
     with contextlib.ExitStack() as stack:
         lock = stack.enter_context((support / "server.lock").open("a"))

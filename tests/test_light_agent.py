@@ -8,7 +8,7 @@ HOST = "192.168.10.2"
 
 
 def device(index):
-    return dict(id=index + 1, name="Licht", trade="Licht", kind="USB-Gerät", maintenance=False,
+    return dict(id=index + 1, production=1, name="Licht", trade="Licht", kind="USB-Gerät", maintenance=False,
                 host=HOST, options={"listen_ip": LOCAL}, checks=[agent.CHECKS[index]])
 
 
@@ -108,3 +108,64 @@ def test_one_light_mac_creates_or_reuses_children(tmp_path, monkeypatch):
             assert all(d["host"] == "192.168.10.3" for d in after)
             assert c.post(path, json=dict(body, host=LOCAL)).status_code == 400
             assert next(d for d in items() if d["id"] == parent)["host"] == "192.168.10.3"
+
+
+def test_sysmon_whitelist_and_history_does_not_override_usb(monkeypatch):
+    from backend import ma_monitor
+
+    r = agent.Listener.__new__(agent.Listener)
+    r.allowed = {HOST}
+    r.latest = {}
+    monkeypatch.setattr(agent, "listeners", {LOCAL: r})
+    payload = b'SWA2:1:0:30:{"monitor":"received","parameters":"12:30:00 1024","key":"12:29:00 starter"}'
+    for invalid in [payload.replace(b"30:", b"99:", 1), payload.replace(b"key", b"log"),
+                    payload.replace(b"starter", b"private"), payload + b"x",
+                    payload.replace(b"received", b"off")]:
+        r.accept(HOST, invalid)
+    r.accept(LOCAL, payload)
+    assert not r.latest
+    r.accept(HOST, payload)
+    for i, check in enumerate(agent.CHECKS):
+        d = dict(device(i), production=1)
+        result = asyncio.run(agent.probe(check, d, {}, None))
+        if i:
+            assert result["operation"] == "error" and "sysmon" not in result["metrics"]
+        else:
+            assert result["metrics"]["sysmon"]["parameters"].endswith("1024")
+            assert result["metrics"]["sysmonVia"] == "Agent"
+    assert not ma_monitor.tasks
+    r.accept(HOST, b'SWA2:0:1:2:{"monitor":"received","login":"12:31:00 in"}')
+    assert "sysmon" not in asyncio.run(agent.probe(
+        agent.CHECKS[0], dict(device(0), production=1), {}, None))["metrics"]
+
+
+def test_sysmon_reader_only_until_handover(monkeypatch):
+    from backend import ma_monitor
+
+    d = dict(device(0), production=1)
+    monkeypatch.setenv("STAGEWATCH_MA_HELPER", "fixture")
+    started = []
+
+    async def simulate(key):
+        started.append(key)
+        await asyncio.sleep(10)
+
+    monkeypatch.setattr(ma_monitor, "follow", simulate)
+
+    async def test():
+        assert not ma_monitor.diagnostic(d, HOST, True, None)
+        d["options"]["maSysmon"] = "1"
+        assert not ma_monitor.diagnostic(d, HOST, False, None)
+        assert not ma_monitor.tasks
+        for _ in range(2):
+            assert ma_monitor.diagnostic(d, HOST, True, None)["sysmonVia"] == "StageWatch"
+        await asyncio.sleep(0)
+        assert len(started) == 1
+        assert ma_monitor.diagnostic(d, HOST, True, {"monitor": "off"})["sysmonVia"] == "Agent"
+        assert not ma_monitor.tasks
+        ma_monitor.diagnostic(d, HOST, True, None)
+        ma_monitor.reconcile([dict(d, maintenance=True)])
+        assert not ma_monitor.tasks
+        await ma_monitor.shutdown()
+
+    asyncio.run(test())

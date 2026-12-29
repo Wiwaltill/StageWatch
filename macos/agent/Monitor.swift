@@ -81,10 +81,15 @@ struct Heartbeat {
     private var last: TimeInterval = 0
     private var repeatChange = false
 
-    mutating func update(_ app: Presence, _ key: Presence, interval: Int,
+    mutating func update(_ app: Presence, _ key: Presence, interval: Int, history: [String:String]? = nil,
                          now: TimeInterval, send: (String) -> Bool) -> Bool? {
         let seconds = [2, 30, 60].contains(interval) ? interval : 30
-        let text = packet(app, key) + (seconds == 2 ? "" : ":\(seconds)")
+        let text: String
+        if let history {
+            text = "SWA2:\(app.rawValue):\(key.rawValue):\(seconds):" + monitorJSON(history)
+        } else {
+            text = packet(app, key) + (seconds == 2 ? "" : ":\(seconds)")
+        }
         let changed = text != previous
         guard changed || repeatChange || now - last >= Double(seconds) else { return nil }
         guard send(text) else { return false }

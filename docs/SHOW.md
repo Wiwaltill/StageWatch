@@ -45,3 +45,7 @@ Bei mehreren Treffern im Editor **Art-Net-Timecode suchen** oder **MIDI-Quellen 
 Für ein Timecode-Signal mit genau einer MTC- oder ArtTimeCode-Prüfung liest StageWatch die bereits laufenden Empfänger bei jedem Planungsdurchlauf aus. Es werden keine weiteren Empfänger angelegt. Grün **Läuft** belegt gültigen Fortschritt der Quelle. Der Betriebszustand der sendenden Anwendung bleibt separat. Ein gültiger, wiederholt gleicher Wert erscheint gelb als **Stillstand**. Ein zuvor empfangenes Signal ohne gültige Pakete seit mindestens einer Sekunde erscheint bei aktiver Anforderung rot als **Signalverlust**, sonst grau als **Kein Empfang**. Vor dem ersten gültigen Messwert bleibt der Zustand unbekannt. Wartung und veraltete Messwerte haben Vorrang.
 
 In der Karneval-Vorlage sind Aufbau und Abbau optional. In den übrigen Phasen gilt standardmäßig **Timecode-Bedarf**. Individuelle Erwartungen aus der Matrix haben Vorrang. Ein optionaler Stillstand löst keinen Störungseintrag aus. Bei aktiven Anforderungen gelten die Alarmstufe, Verzögerung, Schonzeit und Erholungszeit der jeweiligen Regel und Phase. Die Bewertung ist kein Nachweis der Synchronität beider Quellen.
+
+## Licht-Mac
+
+Licht-Agent 0.3.0 wertet den grandMA3 System Monitor ohne Lua aus. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen. [Einrichtung und Grenzen](LIGHT_AGENT.md)

@@ -8,15 +8,15 @@ export CLANG_MODULE_CACHE_PATH="$out/cache"
 app="$out/image/StageWatch Agent.app"
 bin="$app/Contents/MacOS"
 mkdir -p "$bin" "$app/Contents/Resources" "$out/Agent.iconset"
-swiftc -D AGENT_TEST macos/agent/{Monitor,Test}.swift -o "$out/check"
+swiftc -enable-bare-slash-regex -D AGENT_TEST macos/agent/{SystemMonitor,Monitor,Test}.swift -o "$out/check"
 "$out/check" --loopback
-swiftc -D AGENT_TEST macos/agent/{Monitor,Loopback}.swift -o "$out/loopback"
+swiftc -enable-bare-slash-regex -D AGENT_TEST macos/agent/{SystemMonitor,Monitor,Loopback}.swift -o "$out/loopback"
 python -m bench.agent "$out/loopback"
 swiftc macos/Icon.swift -o "$out/icon"
 "$out/icon" "$out/Agent.iconset"
 iconutil -c icns "$out/Agent.iconset" -o "$app/Contents/Resources/Agent.icns"
 for arch in arm64 x86_64; do
-  swiftc -O -target "$arch-apple-macos13.0" macos/agent/{Monitor,Agent}.swift -o "$out/$arch"
+  swiftc -enable-bare-slash-regex -O -target "$arch-apple-macos13.0" macos/agent/{SystemMonitor,Monitor,Agent}.swift -o "$out/$arch"
 done
 lipo -create "$out/arm64" "$out/x86_64" -output "$bin/StageWatchAgent"
 cat > "$app/Contents/Info.plist" <<'PLIST'
@@ -27,10 +27,10 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>StageWatchAgent</string>
 <key>CFBundleIconFile</key><string>Agent</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.2.0</string>
-<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>0.3.0</string>
+<key>CFBundleVersion</key><string>3</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
-<key>NSLocalNetworkUsageDescription</key><string>Sendet den App- und USB-Status an den angegebenen StageWatch-Mac.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Sendet App-, USB- und MA-Diagnosedaten an den angegebenen StageWatch-Mac.</string>
 </dict></plist>
 PLIST
 plutil -lint "$app/Contents/Info.plist"

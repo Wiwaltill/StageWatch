@@ -5,6 +5,8 @@ import re
 import socket
 import time
 
+from . import ma_monitor
+
 CHECKS = ["Agent · grandMA3", "Agent · DMX-Key"]
 PORT = 9031
 listeners = {}
@@ -44,13 +46,23 @@ class Listener:
     def receive(self):
         for _ in range(32):
             try:
-                payload, (ip, _) = self.sock.recvfrom(64)
+                payload, (ip, _) = self.sock.recvfrom(1536)
             except OSError:
                 break
             self.accept(ip, payload)
 
     def accept(self, ip, payload):
-        if ip in self.allowed and re.fullmatch(rb"SWA1:[01?]:[01?](?::(?:30|60))?", payload):
+        if ip not in self.allowed or len(payload) > 1400:
+            return
+        if payload.startswith(b"SWA2:"):
+            parts = payload.split(b":", 4)
+            if (len(parts) != 5 or parts[1] not in (b"0", b"1", b"?")
+                    or parts[2] not in (b"0", b"1", b"?") or parts[3] not in (b"2", b"30", b"60")):
+                return
+            event = ma_monitor.decode(parts[4])
+            if event is not None:
+                self.latest[ip] = time.monotonic(), [x.decode() for x in parts[1:4]], event
+        elif re.fullmatch(rb"SWA1:[01?]:[01?](?::(?:30|60))?", payload):
             self.latest[ip] = time.monotonic(), payload.decode().split(":")[1:]
 
 
@@ -67,6 +79,7 @@ def bind(local):
 
 
 def reconcile(items):
+    ma_monitor.reconcile(items)
     wanted = {}
     for d in items:
         if d.get("maintenance") or "Demo" in d["checks"] or not set(CHECKS).intersection(d["checks"]):
@@ -104,7 +117,12 @@ async def probe(name, d, c, batch):
         return sample(Hinweis="Lokale IP und UDP-Port 9031 prüfen")
     entry = receiver.latest.get(host)
     timeout = int(entry[1][2]) + 7 if entry and len(entry[1]) == 3 else 7
-    if not entry or not 0 <= time.monotonic() - entry[0] < timeout:
+    fresh = entry and 0 <= time.monotonic() - entry[0] < timeout
+    extra = {}
+    if name == CHECKS[0]:
+        extra = ma_monitor.diagnostic(d, host, fresh and entry[1][0] == "1",
+                                      entry[2] if fresh and len(entry) == 3 else None)
+    if not fresh:
         return sample(Hinweis="Kein aktuelles Agentensignal")
     index = CHECKS.index(name)
     value = entry[1][index]
@@ -112,7 +130,7 @@ async def probe(name, d, c, batch):
         return sample("ok", "ok", Hinweis="Auswahl und Erkennung im Agenten prüfen")
     ok = value == "1"
     labels = ("Läuft", "Nicht gestartet") if index == 0 else ("USB verbunden", "USB getrennt")
-    return sample("ok", "ok", "ok" if ok else "error", Agent=labels[0 if ok else 1])
+    return sample("ok", "ok", "ok" if ok else "error", Agent=labels[0 if ok else 1], **extra)
 
 
 def linked_devices(db, parent_id, parent, items, *, create=True):

@@ -80,3 +80,17 @@
 .showDiff:empty {
   display: none;
 }
+.maHistory {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+.maHistory dl { margin: 0; }
+.maHistory time {
+  display: inline-block;
+  margin-left: 6px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

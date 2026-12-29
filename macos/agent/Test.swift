@@ -12,6 +12,27 @@ struct Test {
         precondition(destination("224.0.0.1") == nil)
         precondition(destination("8.8.8.8") == nil)
         precondition(packet(.yes, .unknown) == "SWA1:1:?")
+        var ma = MAHistory()
+        let messages = """
+        12h02m28.709s DBWorker : detected change in session name ([; 0] => [Test-FOH; 0])
+        12h02m28.794s DBWorker : *  New data status 'Show loaded'
+        12h03m22.677s MainTask : Parameter count changed to 1024
+        12h03m23.290s MainTask : * user 2 logged into session ****
+        12h13m17.971s MainTask : * user 2 left the session ****
+        12h14m05.333s RT : Module successfully connected: grandMA3 onPC DMX-key starter (Count: 4)
+        12h16m01.012s DMXProtocolReceiver : Timecode signal on Slot 1 jumped:  0 ->  241764
+        12h16m02.012s DBWorker : LUA Syntax Error SECRET
+        12h16m03.012s ManetSend : Warning : Sending multicast (Admin) data without address.
+        """
+        for byte in (messages + "\n").utf8 { ma.feed(Data([byte])) }
+        precondition(ma.values["parameters"] == "12:03:22 1024")
+        precondition(ma.values["session"] == "12:02:28 Test-FOH")
+        precondition(ma.values["login"] == "12:13:17 out")
+        precondition(ma.values["show"] == "12:02:28 Show loaded")
+        precondition(ma.values["key"] == "12:14:05 starter")
+        precondition(ma.values["jump"] == "12:16:01 1 1")
+        precondition(ma.values["network"] != nil && ma.values["lua"] != nil)
+        precondition(!monitorJSON(ma.values).contains("SECRET"))
         var clock = Heartbeat()
         var sent = [String]()
         func check(_ t: Double, _ app: Presence = .yes, _ sec: Int = 30) -> Bool? {

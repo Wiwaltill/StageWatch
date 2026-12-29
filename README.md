@@ -94,3 +94,7 @@ Backend mit `.venv/bin/python -m pytest -q` testen. Nach Frontend-Änderungen in
 **Automatische Einrichtung** · Am Server-Mac unter Produktion → Geräte die [Zuordnungen prüfen und ergänzen](docs/BENUTZERANLEITUNG.md#automatisch-einrichten).
 
 [Netzsuche und Teilbefunde](docs/BENUTZERANLEITUNG.md#netzsuche-und-teilbefunde) · Auf dem Mac optional je Produktion bekannte Geräte über Bonjour und lokale MAC-Zuordnungen ergänzen.
+
+## Licht-Mac
+
+Licht-Agent 0.3.0 wertet den grandMA3 System Monitor ohne Lua aus. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen. [Einrichtung und Grenzen](docs/LIGHT_AGENT.md)

@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Licht-Agent 0.3.0 wertet den grandMA3 System Monitor ohne Lua aus. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen.
+
 - Eine Verknüpfung am Licht-Mac legt grandMA3 und DMX-Key als abhängige Geräte an oder aktualisiert ihre Agent-Adressen.
 
 - Licht-Agent 0.2.0 sendet bei Statuswechsel und mit wählbarem Lebenszeichen (2, 30 oder 60 Sekunden). Empfänger unterstützt weiterhin 0.1.0.

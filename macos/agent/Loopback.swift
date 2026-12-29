@@ -3,7 +3,7 @@
 struct Loopback {
     static func main() {
         var clock = Heartbeat()
-        precondition(clock.update(.yes, .no, interval: 30, now: 0,
+        precondition(clock.update(.yes, .no, interval: 30, history: ["monitor":"received", "parameters":"12:34:56 1024"], now: 0,
                                   send: { sendStatus($0, to: "127.0.0.1") }) == true)
     }
 }

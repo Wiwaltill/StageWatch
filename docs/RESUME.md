@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Licht-Agent 0.3.0 wertet den grandMA3 System Monitor ohne Lua aus. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen.
+
 - Eine Verknüpfung am Licht-Mac legt grandMA3 und DMX-Key als abhängige Geräte an oder aktualisiert ihre Agent-Adressen.
 
 - Licht-Agent 0.2.0 sendet bei Statuswechsel und mit wählbarem Lebenszeichen (2, 30 oder 60 Sekunden). Empfänger unterstützt weiterhin 0.1.0.
@@ -41,6 +43,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Licht-Agent 0.3.0 wertet den grandMA3 System Monitor ohne Lua aus. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen.
+
 - Agent 0.2.0 mit Statuswechseln und Intervallen paketiert. Automatische Verknüpfung am Rechner getestet, Haupt-App installiert und Empfangssocket verifiziert. Laufende Produktion nicht umkonfiguriert.
 
 - ARP-Lesen für große Tabellen korrigiert, App gesichert und aktualisiert. Beide M4250 und Magewell HDMI 1 nach Neustart lesend bestätigt. Die verbleibende Warnung betrifft den vom Decoder als unverbunden gemeldeten Ausgang.
@@ -53,13 +57,13 @@ M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Swi
 
 ## Aktuell bearbeitete Aufgabe
 
-Licht-Agent 0.2.0 wartet auf Hardwareabnahme. Session und Showdatei bleiben ohne belastbare Datenquelle offen. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
+Hardwareabnahme des lokalen Lesers von Agent 0.3.0 steht aus. Sessionrolle und Showdateiname bleiben offen. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
 
 ## Konkret nächste Schritte
 
 - Bei verbundenem HDMI-Ziel erneut den Ausgangsstatus prüfen. Kein zusätzlicher NDI-Empfänger.
 
-- Agent auf dem separaten Licht-Mac manuell installieren und App sowie USB-Gerät zuordnen. In einer Testumgebung getrennte Ausfälle, Hintergrundbetrieb und optionalen Anmeldestart prüfen. Keine DMX-Freigabe aus der USB-Präsenz ableiten.
+- Agent 0.3.0 auf dem separaten Licht-Mac manuell installieren und Übergabe vom Desktop-Leser prüfen, danach und App sowie USB-Gerät zuordnen. In einer Testumgebung getrennte Ausfälle, Hintergrundbetrieb und optionalen Anmeldestart prüfen. Keine DMX-Freigabe aus der USB-Präsenz ableiten.
 
 - Beim nächsten realen Erstkontakt die Zuordnung und nach einem DHCP-Wechsel die weitere Nutzung der Geräteprofile prüfen.
 
