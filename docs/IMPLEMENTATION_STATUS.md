@@ -192,3 +192,9 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 - Menüleiste verwendet offene Meldungen einschließlich Warnungen und Eskalationen. Pflichtanforderungen separat geprüft. Online-Zahl und Alarmversand bleiben unabhängig. Native Checkboxgruppen für Darstellung und Alarmierung.
 - 218 Python-Tests, Browser in neun Größen, WKWebView, AppKit-Statusfälle und Paketbau bestanden. SwiftUI-Darstellung verdeckt gerendert. AppKit-Popover mit gespeicherten Aufbau-Regeln und offenen Meldungen ohne Live-Gerätemesswerte geprüft. App gesichert, installiert und neu gestartet. Datenbank, Frontend und Aufbau-Regeln nach Neustart geprüft. Reale Phasenwechsel nicht ausgelöst.
+
+## QLab 5 · lokaler View-Passcode
+
+- Aktiver realer Workspace auf 127.0.0.1, eigener OSC-String für die Anmeldung vor den bestehenden Leseabfragen. Private Datei mit Modus 0600 außerhalb von SQLite. Bindung an Produktion, Gerät, Port, Workspace-Auswahl und beobachtete ID. Nach Ablehnung ersetzt eine Sperrmarkierung den Code. Keine QLab-Berechtigungen geändert.
+- Zuerst zwei fehlerhafte Testannahmen zu Thread-Zugriff und Reihenfolge der Playhead-Abfragen korrigiert. 220 Python-Tests und Frontend-Build bestanden. Beim ersten Chrome-Durchlauf funktionierte der Editor, danach falscher DELETE-Pfad in der Testbereinigung. Korrigierter Durchlauf mit neun Größen und temporärer Datenbank erfolgreich. QLab im Editor mit Test-Workspace simuliert. Verdeckter WKWebView-Test bestanden.
+- Ausstehend sind ein eigener vierstelliger View-Code in QLab und der reale Vergleich von Cue-Liste, laufenden Cues und Playhead. Kein produktiver Passcode im Test verwendet.

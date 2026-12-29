@@ -4,9 +4,18 @@ Pro Signal oder Gerät die Prüfung in der Geräteverwaltung wählen. Nur aktive
 
 ## QLab 5
 
-Geräteadresse des Macs, TCP-Port (Standard 53000) und optional exakten Workspace-Anzeigenamen oder ID eintragen. Das [QLab OSC Dictionary](https://qlab.app/docs/v5/scripting/osc-dictionary-v5/) beschreibt den SLIP-Transport und die folgenden Abfragen ohne Argumente. StageWatch liest zuerst `/workspaces`. Nur bei genau einem Treffer und syntaktisch zulässiger ID folgen unter `/workspace/{id}` die Abfragen `/currentCueList`, `/runningCues/shallow`, `/cue/playhead/number` und `/cue/playhead/name`. Die Antworten müssen zur Anfrage passen. Keine Authentifizierungsversuche, Steuerung oder Abonnements.
+Geräteadresse des Macs, TCP-Port (Standard 53000) und optional exakten Workspace-Anzeigenamen oder ID eintragen. Das [QLab OSC Dictionary](https://qlab.app/docs/v5/scripting/osc-dictionary-v5/) beschreibt den SLIP-Transport und die folgenden Abfragen ohne Argumente. StageWatch liest zuerst `/workspaces`. Nur bei genau einem Treffer und syntaktisch zulässiger ID folgen unter `/workspace/{id}` die Abfragen `/currentCueList`, `/runningCues/shallow`, `/cue/playhead/number` und `/cue/playhead/name`. Die Antworten müssen zur Anfrage passen. Bei hinterlegtem Code erfolgt zuvor auf derselben TCP-Verbindung die Anmeldung über `/workspace/{id}/connect` mit einem OSC-String. Keine Steuerung oder Abonnements.
 
 Die Nummer der aktuellen Liste bzw. des Carts, bis zu 24 parallel laufende Cues und die am Playhead bereitstehende Cue beschreiben den beobachteten Zustand. Eine leere Liste laufender Cues beweist weder einen Fehler noch einen komplett gestoppten Workspace. Ein abweichender erwarteter Workspace löst eine Warnung aus. Ein verweigerter Zugriff bleibt sichtbar. Keine automatische Aussage über Cue-Fehler, Pausezustand oder Ausgabequalität. Bei Passcodeschutz kann nur die Workspace-Liste lesbar sein. Zugriffsschutz beibehalten.
+
+### QLab-Passcode für den lokalen Mac
+
+1. Im QLab-Workspace unter **Workspace Settings → Network → OSC Access** einen eigenen vierstelligen Passcode für StageWatch anlegen. Nur **View** einschalten. **Edit**, **Control** und bestehende Freigaben unverändert lassen, für den neuen Code keine Steuer- oder Bearbeitungsrechte vergeben.
+2. In StageWatch als lokaler Administrator unter **Geräteverwaltung → QLab → QLab 5 · OSC über TCP** die Prüfung **QLab OSC** mit `127.0.0.1` und dem QLab-Port (üblicherweise 53000) speichern. Bei mehreren offenen Workspaces den eindeutigen Namen oder die ID eintragen. Das Gerät muss in der aktiven realen Produktion außerhalb der Wartung sein.
+3. Das gespeicherte Gerät öffnen, den angezeigten Workspace prüfen und bei Bedarf **Status aktualisieren** wählen. Vier Ziffern eingeben und **Passcode speichern** drücken. Diese Schaltfläche speichert sofort und unabhängig vom Geräteformular. Unter **Licht und Timecode** nach der nächsten Prüfung die Cue-Daten kontrollieren.
+4. Eine abgelehnte Anmeldung sperrt weitere Versuche bis zur erneuten Eingabe. Bei Wechsel des Workspaces die neue Zuordnung prüfen. **Passcode entfernen** löscht die lokale Zuordnung. Vor Änderung von Port oder Workspace-Vorgabe den bisherigen Code entfernen.
+
+Die Desktop-App speichert den Code separat im privaten Zugangsdatenordner des Benutzers (Dateirechte 0600, unverschlüsselt). Er fehlt in Projekt, Export und Datenbanksicherung. Beim Start aus dem Quellcode bleibt er nur bis zum Serverneustart erhalten. Für entfernte QLab-Rechner steht die Passcode-Funktion wegen unverschlüsselter OSC-Übertragung nicht zur Verfügung.
 
 ## ArtTimeCode
 

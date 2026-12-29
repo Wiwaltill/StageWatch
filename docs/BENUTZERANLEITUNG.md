@@ -209,3 +209,12 @@ Wenn ein Gerät noch verwendet wird, nennt die Löschmeldung die betroffenen Ger
 Als lokaler Administrator unter Produktion → Integrationen → Magewell · Zugangsdaten pro direkt geprüftem Decoder Benutzername und Passwort eintragen. Die IP vorher im Gerät prüfen. Speichern ist auch offline möglich. Erst die nächste aktive Abfrage zeigt im Gerät, ob der Zugang funktioniert. Bei abgelehnter Anmeldung beide Felder erneut ausfüllen und speichern. Vor Änderung der MAC oder Gerätelöschung den Zugang entfernen.
 
 Nur in einem vertrauenswürdigen Netz einsetzen. Der vom Hersteller verlangte MD5-Wert ist wie ein Passwort nutzbar und wird über HTTP übertragen. Die Desktop-App speichert ihn mit dem Benutzernamen in einer privaten Datei außerhalb der Produktionsdaten. Möglichst ein Konto mit minimalen Rechten verwenden.
+
+### QLab-Passcode für den lokalen Mac
+
+1. Im QLab-Workspace unter **Workspace Settings → Network → OSC Access** einen eigenen vierstelligen Passcode für StageWatch anlegen. Nur **View** einschalten. **Edit**, **Control** und bestehende Freigaben unverändert lassen, für den neuen Code keine Steuer- oder Bearbeitungsrechte vergeben.
+2. In StageWatch als lokaler Administrator unter **Geräteverwaltung → QLab → QLab 5 · OSC über TCP** die Prüfung **QLab OSC** mit `127.0.0.1` und dem QLab-Port (üblicherweise 53000) speichern. Bei mehreren offenen Workspaces den eindeutigen Namen oder die ID eintragen. Das Gerät muss in der aktiven realen Produktion außerhalb der Wartung sein.
+3. Das gespeicherte Gerät öffnen, den angezeigten Workspace prüfen und bei Bedarf **Status aktualisieren** wählen. Vier Ziffern eingeben und **Passcode speichern** drücken. Diese Schaltfläche speichert sofort und unabhängig vom Geräteformular. Unter **Licht und Timecode** nach der nächsten Prüfung die Cue-Daten kontrollieren.
+4. Eine abgelehnte Anmeldung sperrt weitere Versuche bis zur erneuten Eingabe. Bei Wechsel des Workspaces die neue Zuordnung prüfen. **Passcode entfernen** löscht die lokale Zuordnung. Vor Änderung von Port oder Workspace-Vorgabe den bisherigen Code entfernen.
+
+Die Desktop-App speichert den Code separat im privaten Zugangsdatenordner des Benutzers (Dateirechte 0600, unverschlüsselt). Er fehlt in Projekt, Export und Datenbanksicherung. Beim Start aus dem Quellcode bleibt er nur bis zum Serverneustart erhalten. Für entfernte QLab-Rechner steht die Passcode-Funktion wegen unverschlüsselter OSC-Übertragung nicht zur Verfügung.

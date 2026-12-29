@@ -10,7 +10,7 @@ import socket
 import time
 from pathlib import Path
 
-from . import osc
+from . import osc, qlab_access, surfaces
 
 CHECKS = ["QLab OSC", "ArtTimeCode", "MIDI-Timecode", "grandMA3 OSC"]
 QLAB, ART, MTC, MA = CHECKS
@@ -44,8 +44,14 @@ def slip(data):
     )
 
 
-async def ask(reader, writer, path):
-    writer.write(slip(osc.message(path)))
+async def ask(reader, writer, path, *, passcode=None):
+    if passcode is None:
+        packet = osc.message(path)
+    else:
+        if not re.fullmatch(r"/workspace/[a-zA-Z0-9_-]{1,80}/connect", path):
+            raise ValueError("QLab-Anmeldung")
+        packet = osc.string(path) + osc.string(",s") + osc.string(passcode)
+    writer.write(slip(packet))
     await writer.drain()
     for _ in range(12):
         packet = (await reader.readuntil(b"\xc0"))[:-1]
@@ -67,7 +73,9 @@ async def ask(reader, writer, path):
     raise ValueError("Antwortzuordnung")
 
 
-async def qlab(host, options):
+async def qlab(host, options, key=None):
+    if key:
+        qlab_access.observed.pop(key, None)
     reader, writer = await asyncio.open_connection(
         host, port(options.get("qlab_port") or 53000), limit=262144
     )
@@ -97,6 +105,23 @@ async def qlab(host, options):
             raise ValueError("Workspace-ID")
         info["Workspace"] = str(target["displayName"])[:128]
         base = "/workspace/" + uid
+        if key:
+            qlab_access.observed[key] = (uid, info["Workspace"], time.monotonic())
+            saved = surfaces.credential(key)
+            if saved == "rejected":
+                return reading("ok", "warning", Hinweis="QLab-Passcode erneut eingeben", **info)
+            if saved:
+                bound, _, code = saved.partition(":")
+                if bound != uid or not re.fullmatch("[0-9]{4}", code):
+                    return reading("ok", "warning", Hinweis="Passcode gehört zu anderem Workspace", **info)
+                try:
+                    accepted = await ask(reader, writer, base + "/connect", passcode=code)
+                except PermissionError:
+                    accepted = "denied"
+                if accepted != "ok":
+                    if surfaces.credential(key) == saved:
+                        surfaces.save_credential(key, "rejected")
+                    return reading("ok", "warning", Hinweis="QLab-Anmeldung abgelehnt · Passcode prüfen", **info)
         current = await ask(reader, writer, base + "/currentCueList")
         if isinstance(current, str):
             info["Aktive Cue-Liste"] = current[:128] or "Ohne Nummer"
@@ -342,6 +367,10 @@ _sources = {}
 
 def reconcile(items):
     """The owner passes only active, non-demo devices. Close on removal or pause."""
+    active = {qlab_access.origin(d) for d in items
+              if QLAB in d["checks"] and not d.get("maintenance")}
+    for key in qlab_access.observed.keys() - active:
+        qlab_access.observed.pop(key)
     wanted = set()
     _sources.clear()
     for d in items:
@@ -470,7 +499,7 @@ def install(app):
 async def probe(name, d, c, batch):
     try:
         if name == QLAB:
-            return await asyncio.wait_for(qlab(d["host"], d.get("options", {})), 2)
+            return await asyncio.wait_for(qlab(d["host"], d.get("options", {}), qlab_access.origin(d)), 2)
         key = configuration(name, d)
         if key not in _receivers:
             return reading(

@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- QLab 5 auf demselben Mac unterstützt einen eigenen View-Passcode. In der Geräteverwaltung den erkannten Workspace kontrollieren und den vierstelligen Code separat speichern. [Anleitung](SHOW.md#qlab-passcode-für-den-lokalen-mac). Anmeldung und Cue-Abgleich am realen Workspace stehen noch aus.
+
 - Menüleiste bewertet offene Phasenmeldungen und Pflichtregeln. Optionale Geräte allein lösen keinen roten Gesamtstatus aus. Checkboxen für Menüleiste und Alarmtöne stehen direkt vor dem Text.
 
 - Menüleiste und Dashboard verwenden dieselbe serverseitige Online-Zählung für laufende Anwendungen, verbundene Module, NDI und den Stage Router. Die technische Betriebsbewertung bleibt getrennt.

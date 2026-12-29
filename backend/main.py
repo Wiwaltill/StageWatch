@@ -28,6 +28,7 @@ from .online import dashboard_online
 from . import ma_monitor, light_agent, snmp_access, switch_links, switches, magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
 from .networks import group_for
 from . import phases as ph
+from . import qlab_access
 from . import (
     autosetup,
     widgets,
@@ -716,6 +717,27 @@ async def snmp_setup(pid: int, device_id: int, request: Request, body: dict):
             result = snmp_access.configure(d, body)
             if body.get("action") != "status":
                 switches.state.cache_clear()
+                app.state.values.pop(device_id, None)
+                app.state.due.pop(device_id, None)
+                task = app.state.inflight.get(device_id)
+                if task:
+                    task.cancel()
+            return result
+    raise HTTPException(404)
+
+
+@app.post("/api/qlab/{pid}/{device_id}")
+async def configure_qlab(pid: int, device_id: int, request: Request, body: dict):
+    if not access.loopback(request) or request.state.role != "admin":
+        raise HTTPException(403)
+    db = app.state.db
+    row = db.execute("SELECT mode FROM productions WHERE id=? AND demo=0", (pid,)).fetchone()
+    if not row:
+        raise HTTPException(409)
+    for d in devices(db):
+        if d["id"] == device_id and d["production"] == pid:
+            result = qlab_access.configure(d, body, row[0] == "active")
+            if body.get("action") != "status":
                 app.state.values.pop(device_id, None)
                 app.state.due.pop(device_id, None)
                 task = app.state.inflight.get(device_id)

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import type { Device, Production } from "./main";
 import "./show.css";
+import { QLabAccess } from "./QLabAccess";
 
 const qlab = "QLab OSC",
   ma = "grandMA3 OSC",
@@ -86,9 +87,11 @@ function MidiSources({ uid }: { uid: string }) {
 export function Fields({
   d,
   checks = d?.checks || [],
+  local = false,
 }: {
   d?: Device;
   checks?: string[];
+  local?: boolean;
 }) {
   const has = (key: string) => checks.includes(key);
   const field = (
@@ -142,6 +145,11 @@ export function Fields({
             Ohne Vorgabe wird nur ein einziger geöffneter Workspace automatisch
             gewählt.
           </p>
+          {local && d?.host === "127.0.0.1" && d.checks.includes(qlab) ? (
+            <QLabAccess key={JSON.stringify([d.id, d.options.qlab_port, d.options.qlab_workspace])} d={d} />
+          ) : (
+            <small>Passcode für 127.0.0.1 als lokaler Administrator in der aktiven Produktion nach dem Speichern hinterlegen.</small>
+          )}
         </fieldset>
       )}
       {(has(art) || has(ma) || checks.some(x => x.startsWith("Agent · "))) && (

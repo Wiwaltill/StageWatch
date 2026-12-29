@@ -470,6 +470,34 @@ def verify(browser, address, output, server):
     button("Erneut prüfen").click()
     expect(page.get_by_text("0 Änderungen gespeichert",exact=False)).to_be_visible()
     button("Einrichtung schließen").click()
+    # Exercise the local credential editor without contacting the real QLab.
+    from unittest.mock import patch
+    from backend import show, qlab_access
+    import time
+
+    async def workspace_fixture(host, options, key):
+        qlab_access.observed[key] = ("ws-test", "Testshow", time.monotonic())
+        return show.reading("ok", "ok", Workspace="Testshow")
+
+    with patch.object(show, "qlab", workspace_fixture):
+        qid = page.request.post(f"{address}/api/devices", data=dict(
+            name="OSC Test", production=int(pid), trade="Test", host="127.0.0.1",
+            checks=["QLab OSC"])).json()
+        rows.filter(has_text="OSC Test").first.click()
+        button("Status aktualisieren").click()
+        secret = page.get_by_label("Vierstelliger Passcode")
+        expect(secret).to_be_visible()
+        secret.fill("0123")
+        assert secret.get_attribute("name") is None
+        button("Passcode speichern").click()
+        expect(button("Passcode entfernen")).to_be_visible()
+        expect(secret).to_have_value("")
+        secret.scroll_into_view_if_needed()
+        capture("qlab-passcode")
+        button("Passcode entfernen").click()
+        expect(button("Passcode entfernen")).to_have_count(0)
+        page.locator("form.wide > .row").first.locator("button").click()
+        assert page.request.delete(f"{address}/api/devices/{qid}").ok
     # No MIDI UID or receiver. Feed the isolated dashboard a final packet.
     device = page.request.post(f"{address}/api/devices", data=dict(
         name="MTC Test", production=int(pid), trade="Test", kind="Timecode-Signal",
@@ -493,7 +521,6 @@ def verify(browser, address, output, server):
     expect(page.locator(".showGrid output").first).to_be_visible()
     expect(page.locator(".swShow")).not_to_contain_text("null")
     # Isolated fixture with no live sockets or multicast membership.
-    from unittest.mock import patch
     from backend import light_agent, telemetry
 
     async def station_fixture(*args):

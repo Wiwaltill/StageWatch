@@ -65,3 +65,7 @@ Bei `POST /api/devices` mit Typ Rechner und `options.lightAgent="1"` werden die 
 ### Online-Zählung
 
 Geräte in den Dashboard-Snapshots enthalten das boolesche Feld `dashboardOnline`. Die Menüleiste verwendet dieselbe Funktion aus `backend/online.py`. Das Feld dient der Anzeige, der technische Status bleibt maßgeblich für die Betriebsbewertung. Bei fehlendem Live-Puls oder inaktiver Produktion keine Online-Werte bestätigen. Nach dem Start protokolliert die Desktop-App einmalig die Zähler pro aktiver realer Produktions-ID ohne Gerätenamen und ohne neue Geräteabfragen.
+
+### Lokaler QLab-Passcode
+
+`POST /api/qlab/{pid}/{device_id}` ist auf lokale Administratoren und gespeicherte reale QLab-OSC-Geräte mit `127.0.0.1` beschränkt. Der JSON-Body enthält `action` (status, save oder forget), `host`, `port` als Text und `workspace` entsprechend der gespeicherten Auswahl. Für save sind zusätzlich `uid` aus der letzten eindeutigen Workspace-Beobachtung (maximal 30 Sekunden alt) und `passcode` als vier ASCII-Ziffern nötig. Die Antwort enthält nur saved, rejected, mismatch, persistent, uid und name. Status löst keine Netzwerkabfrage aus. Der Code ist kein Gerätefeld.

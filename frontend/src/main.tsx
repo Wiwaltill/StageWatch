@@ -2149,7 +2149,7 @@ function Fields({
           <div className="adapterFields">
             <AudioFields d={d} checks={checks} />
             <VideoFields d={d} checks={checks} via={via} onVia={setVia} />
-            <ShowFields d={d} checks={checks} />
+            <ShowFields d={d} checks={checks} local={!!scan && address === d?.host} />
             <RecordingFields d={d} checks={checks} />
           </div>
         </>
