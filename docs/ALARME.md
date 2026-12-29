@@ -1,5 +1,9 @@
 # Alarmierung am FOH
 
+## Alarmdialog verkleinern
+
+Escape oder ein Klick auf den Hintergrund verkleinert einen kritischen Alarm. Die Meldung bleibt unquittiert, die Toneinstellungen bleiben unverändert. „Alarm öffnen“ zeigt die Details erneut. Neue kritische Meldungen öffnen den Dialog automatisch.
+
 ## Was bei einer Meldung zu tun ist
 
 1. **Serverstatus kontrollieren.** Bei „Serververbindung verloren“ oder „Prüfschleife gestört“ sind die Werte unsicher. Letzten Stand und Dauer ablesen, am Haupt-Mac den Server prüfen und die Geräte bis zur Wiederkehr direkt an ihren regulären Anzeigen kontrollieren. Der Browser versucht bei Verbindungsverlust die Wiederverbindung. Bei einer abgelaufenen Sitzung erneut anmelden.

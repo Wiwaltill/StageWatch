@@ -1,3 +1,4 @@
+import { Overlay } from "./Overlay";
 import React, { useState, useEffect, useRef } from "react";
 import type { Device, Production, State, EventRow } from "./main";
 import "./operations.css";
@@ -174,7 +175,7 @@ function Modal({
   children: React.ReactNode;
 }) {
   return (
-    <div className="overlay">
+    <Overlay close={close}>
       <section className="sheet">
         <div className="row">
           <h2 className="grow">{title}</h2>
@@ -182,7 +183,7 @@ function Modal({
         </div>
         {children}
       </section>
-    </div>
+    </Overlay>
   );
 }
 export function AssessmentTag({ a }: { a: Assessment }) {

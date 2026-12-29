@@ -1,3 +1,4 @@
+import { Overlay } from "./Overlay";
 import { clientName } from "./clientName";
 import { SurfaceAccess, SurfaceChoice } from "./Surfaces";
 import { suggestCheck, defaultKind } from "./deviceChecks";
@@ -1540,7 +1541,7 @@ function App({ session }: { session: Session }) {
         />
       )}
       {editor && (
-        <div className="overlay">
+        <Overlay close={() => edit(undefined)}>
           <form
             onSubmit={submit}
             className={editor.kind === "devices" ? "wide" : ""}
@@ -1697,7 +1698,7 @@ function App({ session }: { session: Session }) {
               <button className="primary">Speichern</button>
             </div>
           </form>
-        </div>
+        </Overlay>
       )}
     </>
   );
@@ -1718,7 +1719,7 @@ function Configure({
   save: (c: Settings) => void;
 }) {
   return (
-    <div className="overlay">
+    <Overlay close={close}>
       <form
         className="wide connections"
         onSubmit={(e) => {
@@ -1775,7 +1776,7 @@ function Configure({
           <button className="primary">Speichern</button>
         </div>
       </form>
-    </div>
+    </Overlay>
   );
 }
 function Fields({

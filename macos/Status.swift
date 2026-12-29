@@ -91,7 +91,7 @@ private struct DesktopPulse: Decodable {
 }
 
 @MainActor
-final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
+final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate, NSPopoverDelegate {
   var action: ((String) -> Void)?
   var contextMenu: NSMenu?
   private let item: NSStatusItem?
@@ -389,8 +389,36 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate {
     controller.preferredContentSize = stack.frame.size
     popover.contentViewController = controller
     popover.appearance = NSAppearance(named: .darkAqua)
-    popover.behavior = .transient
+    popover.delegate = self
+    popover.behavior = .applicationDefined
     popover.animates = false
+  }
+
+  private var dismissMonitors: [Any] = []
+
+  func popoverDidShow(_ notification: Notification) {
+    let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+    if let local = NSEvent.addLocalMonitorForEvents(matching: [clicks, .keyDown], handler: { [weak self] event in
+      guard let self else { return event }
+      if event.type == .keyDown {
+        guard event.keyCode == 53 else { return event }
+        self.popover.performClose(nil)
+        return nil
+      }
+      if event.window !== self.popover.contentViewController?.view.window &&
+          event.window !== self.menuButton.window {
+        self.popover.performClose(nil)
+      }
+      return event
+    }) { dismissMonitors.append(local) }
+    if let global = NSEvent.addGlobalMonitorForEvents(matching: clicks, handler: { [weak self] _ in
+      self?.popover.performClose(nil)
+    }) { dismissMonitors.append(global) }
+  }
+
+  func popoverDidClose(_ notification: Notification) {
+    dismissMonitors.forEach { NSEvent.removeMonitor($0) }
+    dismissMonitors.removeAll()
   }
 
   @objc private func toggle() {

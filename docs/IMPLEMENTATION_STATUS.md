@@ -1,5 +1,7 @@
 # Fortschrittsprotokoll
 
+- Menüleistenfenster und App-Dialoge schließen bei Außenklick. Escape schließt den obersten Dialog. Kritische Meldungen bleiben über „Alarm öffnen“ erreichbar. 235 Tests, Chrome in neun Größen und WKWebView bestanden. Isolierter Alarm über einem Formular ohne Quittierung oder Stummschaltung verkleinert, wieder geöffnet und bei neuem Alarm erneut angezeigt. Manueller Außenklick in andere macOS-Apps noch offen.
+
 - Das Menüleistenfenster zeigt den Wachschutz für Haupt-Mac und Licht-Mac getrennt über die vorhandenen Statusmeldungen.
 
 - „Alle quittieren“ erfasst alle noch unquittierten aktiven Meldungen der ausgewählten Produktion einschließlich Informationen, Folgefehlern und stummgeschalteten Meldungen. 235 Tests, WKWebView, Paket und Installation geprüft. Zwei Chrome-Versuche mit extern eingefügten Testdaten ohne sichtbare Meldungen. Über den Testserver bestanden beide Fälle mit gemischten und ausschließlich informativen Meldungen.

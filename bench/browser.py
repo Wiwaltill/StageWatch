@@ -249,6 +249,14 @@ def verify(browser, address, output, server):
     button("Produktion").click()
     button("Produktionen").click()
     button("Neue Produktion").click()
+    page.locator(".overlay h2").click()
+    expect(page.locator(".overlay")).to_be_visible()
+    page.mouse.click(4, 4)
+    expect(page.locator(".overlay")).to_have_count(0)
+    button("Neue Produktion").click()
+    page.keyboard.press("Escape")
+    expect(page.locator(".overlay")).to_have_count(0)
+    button("Neue Produktion").click()
     check_dialog(".overlay > form", "production")
     page.locator("select[name=template]").select_option("karneval")
     button("Speichern").click()
@@ -414,7 +422,8 @@ def verify(browser, address, output, server):
     check_dialog(".alarmSettings .alarmCard", "alarms")
     button("Kritischer Fehler").click()
     check_dialog(".criticalOverlay .alarmCard", "critical")
-    button("Test beenden").click()
+    page.keyboard.press("Escape")
+    expect(page.locator(".criticalOverlay")).to_have_count(0)
     # Reproduce an active informational alarm while editing the long draft list.
     page.evaluate("""() => {
         const banner = document.createElement('div')
@@ -464,7 +473,8 @@ def verify(browser, address, output, server):
     page.set_viewport_size(dict(width=1180,height=820))
     button("Automatisch einrichten").click()
     expect(page.get_by_text("Aktiviere die Produktion",exact=False)).to_be_visible()
-    button("Einrichtung schließen").click()
+    page.mouse.click(4, 4)
+    expect(page.locator("dialog.setupPanel")).not_to_be_visible()
     # Temporary production with no IPs, server URLs or activated checks.
     pid = page.get_by_label("Aktive Produktion").input_value()
     assert page.request.post(f"{address}/api/mode/{pid}?value=active").ok
@@ -494,7 +504,8 @@ def verify(browser, address, output, server):
     capture("auto-setup")
     button("Erneut prüfen").click()
     expect(page.get_by_text("0 Änderungen gespeichert",exact=False)).to_be_visible()
-    button("Einrichtung schließen").click()
+    page.mouse.click(4, 4)
+    expect(page.locator("dialog.setupPanel")).not_to_be_visible()
     # Exercise the local credential editor without contacting the real QLab.
     from unittest.mock import patch
     from backend import show, qlab_access

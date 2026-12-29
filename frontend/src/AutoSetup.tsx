@@ -72,6 +72,12 @@ export function AutoSetup({
         className="setupPanel"
         ref={box}
         aria-label="Automatische Einrichtung"
+        onClick={(e) => {
+          if (busy || e.target !== e.currentTarget) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX >= r.right || e.clientY < r.top || e.clientY >= r.bottom)
+            e.currentTarget.close();
+        }}
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}

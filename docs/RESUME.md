@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Menüleistenfenster und App-Dialoge schließen bei Außenklick. Escape schließt den obersten Dialog. Kritische Meldungen bleiben über „Alarm öffnen“ erreichbar.
+
 - Das Menüleistenfenster zeigt den Wachschutz für Haupt-Mac und Licht-Mac getrennt über die vorhandenen Statusmeldungen.
 
 - „Alle quittieren“ erfasst alle noch unquittierten aktiven Meldungen der ausgewählten Produktion einschließlich Informationen, Folgefehlern und stummgeschalteten Meldungen.
@@ -85,6 +87,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- Außenklick und Escape für Popups umgesetzt.
+
 - Wachschutzanzeige im Menüleistenfenster ergänzt.
 
 - Sammelquittierung getestet und installiert. Einlass und lokaler Wachschutz nach Neustart bestätigt.
@@ -138,6 +142,8 @@ Menüleistenstatus und Checkboxen geprüft. Nächste Abnahme bei regulärem Phas
 MA-Net3 mit grandMA3 onPC 2.5.1.1 geprüft. Sessionrolle bleibt offen. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
 
 ## Konkret nächste Schritte
+
+Menüleistenfenster mit Klick in StageWatch und in eine andere App am Mac prüfen.
 
 Beim nächsten regulären Wechsel auf Einlass die Reaktionszeit prüfen.
 

@@ -629,6 +629,24 @@ extension Monitor: WKNavigationDelegate {
 }
 
 extension Monitor: WKUIDelegate {
+  // Backdrop clicks cancel the sheet without activating the underlying control.
+  private func presentDialog(_ alert: NSAlert, completion: @escaping (NSApplication.ModalResponse) -> Void = { _ in }) {
+    let parent = window
+    let monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .keyDown]) { event in
+      guard parent.attachedSheet === alert.window else { return event }
+      let escape = event.type == .keyDown && event.keyCode == 53 && event.window === alert.window
+      if escape || (event.type == .leftMouseDown && event.window === parent) {
+        parent.endSheet(alert.window, returnCode: .cancel)
+        return nil
+      }
+      return event
+    }
+    alert.beginSheetModal(for: parent) { result in
+      if let monitor { NSEvent.removeMonitor(monitor) }
+      completion(result)
+    }
+  }
+
   private func dialog(_ text: String, confirm: Bool = false) -> NSAlert {
     let alert = NSAlert()
     alert.messageText = "StageWatch"
@@ -646,7 +664,7 @@ extension Monitor: WKUIDelegate {
       completionHandler()
       return
     }
-    dialog(message).beginSheetModal(for: window) { _ in completionHandler() }
+    presentDialog(dialog(message)) { _ in completionHandler() }
   }
 
   func webView(
@@ -657,7 +675,7 @@ extension Monitor: WKUIDelegate {
       completionHandler(false)
       return
     }
-    dialog(message, confirm: true).beginSheetModal(for: window) {
+    presentDialog(dialog(message, confirm: true)) {
       completionHandler($0 == .alertFirstButtonReturn)
     }
   }
@@ -676,7 +694,7 @@ extension Monitor: WKUIDelegate {
     let alert = dialog(prompt, confirm: true)
     alert.accessoryView = field
     alert.window.initialFirstResponder = field
-    alert.beginSheetModal(for: window) {
+    presentDialog(alert) {
       completionHandler($0 == .alertFirstButtonReturn ? field.stringValue : nil)
     }
   }
@@ -722,8 +740,7 @@ extension Monitor: WKDownloadDelegate {
       (response as? HTTPURLResponse)?.statusCode ?? 200 == 200
     else {
       completionHandler(nil)
-      dialog("Export nicht verfügbar. Anmeldung und Berechtigungen prüfen.")
-        .beginSheetModal(for: window)
+      presentDialog(dialog("Export nicht verfügbar. Anmeldung und Berechtigungen prüfen."))
       return
     }
     let panel = NSSavePanel()
@@ -743,8 +760,7 @@ extension Monitor: WKDownloadDelegate {
       // WKDownload requires a new file. Never delete existing files on its behalf.
       guard !FileManager.default.fileExists(atPath: url.path) else {
         completionHandler(nil)
-        self.dialog("Datei bereits vorhanden. Bitte mit neuem Namen exportieren.")
-          .beginSheetModal(for: self.window)
+        self.presentDialog(self.dialog("Datei bereits vorhanden. Bitte mit neuem Namen exportieren."))
         return
       }
       completionHandler(url)
@@ -753,7 +769,6 @@ extension Monitor: WKDownloadDelegate {
 
   func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
     guard download.webView === web, (error as NSError).code != NSURLErrorCancelled else { return }
-    dialog("Export konnte nicht gespeichert werden. Bitte erneut versuchen.")
-      .beginSheetModal(for: window)
+    presentDialog(dialog("Export konnte nicht gespeichert werden. Bitte erneut versuchen."))
   }
 }

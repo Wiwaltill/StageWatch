@@ -1,3 +1,4 @@
+import { Overlay } from "./Overlay";
 import { desktop, native, useCommand } from "./Desktop";
 import { useEffect, useRef, useState } from "react";
 import type { Device, Production, State, EventRow } from "./main";
@@ -133,6 +134,8 @@ export default function Alarm({
         affected(ds.find((x) => x.id === a.device)).length,
   );
   const critical = sorted.filter((x) => x.level === "critical");
+  const [minimized, minimize] = useState<number[]>([]);
+  const collapsed = critical.length > 0 && critical.every((e) => minimized.includes(e.id));
   const current = critical[index % critical.length] || sorted[0];
   const trial = !!test && !critical.length,
     level = trial ? (test === "multi" ? "critical" : test) : current?.level;
@@ -160,7 +163,7 @@ export default function Alarm({
   return (
     <>
       {settings && (
-        <div className="overlay alarmSettings">
+        <Overlay className="alarmSettings" close={() => change(false)}>
           <section className="alarmCard">
             <div className="row">
               <h2 className="grow">
@@ -282,7 +285,7 @@ export default function Alarm({
               ))}
             </div>
           </section>
-        </div>
+        </Overlay>
       )}
       {!live || (trial && test === "offline") ? (
         <div className="lost" role="alert">
@@ -299,8 +302,8 @@ export default function Alarm({
           {level && (
             <div className={"edge " + level + (cfg.static ? " static" : "")} />
           )}
-          {level === "critical" ? (
-            <div className="overlay criticalOverlay">
+          {level === "critical" && !collapsed ? (
+            <Overlay className="criticalOverlay" close={() => trial ? quit() : minimize(critical.map((e) => e.id))}>
               <section
                 className="alarmCard"
                 role="alertdialog"
@@ -437,11 +440,12 @@ export default function Alarm({
                 )}
                 {trial && <button onClick={quit}>Test beenden</button>}
               </section>
-            </div>
+            </Overlay>
           ) : (
             level && (
               <div className={"banner " + level}>
                 {trial ? "TEST · " : ""}
+                {collapsed && <button onClick={() => minimize([])}>Alarm öffnen</button>}
                 {names[level]} ·{" "}
                 {trial ? "Testgerät" : current.name + " · " + current.reason}
                 {trial && <button onClick={quit}>Test beenden</button>}
