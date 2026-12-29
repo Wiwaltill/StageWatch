@@ -218,3 +218,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 - Lokale Anmeldung erfolgreich. Die Prüfung lief zunächst beim Playhead in eine Zeitüberschreitung. Die OSC-Antwort trägt den Playhead-Pfad, die JSON-Adresse die aufgelöste Cue-Nummer. Nur bei gleichem Workspace, passender Nummer und Eigenschaft zuordnen. Bei Wechsel zwischen den Abfragen keinen fremden Namen übernehmen.
 - Korrigierter Adapter live geprüft. Eine laufende Cue ohne Nummer, aktive Liste ohne Nummer und Playhead mit Nummer und Name stimmen mit den direkten Antworten überein. Kein Steuerbefehl. Keine persönlichen Showdaten im Testbestand.
+- Stand ef7864c separat geprüft. 222 Python-Tests, Frontend, Chrome an neun Größen, WKWebView und macOS-Paket bestanden. Bei Phase 0 gesichert und installiert. Server, ausgelieferte Dateien, Datenbank und Produktion geprüft. Die Kommunikationsmeldung wurde als erholt geschlossen. Keine Sichtprüfung im angemeldeten Fenster.
