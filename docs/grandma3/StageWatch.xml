@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GMA3 DataVersion="2.5.1.1">
+    <UserPlugin Name="StageWatch" Guid="DA BB BC AE 8C 42 4E 65 AC A1 32 D8 7A 57 93 99" Version="1.0.0.0">
+        <ComponentLua Guid="18 77 8E ED F5 0A 4E 90 AD 77 34 80 B9 62 85 93">
+            <FileContent Size="1">
+                <Block Base64="LS0gT3B0aW9uYWwgb25lLWhvdXIgaGVhcnRiZWF0IGZvciBhIGRlZGljYXRlZCBPU0MgT1VUIGVudHJ5LiBTdGFydCBvbmNlIG1hbnVhbGx5Lgpsb2NhbCBvdXRwdXQgPSAxCgpsb2NhbCBmdW5jdGlvbiBsYWJlbChoYW5kbGUpCiAgICBpZiBub3QgaGFuZGxlIHRoZW4gcmV0dXJuICIiIGVuZAogICAgLS0gTmV2ZXIgcGFzcyBxdW90ZXMsIHNlcGFyYXRvcnMgb3IgZXhlY3V0YWJsZSBpbnB1dCB0aHJvdWdoIENtZC4KICAgIHJldHVybiB0b3N0cmluZyhoYW5kbGUubmFtZSBvciAiIik6Z3N1YigiW15hLXpBLVowLTkgLl8lLV0iLCAiXyIpOnN1YigxLCA2MCkKZW5kCgpsb2NhbCBmdW5jdGlvbiBleHBvcnQoKQogICAgbG9jYWwgc2VxID0gU2VsZWN0ZWRTZXF1ZW5jZSgpCiAgICBsb2NhbCBjdWUgPSBzZXEgYW5kIEdldEN1cnJlbnRDdWUoKSBvciBuaWwKICAgIGxvY2FsIHBheWxvYWQgPSBsYWJlbChzZXEpIC4uICJ8IiAuLiBsYWJlbChjdWUpCiAgICBDbWQoJ1NlbmRPU0MgJyAuLiBvdXRwdXQgLi4gJyAiL3N0YWdld2F0Y2gvbWEzLHMsJyAuLiBwYXlsb2FkIC4uICciJykKZW5kCgpyZXR1cm4gZnVuY3Rpb24oKQogICAgVGltZXIoZnVuY3Rpb24oKSBwY2FsbChleHBvcnQpIGVuZCwgMSwgMzYwMCkKZW5kCg=="/>
+            </FileContent>
+        </ComponentLua>
+    </UserPlugin>
+</GMA3>

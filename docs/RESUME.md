@@ -33,11 +33,13 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- grandMA3 onPC 2.5.1.1 · [StageWatch.xml](grandma3/StageWatch.xml) enthält den OSC-Sender vollständig. Kein separater Lua-Import nötig.
+
 M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Switches über Ping und SNMPv3 geprüft. Je zwölf Ports und grüne Anzeige per Frontendlogik bestätigt, keine Sichtprüfung im angemeldeten Fenster.
 
 ## Aktuell bearbeitete Aufgabe
 
-Lokaler Test abgeschlossen. GitHub-Prüfungen für 578d022 gestartet.
+Ein-Datei-Plugin paketiert und mit dem Quelltext verglichen. Als Nächstes Import in einer Testshow und OSC-Empfang nach Konfiguration des StageWatch-Empfängers prüfen. Ohne Freigabe keine Installation auf dem Lichtsystem.
 
 ## Konkret nächste Schritte
 
