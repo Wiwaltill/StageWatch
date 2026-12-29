@@ -2,6 +2,8 @@
 
 ## Lokales SHA512- oder SHA-Leseprofil ohne Verschlüsselung
 
+- M4250 akzeptiert dieselbe MAC in weiteren VLAN-Netzen, wenn die Management-IP eindeutig zur hinterlegten MAC gehört. Bei weiteren Treffern im Management-Subnetz bleibt der SNMP-Zugang gesperrt. Automatischer IP-Wechsel und Magewell bleiben unverändert.
+
 Unter **Produktion → Integrationen → Netgear M4250 · SNMPv3-Zugangsdaten** als lokaler Administrator für jedes Gerät den SNMP-Lesebenutzer und das Authentifizierungspasswort eingeben. Das Verfahren des Switch-Kontos auswählen. SHA512 ist die Vorgabe für neue Profile. SHA bezeichnet SHA-1. Beide arbeiten mit Encryption None (authNoPriv) in einem vertrauenswürdigen Netz verwenden. Die SNMP-Nutzdaten sind unverschlüsselt. Passwörter mit 8–255 druckbaren ASCII-Zeichen ohne Leerzeichen werden unterstützt. Speichern hat Vorrang vor einem externen Profil. Entfernen stellt die vorherige Konfiguration wieder her.
 
 StageWatch speichert das Passwort wiederherstellbar mit Dateirechten 0600 außerhalb der Datenbank unter StageWatch-Credentials, gebunden an Produktion, Geräte-ID und normalisierte MAC-Adresse, ohne MAC weiterhin IP. FileVault verwenden. Für SHA512 verwendet StageWatch PySNMP mit USM HMAC-SHA-512-384 und numerischen GET-Abfragen. Nur für SHA-1 liest Net-SNMP ein temporäres privates Profil. Es gibt keinen automatischen Wechsel auf ein schwächeres Verfahren. Keine Geheimnisse in Prozessargumenten oder Exporten. Vor Gerätewechsel oder Änderung der MAC den Zugang entfernen. Ohne Desktop-Datenordner nur flüchtige Speicherung.

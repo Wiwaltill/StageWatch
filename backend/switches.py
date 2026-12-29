@@ -232,7 +232,7 @@ async def probe(name, d, c, batch):
         return memory["result"]
     try:
         async with batch.limit:
-            if token and not await device_access.verified(d):
+            if token and not await device_access.verified(d, switch=True):
                 return sample(Hinweis="Switch-MAC nicht eindeutig bestätigt")
             if token.count(":") == 2:
                 from .snmp_sha512 import reader

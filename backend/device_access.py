@@ -21,7 +21,7 @@ def origin(service, d):
         return None
 
 
-async def verified(d):
+async def verified(d, *, switch=False):
     raw = d.get("options", {}).get("discoveryMac", "")
     if not raw:
         return True
@@ -34,6 +34,13 @@ async def verified(d):
         cache = discovery.neighbours(arp or "", nets, own)
     except OSError:
         return False
-    return cache.get(str(d["host"])) == {address} and sum(
-        address in entries for entries in cache.values()
-    ) == 1
+    host = str(d["host"])
+    if cache.get(host) != {address}:
+        return False
+    # Switch VLAN interfaces may share the management MAC across subnets.
+    management = [net for net in nets if IPv4Address(host) in net]
+    for ip, entries in cache.items():
+        if ip != host and address in entries:
+            if not switch or not management or any(IPv4Address(ip) in net for net in management):
+                return False
+    return True

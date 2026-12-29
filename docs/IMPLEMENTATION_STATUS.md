@@ -147,3 +147,5 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Dashboard zeigt standardmäßig die letzte Minute für CPU und Netzwerk. Eigene Mac-Auswahl unter Darstellung. Längere Systemverläufe unverändert.
 
 - 200 Tests bestanden, inklusive sechs Stunden simulierter Messpunkte mit rollendem Minutenfenster. Browser in neun Größen und nativer WKWebView-Test bestanden.
+
+| M4250 mit mehreren VLAN-Adressen | Automatisch und live getestet | 201 Tests, Frontend, WKWebView und Paket bestanden. Sandbox blockierte zunächst Testport und SNMP, außerhalb erfolgreich. Beide Switches mit je zwölf Ports verbunden. |

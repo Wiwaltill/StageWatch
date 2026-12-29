@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- M4250 akzeptiert dieselbe MAC in weiteren VLAN-Netzen, wenn die Management-IP eindeutig zur hinterlegten MAC gehört. Bei weiteren Treffern im Management-Subnetz bleibt der SNMP-Zugang gesperrt. Automatischer IP-Wechsel und Magewell bleiben unverändert.
+
 - Dashboard zeigt standardmäßig die letzte Minute für CPU und Netzwerk. Eigene Mac-Auswahl unter Darstellung. Längere Systemverläufe unverändert.
 
 - Technische M4250-Felder aus der Standardmaske entfernt. Bei Bedarf unter den weiteren Optionen aufklappen. Browser an neun Größen und WKWebView bestanden.
@@ -31,99 +33,11 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
-- Rollende Dashboard-Minute. Die neue Mac-Einstellung dashboardMinutes startet auch bei einer bisherigen längeren Einstellung mit einer Minute.
-
-- Netzwerkverlauf und Switch-Editor. Reale Messung über eine 32-Bit-Grenze ohne Ausfall der neuen Rate bestätigt.
-
-- Stream Decks als dritte Ebene im Netzwerkbaum. Bei einem geplanten Wechsel die Zuordnung nach dem nächsten Companion-Abgleich prüfen.
-
-- Netzwerkbaum mit grafischer Anzeige paralleler Switch-Verbindungen. Nächste Hardwareprüfung bei einem geplanten Kabelwechsel.
-
-- Automatische Netzwerktopologie mit beidseitig bestätigten LLDP-Portpaaren, separaten Abhängigkeiten und aktueller PoE-Anzeige.
-
-- Automatische MAC-Erfassung beim ersten eindeutigen Direktkontakt. Keine zusätzlichen Geräteabfragen.
-
-- Netgear M4250-10G2F-PoE+ zeigt portgenaue Leistung, LLDP-Nachbarn und eindeutige Gerätezuordnungen anhand der Switch- und ARP-Tabellen.
-
-- Netgear M4250 unterstützt SNMPv3 mit SHA512 und Encryption None über den eingebetteten PySNMP-Client. Bestehende SHA-1-Profile bleiben lesbar.
-
-- Netgear M4250 unterstützt lokale SNMPv3-Leseprofile mit SHA ohne Verschlüsselung unter Integrationen. Eindeutige Portnamen können die zwölf physischen Anschlüsse automatisch zuordnen.
-
-- Sennheiser SR IEM G4 unterstützt direkte Statusabfragen. Dashboard und Audioübersicht zeigen Frequenz, Modus und HF-Stummschaltung.
-
-- BirdDog PLAY erscheint bei bestätigtem NDI-Empfang grün. Der Signalweg zeigt für PLAY keinen HDMI-Status. Magewell behält die Ausgangsprüfung.
-
-- Signalwege zeigen den gemeldeten Decoderausgang ohne zusätzliche Bildbestätigung. Die Zielzuordnung bleibt erhalten.
-
-- Direkt abgefragte Magewell-Decoder werden bei verbundener NDI-Quelle, gültigen Videodaten und verbundenem oder aktivem Ausgang grün. Warnungen und Fehler behalten Vorrang. Der Signalweg trennt den Anschluss von der Sichtprüfung.
-
-- Magewell Pro Convert unterstützt lokale Zugangsdaten je Decoder unter Integrationen und erneuert abgelaufene Sitzungen für lesende Statusabfragen.
-
-- BirdDog PLAY erkennt die kurzen Statusfelder für Verbindung, Auflösung, Bildrate und Bitrate. Quellen werden ohne eigenen NDI-Empfänger zugeordnet. Magewell-Signalprüfung bei geschützter API weiterhin offen.
-- Aktuelle Modulverbindungen beider ATEM-Adapter und weiterer Integrationen erscheinen grün und zählen im Dashboard als online. Betriebszustand, Signal und Aufnahme bleiben getrennt. Warnungen und Fehler haben Vorrang. Live-Test des verbundenen SDI Pro ISO offen.
-- Breitere Eingabemasken, getrennte Aktionsleisten, flexible Feldgruppen und mehr Platz in Alarmen und der automatischen Einrichtung. Bei sehr niedrigen Fenstern scrollen die Leisten mit. Sichtprüfung auf einem realen iPad offen.
-- Erwartungsmatrix mit getrennten Werkzeugen, Hinweisen und gleich breiten Phasen. Flexible Spalten für Betriebsphasen, Checklisten, Produktionen, Switches und Systemperformance. Arbeitsfläche auch über 2160 px. Browser und WKWebView geprüft.
-- Alle fünf Systemseiten nutzen die Fensterbreite. Ab 800 px stehen zwei Spalten bereit, die Diagnose zeigt ab 1160 px drei Gruppen und darunter die Lesefehler je Adapter. Browser und WKWebView geprüft.
-- Integrationen zeigen offene Geräte in gleich breiten Karten mit separaten Hinweisen und mehr Abstand zwischen den Abschnitten. Browser und WKWebView geprüft.
-- Licht und Timecode sowie Audio und Funk erhalten umlaufende Innenabstände. Die Timecode-Ziffern passen sich der Kartenbreite an. Eine fehlende Art-Net-Adresse erscheint als Strich. Browser und WKWebView geprüft.
-- Integrationen zeigen fehlende Angaben pro Gerät mit direktem Einstieg in die Bearbeitung. 171 Tests, neun Browsergrößen und WKWebView bestanden. Keine Übernahme von IPs zwischen Produktionen.
-- Vorlage und Einrichtung bereiten QLXD4, M4250, Licht-Mac und passives grandMA3 OSC vor. Keine angenommene USB-Verbindung. Nach Korrektur eines Importzyklus 171 Tests bestanden. Hardwareabnahme offen.
-- Automatische Vorgaben werten Mac-Prozesse und NDI-Ankündigungen direkt aus und prüfen Decoder und Multiview im Systemcheck und in der Show auf Signal. Eigene Regeln bleiben vorrangig. 170 Tests, neun Browsergrößen und WKWebView bestanden.
-- Die Erwartungsmatrix nutzt den Gerätebestand der Geräteübersicht ohne Suchfilter. Gelöschte Geräte entfallen auch aus Auswahl und Bearbeitung. Hinzufügen und Löschen bei geöffneter Matrix im Browser getestet. 160 Tests, neun Browsergrößen und WKWebView bestanden.
-- Ein aktueller erfolgreicher Ping des Swissonic Stage Routers zählt in der Online-Kachel und im Filter. Die Beschriftung „Erreichbar“ bleibt erhalten. 160 Tests, JS-Tests, neun Browsergrößen und WKWebView bestanden.
-- Direkte Decoderantworten ordnen aktuelle Quellen und Empfangsstatus getrennt vom Plan zu. 160 Tests, neun Browsergrößen und WKWebView bestanden. Simulierter Quellenwechsel mit Planabweichung im Browser bestätigt. Alle fünf realen Decoder beim Test offline, Hardwareabnahme offen.
-- Direkte Decoderprüfung mit getrenntem Ping, API- und Signalstatus. 158 Tests, JS-Anzeige, neun Browsergrößen und WKWebView bestanden. Fünf Decoder in Karneval-Produktionskopie eingerichtet und lesend geprüft. Alle offline, positive Hardwareabnahme offen.
-- Sichtbare NDI-Namen zählen grün zu Online, fehlende rot zu Fehler. Bei ausgefallener Suche bleibt der Status unbekannt. 155 Tests, JS-Anzeigetests, neun Browsergrößen und WKWebView bestanden. Alle drei Karneval-Quellen passiv gefunden. Offline mit Testdaten geprüft.
-- Show Timer · erscheint vor Clientnamen in der Anzeige. Originalnamen bleiben für Bearbeitung und Synchronisation erhalten. 154 Tests, JS-Tests, neun Browsergrößen und WKWebView bestanden.
-- Statuspunkt und Text verwenden dieselbe grüne Kategorie wie die Online-Kachel. Browser prüft beide Farben. 154 Tests, neun Browsergrößen und WKWebView bestanden.
-- Online-Zähler und Filter berücksichtigen Läuft, Modul verbunden und Verbunden. Technischer Status bleibt separat. 154 Tests, JS-Tests, neun Browsergrößen, WKWebView und Pakettest bestanden. Lokales Update einschließlich Framevergleich installiert und Neustart geprüft.
-- Laufend geschätzte Abweichung und direkter Vergleich der angezeigten Endframes für eindeutige Paare gleicher Gruppe und Rate. 154 Tests, JS-Vergleichstests, neun Browsergrößen und WKWebView bestanden. Simulierter MTC-Vorsprung von einem Frame im Dashboard bestätigt.
-- FOH und Widget zeigen bei unterbrochenem MTC oder ArtTimeCode den letzten empfangenen Frame mit Quelle und Phasenwarnung. 154 Tests, WKWebView und neun Browsergrößen bestanden. Simulierter MTC-Stopp im Dashboard bestätigt, keine Zeitgeber gesteuert.
-- Standortvariablen per GET auswerten, bei eindeutigen Paaren Dock-Verknüpfungen nachführen und bei Local lösen. 154 Tests, neun Browsergrößen und WKWebView bestanden. In der Produktionskopie zwei korrigierte Zuordnungen und das Entfernen des unbenutzten dritten Docks geprüft.
-- Löschmeldung nennt alle blockierenden Geräte mit Beziehungsart sowie Netzwerkreferenzen. 18 API- und Adaptertests bestanden.
-- Modellfilter entfernt, getrennte Surfaces explizit als offline anzeigen. 152 Tests, Status-Anzeigetest, neun Browsergrößen und WKWebView bestanden. In der Produktionskopie alle acht Surface-Zuordnungen und Einzelstatus über GET bestätigt, fünf verbunden. Keine zusätzlichen NDI-Streams.
-- Displayliste per lokalem GET alle 15 Sekunden außerhalb der Show abgleichen. Nur bestätigte Löschungen automatisch verwalteter unveränderter Displays ohne Verweise übernehmen. 152 Tests, Anzeigeprüfung, neun Browsergrößen und WKWebView bestanden. Karneval 2027 meldet derzeit keine Displays. Offline und Löschen mit Testdaten geprüft, Hardwareprobe offen.
-- Alle 30 Sekunden lesender Abgleich außerhalb der Show. Neue Decks automatisch anlegen, unveränderte automatisch angelegte Geräte ohne Verweise nach zweimaligem Fehlen entfernen. 149 Tests, neun Browsergrößen und WKWebView bestanden. Karneval 2027 per GET geprüft, alle vier Einzelstatus stimmen mit der Liste überein, drei verbunden. Löschung nur mit Testdaten geprüft.
-- Companion-Verbindungen erscheinen ausschließlich beim Stream Deck. Ein Dock ohne eigene Prüfung bleibt in der Geräteliste nicht konfiguriert. Regression mit simulierter Surface, 148 Tests und neun Browsergrößen bestanden.
-- Die installierte Mac-App ersetzt die bisherige RAM-Lösung durch eine separate Klartextdatei pro Ursprung (0700/0600), mit lokalem Entfernen. Companion weiterhin nur per GET. 148 Tests, Prozesswechsel mit Testschlüssel, neun Browsergrößen und WKWebView bestanden. Echter Key muss einmal lokal eingegeben werden.
-- Anzeige und Alarme für dedizierte Timecode-Signale getrennt. 147 Tests und neun Browsergrößen bestanden. Erster Testlauf mit fehlendem Gerätetyp im Scheduler korrigiert. Liveprüfung in Aufbau bestanden. Zunächst beide unbekannt ohne Pakete, dann beide grün „Läuft“ bei 25 fps in einer isolierten Browseransicht der zwei Produktionseinträge mit echten Eingangsdaten. Art-Net passiv mitgelesen, MTC über CoreMIDI. Phasenwechsel nur simuliert. Installierte App neu gestartet, 46 Konfigurationen unverändert.
-- Der Vorlageneintrag bleibt für Abhängigkeiten erhalten. 45 sichtbare Geräte, MacBook Licht weiterhin aufgeführt. 145 Python-Tests und neun Browsergrößen bestanden.
-- Art-Net-Suche wertet lokale Broadcast-Ziele und vorhandene StageWatch-Sockets aus. Absenderprüfung bleibt strikt. 145 Tests einschließlich 25-fps-Broadcast bestanden.
-- Keychain-Zugriff und Token aus Umgebungsvariablen entfernt. Nach dem Neustart Lesetoken erneut eingeben. 144 Tests bestanden.
-- Multiview in App-Erkennung, Vorlage, Geräteeditor und Systemüberwachung vereinheitlicht. NDI-Sender separat belassen. 144 Python-Tests und neun Browsergrößen bestanden.
-- Signalzuordnungen und Grenzen der passiven Erkennung dokumentiert. Export-Rundlauf, Teilbefunde und 143 Tests bestanden. Livevergleich bei laufender Timeline und Surface-Freigabe noch ausstehend.
-- Origin-gebundener GET-Test und eindeutige Stream-Deck-Zuordnung, Dock ohne IP als indirekter Teilbefund. 143 Tests und neun Browsergrößen bestanden. Erfolgreicher Hardwareabruf mit Lesetoken ausstehend.
-- Eindeutige laufende Signale ergänzen leere Zuordnungen. Bestehende Empfänger werden im Server wiederverwendet, belegte Ports bleiben unangetastet. 141 Tests bestanden.
-- NDI-Quelle anhand eindeutiger Ankündigungen zuordnen oder im Editor wählen. Keine Aussage über Bildfluss. 140 Tests bestanden.
-- Super Timecode Converter in Vorlage, Art-Net-Quelle und Prozessanzeige einheitlich benennen. Alte Vorlagennamen werden bei der Anzeige berücksichtigt. Originalaufträge unverändert belassen.
-- Geräteeditor wählt Prüfungen anhand von Profil, Modellname und Adresse vor. Gespeicherte Prüfungen haben Vorrang. Nur passende Felder erscheinen, die manuelle Auswahl bleibt verfügbar. Regeln unter frontend/src/deviceChecks.ts, Tests unter bench/browser.py. Keine automatische Bestandsmigration.
-- Infozeile beim Scrollen oben und unten mit Abstand anzeigen. Geräteprüfungen im responsiven Raster ausrichten und die einzelne Null neben dem TCP-Port entfernen. Bei Änderungen im Geräteeditor die Browseraufnahmen banner, popup und checks vergleichen.
-- Sony und Hisense können über Companion bei aktueller, vollständiger Kommunikation und bestätigtem Betrieb grün werden. Die direkte Netzwerkerreichbarkeit bleibt ungeprüft. Lesender Abgleich aller 46 Einträge abgeschlossen. BirdDog-Modulstatus und fehlende Client-Zuordnungen weiter prüfen.
-- Navigation bleibt beim Scrollen oben. Dialoge überdecken die Infozeile und sperren das Scrollen im Hintergrund.
-- Lokale Netzsuche mit eindeutigem Namens- oder MAC-Abgleich und optionaler Wiederholung je Minute ergänzt. 135 Python-Tests, Statusprüfung, Frontend-Build und neun Browsergrößen bestanden.
-- Aktuelle Teilbefunde für Mac-Prozesse, Ping und Kommunikation in Dashboard und Geräteansicht anzeigen. Betriebsbewertung bleibt getrennt.
-- Aktive IPv4-Netze automatisch erkennen, Ping und TCP über Systemrouten führen und die manuelle Netzwerkseite entfernen.
-- Fehlende Netzwerkantworten im Einrichtungsdialog live und getrennt von Zuordnungen anzeigen. 128 Tests und neun Browsergrößen bestanden.
-- Automatische Einrichtung für aktive Produktionen mit GET-Abgleich und lokaler Speicherung ergänzt. 128 Tests und Browserprüfung bestanden.
-- Lokale Mac-Prozesse werden separat vom Betriebszustand erkannt. Fünf laufende Anwendungen im Abgleich gefunden.
-
-Für Karneval 2027 wurden neun Geräte mit der Automatik eingerichtet oder auf präzisere Prüfungen umgestellt. Der Abgleich nach dem Speichern ergab keine weiteren eindeutigen Änderungen. Konkrete Adressen und private Konfiguration bleiben lokal. Keine Steuerbefehle senden.
-
-Kompakte Geräteliste mit Fehlerpriorität, Schnellerfassung und Vorschlägen für nummerierte Serien ergänzt.
-
-Menü, Titelzeile, Hinweisleiste und Statuskarten verkleinert.
-
-Abstand zwischen Menü und Hinweisleiste an die Seitenränder angepasst. Option „Angemeldet bleiben“ für 30 Tage ergänzt. Anmeldeformular auf Kartenbreite begrenzt und Layoutprüfungen ergänzt. Vorher 1.1.0-rc.1 mit Screenshots und Paketnachweisen übergeben – Mac-Paket, 122 Python-Tests, Frontend, Browser, AppKit, WKWebView, Update und Wiederanlauf bestanden. [Mac-Build](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622), [Push-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315684) und [PR-CI](https://github.com/Wiwaltill/StageWatch/actions/runs/52183319787) für den Paketstand erfolgreich.
+M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Switches über Ping und SNMPv3 geprüft. Je zwölf Ports und grüne Anzeige per Frontendlogik bestätigt, keine Sichtprüfung im angemeldeten Fenster.
 
 ## Aktuell bearbeitete Aufgabe
 
-Beide M4250 mit SHA512/authNoPriv live gelesen. Je zwölf eindeutige Portnamen und Empfangszähler bestätigt. PoE-Gruppe 1 und Portbelegung live geprüft. Offen bleibt die Identität an Switch 2 Port 8. Bei einem späteren Umstecken die Live-Zuordnung prüfen.
-
-IEM-G4-Adapter mit Sender getestet. Weitere Firmwarevarianten und reale HF-Stummschaltung bei Gelegenheit prüfen. Pegel benötigen ein Abonnement und bleiben deaktiviert.
-
-Magewell HDMI 1 mit Live-Daten geprüft. Nächste Schritte sind die Hardwaretests für HDMI 2 und SDI, sobald verfügbar. Ausgangsstatus der SDI-Firmware prüfen. Einen Bildstatus am Ziel erst bei einer passenden Zielgeräteintegration wieder vorsehen.
-
-Nach Anschluss der Timer-Clients und mit passender Companion-Lesefreigabe erneut abgleichen. Netzwerkmeldungen und Signalquellen am Gerät verifizieren. Nächste Phase ist die Hardwareabnahme im abgestimmten Wartungsfenster. Hierzu [H3](HARDWARE_VALIDATION.md) mit dem M3 Max, den vorgesehenen Ausgaben und einem echten iPad abarbeiten. Der bisherige Mac-Bestand bleibt unverändert.
+Lokaler Test abgeschlossen. GitHub-Prüfungen nach Push kontrollieren.
 
 ## Konkret nächste Schritte
 

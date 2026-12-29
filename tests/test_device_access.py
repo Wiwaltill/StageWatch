@@ -38,3 +38,22 @@ def test_passive_guard(monkeypatch):
         asyncio.run(magewell.summary(d, batch))
     result = asyncio.run(switches.probe("M4250", d, {}, batch))
     assert "MAC" in result["metrics"]["Hinweis"]
+
+
+def test_switch_vlan_alias(monkeypatch):
+    d = dict(host="10.0.0.1", options={"discoveryMac": "00:01:02:03:04:05"})
+    nets = {IPv4Network("10.0.0.0/24"): ["en0"], IPv4Network("10.0.30.0/24"): ["vlan2"]}
+    monkeypatch.setattr(discovery, "interfaces", lambda: (nets, set()))
+    line = "? (10.0.0.1) at 0:1:2:3:4:5 on en0"
+    alias = "? (10.0.30.1) at 0:1:2:3:4:5 on vlan2"
+    arp = line + "\n" + alias
+
+    async def output(*args):
+        return arp
+
+    monkeypatch.setattr(discovery, "output", output)
+    assert asyncio.run(device_access.verified(d, switch=True))
+    assert not asyncio.run(device_access.verified(d))
+    wrong = line.replace(":5 ", ":6 ")
+    for arp in [alias, wrong, line + "\n" + wrong, line + "\n" + line.replace(".1)", ".2)")]:
+        assert not asyncio.run(device_access.verified(d, switch=True))
