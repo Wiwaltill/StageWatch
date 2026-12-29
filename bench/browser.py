@@ -206,7 +206,7 @@ def verify(browser, address, output, server):
         data["sample"] = data["chart"][-1]
         route.fulfill(json=data)
 
-    tablet.route("**/api/system/*?dashboard=true&minutes=5", short_history)
+    tablet.route("**/api/system/*?dashboard=true&minutes=1", short_history)
     tablet.goto(address)
     expect(tablet.locator("main[data-role=view] .foh-card")).to_have_count(4)
     expect(tablet.locator(".foh-trace")).to_have_count(2)

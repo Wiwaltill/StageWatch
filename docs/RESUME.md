@@ -44,7 +44,7 @@
 
 - M4250 akzeptiert dieselbe MAC in weiteren VLAN-Netzen, wenn die Management-IP eindeutig zur hinterlegten MAC gehört. Bei weiteren Treffern im Management-Subnetz bleibt der SNMP-Zugang gesperrt. Automatischer IP-Wechsel und Magewell bleiben unverändert.
 
-- CPU und Netzwerk im Dashboard zeigen standardmäßig die letzten fünf Minuten. Gespeicherte Mac-Einstellungen und die Zeitwahl der Systemperformance bleiben erhalten.
+- Dashboard zeigt standardmäßig die letzte Minute für CPU und Netzwerk. Eigene Mac-Auswahl unter Darstellung. Längere Systemverläufe unverändert.
 
 - Technische M4250-Felder aus der Standardmaske entfernt. Bei Bedarf unter den weiteren Optionen aufklappen. Browser an neun Größen und WKWebView bestanden.
 
@@ -137,7 +137,7 @@ Die bisherige Installation speichert unter Application Support, getrennt vom ign
 
 ### Abgeschlossene Arbeiten
 
-- Dashboard-Diagramme starten ohne gespeicherte Zeitwahl mit fünf Minuten. Eine Minute bleibt auswählbar.
+- Rollende Dashboard-Minute. Die neue Mac-Einstellung dashboardMinutes startet auch bei einer bisherigen längeren Einstellung mit einer Minute.
 
 - Netzwerkverlauf und Switch-Editor. Reale Messung über eine 32-Bit-Grenze ohne Ausfall der neuen Rate bestätigt.
 
