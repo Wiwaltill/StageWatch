@@ -21,3 +21,7 @@
 ## Automatische Netzzuordnung
 
 Die vorhandene Host-Telemetrie liefert die aktiven IPv4-Präfixe ohne zusätzlichen Scan. Die WebSocket-Ansicht nutzt das spezifischste passende Präfix als flüchtige Gruppierung. Die tatsächliche Schnittstelle bestimmt das Betriebssystem je Ziel. Das vermeidet veraltete Bindungen bei DHCP-Wechsel. Gleich adressierte Netze benötigen weiterhin eindeutige Systemrouten. Alte Segmentnamen, VLAN-Daten und Netzreferenzen bleiben für den Austausch erhalten. Die entfernte Seitennummer 19 bleibt reserviert. Serverbindung, TLS und explizite Listener für Signalschnittstellen bleiben eigenständig.
+
+## ATEM direkt überwachen
+
+Ein Ausfall von Companion darf die Bildmischeranzeige nicht unterbrechen. Dafür belegt StageWatch pro aktiver Ziel-IP einen eigenen ATEM-Clientplatz. Das bestehende Adapter-Reconcile beendet die Sitzung bei Wartung, Adresswechsel oder Deaktivierung. Nur die Einrichtung nutzt optional Companion für Namen und IP. Ein Rückfall auf alte Modulvariablen könnte veraltete REC-Werte bestätigen und ist ausgeschlossen. Die Zahl paralleler Clients und die gemeldeten Felder je Firmware sind an der Hardware zu prüfen.

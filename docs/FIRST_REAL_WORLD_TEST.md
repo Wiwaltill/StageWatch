@@ -48,7 +48,7 @@ Mac und StageWatch-Version _____________________ · Leitung und Gewerke ________
 
 ## 7. ATEM
 
-- [ ] Die Companion-Instanzen des ATEM 2 M/E Constellation HD und ATEM SDI Pro ISO nach [Recording](RECORDING.md) unterscheiden. Beim Constellation Program und Preview beider M/E mit ATEM Software Control vergleichen.
+- [ ] Die direkten IPv4-Adressen des ATEM 2 M/E Constellation HD und ATEM SDI Pro ISO nach [Recording](RECORDING.md) unterscheiden. Beim Constellation Program und Preview beider M/E mit ATEM Software Control vergleichen.
 - [ ] Beim ISO vor Aufnahmebeginn den Zustand ohne Medium und anschließend mit dem vorgesehenen Testmedium prüfen. Während einer Aufnahme keine SSD trennen. Dauer, Restzeit, Volume und globale REC-Anzeige kontrollieren.
 - [ ] In der Erwartungsmatrix die drei Recorder für die Testphase anfordern. Von den Gewerken je eine kurze Aufnahme bestätigen lassen. Nacheinander einen geplanten Stopp und die Wiederaufnahme beobachten. Nach dem regulären Abschluss die tatsächlich erzeugten Dateien einschließlich jedes ISO-Kanals separat öffnen und beurteilen.
 

@@ -41,3 +41,9 @@ Show-Timer kann vorübergehend getrennte Displays ohne gespeichertes Profil aus 
 [NDIModel.swift](https://github.com/Wiwaltill/ndi-multiview/blob/c78d872/Sources/Multiview/NDIModel.swift), [MonitoringView.swift](https://github.com/Wiwaltill/ndi-multiview/blob/c78d872/Sources/Multiview/MonitoringView.swift) und [NDIBridge.h](https://github.com/Wiwaltill/ndi-multiview/blob/c78d872/Sources/NDIBridge/include/NDIBridge.h) enthalten interne Empfängerstatistiken und die Senderfunktion mv_sender_send. Der Diagnosepfad hängt von monitoringEnabled ab. Ein geschlossenes oder minimiertes Fenster kann Statistikupdates unterbrechen. Empfangsstatistiken belegen keinen erfolgreichen Ausgang.
 
 **Anforderung** an NDI-Multiview ist ein optionaler lokaler, fensterunabhängiger Metadatenexport pro Sender mit Quellname, aktivem Sender, fortlaufendem Frame-Zähler, Zeitpunkt des letzten gesendeten Frames, Soll-FPS und Erfassungszeit. In der Sendeschleife nur Zähler aktualisieren, außerhalb der Schleife maximal einmal pro Sekunde atomar schreiben. StageWatch kann später Stillstand, fehlende Daten und absichtliche Pause unterscheiden. Keine zusätzlichen Receiver oder Videodecoder. Empfang am Ziel bleibt eine separate Messung.
+
+## ATEM 2 M/E Constellation HD und SDI Pro ISO
+
+Die automatische Einrichtung kann mit dem gespeicherten Companion-Lesetoken über GET `/api/v2/connections/v1?include_config=true` aus eindeutigen bmd-atem-Einträgen Label und IPv4-Adresse übernehmen. Keine Secrets anfordern. Manuelle IP-Eingabe funktioniert ohne Companion. Details unter [Recording](RECORDING.md).
+
+Der Server empfängt pro aktiver IP eine direkte UDP-Sitzung auf Zielport 9910. `InCm` schließt den Initialzustand ab. `InPr`, `PrgI` und `PrvI` liefern Quellen und Busse. Beim ISO kommen `RTMS`, `RTMR`, `RMSu`, `RTMD` und `ISOi` hinzu. Der Adapter sendet ausschließlich Handshake und ACK. Eine Unterbrechung erfordert einen neuen vollständigen Zustand.

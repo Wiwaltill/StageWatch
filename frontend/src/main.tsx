@@ -1831,7 +1831,7 @@ function Fields({
       : undefined;
   const indirect = !!protectedProfile || has("Sony", "Hisense");
   const decoder = has("BirdDog", "Magewell");
-  const companion = has("Modul", "Sony", "Hisense", "ATEM", "ATEM ISO");
+  const companion = has("Modul", "Sony", "Hisense");
   const needsInstance =
     companion ||
     has("Oberfläche", "Timer-Client") ||
@@ -1843,6 +1843,8 @@ function Fields({
       has(
         "Ping",
         "TCP",
+        "ATEM",
+        "ATEM ISO",
         "M4250",
         "Sennheiser SR IEM G4",
         "Shure QLXD4",

@@ -277,7 +277,8 @@ def schedule(state, client, items, configs):
                 cached_local = (d.get("kind") == "Timecode-Signal" and d["checks"] in (
                     ["MIDI-Timecode"], ["ArtTimeCode"]
                 )) or d["checks"] in (["Agent · grandMA3"], ["Agent · DMX-Key"])
-                state.due[key] = time.monotonic() + (0 if cached_local else (5, 5, 10, 20)[retry])
+                live_atem = not failed and d["checks"] in (["ATEM"], ["ATEM ISO"])
+                state.due[key] = time.monotonic() + (0 if cached_local or live_atem else (5, 5, 10, 20)[retry])
                 if value[1]:
                     state.last_update = int(time.time())
                 state.generation += 1

@@ -2,8 +2,10 @@ import type { Device } from "./main";
 
 // Only adapters with explicit module/device communication qualify.
 // Ping, TCP, timecode and NDI discovery have separate evidence rules.
-const modules = ["Modul", "ATEM", "ATEM ISO", "Sony", "Hisense"];
+const modules = ["Modul", "Sony", "Hisense"];
 const connections = [
+  "ATEM",
+  "ATEM ISO",
   "Companion",
   "Show-Timer",
   "Timer-Client",

@@ -14,9 +14,9 @@ export function Fields({
   if (!iso && !checks?.includes("ATEM")) return null;
   return (
     <fieldset>
-      <legend>ATEM · bestehende Companion-Verbindung</legend>
+      <legend>ATEM · Direktverbindung</legend>
       <small>
-        Exakte Instanz angeben. Programm und Vorschau melden die Auswahl. Ein
+        IPv4-Adresse des Mischers angeben. Companion wird nur für die optionale Einrichtung benötigt. Programm und Vorschau melden die Auswahl. Ein
         anliegendes Bild ist damit noch ungeprüft.
       </small>
       {iso && (
@@ -272,7 +272,7 @@ export default function Recording({ p, ds }: { p: Production; ds: Device[] }) {
               : "Aktuell keine Aufnahme vorgeschrieben"}
           </h2>
           <small>
-            {phase?.name} · {p.demo ? "Simulation" : "Companion"} · Nur
+            {phase?.name} · {p.demo ? "Simulation" : "ATEM direkt · Sony via Companion"} · Nur
             bestätigte, aktuelle REC-Werte zählen.
           </small>
         </div>

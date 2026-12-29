@@ -40,7 +40,7 @@ export function defaultKind(checks: string[]) {
   if (checks.includes("Timer-Client")) return "Anwendungsclient";
   if (
     checks.some((x) =>
-      ["Sony", "Hisense", "Modul", "ATEM", "ATEM ISO"].includes(x),
+      ["Sony", "Hisense", "Modul"].includes(x),
     )
   )
     return "Companion-Verbindung";

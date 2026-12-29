@@ -168,3 +168,10 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Zunächst Steuerzeichen im Test fälschlich als leerer Name akzeptiert, Parser korrigiert. Browserfixture um fehlende Adressen ergänzt und Socket-Erzeugung im Test unterbunden. Danach 212 Python-Tests, Frontend, Browser an neun Größen, WKWebView und Paketbau bestanden.
 - Showwechsel und unabhängige Empfangsausfälle simuliert. Physische Ausfälle, andere Versionen, andere Sitzungsgruppen und Langzeitbetrieb offen. Die Rolle der Station wird nicht abgeleitet.
 - Anzeige mit real empfangenen Daten und passender Gerätekonfiguration im isolierten Browser bei 1440, 820 und 390 Pixeln geprüft. Kein Zugriff auf das angemeldete native Fenster.
+
+## ATEM · direkte Überwachung beider Bildmischer
+
+- Pro aktiver Ziel-IP eine UDP-Sitzung, Handshake und ACK. Name und Adresse optional über die Einrichtung mit Companion-Lesetoken. Keine automatische Änderung der produktiven Gerätedaten beim Update.
+- Simulierte Zustandsdaten für beide M/E, ISO, Medium, Stopp, Fehler, Duplikate und Paketverlust. 215 Python-Tests, Node-Prüfung der Statusanzeige, Frontend mit Node 22, Chrome in neun Größen sowie verdeckter WKWebView-Test bestanden. Das erste Starten der Browser- und nativen Tests in der Sandbox scheiterte am lokalen Port. Wiederholung außerhalb der Sandbox mit temporären Daten erfolgreich.
+- Live-Abgleich von Companion-Import, Firmware, gleichzeitigen Clients, PGM/PVW, REC, SSD und Ausfallverhalten offen. Keine realen ATEM-Prüfungen ausgelöst.
+- Vollständiger macOS-Build inklusive Upgrade, eingebettetem WKWebView-Test, Signatur, DMG und ZIP bestanden. Bei Phase 0 gesichert, installiert und regulär neu gestartet. App, einzelner Server, lokale HTTP-Antwort, ausgelieferte Dateien, Datenbankintegrität und beide Produktionsbestände geprüft. Die zwei bestehenden Geräte benötigen einmalig die IP-Zuordnung.

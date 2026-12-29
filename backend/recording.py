@@ -1,27 +1,11 @@
-"""Read the existing Companion session. Never open ATEM or camera connections."""
+"""Direct ATEM telemetry and recording assessment."""
 
 import re
 from functools import lru_cache
 
+from .atem import read, reconcile
+
 CHECKS = ["ATEM", "ATEM ISO"]
-BUS = {"program": "pgm1_input", "preview": "pvw1_input"}
-ISO = {
-    "recording": "record_active",
-    "recording_time": "record_duration_hms",
-    "remaining_time_seconds": "record_remaining_seconds",
-    "volume": "record_disk_volume",
-}
-# Only available through explicitly configured variable mappings, depending on module.
-EXTRA = {
-    "model",
-    "format",
-    "disk_connected",
-    "disk_error",
-    "recording_error",
-    "free_bytes",
-    "iso_enabled",
-    "disk_status",
-}
 
 
 def seconds(value):
@@ -45,11 +29,7 @@ def recorder_status(m, options, previous):
     elapsed = seconds(m.get("recording_time"))
     if elapsed is not None:
         m["recording_time_seconds"] = elapsed
-    # Companion 4.5 derives false from every non-Recording state, including
-    # absent ATEM status. Do not satisfy a STOP expectation from this alone.
-    if m.get("recording") not in ("true", "false") or (
-        m["recording"] == "false" and remaining is None
-    ):
+    if m.get("recording") not in ("true", "false"):
         m["recording"] = "unknown"
     if remaining is not None:
         limit = options.get("minMinutes", "10") or "10"
@@ -83,28 +63,17 @@ def recorder_status(m, options, previous):
 
 
 async def probe(name, d, c, batch):
-    mapping = dict(BUS)
-    if name == "ATEM":
-        mapping.update(program2="pgm2_input", preview2="pvw2_input")
-    else:
-        mapping.update(ISO)
-    mapping.update(
-        {k: v for k, v in d.get("variables", {}).items() if k in mapping or k in EXTRA}
-    )
-    result = await batch.companion("Modul", dict(d, variables=mapping), c)
-    m = result["metrics"]
-    if result["communication"] != "ok":
-        for key in mapping:
-            m.pop(key, None)
-        return result
-    if name == "ATEM ISO":
-        key = (
-            d["production"],
-            d["id"],
-            c["companion"],
-            c["companion_port"],
-            d["instance"],
-            mapping["volume"],
-        )
-        result["operation"] = recorder_status(m, d.get("options", {}), observed(key))
-    return result
+    from .telemetry import sample
+
+    iso = name == "ATEM ISO"
+    try:
+        metrics = await read(d["host"], iso)
+    except OSError:
+        metrics = None
+    if metrics is None:
+        return sample(comm="error", Hinweis="ATEM · keine vollständige Direktverbindung")
+    operation = "unknown"
+    if iso:
+        key = (d["production"], d["id"], d["host"])
+        operation = recorder_status(metrics, d.get("options", {}), observed(key))
+    return sample(comm="ok", op=operation, **metrics)

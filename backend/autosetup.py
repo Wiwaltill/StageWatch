@@ -70,6 +70,23 @@ def snapshot(db, pid):
     return Settings.model_validate_json(row[2]).model_dump(mode="json"), items, phase[0]
 
 
+def atem_addresses(rows):
+    for row in rows:
+        config = row.get("config")
+        label = row.get("label")
+        if (row.get("moduleId") != "bmd-atem" or row.get("enabled") is not True
+                or not isinstance(config, dict) or config.get("bonjourHost")
+                or not isinstance(label, str) or not 1 <= len(label.strip()) <= 80
+                or not isinstance(config.get("host"), str)):
+            continue
+        try:
+            ip = IPv4Address(config["host"])
+        except ValueError:
+            continue
+        if not (ip.is_multicast or ip.is_unspecified or ip.is_reserved or ip.is_loopback):
+            yield {"label": label.strip(), "host": str(ip)}
+
+
 async def collect(c):
     sources = {"networks": await asyncio.to_thread(connected_networks)}
     notes = []
@@ -86,6 +103,8 @@ async def collect(c):
                     isinstance(x, dict) for x in rows
                 ):
                     raise ValueError()
+                if title == "ATEM":
+                    rows = list(atem_addresses(rows))
                 sources[title] = rows
                 notes.append(f"{title} · {len(rows)}")
             except (httpx.HTTPError, TimeoutError, KeyError, ValueError, TypeError):
@@ -97,6 +116,7 @@ async def collect(c):
             jobs.append(read("Companion", base + "/api/connections"))
             token = surfaces.credential(base)
             if token:
+                jobs.append(read("ATEM", base + "/api/v2/connections/v1?include_config=true", "data", token))
                 jobs.append(
                     read("Stream Decks", base + "/api/v2/surfaces/v1", "data", token)
                 )
@@ -207,6 +227,38 @@ def plan(state, sources, notes, apps):
                     )
                     is False
                 )
+        elif (set(checks) & {"ATEM", "ATEM ISO"}
+              or MODULES.get(name, ("", ""))[1] in ("ATEM", "ATEM ISO")):
+            target, adapter = MODULES.get(name, (name, checks[0] if checks else ""))
+            if len(checks) == 1 and checks[0] in ("ATEM", "ATEM ISO"):
+                adapter = checks[0]
+            matches = [
+                x for x in sources.get("ATEM", [])
+                if (x["label"] == label if label else norm(x["label"]) in {norm(target), norm(name)})
+            ]
+            if (can and not protected and checks in ([], ["Modul"], [adapter])
+                    and not (checks == ["Modul"] and (d["variables"] or d["options"]))
+                    and (d["host"] or len(matches) == 1)):
+                if not d["host"]:
+                    entry = matches[0]
+                    if not any(j != i and (x["instance"] == entry["label"]
+                               or norm(x["name"]) == norm(entry["label"])
+                               or x["host"] == entry["host"]) for j, x in items.items()):
+                        d["host"] = entry["host"]
+                        d["instance"] = entry["label"]
+                        if name in MODULES:
+                            d["name"] = entry["label"]
+                if d["host"]:
+                    d["checks"] = [adapter]
+                    d["kind"] = "Netzwerkgerät"
+                    d["dependencies"] = [
+                        j for j in d["dependencies"]
+                        if "Companion" not in items.get(j, {}).get("checks", [])
+                    ]
+            if not d["host"]:
+                why = "ATEM-IP ergänzen oder Companion-Lesefreigabe und Namen prüfen"
+            elif adapter in d["checks"]:
+                why = "Direkt · " + d["host"]
         elif (
             (name in MODULES and not decoder)
             or "Modul" in checks
@@ -316,7 +368,7 @@ def plan(state, sources, notes, apps):
         if (
             any(
                 d[k] != old.get(k, {} if k == "options" else None)
-                for k in ("instance", "checks", "options")
+                for k in ("instance", "checks", "options", "host", "kind", "dependencies", "name")
             )
             and can
             and (ready or (prepared and d["checks"] == prepared and not d["host"]))

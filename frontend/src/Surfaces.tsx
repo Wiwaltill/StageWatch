@@ -80,7 +80,7 @@ export function SurfaceAccess({ p }: { p: Production }) {
               Gespeicherter Server · http://{p.settings.companion}:
               {p.settings.companion_port} · Nur in einem vertrauenswürdigen Netz
               verwenden. Companion empfängt den Token über unverschlüsseltes
-              HTTP.
+              HTTP. Für den ATEM-Import bei der automatischen Einrichtung zusätzlich Lesezugriff auf Verbindungen erlauben.
             </small>
             <small>
               Alle 30 Sekunden außerhalb der Show. Getrennte Surfaces bleiben

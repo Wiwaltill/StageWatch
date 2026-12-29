@@ -36,6 +36,7 @@ def test_matching():
         device("Super Timecode Converter", kind="Lokale Anwendung", dependencies=[5]),
     ]
     sources = {
+        "ATEM": [dict(label="atem_sdi_pro_iso", host="192.168.1.5")],
         "networks": [IPv4Network("192.168.1.0/24")],
         "Companion": [
             dict(label="BirdDog_NDI"),
@@ -49,7 +50,8 @@ def test_matching():
     )
     assert changes[0].options == {"decoderVia": "companion"}
     assert changes[1].checks == ["ATEM ISO"]
-    assert report["rows"][1]["group"] == "problem"
+    assert report["rows"][1]["group"] == "ready"
+    assert str(changes[1].host) == "192.168.1.5"
     assert changes[2].instance == "12" and changes[3].instance == "abc"
     assert changes[4].checks == ["Ping"] and changes[6].checks == ["Mac-Prozess"]
     for i, d in changes.items():
@@ -105,8 +107,9 @@ def test_get_only(monkeypatch):
     assert len(calls) == 2 and all(not h for _, h in calls)
     monkeypatch.setitem(surfaces.tokens, "http://127.0.0.1:8000", "test")
     asyncio.run(auto.collect(config))
-    assert len(calls) == 5
+    assert len(calls) == 6
     assert [url for url, h in calls if h] == [
+        "http://127.0.0.1:8000/api/v2/connections/v1?include_config=true",
         "http://127.0.0.1:8000/api/v2/surfaces/v1"
     ]
 
@@ -356,3 +359,19 @@ def test_prepared_checks_are_inactive_until_assigned():
     plan = phases.defaults(False)
     rules, _ = phases.resolve(dict(devices[1], id=1), plan["phases"][3], plan, False)
     assert rules == [{"key": "reach"}]
+
+
+def test_direct_atem_import():
+    row = dict(moduleId="bmd-atem", enabled=True, label="Regie",
+               config=dict(host="192.0.2.1", extra="ignored"), status={"category": "error"})
+    entries = list(auto.atem_addresses([row, dict(row, moduleId="other"),
+                                        dict(row, config=dict(host="invalid"))]))
+    assert entries == [dict(label="Regie", host="192.0.2.1")]
+    items = [device("Blackmagic ATEM 2 M/E Constellation HD", checks=["ATEM"],
+                    instance="Regie", dependencies=[1]), device("Companion", checks=["Companion"])]
+    assert not setup(items, {"ATEM": entries * 2})[0]
+    changes, _ = setup(items, {"ATEM": entries})
+    assert changes[0].name == "Regie" and not changes[0].dependencies
+    items[0] = changes[0].model_dump(mode="json")
+    assert not setup(items, {})[0]
+    assert not setup(items, {"ATEM": [dict(entries[0], host="192.0.2.2")]})[0]

@@ -227,11 +227,13 @@ import { badgeStatus } from "../frontend/src/observation.ts";
 for (const [label, checks] of [
   [
     "Modul verbunden",
-    ["Modul", "ATEM", "ATEM ISO", "Sony", "Hisense", "BirdDog", "Magewell"],
+    ["Modul", "Sony", "Hisense", "BirdDog", "Magewell"],
   ],
   [
     "Verbunden",
     [
+      "ATEM",
+      "ATEM ISO",
       "Oberfläche",
       "Timer-Client",
       "Companion",

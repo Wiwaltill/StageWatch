@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Beide ATEM-Prüfungen arbeiten direkt über UDP 9910. Bei bisherigen Einträgen ohne IP einmal außerhalb der Show **Automatische Einrichtung starten** oder die IP manuell ergänzen. Keine Companion-Livewerte. [Einrichtung und Abnahme](RECORDING.md). Hardwareabgleich und parallele Clientplätze offen.
+
 - MA-Net3 zeigt Showfile und Sessionverkehr am grandMA3-Agentengerät. Empfang über zwei Standardgruppen auf dem Haupt-Mac, ohne Lua. [Einrichtung](LIGHT_AGENT.md#ma-net3-auf-dem-haupt-mac)
 
 - Licht-Agent 0.3.0 wertet den grandMA3 System Monitor ohne Lua aus. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen.
