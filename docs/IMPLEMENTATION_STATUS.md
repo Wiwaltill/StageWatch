@@ -153,3 +153,4 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 
 | Licht-Agent 0.1.0 | Hardwaretest ausstehend | 205 Tests nach Korrektur des fehlenden Testgewerks, Frontend, Browser an neun Größen, WKWebView, Paket und Swift-Python-Loopback bestanden. Universelles DMG und Signatur geprüft. Haupt-App aktualisiert, Dateien, DB-Integrität und Empfangssocket verifiziert. Licht-Mac, Key, Autostart und Langzeitbetrieb noch offen. |
 | Große ARP-Tabellen | Live geprüft | 206 Tests, Frontend, WKWebView und Paket bestanden. Über 12.900 Einträge, zweimal beide M4250 über SNMP und Magewell per API bestätigt. Anzeigelogik mit Livewerten geprüft. HDMI-Ausgang ohne Verbindung. |
+| Licht-Agent 0.2.0 | Paket geprüft | 207 Tests, Frontend, Swift und UDP-Loopback bestanden. Erster Test las zu früh, jetzt poll mit Zeitlimit. DMG ad hoc signiert. Langzeitbetrieb offen. |

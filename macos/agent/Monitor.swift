@@ -74,3 +74,23 @@ func sendStatus(_ text: String, to ip: String) -> Bool {
         }
     }
 }
+
+// Local observations stay frequent. Repeat each change once to tolerate UDP loss.
+struct Heartbeat {
+    private var previous = ""
+    private var last: TimeInterval = 0
+    private var repeatChange = false
+
+    mutating func update(_ app: Presence, _ key: Presence, interval: Int,
+                         now: TimeInterval, send: (String) -> Bool) -> Bool? {
+        let seconds = [2, 30, 60].contains(interval) ? interval : 30
+        let text = packet(app, key) + (seconds == 2 ? "" : ":\(seconds)")
+        let changed = text != previous
+        guard changed || repeatChange || now - last >= Double(seconds) else { return nil }
+        guard send(text) else { return false }
+        previous = text
+        repeatChange = changed && seconds > 2
+        last = now
+        return true
+    }
+}

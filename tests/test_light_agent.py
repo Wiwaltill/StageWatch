@@ -63,3 +63,18 @@ def test_agent_phase_defaults():
     for i in range(2):
         rules, _ = phases.resolve(device(i), plan["phases"][3], plan, False)
         assert {"key": "ready"} in rules
+
+
+def test_heartbeat_timeout_and_invalid_interval(monkeypatch):
+    receiver = agent.Listener.__new__(agent.Listener)
+    receiver.allowed = {HOST}
+    receiver.latest = {}
+    monkeypatch.setattr(agent, "listeners", {LOCAL: receiver})
+    for suffix, ttl in [(b"", 7), (b":30", 37), (b":60", 67)]:
+        receiver.accept(HOST, b"SWA1:1:0" + suffix)
+        receiver.accept(HOST, b"SWA1:0:1:999")
+        _, fields = receiver.latest[HOST]
+        for age, expected in [(ttl - 1, "ok"), (ttl + 1, "unknown")]:
+            receiver.latest[HOST] = time.monotonic() - age, fields
+            result = asyncio.run(agent.probe(agent.CHECKS[0], device(0), {}, None))
+            assert result["operation"] == expected

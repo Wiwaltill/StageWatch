@@ -9,6 +9,8 @@ final class Monitor: ObservableObject {
     @AppStorage("key") var key = ""
     @AppStorage("target") var target = ""
     @AppStorage("sending") var sending = false
+    @AppStorage("interval") var interval = 30
+    private var heartbeat = Heartbeat()
     var process: Presence { presence(app, Array(apps.keys)) }
     var usb: Presence { presence(key, keys?.map(\.identity)) }
     private var timer: Timer?
@@ -38,10 +40,15 @@ final class Monitor: ObservableObject {
                     options: .userInitiatedAllowingIdleSystemSleep,
                     reason: "Regelmäßige Statusmeldung an StageWatch")
             }
-            last = sendStatus(packet(process, usb), to: target)
-                ? "Gesendet · " + Date().formatted(date: .omitted, time: .standard)
-                : "Senden fehlgeschlagen · Netzwerk prüfen"
+            let ip = target
+            if let sent = heartbeat.update(process, usb, interval: interval,
+                                           now: ProcessInfo.processInfo.systemUptime,
+                                           send: { sendStatus($0, to: ip) }) {
+                last = sent ? "Gesendet · " + Date().formatted(date: .omitted, time: .standard)
+                            : "Senden fehlgeschlagen · Netzwerk prüfen"
+            }
         } else {
+            heartbeat = Heartbeat()
             if let activity {
                 ProcessInfo.processInfo.endActivity(activity)
                 self.activity = nil
@@ -107,8 +114,11 @@ struct Panel: View {
                     model.tick()
                 }.disabled(!model.sending && destination(address) == nil)
             }
+            Picker("Lebenszeichen", selection: $model.interval) {
+                ForEach([2, 30, 60], id: \.self) { value in Text("\(value) s").tag(value) }
+            }.pickerStyle(.segmented)
             Text(model.last).font(.callout).foregroundStyle(.secondary)
-            Text("Alle 2 Sekunden nur beide Zustände. Keine Empfangsbestätigung. Nur im vertrauten Techniknetz verwenden.")
+            Text("Änderungen werden bei der nächsten lokalen Prüfung gesendet (alle 2 s). Keine Empfangsbestätigung. Nur im vertrauten Techniknetz verwenden.")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
             Divider()
             Toggle("Bei der Anmeldung starten", isOn: Binding(get: { login }, set: { enabled in

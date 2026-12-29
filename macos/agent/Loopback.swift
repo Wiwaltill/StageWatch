@@ -2,6 +2,8 @@
 @main
 struct Loopback {
     static func main() {
-        precondition(sendStatus(packet(.yes, .no), to: "127.0.0.1"))
+        var clock = Heartbeat()
+        precondition(clock.update(.yes, .no, interval: 30, now: 0,
+                                  send: { sendStatus($0, to: "127.0.0.1") }) == true)
     }
 }

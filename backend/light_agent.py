@@ -50,7 +50,7 @@ class Listener:
             self.accept(ip, payload)
 
     def accept(self, ip, payload):
-        if ip in self.allowed and re.fullmatch(rb"SWA1:[01?]:[01?]", payload):
+        if ip in self.allowed and re.fullmatch(rb"SWA1:[01?]:[01?](?::(?:30|60))?", payload):
             self.latest[ip] = time.monotonic(), payload.decode().split(":")[1:]
 
 
@@ -103,7 +103,8 @@ async def probe(name, d, c, batch):
     if not receiver:
         return sample(Hinweis="Lokale IP und UDP-Port 9031 prüfen")
     entry = receiver.latest.get(host)
-    if not entry or not 0 <= time.monotonic() - entry[0] < 7:
+    timeout = int(entry[1][2]) + 7 if entry and len(entry[1]) == 3 else 7
+    if not entry or not 0 <= time.monotonic() - entry[0] < timeout:
         return sample(Hinweis="Kein aktuelles Agentensignal")
     index = CHECKS.index(name)
     value = entry[1][index]

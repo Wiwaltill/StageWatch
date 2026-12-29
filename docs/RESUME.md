@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Licht-Agent 0.2.0 sendet bei Statuswechsel und mit wählbarem Lebenszeichen (2, 30 oder 60 Sekunden). Empfänger unterstützt weiterhin 0.1.0.
+
 - Große ARP-Tabellen werden zeilenweise gelesen. Die MAC-Prüfung für Magewell und M4250 behält nur relevante Einträge und prüft auch Konflikte am Tabellenende. Bei Abbruch oder Zeitüberschreitung bleibt der Zugang gesperrt.
 
 - StageWatch Agent 0.1.0 als separate macOS-App mit optionalem Anmeldestart, Prozess- und USB-Prüfung über UDP 9031. Kein Lua für diese Prüfungen erforderlich.
