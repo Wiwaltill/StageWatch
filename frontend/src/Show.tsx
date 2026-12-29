@@ -115,6 +115,15 @@ export function Fields({
     <>
       {has("Agent · grandMA3") && (
         <label>
+          MA-Net3 · Standardgruppen
+          <select name="opt.maNet" defaultValue={d?.options.maNet || "0"}>
+            <option value="0">Aus</option>
+            <option value="1">Showfile und Sessionverkehr mitlesen</option>
+          </select>
+        </label>
+      )}
+      {has("Agent · grandMA3") && (
+        <label>
           System Monitor für ältere Agenten
           <select name="opt.maSysmon" defaultValue={d?.options.maSysmon || "0"}>
             <option value="0">Nur vom Agenten empfangen</option>
@@ -233,7 +242,28 @@ function MonitorHistory({ data, via }: { data: Record<string, string>; via: stri
         {row("network", "MA-Net", "Netzwerkhinweis")}
         {row("lua", "Lua", "Fehler protokolliert")}
       </dl>
-      <small>Historie des System Monitors. Aktuelle Session-Rolle, Dateiname und DMX-Ausgabe bleiben ungeprüft.</small>
+      <small>Historie des System Monitors. Aktuelle Session-Rolle und DMX-Ausgabe bleiben ungeprüft.</small>
+    </section>
+  );
+}
+
+function Station({ info }: { info: Record<string, string> }) {
+  const admin = info.admin === "ok";
+  return (
+    <section className="maHistory">
+      <strong>MA-Net3 · Live</strong>
+      <dl>
+        <div><dt>Showfile</dt><dd>{admin ? info.show || "Kein Name" : "Unbekannt"}</dd></div>
+        {admin && <div><dt>Session</dt><dd>{info.session || "—"}</dd></div>}
+        <div><dt>Stationsmeldung</dt><dd className={info.admin}>
+          {admin ? "Empfangen" : info.admin === "missing" ? "Empfang nicht verfügbar" :
+            info.admin === "warning" ? "Ausgeblieben" : "Noch keine Meldung"}
+        </dd></div>
+        <div><dt>Sessionverkehr</dt><dd className={info.traffic}>
+          {info.traffic === "ok" ? "Aktiv" : info.traffic === "warning" ? "Unterbrochen" : "Unbekannt"}
+        </dd></div>
+      </dl>
+      <small>Standardgruppe · keine Aussage zur Masterrolle</small>
     </section>
   );
 }
@@ -252,6 +282,9 @@ function Playback({ d, name }: { d: Device; name: string }) {
             String((live && m.Agent) || m.Hinweis || "Kein Agentensignal")}
         </strong>
         <p>{name.endsWith("Key") ? "USB-Präsenz · keine Aussage zur DMX-Ausgabe" : "Prozess am Licht-Mac"}</p>
+        {live && m.maNet && typeof m.maNet === "object" ? (
+          <Station info={m.maNet as Record<string, string>} />
+        ) : null}
         {live && m.sysmon && typeof m.sysmon === "object" ? (
           <MonitorHistory data={m.sysmon as Record<string, string>} via={String(m.sysmonVia)} />
         ) : null}

@@ -5,7 +5,7 @@ import re
 import socket
 import time
 
-from . import ma_monitor
+from . import ma_monitor, ma_net
 
 CHECKS = ["Agent · grandMA3", "Agent · DMX-Key"]
 PORT = 9031
@@ -81,6 +81,7 @@ def bind(local):
 def reconcile(items):
     ma_monitor.reconcile(items)
     wanted = {}
+    multicast = {}
     for d in items:
         if d.get("maintenance") or "Demo" in d["checks"] or not set(CHECKS).intersection(d["checks"]):
             continue
@@ -89,6 +90,9 @@ def reconcile(items):
         except (ValueError, KeyError, TypeError):
             continue
         wanted.setdefault(local, set()).add(host)
+        if CHECKS[0] in d["checks"] and d["options"].get("maNet") == "1":
+            multicast.setdefault(local, set()).add(host)
+    ma_net.reconcile(multicast)
     requested.clear()
     requested.update(wanted)
     retry.clear()
@@ -130,7 +134,14 @@ async def probe(name, d, c, batch):
         return sample("ok", "ok", Hinweis="Auswahl und Erkennung im Agenten prüfen")
     ok = value == "1"
     labels = ("Läuft", "Nicht gestartet") if index == 0 else ("USB verbunden", "USB getrennt")
-    return sample("ok", "ok", "ok" if ok else "error", Agent=labels[0 if ok else 1], **extra)
+    result = sample("ok", "ok", "ok" if ok else "error", Agent=labels[0 if ok else 1], **extra)
+    if index == 0 and ok and d["options"].get("maNet") == "1":
+        reader = ma_net.readers.get(local)
+        info = reader.status(host) if reader else dict(admin="missing", traffic="unknown")
+        result["metrics"]["maNet"] = info
+        if info["traffic"] == "warning" or info["admin"] in ("warning", "missing"):
+            result["signal"] = "warning"
+    return result
 
 
 def linked_devices(db, parent_id, parent, items, *, create=True):

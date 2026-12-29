@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- MA-Net3 zeigt Showfile und Sessionverkehr am grandMA3-Agentengerät. Empfang über zwei Standardgruppen auf dem Haupt-Mac, ohne Lua. [Einrichtung](LIGHT_AGENT.md#ma-net3-auf-dem-haupt-mac)
+
 - Licht-Agent 0.3.0 wertet den grandMA3 System Monitor ohne Lua aus. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen.
 
 - Eine Verknüpfung am Licht-Mac legt grandMA3 und DMX-Key als abhängige Geräte an oder aktualisiert ihre Agent-Adressen.
@@ -43,6 +45,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- MA-Net3 zeigt Showfile und Sessionverkehr am grandMA3-Agentengerät. Empfang über zwei Standardgruppen auf dem Haupt-Mac, ohne Lua. [Einrichtung](LIGHT_AGENT.md#ma-net3-auf-dem-haupt-mac)
+
 - Licht-Agent 0.3.0 wertet den grandMA3 System Monitor ohne Lua aus. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen.
 
 - Agent 0.2.0 mit Statuswechseln und Intervallen paketiert. Automatische Verknüpfung am Rechner getestet, Haupt-App installiert und Empfangssocket verifiziert. Laufende Produktion nicht umkonfiguriert.
@@ -57,7 +61,7 @@ M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Swi
 
 ## Aktuell bearbeitete Aufgabe
 
-Hardwareabnahme des lokalen Lesers von Agent 0.3.0 steht aus. Sessionrolle und Showdateiname bleiben offen. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
+MA-Net3 mit grandMA3 onPC 2.5.1.1 geprüft. Sessionrolle bleibt offen. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
 
 ## Konkret nächste Schritte
 

@@ -492,6 +492,24 @@ def verify(browser, address, output, server):
     button("Licht und Timecode").click()
     expect(page.locator(".showGrid output").first).to_be_visible()
     expect(page.locator(".swShow")).not_to_contain_text("null")
+    # Isolated fixture with no live sockets or multicast membership.
+    from unittest.mock import patch
+    from backend import light_agent, telemetry
+
+    async def station_fixture(*args):
+        return telemetry.sample("ok", "ok", "ok", Agent="Läuft", maNet=dict(
+            show="Testshow_Abendveranstaltung_2027", session="Lichtplatz",
+            admin="ok", traffic="ok"))
+
+    with patch.object(light_agent, "probe", station_fixture), patch.object(light_agent, "reconcile"):
+        ma = page.request.post(f"{address}/api/devices", data=dict(
+            name="MA Test", production=int(pid), trade="Test", kind="Lokale Anwendung",
+            host="192.168.10.2", options={"listen_ip":"192.168.10.1"}, checks=["Agent · grandMA3"])).json()
+        expect(page.locator(".maHistory")).to_contain_text("Testshow_Abendveranstaltung_2027")
+        expect(page.locator(".maHistory")).to_contain_text("Aktiv")
+        page.locator(".maHistory").scroll_into_view_if_needed()
+        capture("station")
+        assert page.request.delete(f"{address}/api/devices/{ma}").ok
     previous = page.viewport_size
     for width in (1440, 820, 435, 390):
         page.set_viewport_size({"width": width, "height": 844})

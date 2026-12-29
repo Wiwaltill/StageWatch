@@ -98,3 +98,5 @@ Backend mit `.venv/bin/python -m pytest -q` testen. Nach Frontend-Änderungen in
 ## Licht-Mac
 
 Licht-Agent 0.3.0 wertet den grandMA3 System Monitor ohne Lua aus. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen. [Einrichtung und Grenzen](docs/LIGHT_AGENT.md)
+
+MA-Net3 zeigt Showfile und Sessionverkehr am grandMA3-Agentengerät. Empfang über zwei Standardgruppen auf dem Haupt-Mac, ohne Lua. [Einrichtung](docs/LIGHT_AGENT.md#ma-net3-auf-dem-haupt-mac)

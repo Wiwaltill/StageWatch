@@ -32,3 +32,13 @@ Vor der Show auf einem Testsystem beide Ausfälle getrennt prüfen, Versand stop
 ## Build
 
 Auf macOS mit Xcode Command Line Tools und der Python-Projektumgebung `bash macos/agent/build.sh` ausführen. Erstellt unter `dist/agent.*/` die DMG und prüft das Protokoll einschließlich eines Loopback-Durchlaufs von Swift zu Python. Testsender mit Loopback-Freigabe sind nicht im Paket.
+
+## MA-Net3 auf dem Haupt-Mac
+
+Unter Produktion → Geräte am grandMA3-Agentengerät **MA-Net3 · Standardgruppen** aktivieren. Die Anzeige unter Monitoring → Licht und Timecode setzt einen aktuellen Agenten mit laufendem grandMA3 voraus. Die lokale IPv4 und die Senderadresse stammen aus der Agentenverknüpfung. Die Freigabe ist lokal und wird nicht exportiert.
+
+Der Server abonniert je aktiver Empfangsadresse einmal UDP 30020 für 236.4.1.0 (Administration) und 236.4.1.1 (Sessionverkehr, Standardbasis und Index 0). IGMP ist erforderlich. Keine Protokollanfragen, kein Sessionbeitritt, kein Lua, kein DMX-Abonnement. Der Empfang verursacht zusätzlichen Multicast-Verkehr am Anschluss. Viermal pro Sekunde liest der Server die Puffer begrenzt aus. Er hält nur die letzte Stationsinformation und die Empfangszeiten im Arbeitsspeicher. Keine Aufzeichnung von Sessioninhalten.
+
+Das Paketlayout der 268-Byte-Stationsmeldung wurde mit onPC 2.5.1.1 beobachtet. Andere Versionen oder Gruppen sind nicht verifiziert. Die Zuordnung prüft Sender und eingebettete IP, ist aber nicht authentifiziert. Nur in vertrauenswürdigen Techniknetzen verwenden. Ein neuer Showname ersetzt den bisherigen. Nach fünf Sekunden ohne gültige Stationsmeldung wird der Name ausgeblendet. Nach drei Sekunden ohne zuvor empfangenen Sessionverkehr entsteht eine Signalwarnung bei der nächsten Auswertung. Fehlende Erstbeobachtungen bleiben unbekannt. Die Warnung betrifft den Empfang am Haupt-Mac. Weder Rolle noch DMX-Ausgabe sind daraus ableitbar.
+
+[MA-Net3-Protokollübersicht](https://help.malighting.com/grandMA3/2.5/HTML/network_design_protocols.html)

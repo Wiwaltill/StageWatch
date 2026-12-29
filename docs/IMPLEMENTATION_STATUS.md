@@ -161,3 +161,10 @@ Statuswerte sind Offen, In Bearbeitung, Implementiert, Automatisch getestet, Har
 - Gemeinsamer Swift-Leser für Agent und Desktop, gefilterte SWA2-Diagnosen und Übergabe vom Desktop bei SWA2. Keine Lua-Abhängigkeit.
 - Live über den Haupt-Mac mit grandMA3 Terminal 2.5.1.1 erfolgreich gelesen. Anmeldung, Show-Ladeereignis, Parameterzahl, Hardware und Sprünge im Protokoll erkannt. Kein Beleg für Showdateiname, aktuelle Rolle oder tatsächliche Ausgabe.
 - Swift-Tests, Loopback, Universal-DMG mit Signaturprüfung, 210 Python-Tests, Frontend-Build, Browser in neun Größen und WKWebView bestanden. Lokaler Leser auf separatem Licht-Mac, reale Übergabe und Langzeitbetrieb noch offen.
+
+## MA-Net3 · Showfile und Sessionverkehr
+
+- Passiver Empfänger für grandMA3 onPC 2.5.1.1 auf dem Haupt-Mac. Standardbasis und Sessionindex 0. Keine Änderung des Agenten. Empfang vom Licht-Mac im Betrieb bestätigt, beide Gruppen nach Desktop-Update am Server gebunden.
+- Zunächst Steuerzeichen im Test fälschlich als leerer Name akzeptiert, Parser korrigiert. Browserfixture um fehlende Adressen ergänzt und Socket-Erzeugung im Test unterbunden. Danach 212 Python-Tests, Frontend, Browser an neun Größen, WKWebView und Paketbau bestanden.
+- Showwechsel und unabhängige Empfangsausfälle simuliert. Physische Ausfälle, andere Versionen, andere Sitzungsgruppen und Langzeitbetrieb offen. Die Rolle der Station wird nicht abgeleitet.
+- Anzeige mit real empfangenen Daten und passender Gerätekonfiguration im isolierten Browser bei 1440, 820 und 390 Pixeln geprüft. Kein Zugriff auf das angemeldete native Fenster.
