@@ -2,6 +2,7 @@
 import asyncio
 import socket
 import struct
+from time import time
 from ipaddress import IPv4Address
 
 HELLO = bytes.fromhex("1014 53ab 0000 0000 003a 0000 01000000 00000000")
@@ -21,6 +22,8 @@ class State:
         self.common = {}
         self.rec = {}
         self.complete = False
+        self.started = None
+        self.last_duration = None
 
     def update(self, tag, data):
         if tag == b"InCm":
@@ -47,9 +50,16 @@ class State:
                 self.disks[disk] = flags, text(data[10:74])
         elif tag == b"RTMR":
             h, m, s = struct.unpack_from("BBB", data)
-            if m < 60 and s < 60:
-                self.rec["recording_time"] = f"{h:02}:{m:02}:{s:02}"
+            if m < 60 and s < 60 and self.rec.get("recording") != "false":
+                elapsed = 3600 * h + 60 * m + s
+                if elapsed != self.last_duration:
+                    candidate = int(time()) - elapsed
+                    # Ignore whole-second rounding jitter and repeated samples.
+                    if self.started is None or abs(candidate - self.started) > 1:
+                        self.started = candidate
+                    self.last_duration = elapsed
         elif tag == b"RTMS":
+            previous = self.rec.get("recording")
             flags = struct.unpack_from(">H", data)[0]
             # Stopping, no media and ambiguous states cannot confirm a STOP.
             self.rec["recording"] = "unknown"
@@ -57,6 +67,10 @@ class State:
                 self.rec["recording"] = "false"
             elif flags & 1 and not flags & ~0x803f:
                 self.rec["recording"] = "true"
+            if self.rec["recording"] != "true":
+                self.started = self.last_duration = None
+            elif previous == "false" and self.started is None:
+                self.started = int(time())
             self.rec["recording_error"] = str(bool(flags & 0x803c)).lower()
             self.rec.pop("remaining_time_seconds", None)
             if len(data) >= 8:
@@ -75,6 +89,10 @@ class State:
                 result[key] = self.inputs.get(source) or f"Quelle {source}"
         if iso:
             result.update(self.rec)
+            if self.rec.get("recording") == "true" and self.started is not None:
+                result["recording_started_at"] = self.started
+                hours, rest = divmod(max(0, int(time()) - self.started), 3600)
+                result["recording_time"] = f"{hours:02}:{rest // 60:02}:{rest % 60:02}"
             disk = self.disks.get(self.working)
             if not disk:
                 active = [d for d in self.disks.values() if d[0] & 12]

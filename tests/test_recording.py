@@ -114,3 +114,25 @@ def test_no_false_rec():
     src["communication"] = "error"
     assert measure(d, dict(key="rec"), 101) is None
     assert "ready" not in capabilities({"checks": ["ATEM ISO"]})[0]
+
+
+def test_iso_duration_between_reports(monkeypatch):
+    state = atem.State()
+    now = 1000
+    monkeypatch.setattr(atem, "time", lambda: now)
+    state.update(b"RTMS", b"\0\1")
+    assert "recording_time" not in state.snapshot(True)
+    state.update(b"RTMR", bytes([0, 3, 35]))
+    now += 60
+    state.update(b"RTMS", b"\0\1")
+    state.update(b"RTMR", bytes([0, 3, 35]))
+    assert run(state)["metrics"]["recording_time_seconds"] == 275
+    assert state.snapshot(True)["recording_started_at"] == 785
+    state.update(b"RTMR", bytes([0, 5, 0]))
+    assert state.snapshot(True)["recording_started_at"] == 760
+    for flags in (130, 2):
+        state.update(b"RTMS", struct.pack(">H", flags))
+        assert "recording_time" not in state.snapshot(True)
+    state.update(b"RTMS", b"\0\1")
+    now += 3
+    assert state.snapshot(True)["recording_time"] == "00:00:03"

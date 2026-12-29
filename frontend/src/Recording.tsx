@@ -149,7 +149,7 @@ function Card({ item }: { item: ReturnType<typeof recorder> }) {
         </b>
         {elapsed !== undefined && (
           <strong>
-            {key === "Sony" ? "≈ " : ""}
+            {key === "Sony" || m.recording_started_at ? "≈ " : ""}
             {duration(elapsed)}
           </strong>
         )}
@@ -160,7 +160,7 @@ function Card({ item }: { item: ReturnType<typeof recorder> }) {
           [
             "Start (geschätzt)",
             elapsed !== undefined && r?.stamp
-              ? clock(r.stamp - elapsed)
+              ? clock(Number(m.recording_started_at) || r.stamp - elapsed)
               : undefined,
           ],
           [

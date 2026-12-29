@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- ATEM ISO schätzt die Dauer zwischen Zeitmeldungen. Am Mischer noch laufende Aufnahme beim Verbinden, STOP und erneuten Start abgleichen.
+
 - Separater Fehlerzähler in der macOS-Menüleiste für offene, phasenbewertete Fehler der ausgewählten aktiven Produktion. Standardmäßig aktiv, bei null ausgeblendet.
 
 - QLab akzeptiert jetzt auch `ok:` im Verbindungsdialog. Der bisherige Sperrvermerk enthält keinen Code. Nach dem Update den View-Code im Gerät einmal neu speichern und die Cue-Anzeige am realen Workspace prüfen.
