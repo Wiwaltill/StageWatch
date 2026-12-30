@@ -357,3 +357,22 @@ def test_magewell_output_health(output, expected):
     assert check()["status"] != "ok"
     ndi["connected"] = False
     assert check()["status"] == "warning"
+
+
+def test_birddog_partial_status():
+    import asyncio
+    import httpx
+    from backend.telemetry import Round
+
+    async def check():
+        async def read(url):
+            if url.endswith("/about"):
+                return httpx.Response(200, json={"HostName": "Test"})
+            raise TimeoutError()
+        batch = Round(None)
+        batch.read = read
+        return await batch.run("BirdDog", {"host": "127.0.0.1"}, {})
+
+    r = asyncio.run(check())
+    assert r["communication"] == "ok"
+    assert r["signal"] == "unknown"

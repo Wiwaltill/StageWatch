@@ -136,14 +136,12 @@ async def direct(name, d, batch):
             return sample("ok", "unknown", Hinweis="BirdDog-Gerätedaten fehlen")
         try:
             status = (await batch.read(base + "/decodestatus?ChNum=1")).json()
-        except httpx.HTTPStatusError as exc:
-            if exc.response.status_code not in (404, 405):
-                raise
+            if not isinstance(status, dict):
+                status = {}
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError):
             status = {}
-        except (httpx.HTTPError, asyncio.TimeoutError):
-            return sample("ok", "error", Hinweis="BirdDog-Decoderstatus nicht erreichbar")
         raw = birddog(about, status)
-        if not raw.get("source"):
+        if status and not raw.get("source"):
             # Read current selection only. No selection arguments, no PUT/POST.
             try:
                 selection = (await batch.read(base + "/connectTo")).json()
