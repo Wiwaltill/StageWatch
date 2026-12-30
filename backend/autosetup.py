@@ -436,7 +436,13 @@ async def apply(
             ndi.assign(items, await ndi.browse(), changes, report)
         await timecode_setup.assign(items, changes, report)
     report["notes"].extend(notes)
+    # A linked, paired Mac moves only after a fresh agent proof.
+    paired = {int(section.split(":")[1]) for (section,) in db.execute(
+        "SELECT section FROM preferences WHERE pid=? AND section LIKE 'lightPair:%'", (pid,)
+    ) if section.split(":")[1].isdigit()}
     for i, (address, source) in hits.items():
+        if i in paired:
+            continue
         if i in changes and changes[i].host:
             continue
         d = Device.model_validate(items[i])
@@ -469,7 +475,7 @@ async def apply(
             for i, address, name, confirmed in mac_learning.candidates(
                 items, observed, readings, int(time.time())
             ):
-                if i in changes:
+                if i in changes or i in paired:
                     continue
                 context = mac_learning.bind_profile(
                     dict(items[i], id=i), address, name, confirmed

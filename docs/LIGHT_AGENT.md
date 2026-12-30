@@ -1,6 +1,6 @@
 # StageWatch Agent für den Licht-Mac
 
-Lokaler Testbuild 0.5.0 für macOS 13 oder neuer auf Apple Silicon und Intel. Ad hoc signiert, ohne Apple-Notarisierung. Gatekeeper kann den Start blockieren. Schutzfunktionen eingeschaltet lassen. Die Installation ist auf dem Licht-Mac manuell durchzuführen.
+Lokaler Testbuild 0.6.0 für macOS 13 oder neuer auf Apple Silicon und Intel. Ad hoc signiert, ohne Apple-Notarisierung. Gatekeeper kann den Start blockieren. Schutzfunktionen eingeschaltet lassen. Die Installation ist auf dem Licht-Mac manuell durchzuführen.
 
 ## Einrichtung
 
@@ -8,8 +8,21 @@ Lokaler Testbuild 0.5.0 für macOS 13 oder neuer auf Apple Silicon und Intel. Ad
 2. grandMA3 onPC starten und unter **App** den richtigen laufenden Prozess auswählen. Bei mehreren Versionen die Auswahl prüfen. Die Zuordnung bleibt über den Bundle-Identifier oder ersatzweise den Pfad erhalten. Andere Anwendungen mit derselben Bundle-ID sind nicht unterscheidbar.
 3. Unter **USB-Gerät** den DMX-Key auswählen. Wenn unklar, außerhalb des Showbetriebs die Liste mit und ohne Key vergleichen. Ohne Seriennummer ist die Zuordnung modellbezogen. Mehrere identische Treffer werden als unbekannt behandelt.
 4. Die private IPv4-Adresse des StageWatch-Servers im Lichtnetz eingeben und **Senden** wählen. Optional **Bei der Anmeldung starten** einschalten. Das Schließen des Fensters lässt die Menüleisten-App weiterlaufen. **Stoppen** deaktiviert den Versand auch nach Neustart.
-5. Unter **Produktion → Geräte** nur den Rechner bearbeiten oder als „Licht-Mac“ anlegen. Sender-IP eintragen, **grandMA3 und DMX-Key automatisch verknüpfen** aktivieren und die lokale StageWatch-IPv4 ergänzen. Speichern legt beide abhängigen Geräte an oder aktualisiert die eindeutig verknüpften Agent-Einträge. Bei anders benannten Geräten den Typ „Rechner“ unter Weitere Optionen wählen. Unabhängige Einträge ohne Bezug zum Rechner werden nicht übernommen. Ein abweichender OSC-Check am selben Kind erfordert eine manuelle Entscheidung. Deaktivieren lässt die Geräte und ihre letzten Einstellungen bestehen. Ein Adresswechsel des Rechners wird bei aktiver Verknüpfung übernommen. Änderungen der Server-IP auch im Agent eintragen. Der Server lauscht in aktiven realen Produktionen für diese Prüfungen auf UDP 9031. Keine Portweiterleitung.
+5. Unter **Produktion → Geräte** nur den Rechner bearbeiten oder als „Licht-Mac“ anlegen. Sender-IP eintragen, **grandMA3 und DMX-Key automatisch verknüpfen** aktivieren und die lokale StageWatch-IPv4 ergänzen. Speichern legt beide abhängigen Geräte an oder aktualisiert die eindeutig verknüpften Agent-Einträge. Bei anders benannten Geräten den Typ „Rechner“ unter Weitere Optionen wählen. Unabhängige Einträge ohne Bezug zum Rechner werden nicht übernommen. Ein abweichender OSC-Check am selben Kind erfordert eine manuelle Entscheidung. Deaktivieren lässt die Geräte und ihre letzten Einstellungen bestehen. Ein Adresswechsel des Rechners wird bei aktiver Verknüpfung übernommen. Ohne IP-Automatik Änderungen der Server-IP auch im Agent eintragen. Der Server lauscht in aktiven realen Produktionen für diese Prüfungen auf UDP 9031. Keine Portweiterleitung.
 6. Unter **Monitoring → Licht und Timecode** beide Anzeigen prüfen. Ohne Lua entfallen Cue und Sequenz. Für die Statusprüfung sind weder OSC noch ein Plugin erforderlich.
+
+## IP-Automatik ab 0.6
+
+Einmal außerhalb der Show koppeln. Die bisherige feste Adresse funktioniert weiterhin ohne Code.
+
+1. Haupt-App aktualisieren und die Verknüpfung aus Schritt 5 speichern. Am Haupt-Mac als lokaler Administrator unter **Produktion → Geräte → MacBook Licht → StageWatch Agent** den gespeicherten Rechner öffnen und **Kopplungscode anzeigen** wählen. Das aktiviert die Adresssuche für die aktive reale Produktion. Den geheimen Code nur auf den zugehörigen Licht-Mac übertragen. Die Anzeige verschwindet nach zwei Minuten. Erneutes Anzeigen liefert denselben Code.
+2. Am Licht-Mac den alten Agenten regulär beenden, Version 0.6.0 aus der DMG nach Programme kopieren und starten. Falls er schon sendet, **Stoppen** wählen. Den Code in das geschützte Eingabefeld einfügen, **IP-Automatik koppeln** und **Senden** wählen. Lokales Netzwerk zulassen. Der Agent zeigt **Haupt-Mac bestätigt** mit aktueller Adresse.
+3. Am Haupt-Mac Rechner, grandMA3 und DMX-Key kontrollieren. Die drei Senderadressen wechseln zusammen. Ein bestätigter Adresswechsel des Licht-Macs erscheint als Information im Ereignisprotokoll. Andere Geräte, OSC-Einträge und Netzwerkprofile bleiben unverändert.
+4. Zum Trennen den Code am Haupt-Mac anzeigen und **Kopplung lösen** wählen. Im Agenten **Stoppen → Kopplung lösen** wählen. Für die feste Betriebsart anschließend die IP prüfen. Bei verlorenem Code die Kopplung löschen und neu einrichten.
+
+Beide Macs müssen im selben direkt angeschlossenen privaten IPv4-Lichtnetz liegen. UDP 9032 zum Agenten und der zugehörige Rückweg müssen erlaubt sein. Nach einer fehlenden Antwort wird im Lichtnetz über dessen gerichteten Broadcast gesucht. Das funktioniert auch bei gleichzeitigem Wechsel, wenn der Haupt-Mac seine lokale Schnittstelle wiedererkennt. Keine Suche über Router oder über andere VLANs. Bei unklarer Zuordnung, gleicher Zieladresse eines anderen Geräts, fehlender Antwort oder blockiertem Broadcast die Zuordnung vor Ort prüfen. Der Wechsel ist nicht unterbrechungsfrei.
+
+Nur Adressnachweise sind durch den Kopplungscode authentifiziert. Die bisherigen Statusdaten auf UDP 9031 bleiben unverschlüsselt. Weiterhin ausschließlich in einem vertrauenswürdigen Techniknetz verwenden. Im Automatikbetrieb wartet der Agent vor dem ersten Versand auf die Gegenbestätigung. Nach zwölf Sekunden ohne neue Bestätigung pausiert der Versand. Der Code bleibt auf beiden Macs lokal und ist nicht Teil des Produktionsexports. Auf dem Licht-Mac liegt er geschützt im Benutzerordner unter `Library/Application Support/StageWatch Agent/pairing`.
 
 ## Show-Modus ab 0.5
 
@@ -39,7 +52,7 @@ Unter **Monitoring → Licht und Timecode** stehen Quelle und letzte protokollie
 
 ## Grenzen und Abnahme
 
-Nur in einem vertrauenswürdigen, isolierten Techniknetz einsetzen. UDP ist unauthentifiziert und unverschlüsselt. Die Quell-IP dient als Filter und kann gefälscht werden. Der Agent akzeptiert nur den Wachbedarf vom konfigurierten StageWatch-Server mit passender Anfragekennung. Es gibt keine Steuerbefehle für Veranstaltungstechnik. Keine USB-Kommandos. App-Auswahl und USB-Kennung einschließlich verfügbarer Seriennummer bleiben in den lokalen Benutzereinstellungen. Der Agent liest NSWorkspace und die IOKit-Registry. Er meldet weder die Reaktionsfähigkeit der Software noch Lizenz, Parameterfreigabe, DMX-Ausgabe oder Signalqualität.
+Nur in einem vertrauenswürdigen, isolierten Techniknetz einsetzen. Die Statusmeldungen auf UDP 9031 sind unauthentifiziert und unverschlüsselt. Die Quell-IP dient als Filter und kann gefälscht werden. Der Agent akzeptiert nur den Wachbedarf vom konfigurierten StageWatch-Server mit passender Anfragekennung. Es gibt keine Steuerbefehle für Veranstaltungstechnik. Keine USB-Kommandos. App-Auswahl und USB-Kennung einschließlich verfügbarer Seriennummer bleiben in den lokalen Benutzereinstellungen. Der Agent liest NSWorkspace und die IOKit-Registry. Er meldet weder die Reaktionsfähigkeit der Software noch Lizenz, Parameterfreigabe, DMX-Ausgabe oder Signalqualität.
 
 Der Agent prüft alle zwei Sekunden lokal. Beim Start und bei Änderungen sendet er den aktuellen Stand und wiederholt ihn bei längeren Intervallen einmal nach rund zwei Sekunden. Ohne Änderungen folgt ein Lebenszeichen nach 30 Sekunden (Standard), wahlweise 60 oder 2 Sekunden. Ein vollständiger Ausfall des Agenten wird nach 37, 67 bzw. 9 Sekunden ohne gültiges Paket bei der nächsten Auswertung als unbekannt angezeigt. Bei UDP-Verlust kann eine Änderung bis zum nächsten Lebenszeichen fehlen. Zuerst StageWatch aktualisieren. SWA2 erfordert den neuen Empfänger.
 

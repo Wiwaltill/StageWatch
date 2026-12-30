@@ -513,8 +513,10 @@ def verify(browser, address, output, server):
     from backend import show, qlab_access
     import time
 
+    observed = threading.Event()
     async def workspace_fixture(host, options, key):
         qlab_access.observed[key] = ("ws-test", "Testshow", time.monotonic())
+        observed.set()
         return show.reading("ok", "ok", Workspace="Testshow")
 
     with patch.object(show, "qlab", workspace_fixture):
@@ -522,6 +524,7 @@ def verify(browser, address, output, server):
             name="OSC Test", production=int(pid), trade="Test", host="127.0.0.1",
             checks=["QLab OSC"])).json()
         rows.filter(has_text="OSC Test").first.click()
+        assert observed.wait(8), "Test-Workspace fehlt"
         button("Status aktualisieren").click()
         secret = page.get_by_label("Vierstelliger Passcode")
         expect(secret).to_be_visible()
@@ -699,6 +702,20 @@ def verify(browser, address, output, server):
     name.fill("Testgerät 47")
     button("Speichern").click()
     expect(page.locator("form.wide")).to_have_count(0)
+    # Draft only. No datagrams or codes in screenshots.
+    paired = page.request.post(f"{address}/api/devices", data=dict(
+        name="Kopplungstest", production=int(pid), trade="Licht", kind="Rechner",
+        host="10.0.0.4", checks=["Ping"], options={"lightAgent":"1", "listen_ip":"10.0.0.5"}))
+    assert paired.ok
+    page.get_by_label("Gerät suchen").fill("Kopplungstest")
+    rows.filter(has_text="Kopplungstest").first.click()
+    button("Kopplungscode anzeigen").scroll_into_view_if_needed()
+    capture("light-pair")
+    button("Kopplungscode anzeigen").click()
+    expect(button("Code ausblenden")).to_be_visible()
+    button("Kopplung lösen").click()
+    expect(page.get_by_text("IP-Automatik am Haupt-Mac deaktiviert.")).to_be_visible()
+    page.locator("form.wide > .row").first.locator("button").click()
     button("StageWatch").click()
     server.should_exit = True
     expect(page.get_by_text("Serververbindung verloren", exact=False)).to_be_visible(

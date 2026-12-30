@@ -41,6 +41,7 @@ from . import (
     system_metrics,
     lacp,
     local_addresses,
+    light_pair,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -514,6 +515,7 @@ async def lifespan(app):
     state.address_sample = None
     await local_addresses.refresh(state, changed)
     addresses = asyncio.create_task(local_addresses.monitor(state, changed))
+    pairing = asyncio.create_task(light_pair.monitor(state, changed))
     task = asyncio.create_task(monitor(state))
     timer = asyncio.create_task(tick(state))
     host = asyncio.create_task(system_metrics.monitor(state))
@@ -525,6 +527,9 @@ async def lifespan(app):
     try:
         yield
     finally:
+        pairing.cancel()
+        with suppress(asyncio.CancelledError):
+            await pairing
         addresses.cancel()
         with suppress(asyncio.CancelledError):
             await addresses
@@ -1331,6 +1336,7 @@ transfer.install(app)
 diagnostics.install(app, health_data)
 backups.install(app, changed)
 system_metrics.install(app)
+light_pair.install(app)
 extensions.install(app)
 app.mount(
     "/", StaticFiles(directory=ROOT / "frontend/dist", html=True, check_dir=False)

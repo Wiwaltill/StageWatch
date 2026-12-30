@@ -81,3 +81,9 @@ Geräte in den Dashboard-Snapshots enthalten das boolesche Feld `dashboardOnline
 ### Lokale IPv4-Zuordnung
 
 Der Server aktualisiert bei bestätigtem Wechsel lokale Adressfelder aktiver realer Produktionen in einer SQLite-Transaktion. WebSocket v3 liefert die aktualisierten Einstellungen, Geräte und abgeschlossenen Systeminformationen über den vorhandenen Snapshot. Die lokale Bindung in der Preferences-Sektion `localIPv4` ist kein Austauschfeld. Keine neue Schreib-API.
+
+### Adresskopplung des Licht-Macs
+
+`POST /api/light-pair/{parent}/code` erzeugt oder liest den Kopplungscode für den gespeicherten Licht-Rechner. `POST /api/light-pair/{parent}/remove` widerruft ihn. Nur lokale Administratoren. Die Kennung liegt in den Produktionspräferenzen, das Geheimnis getrennt bei den lokalen Zugangsdaten. Kein Export, keine URL-Parameter mit Geheimnissen.
+
+Ein aktiver verknüpfter Licht-Mac erhält per UDP 9032 eine Anfrage SWD6 mit Server-IP und Zufallswert. SWA6 ergänzt die Agent-IP und einen zweiten Zufallswert. SWC6 bestätigt beide IPs und Werte. Jede Nachricht enthält einen HMAC-SHA256 über den jeweiligen Nachrichtenkörper. Die Absenderadressen müssen übereinstimmen. Der Server wartet drei Sekunden auf eine eindeutige Antwort, prüft die gespeicherte Zuordnung erneut und wartet zwei Sekunden bis zum nächsten Durchgang. Bei fehlender Antwort folgt die Suche per Broadcast im lokalen Lichtnetz. Die bisherige Status- und Wachkommunikation bleibt getrennt.

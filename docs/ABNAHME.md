@@ -63,3 +63,7 @@ Außerhalb der Show mit aktiver realer Testproduktion und freigegebenem Warnton 
 ### Lokale Adresswechsel (Hardwaretest offen)
 
 In einem isolierten Probenetz DHCP-Wechsel bei einer aktiven Produktion prüfen. Bei gemeinsam genutzter MAC nur eine VLAN-Adresse ändern. Empfänger, Ereignisprotokoll, Companion-Zugang und unveränderte Gegenstellen kontrollieren. Danach Adresswechsel bei beendetem Server und Wiederanlauf prüfen. Keine DHCP-Versuche im Showbetrieb.
+
+### Adresskopplung Agent 0.6 (offen)
+
+Im isolierten Lichtnetz die beiden Macs koppeln. Erst je eine Adresse, dann beide ändern. Bestätigte Zieladresse, drei Geräteadressen, Ereignis, Empfang der Messwerte und Wachschutz prüfen. Bei falschem Code, gesperrtem Broadcast oder widersprüchlicher Zuordnung darf keine fremde Adresse übernommen werden. Neustart, Stoppen, Widerruf und manuelle Adresse testen.

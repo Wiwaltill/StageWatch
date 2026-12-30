@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Licht-Agent 0.6.0 und Haupt-Mac finden sich nach einmaliger Kopplung bei geänderten IPv4-Adressen im selben Lichtnetz wieder. Feste Zieladresse weiterhin möglich. [Einrichtung](LIGHT_AGENT.md). 251 Tests mit lokalem Testport bestanden, vorher HTTPS-Bindung in der Sandbox gesperrt. Swift/Python-Loopback, simulierte Adresswechsel, Signatur und universelle Agent-DMG geprüft. Chrome in neun Größen mit Kopplung im Entwurf und WKWebView bestanden. Der Browsertest wartet vor der QLab-Abfrage auf die erste simulierte Beobachtung. Echte Zwei-Mac-Probe offen.
+
 - QR-Direktansicht über HTTP ohne Zertifikat. Ausschließlich lesend, auch mit Sitzungscookie. „Anmelden“ wechselt vor der Eingabe zu HTTPS.
 
 - „Fernzugriff aktivieren“ öffnet eine eigene HTTPS-Gastansicht auf allen Netzwerkschnittstellen. „Anmelden“ wechselt zu den Kontorechten. Zertifikatsexport und QR-Codes unter Einstellungen → Netzwerk.

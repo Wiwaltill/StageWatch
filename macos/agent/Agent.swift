@@ -18,6 +18,16 @@ final class Monitor: ObservableObject {
     @Published var wakeLabel = ""
     private let wake = ShowWake()
     private let channel = WakeChannel()
+    private let pairing = Pairing(file: FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Application Support/StageWatch Agent/pairing"))
+    @Published var pairStatus = ""
+    private var confirmedLocal = ""
+    var paired: Bool { !pairing.code.isEmpty }
+    func configurePair(_ code: String) throws {
+        try pairing.set(code)
+        pairStatus = code.isEmpty ? "" : "IP-Automatik bereit"
+        tick()
+    }
     private var heartbeat = Heartbeat()
     var process: Presence { presence(app, Array(apps.keys)) }
     var usb: Presence { presence(key, keys?.map(\.identity)) }
@@ -60,7 +70,25 @@ final class Monitor: ObservableObject {
         }
         let before = wake.status
         let now = ProcessInfo.processInfo.systemUptime
-        let demand = sending ? channel.poll() : nil
+        var ready = sending
+        if !sending { pairing.reset(); confirmedLocal = "" }
+        if sending && paired {
+            if let (server, local) = pairing.poll() {
+                if server != target || local != confirmedLocal {
+                    channel.reset()
+                    heartbeat = Heartbeat()
+                    confirmedLocal = local
+                    target = server
+                }
+                pairStatus = "Haupt-Mac bestätigt · " + server
+            } else {
+                ready = false
+                pairStatus = pairing.error ? "UDP 9032 belegt" : "Warte auf gekoppelten Haupt-Mac"
+                channel.reset()
+                confirmedLocal = ""
+            }
+        }
+        let demand = ready ? channel.poll() : nil
         if !sending { channel.reset(); wake.forgetPhase() }
         wake.update(mode: wakeMode, demand: demand)
         let missing = sending && now - (channel.received ?? -.infinity) > Double(interval + 7)
@@ -72,6 +100,7 @@ final class Monitor: ObservableObject {
                     options: .userInitiatedAllowingIdleSystemSleep,
                     reason: "Regelmäßige Statusmeldung an StageWatch")
             }
+            guard ready else { last = "Versand wartet auf Bestätigung"; return }
             let ip = target
             if let sent = heartbeat.update(process, usb, interval: interval, history: events,
                                            now: ProcessInfo.processInfo.systemUptime,
@@ -94,6 +123,7 @@ final class Monitor: ObservableObject {
 struct Panel: View {
     @ObservedObject var model: Monitor
     @State private var address = ""
+    @State private var code = ""
     @State private var login = SMAppService.mainApp.status == .enabled
     @State private var error = ""
 
@@ -138,14 +168,34 @@ struct Panel: View {
                 .font(.callout).foregroundStyle(.secondary)
             Divider()
             HStack {
-                TextField("StageWatch-IP", text: $address, prompt: Text("Private IPv4"))
-                    .textFieldStyle(.roundedBorder).disabled(model.sending)
-                Text("UDP 9031").foregroundStyle(.secondary)
+                if model.paired {
+                    Text(model.sending ? model.pairStatus : "IP-Automatik · gekoppelt")
+                    Spacer()
+                } else {
+                    TextField("StageWatch-IP", text: $address, prompt: Text("Private IPv4"))
+                        .textFieldStyle(.roundedBorder).disabled(model.sending)
+                    Text("UDP 9031").foregroundStyle(.secondary)
+                }
                 Button(model.sending ? "Stoppen" : "Senden") {
-                    model.target = address
+                    if !model.paired && !model.sending { model.target = address }
                     model.sending.toggle()
                     model.tick()
-                }.disabled(!model.sending && destination(address) == nil)
+                }.disabled(!model.sending && !model.paired && destination(address) == nil)
+            }
+            if !model.sending {
+                HStack {
+                    if !model.paired {
+                        SecureField("Kopplungscode vom Haupt-Mac", text: $code)
+                    }
+                    Button(model.paired ? "Kopplung lösen" : "IP-Automatik koppeln") {
+                        do {
+                            try model.configurePair(model.paired ? "" : code)
+                            code = ""
+                            address = model.target
+                            error = ""
+                        } catch { self.error = "Kopplung konnte nicht gespeichert werden." }
+                    }.disabled(!model.paired && !Pairing.valid(code))
+                }
             }
             HStack {
                 Toggle("MA System Monitor", isOn: $model.sysmon)

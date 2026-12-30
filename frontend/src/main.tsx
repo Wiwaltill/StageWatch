@@ -1645,6 +1645,7 @@ function App({ session, login }: { session: Session; login: () => void }) {
                   </label>
                 </div>
                 <Fields
+                  canPair={session.local && session.role === "admin"}
                   scanArt={
                     session.local &&
                     session.role === "admin" &&
@@ -1782,7 +1783,46 @@ function Configure({
     </Overlay>
   );
 }
+function LightPair({ id }: { id: number }) {
+  const [code, setCode] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!code) return;
+    const timeout = window.setTimeout(() => setCode(""), 120000);
+    return () => window.clearTimeout(timeout);
+  }, [code]);
+  async function change(action: "code" | "remove") {
+    setBusy(true);
+    setCode("");
+    setNote("");
+    try {
+      const result = await fetch(`/api/light-pair/${id}/${action}`, { method: "POST" });
+      const data = await result.json();
+      if (!result.ok) setNote(data.detail || "Kopplung fehlgeschlagen.");
+      else if (action === "code") setCode(data.code);
+      else setNote("IP-Automatik am Haupt-Mac deaktiviert.");
+    } catch {
+      setNote("Lokaler Server nicht erreichbar.");
+    } finally { setBusy(false); }
+  }
+  return <div>
+    <p>IP-Automatik · Agent ab 0.6</p>
+    <button type="button" disabled={busy} onClick={() => code ? setCode("") : change("code")}>
+      {code ? "Code ausblenden" : "Kopplungscode anzeigen"}
+    </button>
+    {code && <>
+      <p>Nur am Licht-Mac eintragen. Im Agenten „Stoppen“, dann „IP-Automatik koppeln“ und „Senden“ wählen.</p>
+      <code style={{userSelect:"all", overflowWrap:"anywhere"}}>{code}</code>
+      <p>Die Suche läuft bei aktiver Produktion. Der Code bleibt bis zum Lösen gültig.</p>
+      <button type="button" disabled={busy} onClick={() => change("remove")}>Kopplung lösen</button>
+    </>}
+    {note && <p role="status">{note}</p>}
+  </div>;
+}
+
 function Fields({
+  canPair,
   scanArt,
   scan,
   name,
@@ -1792,6 +1832,7 @@ function Fields({
   s,
 }: {
   p: Production;
+  canPair: boolean;
   scanArt?: () => Promise<
     | false
     | {
@@ -2149,6 +2190,8 @@ function Fields({
                   <input name="opt.listen_ip" required defaultValue={d?.options.listen_ip || ""} />
                 </label>
               )}
+              {canPair && lightAgent && !p.demo && d?.options.lightAgent === "1" &&
+                <LightPair key={d.id} id={d.id} />}
             </fieldset>
           )}
           <div className="adapterFields">
