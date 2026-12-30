@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Show-Timer und Companion werten gültige Einträge unabhängig von lückenhaften Nachbarn aus. Fehlende Zusatzwerte bei Sony, Hisense, Shure, IEM, BirdDog und M4250 lassen bestätigte Verbindungen bestehen. Unbekannter HF-Status bestätigt keine Freigabe. Fehlender Pflichtportstatus warnt, bestätigter Linkverlust bleibt ein Fehler.
+
 - Licht-Agent 0.7.0 und Haupt-App zeigen bei neuen Kopplungen fünf Zeichen zum Vergleich an. Vorhandene Kopplungen aus 0.6 bleiben gültig.
 
 - QLab OSC erkennt unnummerierte Cues über /cue_id/. Fehlende Playhead-Daten lassen die bestätigte Kommunikation und die Liste laufender Cues bestehen.

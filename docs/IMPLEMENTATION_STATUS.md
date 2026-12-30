@@ -1,5 +1,8 @@
 # Fortschrittsprotokoll
 
+- Show-Timer und Companion werten gültige Einträge unabhängig von lückenhaften Nachbarn aus. Fehlende Zusatzwerte bei Sony, Hisense, Shure, IEM, BirdDog und M4250 lassen bestätigte Verbindungen bestehen. Unbekannter HF-Status bestätigt keine Freigabe. Fehlender Pflichtportstatus warnt, bestätigter Linkverlust bleibt ein Fehler.
+- Stand 70d555f auf main. Erster Testlauf mit gesperrtem HTTPS-Testport, danach isolierter Paketstand mit 259 bestandenen Tests, Frontend-Build, neun Chrome-Größen und WKWebView geprüft. Aktuell Paketprüfung und lesender Abgleich in Karneval 2027. Nächster Schritt nach Installation ist die Kontrolle der Geräte mit unvollständigen Messwerten. Kein bekannter Testfehler offen. Hardwareabnahme für nicht erreichbare Geräte ausstehend. Keine NDI-Empfänger gestartet.
+
 - Licht-Agent 0.7.0 und Haupt-App zeigen bei neuen Kopplungen fünf Zeichen zum Vergleich an. Vorhandene Kopplungen aus 0.6 bleiben gültig. [Einrichtung](LIGHT_AGENT.md). 253 Python-Tests, Frontend, Chrome in neun Größen, Swift/Python-Loopback mit Kurzcode und UDP sowie universelle Agent-DMG bestanden. Echte Neukopplung und Agent-Update auf dem Licht-Mac offen. Bestehende Kopplung nicht lösen.
 
 - QLab OSC erkennt unnummerierte Cues über /cue_id/. Fehlende Playhead-Daten lassen die bestätigte Kommunikation und die Liste laufender Cues bestehen. 252 Tests bestanden. Direkter QLab-Lesetest mit leerer Nummer und gültigem Namen erfolgreich. Vor dem Update waren die beiden NDI-Quellen angekündigt und im Abbau grün, aber intern durch QLab blockiert.
