@@ -36,6 +36,11 @@ type Props = {
   visible?: boolean;
 };
 
+const deviceNames = new Intl.Collator("de", {
+  numeric: true,
+  sensitivity: "base",
+});
+
 const cards = [
   { key: "ok", text: "Online", icon: Laptop },
   { key: "warning", text: "Warnungen", icon: TriangleAlert },
@@ -176,7 +181,9 @@ function Inventory({
       return { d, status, category, incident, critical, rank };
     })
     .filter((row) => filter === "total" || row.category === filter);
-  if (priority) rows.sort((a, b) => a.rank - b.rank);
+  if (priority) {
+    rows.sort((a, b) => a.rank - b.rank || deviceNames.compare(a.d.name, b.d.name));
+  }
   const other = ds.length - counts.ok - counts.warning - counts.error;
 
   return (

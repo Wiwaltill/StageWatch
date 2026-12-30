@@ -261,8 +261,17 @@ def verify(browser, address, output, server):
     page.locator("select[name=template]").select_option("karneval")
     button("Speichern").click()
     expect(page.get_by_label("Überwachung Karneval 2027")).to_have_value("draft")
-    button("StageWatch").click()
     page.get_by_label("Aktive Produktion").select_option(label="Karneval 2027")
+    button("StageWatch").click()
+    expect(page.get_by_label("Aktive Produktion")).to_have_count(0)
+    expect(page.locator(".foh-row button").first).to_be_visible()
+    # Draft devices have equal priority and must use German natural name order.
+    assert page.locator(".foh-row button").evaluate_all("""buttons => {
+        const names = buttons.map(button => button.textContent);
+        const order = new Intl.Collator("de", {numeric: true, sensitivity: "base"});
+        return names.length > 1 && names.every((name, i) =>
+            !i || order.compare(names[i-1], name) <= 0);
+    }""")
     expect(page.get_by_text("Entwurf · Keine Abfragen")).to_be_visible()
     capture("draft")
     button("Produktion").click()

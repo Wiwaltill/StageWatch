@@ -880,21 +880,23 @@ function App({ session, login }: { session: Session; login: () => void }) {
                 · Keine Abfragen
               </button>
             )}
-            <label className="picker">
-              <span>Produktion</span>
-              <select
-                aria-label="Aktive Produktion"
-                value={p.id}
-                onChange={(e) => change(+e.target.value)}
-              >
-                {s.productions.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
+            {page !== 0 && (
+              <label className="picker">
+                <span>Produktion</span>
+                <select
+                  aria-label="Aktive Produktion"
+                  value={p.id}
+                  onChange={(e) => change(+e.target.value)}
+                >
+                  {s.productions.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown />
+              </label>
+            )}
             <button
               className="phaseChoice"
               aria-expanded={phaseOpen}

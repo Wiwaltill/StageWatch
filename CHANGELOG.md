@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Dashboard sortiert innerhalb der Prioritätsgruppen nach deutschem Gerätenamen mit natürlicher Zahlenfolge. Technische Fehler bleiben phasenunabhängig sichtbar. Produktionsauswahl nur auf den übrigen Seiten.
+
 - StageWatch wählt die lokale Empfangsadresse des Licht-Agenten automatisch. Die manuelle Eingabe liegt unter den weiteren Geräteoptionen.
 - Deaktivierte Companion-Module melden eine Warnung. Keine Variablenabfragen bis zur erneuten Aktivierung. Eine vom aktiven Modul gemeldete Trennung bleibt ein Fehler.
 
