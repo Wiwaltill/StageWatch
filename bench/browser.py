@@ -503,6 +503,8 @@ def verify(browser, address, output, server):
     page.locator("dialog.setupPanel details").first.locator("summary").click()
     capture("auto-setup")
     button("Erneut prüfen").click()
+    # The previous report stays visible while the next run prevents closing.
+    expect(button("Einrichtung schließen")).to_be_enabled()
     expect(page.get_by_text("0 Änderungen gespeichert",exact=False)).to_be_visible()
     page.mouse.click(4, 4)
     expect(page.locator("dialog.setupPanel")).not_to_be_visible()

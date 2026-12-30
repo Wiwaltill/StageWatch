@@ -4,7 +4,9 @@
 
 ## Aktueller Entwicklungsstand
 
-- LACP am Haupt-Mac überwacht bond0 im Sekundentakt. Bei Verlust der Redundanz warnt StageWatch, bei Totalausfall folgt ein kritischer Alarm. Siehe [System](SYSTEM.md). 238 Tests, Frontend und isolierter WKWebView-Test bestanden. Lokal 1/2 und später 2/2 beobachtet. Kontrollierter Kabeltest mit Ton, Paketprüfung und CI noch offen.
+- LACP am Haupt-Mac überwacht bond0 im Sekundentakt. Bei Verlust der Redundanz warnt StageWatch, bei Totalausfall folgt ein kritischer Alarm. Siehe [System](SYSTEM.md). 238 Tests, Frontend und isolierter WKWebView-Test bestanden. Paketbau samt Signatur, Upgrade, WKWebView und DMG bestanden. Lokal nach privater Sicherung installiert. Prozesse, Startseite, Frontend, Datenbankintegrität und Produktion geprüft. Health-API ohne Anmeldung 401. Installierte App meldete en33 inaktiv und schloss nach 9 s bei 2/2 automatisch. Abbau ohne Ton. Isolierter Zeitversuch nach Korrektur des Row/Tupel-Vergleichs: 0,90 s bis Warnung, 1,01 s bis kritisch, 1,00 s bis Schließung (jeweils ab simuliertem Zustandswechsel, ohne Oberfläche). Kontrollierte Hardwareabnahme mit Ton bleibt offen. CI für 3ad4059: [StageWatch](https://github.com/Wiwaltill/StageWatch/actions/runs/52641678820) fehlgeschlagen beim Außenklick wie auf dda63c5, [macOS](https://github.com/Wiwaltill/StageWatch/actions/runs/52641678868) bestanden.
+
+- Der Browsertest wartet vor dem Außenklick auf das Ende der automatischen Einrichtung. Der erste lokale Lauf scheiterte später beim simulierten QLab-Passcode. Wiederholung nach Anpassung in Chrome in neun Größen bestanden, 238 Python-Tests und Frontend erneut grün. Keine App-Änderung.
 
 - Menüleistenfenster und App-Dialoge schließen bei Außenklick. Escape schließt den obersten Dialog. Kritische Meldungen bleiben über „Alarm öffnen“ erreichbar.
 
