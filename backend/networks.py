@@ -33,6 +33,37 @@ def active_subnets(stats, addresses):
     }
 
 
+def receiver_ip(peer, previous=None):
+    """Choose one on-link IPv4 without network probes or a default-route guess."""
+    if not peer:
+        return None
+    target = IPv4Address(peer)
+    try:
+        stats, addresses = psutil.net_if_stats(), psutil.net_if_addrs()
+    except (OSError, psutil.Error):
+        return None
+    candidates = []
+    for name, entries in addresses.items():
+        for entry in entries:
+            if entry.family != socket.AF_INET:
+                continue
+            if entry.address == str(target):
+                return None
+            if not entry.netmask or name not in stats or not stats[name].isup:
+                continue
+            try:
+                net = IPv4Network((entry.address, entry.netmask), strict=False)
+            except ValueError:
+                continue
+            if net.prefixlen and target in net and target not in (
+                net.network_address, net.broadcast_address
+            ):
+                candidates.append(entry.address)
+    if len(candidates) == 1:
+        return candidates[0]
+    return previous if candidates.count(previous) == 1 else None
+
+
 def connected_networks():
     try:
         return list(active_subnets(psutil.net_if_stats(), psutil.net_if_addrs()))

@@ -1,5 +1,6 @@
 # Fortschrittsprotokoll
 
+- Licht-Agent nach Update mit bestehender Kopplung geprüft. UDP 9032 mit bestätigtem Adressabgleich und UDP 9031 mit Lebenszeichen und Antwort passiv beobachtet. Automatische lokale Adresswahl einschließlich Offline-Fallback und manueller Ausnahme geprüft. 261 Python-Tests, Frontend, neun Chrome-Größen und WKWebView bestanden. Keine Netzänderung oder neue Kopplung. Echter DHCP-Wechsel offen.
 - Deaktivierte Companion-Module melden eine Warnung. Keine Variablenabfragen bis zur erneuten Aktivierung. Eine vom aktiven Modul gemeldete Trennung bleibt ein Fehler.
 - Aktueller main-Stand inklusive Licht-Agent-Änderungen. 259 Tests, Frontend, WKWebView und neun Chrome-Größen bestanden. Die erste gemeinsame Browserprüfung hatte noch das Adressfeld aus dem Zwischenstand angezeigt. Nach Neubau bestanden. Paket e4e5b7b vollständig gebaut, signaturgeprüft, nach privater Sicherung im Abbau installiert und neu gestartet. App, Server, ausgelieferte Dateien und SQLite-Integrität geprüft. Live-Abgleich von 49 Geräten, 18 online nach Dashboardlogik. Ein deaktiviertes Modul meldet jetzt Warnung statt Fehler. Kein externer Schreibzugriff. GitHub-Prüfungen des App-Stands bei Abnahme noch offen. Nächster Schritt ist der Hardwaretest der nicht antwortenden Geräte bei Wiederaufbau.
 

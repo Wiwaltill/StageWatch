@@ -224,3 +224,30 @@ def test_wake_routing_and_phase_change(monkeypatch):
     r.latest[HOST] = (time.monotonic() - 40, *r.latest[HOST][1:])
     agent.publish_wake(targets)
     assert r.sock.sendto.call_count == 2
+
+
+def test_auto_receiver_on_save_and_offline_edit(tmp_path, monkeypatch):
+    from backend import main
+    from tests.client import TestClient
+
+    monkeypatch.setenv("STAGEWATCH_DB", str(tmp_path / "test.sqlite"))
+    with TestClient(main.app) as client:
+        pid = client.post("/api/productions", json={"name": "Lichtnetz"}).json()
+        body = dict(production=pid, name="Licht-Mac", kind="Rechner", trade="Licht",
+                    host=HOST, checks=["Ping"], options={"lightAgent": "1"})
+        monkeypatch.setattr(main, "receiver_ip", lambda peer, previous: None)
+        assert client.post("/api/devices", json=body).status_code == 400
+        monkeypatch.setattr(main, "receiver_ip", lambda peer, previous: LOCAL)
+        parent = client.post("/api/devices", json=body).json()
+        path = f"/api/devices?id={parent}"
+        def group():
+            return [d for d in client.portal.call(main.devices, main.app.state.db)
+                    if d["production"] == pid]
+        assert [d["options"]["listen_ip"] for d in group()] == [LOCAL] * 3
+        monkeypatch.setattr(main, "receiver_ip", lambda peer, previous: None)
+        assert client.post(path, json=dict(body, name="Licht")).is_success
+        assert [d["options"]["listen_ip"] for d in group()] == [LOCAL] * 3
+        assert client.post(path, json=dict(body, host="10.0.0.4")).status_code == 400
+        body["options"]["listen_ip"] = "10.0.0.5"
+        assert client.post(path, json=dict(body, host="10.0.0.4")).is_success
+        assert [d["options"]["listen_ip"] for d in group()] == ["10.0.0.5"] * 3

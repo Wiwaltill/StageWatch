@@ -49,3 +49,21 @@ def test_ping_uses_os_route(monkeypatch):
     monkeypatch.setattr(asyncio, "create_subprocess_exec", launch)
     result = asyncio.run(adapters.ping(dict(host="192.0.2.1", local_ip="192.0.2.33")))
     assert result.network == "ok" and result.operation == "unknown"
+
+
+def test_receiver_ip_only_on_unambiguous_active_network(monkeypatch):
+    up = SimpleNamespace(isup=True)
+    stats = {"vlan3": up, "en0": up, "vlan2": SimpleNamespace(isup=False)}
+    addresses = {"vlan3": [link("10.0.0.5", "255.0.0.0")],
+                 "en0": [link("192.168.1.12")], "vlan2": [link("10.0.0.9")]}
+    monkeypatch.setattr(networks.psutil, "net_if_stats", lambda: stats)
+    monkeypatch.setattr(networks.psutil, "net_if_addrs", lambda: addresses)
+    assert networks.receiver_ip("10.0.0.4") == "10.0.0.5"
+    assert networks.receiver_ip("10.0.0.5") is None
+    assert networks.receiver_ip("10.255.255.255") is None
+    assert networks.receiver_ip("172.16.0.4") is None
+    stats["vlan2"] = up
+    assert networks.receiver_ip("10.0.0.4") is None
+    assert networks.receiver_ip("10.0.0.4", "10.0.0.5") == "10.0.0.5"
+    addresses["vlan2"] = [link("10.0.0.5")]
+    assert networks.receiver_ip("10.0.0.4") is None

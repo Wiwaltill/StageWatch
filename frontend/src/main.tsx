@@ -683,6 +683,7 @@ function App({ session, login }: { session: Session; login: () => void }) {
     }
     delete options.maSysmon;
     if (!options.lightAgent) delete options.lightAgent;
+    else if (!form.has("opt.listen_ip")) delete options.listen_ip;
     if (!options.discoveryMac) delete options.discoveryMac;
     const template = data.template;
     delete data.template;
@@ -1880,6 +1881,7 @@ function Fields({
   const [ndiName, setNdiName] = useState(d?.options.ndiName || "");
   const [scanning, setScanning] = useState(false);
   const [address, setAddress] = useState(d?.host || "");
+  const [manualReceiver, setManualReceiver] = useState(false);
   const [lightAgent, setLightAgent] = useState(d?.options.lightAgent === "1");
   const [switchOptions, showSwitchOptions] = useState(false);
   const [manual, setManual] = useState<string[]>();
@@ -2219,12 +2221,6 @@ function Fields({
                   onChange={(e) => setLightAgent(e.target.checked)} />
                 grandMA3 und DMX-Key automatisch verknüpfen
               </label>
-              {lightAgent && (
-                <label>
-                  Lokale IPv4 des StageWatch-Macs · UDP 9031
-                  <input name="opt.listen_ip" required defaultValue={d?.options.listen_ip || ""} />
-                </label>
-              )}
               {canPair && lightAgent && !p.demo && d?.options.lightAgent === "1" &&
                 <LightPair key={d.id} id={d.id} />}
             </fieldset>
@@ -2240,6 +2236,19 @@ function Fields({
       <details className="deviceOptions">
         <summary>Meldungen, Wartung und weitere Optionen</summary>
         <div className="optionFields">
+          {!p.demo && objectKind === "Rechner" && lightAgent && (
+            <div>
+              <label className="row">
+                <input type="checkbox" checked={manualReceiver}
+                  onChange={e => setManualReceiver(e.target.checked)} />
+                Empfangsadresse für den Licht-Agenten manuell festlegen
+              </label>
+              {manualReceiver && <label>
+                Lokale IPv4 des Haupt-Macs
+                <input name="opt.listen_ip" required defaultValue={d?.options.listen_ip || ""} />
+              </label>}
+            </div>
+          )}
           {!p.demo &&
             network &&
             (!d || ["Netzwerkgerät", "Rechner"].includes(d.kind)) && (

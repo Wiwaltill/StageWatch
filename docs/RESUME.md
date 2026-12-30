@@ -4,6 +4,7 @@
 
 ## Aktueller Entwicklungsstand
 
+- Licht-Mac mit aktualisiertem Agenten passiv geprüft. Adressabgleich und Statusantwort funktionieren. Die Empfangsadresse wird beim Speichern automatisch ermittelt. Ein echter DHCP-Wechsel bleibt offen.
 - Deaktivierte Companion-Module melden eine Warnung. Keine Variablenabfragen bis zur erneuten Aktivierung. Eine vom aktiven Modul gemeldete Trennung bleibt ein Fehler.
 - Aktueller main-Stand inklusive Licht-Agent-Änderungen. 259 Tests, Frontend, WKWebView und neun Chrome-Größen bestanden. Die erste gemeinsame Browserprüfung hatte noch das Adressfeld aus dem Zwischenstand angezeigt. Nach Neubau bestanden. Paket e4e5b7b vollständig gebaut, signaturgeprüft, nach privater Sicherung im Abbau installiert und neu gestartet. App, Server, ausgelieferte Dateien und SQLite-Integrität geprüft. Live-Abgleich von 49 Geräten, 18 online nach Dashboardlogik. Ein deaktiviertes Modul meldet jetzt Warnung statt Fehler. Kein externer Schreibzugriff. GitHub-Prüfungen des App-Stands bei Abnahme noch offen. Nächster Schritt ist der Hardwaretest der nicht antwortenden Geräte bei Wiederaufbau.
 

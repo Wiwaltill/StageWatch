@@ -26,7 +26,7 @@ from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 from .adapters import status
 from .online import dashboard_online
 from . import light_agent, snmp_access, switch_links, switches, magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
-from .networks import group_for
+from .networks import group_for, receiver_ip
 from . import phases as ph
 from . import qlab_access
 from . import (
@@ -984,6 +984,14 @@ async def save(d: Device, id: Optional[int] = None):
     )
     items = {x["id"]: x for x in devices(db) if x["production"] == d.production}
     require(id is None or id in items)
+    if not p["demo"] and d.options.get("lightAgent") == "1" and not d.options.get("listen_ip"):
+        old = items.get(id)
+        previous = (old["options"].get("listen_ip") if old and old["host"] == str(d.host)
+                    and old["options"].get("lightAgent") == "1" else None)
+        local = receiver_ip(d.host, previous) or previous
+        require(local, "Kein eindeutiges Lichtnetz. IPv4 des Licht-Macs prüfen oder unter "
+                       "„Meldungen, Wartung und weitere Optionen“ die Empfangsadresse festlegen.")
+        d.options["listen_ip"] = local
     if id is not None and items[id]["options"].get("discoveryMac") and not d.options.get("discoveryMac"):
         d.options["learnMac"] = "0"
     if "ArtTimeCode" in d.checks and d.host:
