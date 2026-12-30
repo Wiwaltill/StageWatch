@@ -1,5 +1,7 @@
 # Fortschrittsprotokoll
 
+- QR-Direktansicht über HTTP ohne Zertifikat. Ausschließlich lesend, auch mit Sitzungscookie. „Anmelden“ wechselt vor der Eingabe zu HTTPS. 248 Tests bestanden, drei WebSocket-Bibliothekswarnungen. Chrome im iPad-Format mit regulärer Zertifikatsprüfung für die Direktanzeige, temporärer Testausnahme für die Anmeldung. Gast → Admin → Gast erfolgreich. WKWebView bestanden. Physisches iPad offen.
+
 - Fernzugriff mit eigener HTTPS-Gastansicht. 246 Tests bestanden, drei Deprecation-Warnungen der WebSocket-Bibliothek. Testhänger beim Abschalten offener Verbindungen und SQLite-Thread im Testaufbau korrigiert. HTTPS und WSS über Loopback mit Test-CA verifiziert. iPad-Kontomenü nach Überlagerung korrigiert. Chrome mit temporärem TLS-Testprofil und Testzertifikatsausnahme für die UI prüfte Gast → Admin → Gast sowie Anmelden in sechs Breiten. Regulärer Browsertest in neun Größen und WKWebView bestanden. Echte iPad-Vertrauensstellung und Zugriff über die Hardware-Netze offen. Kein produktiver Fernzugriff aktiviert.
 
 - Produktionsaustausch mit Historie akzeptiert die Systemereignisse für LACP und lokale IPv4-Wechsel. Adapterbindungen bleiben lokal. Der zusätzliche Exportversuch zeigte eine veraltete Prüfung der Systemnummern. Nach Korrektur 244 Tests einschließlich HTTP-Rückimport und Frontend-Build bestanden. Erstes Paket nicht ausrollen. Nachfolger mit korrigierter Historie verwenden. GitHub-Prüfungen des Zwischenstands 9564700 gestartet.

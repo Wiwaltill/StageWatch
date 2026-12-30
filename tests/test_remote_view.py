@@ -91,3 +91,43 @@ def test_https_listener(tmp_path, monkeypatch):
         finally:
             await listener.close()
     asyncio.run(check())
+
+
+def test_display_ignores_admin_session_and_forbids_writes(tmp_path, monkeypatch):
+    monkeypatch.setenv("STAGEWATCH_DB", str(tmp_path / "test.sqlite"))
+    auth = dict(name="admin", password=secrets.token_urlsafe(20))
+
+    async def gateway(scope, receive, send):
+        if scope.get("server", [None])[0] == "192.168.1.1":
+            scope["stagewatch.remote"] = True
+            scope["stagewatch.display"] = 8766
+        await app(scope, receive, send)
+
+    with TestClient(gateway, base_url="http://127.0.0.1", client=("127.0.0.1", 5000)) as client:
+        client.post("/api/setup", json=auth).raise_for_status()
+        cookie = client.cookies["sw_session"]
+        client.base_url = "http://192.168.1.1:8768"
+        client.headers.update({"cookie": "sw_session=" + cookie})
+        session = client.get("/api/session").json()
+        assert session["guest"] and session["role"] == "view" and session["loginPort"] == 8766
+        assert not session["local"]
+        assert client.get("/api/users").status_code == 403
+        assert client.get("/api/health").is_success
+        assert client.get("/api/health", headers={"origin": "http://example.org"}).status_code == 403
+        for path in ("setup", "login", "logout", "ack/1", "mode/1?value=draft"):
+            assert client.post("/api/" + path, json=auth).status_code == 403
+        assert client.delete("/api/users/admin").status_code == 403
+        with client.websocket_connect("ws://192.168.1.1:8768/ws?v=3") as ws:
+            assert ws.receive_json()["productions"]
+
+
+def test_old_remote_flag_stays_https_only(tmp_path):
+    secure = remote_view.RemoteView(app, tmp_path, 8766)
+    display = remote_view.RemoteView(app, tmp_path, 8768, login_port=8766)
+    flag = tmp_path / "remote.enabled"
+    flag.touch()
+    assert secure.enabled() and not display.enabled()
+    flag.write_bytes(b"display")
+    assert secure.enabled() and display.enabled()
+    flag.unlink()
+    assert not secure.enabled() and not display.enabled()

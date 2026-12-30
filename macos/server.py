@@ -78,6 +78,8 @@ async def serve(hosts, port, tls, sockets):
 
     remote = remote_view.RemoteView(main.app, Path.cwd(), 8766 if port != 8766 else 8767)
 
+    display = remote_view.RemoteView(main.app, Path.cwd(), 8768 if port != 8768 else 8769,
+                                     login_port=remote.port)
     server = uvicorn.Server(
         uvicorn.Config(
             main.app,
@@ -127,7 +129,11 @@ async def serve(hosts, port, tls, sockets):
                         log.warning("Online-Abgleich fehlgeschlagen (%s)", type(exc).__name__)
                 snapshot.update(productions=[], audible=[])
                 snapshot.update(summary)
-                snapshot.update(await remote.update())
+                screen = await display.update()
+                secure = await remote.update()
+                snapshot.update(screen or secure)
+                if screen.get("remoteURLs") and secure.get("remoteError"):
+                    snapshot["loginError"] = secure["remoteError"]
                 snapshot["lan"] = len(hosts) > 1 and hosts[
                     -1
                 ] in await asyncio.to_thread(local_addresses)
@@ -145,6 +151,7 @@ async def serve(hosts, port, tls, sockets):
                     break
             await asyncio.wait([task], timeout=2)
     finally:
+        await display.close()
         await remote.close()
         server.should_exit = True
         await task

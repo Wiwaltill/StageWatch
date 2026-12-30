@@ -80,7 +80,7 @@ def allowed(r):
         host = r.url.hostname
         local = host == "localhost" or ip_address(host).is_loopback
         secure = r.url.scheme in ("https", "wss")
-        if not secure and not (loopback(r) and local):
+        if not secure and not r.scope.get("stagewatch.display") and not (loopback(r) and local):
             return False
         origin = r.headers.get("origin")
         return (
@@ -92,6 +92,8 @@ def allowed(r):
 
 
 def identity(r):
+    if r.scope.get("stagewatch.display"):
+        return None
     state = r.app.state
     key = r.cookies.get(COOKIE, "")
     if key.startswith("r."):
@@ -111,7 +113,7 @@ def viewer(r):
     user = identity(r)
     if user:
         return user
-    if r.scope.get("stagewatch.remote") and r.scope["scheme"] in ("https", "wss"):
+    if r.scope.get("stagewatch.display") or (r.scope.get("stagewatch.remote") and r.scope["scheme"] in ("https", "wss")):
         return ("Gast", "view", None)
     return None
 
@@ -119,6 +121,8 @@ def viewer(r):
 async def guard(request: Request, call_next):
     if not allowed(request):
         return JSONResponse({"detail": "Lokaler Zugriff oder HTTPS erforderlich"}, 403)
+    if request.scope.get("stagewatch.display") and request.method not in ("GET", "HEAD"):
+        return JSONResponse({"detail": "Nur Anzeige. Anmeldung über HTTPS erforderlich."}, 403)
     path = request.url.path
     if path.startswith("/api/") and path not in PUBLIC:
         user = viewer(request)
@@ -182,6 +186,7 @@ def install(app):
             "setup": empty(),
             "guest": bool(current and current[2] is None),
             "remote": bool(request.scope.get("stagewatch.remote")),
+            "loginPort": request.scope.get("stagewatch.display"),
             "local": loopback(request),
             "name": current[0] if current else None,
             "role": current[1] if current else None,

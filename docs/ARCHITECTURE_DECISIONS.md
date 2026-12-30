@@ -2,6 +2,8 @@
 
 ## Dynamischer Fernzugriff
 
+Neu aktivierte Freigaben enthalten zusätzlich einen separaten HTTP-Anzeigeport. Nur der vom Listener gesetzte ASGI-Kontext erlaubt diesen Gastzugriff. Die leere Bestandsdatei bleibt auf HTTPS beschränkt. Der Marker display aktiviert die unverschlüsselte Anzeige beim nächsten bewussten Einschalten.
+
 Der native Schalter steuert über remote.enabled einen zweiten HTTPS-Listener im bestehenden Serverprozess. Er nutzt dieselbe FastAPI-App und denselben SQLite- und Scheduler-Lebenszyklus. Eine eigene Verbindungsliste erlaubt das Abschalten ohne lokalen Neustart. Die Gastrolle wird anhand des ASGI-Kontexts zugewiesen. Der Server ignoriert Proxy-Header. Der bisherige lokale und manuell konfigurierte LAN-Zugang bleibt unabhängig. Die lokale CA signiert kurzlebige Serverzertifikate für aktuelle IP-Adressen. QR-Codes enthalten ausschließlich URLs.
 
 | Entscheidung | Begründung und Folge |

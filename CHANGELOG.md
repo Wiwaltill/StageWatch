@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- QR-Direktansicht über HTTP ohne Zertifikat. Ausschließlich lesend, auch mit Sitzungscookie. „Anmelden“ wechselt vor der Eingabe zu HTTPS.
+
 - „Fernzugriff aktivieren“ öffnet eine eigene HTTPS-Gastansicht auf allen Netzwerkschnittstellen. „Anmelden“ wechselt zu den Kontorechten. Zertifikatsexport und QR-Codes unter Einstellungen → Netzwerk.
 
 - Produktionsaustausch mit Historie akzeptiert die Systemereignisse für LACP und lokale IPv4-Wechsel. Adapterbindungen bleiben lokal.

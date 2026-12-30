@@ -10,6 +10,7 @@ export type Session = {
   name: string;
   guest?: boolean;
   remote?: boolean;
+  loginPort?: number;
   setup: boolean;
   local: boolean;
 };
@@ -208,11 +209,27 @@ export function Login({
   useCommand((action) => {
     if (action === "session" && !s?.role) check();
   });
-  const [signingIn, setSigningIn] = useState(false);
+  const [signingIn, setSigningIn] = useState(
+    location.protocol === "https:" && location.hash === "#login",
+  );
+  useEffect(() => {
+    if (location.hash === "#login") history.replaceState(null, "", location.pathname + location.search);
+  }, []);
+  function beginLogin() {
+    if (s?.loginPort) {
+      const url = new URL(location.href);
+      url.protocol = "https:";
+      url.port = String(s.loginPort);
+      url.hash = "login";
+      location.assign(url);
+    } else {
+      setSigningIn(true);
+    }
+  }
   if (s?.role) return (
     <>
-      {children(s, () => setSigningIn(true))}
-      {s.guest && signingIn && (
+      {children(s, beginLogin)}
+      {s.guest && !s.loginPort && signingIn && (
         <Overlay className="guestDialog" close={() => setSigningIn(false)}>
           <section role="dialog" aria-modal="true" aria-label="Anmelden">
             <div className="row">

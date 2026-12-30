@@ -12,6 +12,7 @@ final class Preferences: ObservableObject {
   @Published var remote = false
   @Published var remoteURLs: [String] = []
   @Published var remoteError: String?
+  @Published var loginError: String?
   @Published var lan = false
   @Published var interfaces: [String] = []
   @Published var login = SMAppService.mainApp.status == .enabled
@@ -210,7 +211,7 @@ private struct PreferencesView: View {
       }.tabItem { Label("Alarmierung", systemImage: "bell") }
       page {
         panel("Fernzugriff") {
-          Text("Alle erreichbaren Geräte können ohne Anmeldung die Anzeige einschließlich Geräte- und Netzwerkdaten lesen. Zum Bearbeiten ist ein berechtigtes Konto nötig.")
+          Text("Die QR-Anzeige ist unverschlüsselt. Alle erreichbaren Geräte können ohne Anmeldung Geräte- und Netzwerkdaten lesen. Zum Bearbeiten ist eine HTTPS-Anmeldung nötig.")
           Text("Gilt für alle Netzwerkschnittstellen, auch VPN und später verbundene Netze. Nur in vertrauenswürdigen Netzen aktivieren.")
             .foregroundStyle(.secondary)
           command(model.remote ? "Fernzugriff deaktivieren" : "Fernzugriff aktivieren", "remoteToggle")
@@ -218,15 +219,26 @@ private struct PreferencesView: View {
             if let error = model.remoteError {
               Text(error).foregroundStyle(.orange)
             } else if model.remoteURLs.isEmpty {
-              Text("Warte auf HTTPS-Server …")
+              Text("Warte auf Server …")
             } else {
-              Text("Einmalig das öffentliche Zertifikat auf dem iPad installieren und in den Zertifikatsvertrauenseinstellungen aktivieren. Dann die Adresse des gemeinsamen Netzes öffnen.")
-              command("Zertifikat für iPad sichern …", "remoteExport")
+              if model.remoteURLs.first?.hasPrefix("http://") == true {
+                Text("QR-Code im gemeinsamen Netz scannen. Die Anzeige öffnet sich ohne Zertifikat.")
+              } else {
+                Text("Nur HTTPS aktiv. Für die QR-Anzeige ohne Zertifikat Fernzugriff aus- und wieder einschalten.")
+              }
               ForEach(model.remoteURLs, id: \.self) { url in
                 HStack {
                   Text(url).textSelection(.enabled).monospacedDigit()
                   Spacer()
                   command("QR-Code", "remoteQR:" + url)
+                }
+              }
+              if let error = model.loginError {
+                Text(error).foregroundStyle(.orange)
+              } else {
+                DisclosureGroup("Anmeldung über HTTPS") {
+                  Text("Zum Bearbeiten das Zertifikat auf dem iPad installieren und in den Zertifikatsvertrauenseinstellungen aktivieren.")
+                  command("Zertifikat für iPad sichern …", "remoteExport")
                 }
               }
             }

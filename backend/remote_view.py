@@ -1,4 +1,4 @@
-"""Optional desktop HTTPS listener. Shares the running ASGI app and its lifespan."""
+"""Optional desktop listeners. Shares the running ASGI app and its lifespan."""
 import asyncio
 import ipaddress
 import logging
@@ -70,7 +70,8 @@ def certificate(folder: Path, ips):
 
 
 class RemoteView:
-    def __init__(self, app, folder, port):
+    def __init__(self, app, folder, port, *, login_port=None):
+        self.login_port = login_port
         self.app = app
         self.folder = folder
         self.port = port
@@ -95,37 +96,50 @@ class RemoteView:
                 await asyncio.wait(tasks, timeout=1.2)
         self.ips = []
 
-    async def update(self):
+    def enabled(self):
         flag = self.folder / "remote.enabled"
-        if not flag.is_file():
+        try:
+            return flag.is_file() and (not self.login_port or flag.read_bytes() == b"display")
+        except OSError:
+            return False
+
+    async def update(self):
+        if not self.enabled():
             await self.close()
             self.retry = 0
             return {}
+        failure = ("HTTP-Anzeige nicht verfügbar. Port prüfen." if self.login_port
+                   else "HTTPS-Start fehlgeschlagen. Port und Zertifikat prüfen.")
         now = time.monotonic()
         if now < self.retry:
-            return {"remoteError": "HTTPS-Start fehlgeschlagen. Port und Zertifikat prüfen."}
+            return {"remoteError": failure}
         try:
             ips = await asyncio.to_thread(addresses)
             if not ips:
                 await self.close()
                 return {"remoteError": "Keine Netzwerkadresse verfügbar."}
-            if ips != self.ips or now >= self.renew:
+            if self.login_port:
+                if not self.servers:
+                    await self.start(None)
+                self.ips = ips
+            elif ips != self.ips or now >= self.renew:
                 context = await asyncio.to_thread(certificate, self.folder / "RemoteTLS", ips)
-                if not flag.is_file():
+                if not self.enabled():
                     await self.close()
                     return {}
                 await self.close()
                 await self.start(context)
                 self.ips = ips
                 self.renew = now + 60 * 86400
+            scheme = "http" if self.login_port else "https"
             return {"remoteURLs": [
-                f"https://{'[' + ip + ']' if ':' in ip else ip}:{self.port}" for ip in ips
+                f"{scheme}://{'[' + ip + ']' if ':' in ip else ip}:{self.port}" for ip in ips
             ]}
         except Exception:
             log.exception("Fernzugriff konnte nicht gestartet werden")
             await self.close()
             self.retry = now + 30
-            return {"remoteError": "HTTPS-Start fehlgeschlagen. Port und Zertifikat prüfen."}
+            return {"remoteError": failure}
 
     async def start(self, context):
         async def remote(scope, receive, send):
@@ -137,6 +151,8 @@ class RemoteView:
                     await send({"type": "http.response.body", "body": b""})
                 return
             scope["stagewatch.remote"] = True
+            if self.login_port:
+                scope["stagewatch.display"] = self.login_port
             await self.app(scope, receive, send)
 
         config = uvicorn.Config(remote, proxy_headers=False, access_log=False,
@@ -152,5 +168,5 @@ class RemoteView:
         loop = asyncio.get_running_loop()
         for host in (["0.0.0.0", "::"] if socket.has_ipv6 else ["0.0.0.0"]):
             self.servers.append(await loop.create_server(
-                protocol, host, self.port, ssl=context, ssl_handshake_timeout=8,
+                protocol, host, self.port, ssl=context, ssl_handshake_timeout=8 if context else None,
             ))

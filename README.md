@@ -1,6 +1,6 @@
 # StageWatch
 
-**iPad und Gastzugriff** · [Fernzugriff einrichten](docs/INSTALLATION_MACOS.md#fernzugriff-auf-allen-schnittstellen). Standardmäßig ausgeschaltet. Auf allen erreichbaren Netzen sind nach Freigabe die Daten der Anzeigerolle ohne Passwort lesbar.
+**iPad und Gastzugriff** · [Fernzugriff einrichten](docs/INSTALLATION_MACOS.md#fernzugriff-auf-allen-schnittstellen). QR-Anzeige ohne Zertifikat über unverschlüsseltes HTTP, Bearbeitung über HTTPS. Standardmäßig ausgeschaltet. Auf allen erreichbaren Netzen sind nach Freigabe die Daten der Anzeigerolle ohne Passwort lesbar.
 
 Lokales, deutschsprachiges Monitoring für die technische Veranstaltungsleitung auf Apple Silicon. **Entwicklungskandidat 1.1.0-rc.1** für die Hardwareabnahme. Keine Freigabe für den Showbetrieb und kein öffentliches Release.
 

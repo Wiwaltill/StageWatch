@@ -1,5 +1,7 @@
 # HTTP- und WebSocket-API
 
+Der QR-Listener erlaubt HTTP GET und HEAD sowie den lesenden WebSocket. Er ignoriert Sitzungscookies. /api/session liefert loginPort für die separate HTTPS-Anmeldung. Alle schreibenden HTTP-Methoden sind hier auch für Administratoren gesperrt.
+
 Der optionale HTTPS-Fernzugriff verwendet dieselben Pfade. Nur der zusätzliche Listener setzt intern die Gastfreigabe. GET /api/session liefert remote und guest. Ohne gültige Sitzung ist die Rolle dort view, der WebSocket empfängt den Anzeigestand. Anmeldung und Abmeldung bleiben möglich. Ohne Freigabe gilt weiterhin die Anmeldepflicht. Die lokale Ersteinrichtung und lokale Integrationsaktionen sind über den Fernzugriff gesperrt.
 
 Gleicher Ursprung wie das Dashboard, nur ein Serverprozess. Lokal standardmäßig http://127.0.0.1:8765, im LAN HTTPS mit der eingerichteten IPv4. JSON in UTF-8, Unix-Sekunden als Zeitbasis, Kalenderanzeige im Browser. Der angemeldete Administrator kann das vollständige maschinenlesbare Schema lokal unter `/api/openapi.json` abrufen. Keine interaktive Dokumentation mit CDN-Abhängigkeiten. In den folgenden Pfaden ist `pid` die numerische Produktions-ID, `id` die ID der jeweiligen Ressource. Sämtliche Spalten gelten relativ zu `/api/`.

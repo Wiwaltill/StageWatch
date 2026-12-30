@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- QR-Direktansicht über HTTP ohne Zertifikat. Ausschließlich lesend, auch mit Sitzungscookie. „Anmelden“ wechselt vor der Eingabe zu HTTPS.
+
 - „Fernzugriff aktivieren“ öffnet eine eigene HTTPS-Gastansicht auf allen Netzwerkschnittstellen. „Anmelden“ wechselt zu den Kontorechten. Zertifikatsexport und QR-Codes unter Einstellungen → Netzwerk.
 
 - Produktionsaustausch mit Historie akzeptiert die Systemereignisse für LACP und lokale IPv4-Wechsel. Adapterbindungen bleiben lokal. Der zusätzliche Exportversuch zeigte eine veraltete Prüfung der Systemnummern. Nach Korrektur 244 Tests einschließlich HTTP-Rückimport und Frontend-Build bestanden. Erstes Paket nicht ausrollen. Nachfolger mit korrigierter Historie verwenden. GitHub-Prüfungen des Zwischenstands 9564700 gestartet.
@@ -97,6 +99,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- QR-Direktzugang und HTTPS-Wechsel getestet.
+
 - HTTPS-Gastansicht und Anmeldung über den zusätzlichen Listener umgesetzt.
 
 - Außenklick und Escape für Popups umgesetzt.
@@ -147,7 +151,7 @@ M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Swi
 
 ## Aktuell bearbeitete Aufgabe
 
-Fernzugriff implementiert und isoliert geprüft. Abnahme im Techniknetz mit echtem iPad offen.
+QR-Direktzugriff isoliert geprüft. Am echten iPad zuerst ohne Zertifikat testen. HTTPS-Vertrauen nur zum Bearbeiten erforderlich.
 
 Wachschutz bei Einlass auf beiden Macs bestätigt. Update im Testbetrieb mit Freigabe installiert. Beobachtung des gemeldeten Hängers offen.
 

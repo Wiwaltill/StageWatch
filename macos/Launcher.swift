@@ -14,6 +14,7 @@ private struct Health: Decodable {
   let lightWake: [String]?
   let remoteURLs: [String]?
   let remoteError: String?
+  let loginError: String?
 }
 
 private struct Settings: Codable {
@@ -219,6 +220,7 @@ private final class FileButton: NSButton {
     if !fresh { status.offline(state) }
     preferencesModel.server = state
     preferencesModel.remoteURLs = fresh && preferencesModel.remote ? health?.remoteURLs ?? [] : []
+    preferencesModel.loginError = health?.loginError
     preferencesModel.remoteError = fresh ? health?.remoteError : "Kein Serverkontakt"
     preferencesModel.lan = fresh && health?.lan == true
     preferencesModel.network =
@@ -285,7 +287,7 @@ private final class FileButton: NSButton {
       if preferencesModel.remote {
         try FileManager.default.removeItem(at: remoteFlag)
       } else {
-        try Data().write(to: remoteFlag, options: .atomic)
+        try Data("display".utf8).write(to: remoteFlag, options: .atomic)
       }
       preferencesModel.remote.toggle()
       preferencesModel.remoteURLs = []
