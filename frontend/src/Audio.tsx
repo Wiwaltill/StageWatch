@@ -348,7 +348,7 @@ export default function AudioPage({
                 <article key={d.id}>
                   <div className="radioTitle">
                     <h3>{d.name}</h3>
-                    {m && (
+                    {m && typeof m.rfMuted === "boolean" && (
                       <b className={m.rfMuted ? "warning" : "ok"}>
                         {m.rfMuted ? "HF stumm" : "HF freigegeben"}
                       </b>
@@ -359,23 +359,22 @@ export default function AudioPage({
                       <div>
                         <dt>Frequenz</dt>
                         <dd>
-                          {Number(m.frequencyMHz).toFixed(3).replace(".", ",")}{" "}
-                          MHz
+                          {typeof m.frequencyMHz === "number" ? m.frequencyMHz.toFixed(3).replace(".", ",") + " MHz" : "—"}
                         </dd>
                       </div>
                       <div>
                         <dt>Bank / Kanal</dt>
                         <dd>
-                          {String(m.bank)} / {String(m.channel)}
+                          {String(m.bank ?? "—")} / {String(m.channel ?? "—")}
                         </dd>
                       </div>
                       <div>
                         <dt>Modus</dt>
-                        <dd>{String(m.mode)}</dd>
+                        <dd>{String(m.mode ?? "—")}</dd>
                       </div>
                       <div>
                         <dt>Firmware</dt>
-                        <dd>{String(m.firmware)}</dd>
+                        <dd>{String(m.firmware ?? "—")}</dd>
                       </div>
                     </dl>
                   ) : (

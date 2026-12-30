@@ -92,7 +92,7 @@ function readout(d: Device, now: number, incident?: EventRow) {
     if (source === "Sennheiser SR IEM G4" && typeof m.frequencyMHz === "number")
       return m.rfMuted
         ? "HF stumm"
-        : m.frequencyMHz.toFixed(3).replace(".", ",") + " MHz · " + m.mode;
+        : m.frequencyMHz.toFixed(3).replace(".", ",") + " MHz" + (m.mode ? " · " + m.mode : "");
     if (
       (source === "BirdDog" || source === "Magewell") &&
       d.options.decoderVia !== "companion"

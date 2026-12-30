@@ -53,3 +53,14 @@ def test_iem_status():
     assert iem.parse(values)["operation"] == "warning"
     with pytest.raises(ValueError):
         iem.parse(dict(values, Mute="2"))
+
+
+def test_partial_telemetry():
+    core = dict(Mode="0", Mute="0", Frequency="598200 15 1")
+    assert iem.parse(core)["operation"] == "ok"
+    del core["Mute"]
+    result = iem.parse(core)
+    assert result["communication"] == "ok"
+    assert result["operation"] == "unknown"
+    assert "rfMuted" not in result["metrics"]
+    assert iem.parse({"Mute": "1"})["operation"] == "warning"

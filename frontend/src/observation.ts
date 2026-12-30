@@ -10,7 +10,7 @@ const connections = [
   "Show-Timer",
   "Timer-Client",
   "Oberfläche",
-  "Shure QLXD4",
+  "Sennheiser SR IEM G4", "Shure QLXD4",
   "Midas M32R",
   "M4250",
   "QLab OSC",

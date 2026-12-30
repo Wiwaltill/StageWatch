@@ -25,41 +25,43 @@ async def read(host):
             sock.bind(("", PORT))
             sock.connect((str(address), PORT))
             for key in ("Mode", "Frequency", "Mute", "Name", "FirmwareRevision"):
-                await loop.sock_sendall(sock, key.encode("ascii") + b"\r")
-                data = await asyncio.wait_for(loop.sock_recv(sock, 1501), 0.6)
-                prefix = key.encode("ascii") + b" "
-                if (
-                    not data.startswith(prefix)
-                    or not data.endswith(b"\r")
-                    or len(data) > 1500
-                ):
-                    raise ValueError()
-                value = data[len(prefix) : -1].decode("ascii")
-                if not value.isprintable():
-                    raise ValueError()
-                values[key] = value.strip()
+                try:
+                    await loop.sock_sendall(sock, key.encode("ascii") + b"\r")
+                    data = await asyncio.wait_for(loop.sock_recv(sock, 1501), 0.6)
+                    prefix = key.encode("ascii") + b" "
+                    if data.startswith(prefix) and data.endswith(b"\r") and len(data) <= 1500:
+                        value = data[len(prefix) : -1].decode("ascii").strip()
+                        if value and value.isprintable():
+                            values[key] = value
+                except (OSError, UnicodeError):
+                    continue
+    if not values:
+        raise ConnectionError()
     return values
 
 
 def parse(values):
     from .telemetry import sample
 
-    mode, mute = values["Mode"], values["Mute"]
-    freq = re.fullmatch(r"([0-9]{6}) ([0-9]{1,2}) ([0-9]{1,2})", values["Frequency"])
-    if not freq or mute not in ("0", "1") or mode not in ("0", "1"):
+    mode, mute = values.get("Mode"), values.get("Mute")
+    freq = re.fullmatch(r"([0-9]{6}) ([0-9]{1,2}) ([0-9]{1,2})", values.get("Frequency", ""))
+    if mute not in (None, "0", "1") or mode not in (None, "0", "1"):
         raise ValueError()
-    metrics = dict(
-        name=values["Name"],
-        firmware=values["FirmwareRevision"],
-        frequencyMHz=int(freq[1]) / 1000,
-        bank=int(freq[2]),
-        channel=int(freq[3]),
-        mode="Stereo" if mode == "1" else "Mono",
-        rfMuted=mute == "1",
-    )
+    metrics = {}
+    if freq:
+        metrics.update(frequencyMHz=int(freq[1]) / 1000, bank=int(freq[2]), channel=int(freq[3]))
+    if mode is not None:
+        metrics["mode"] = "Stereo" if mode == "1" else "Mono"
+    if mute is not None:
+        metrics["rfMuted"] = mute == "1"
+    for field, key in (("Name", "name"), ("FirmwareRevision", "firmware")):
+        if values.get(field):
+            metrics[key] = values[field]
+    if not metrics:
+        raise ValueError()
     if mute == "1":
         return sample("ok", "ok", "warning", Meldungen=["HF stumm"], **metrics)
-    return sample("ok", "ok", "ok", **metrics)
+    return sample("ok", "ok", "ok" if freq and mode and mute else "unknown", **metrics)
 
 
 async def probe(name, d, c, batch):
@@ -73,4 +75,4 @@ async def probe(name, d, c, batch):
             return sample(Hinweis="Lokaler UDP-Port 53212 belegt")
         return sample(comm="error", Hinweis="Keine Antwort vom IEM-Sender")
     except ValueError:
-        return sample(comm="error", Hinweis="Ungültige IEM-Antwort")
+        return sample(Hinweis="Ungültige IEM-Antwort")

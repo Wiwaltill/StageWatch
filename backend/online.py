@@ -3,7 +3,7 @@ import re
 
 CONNECTIONS = (
     "Modul", "Sony", "Hisense", "ATEM", "ATEM ISO", "Companion", "Show-Timer",
-    "Timer-Client", "Oberfläche", "Shure QLXD4", "Midas M32R", "M4250",
+    "Timer-Client", "Oberfläche", "Sennheiser SR IEM G4", "Shure QLXD4", "Midas M32R", "M4250",
     "QLab OSC", "grandMA3 OSC", "NDI-Multiview",
 )
 
