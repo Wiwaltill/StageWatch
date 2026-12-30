@@ -850,6 +850,26 @@ main.workspace.bigscreen {
     minmax(min(100%, max(510px, 31%)), 1fr)
   );
 }
+.productionList .event[aria-current="true"] {
+  border-color: var(--accent);
+}
+.productionList .event[aria-current="true"] > svg {
+  color: var(--accent);
+}
+.productionList .event small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+.productionList .openProduction {
+  color: var(--accent);
+  background: #56dcca1a;
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-weight: 600;
+}
 .productionList .event > div {
   flex: 1 1 165px;
   min-width: 0;

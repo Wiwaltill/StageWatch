@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Die Produktionsliste kennzeichnet die im jeweiligen Fenster geöffnete Produktion mit türkisfarbenem Rahmen und „Geöffnet“. Der Überwachungsmodus bleibt separat sichtbar.
+
 - Ohne Priorisierung sortiert das Dashboard alle Geräte alphabetisch mit natürlicher Zahlenfolge. Der Produktionswechsel erfolgt auf allen Seiten über **Produktion → Produktionen → Öffnen**. Das Auswahlfeld in der Kopfzeile entfällt.
 
 - Dashboard sortiert innerhalb der Prioritätsgruppen nach deutschem Gerätenamen mit natürlicher Zahlenfolge. Technische Fehler bleiben phasenunabhängig sichtbar. Produktionsauswahl nur auf den übrigen Seiten.

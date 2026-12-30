@@ -262,6 +262,10 @@ def verify(browser, address, output, server):
     page.set_viewport_size(dict(width=1180, height=820))
     button("Produktion").click()
     button("Produktionen").click()
+    current_production = page.locator('.productionList [aria-current="true"]')
+    expect(current_production).to_have_count(1)
+    expect(current_production).to_contain_text("Demo")
+    expect(current_production).to_contain_text("Geöffnet")
     button("Neue Produktion").click()
     page.locator(".overlay h2").click()
     expect(page.locator(".overlay")).to_be_visible()
@@ -275,6 +279,10 @@ def verify(browser, address, output, server):
     page.locator("select[name=template]").select_option("karneval")
     button("Speichern").click()
     expect(page.get_by_label("Überwachung Karneval 2027")).to_have_value("draft")
+    expect(current_production).to_have_count(1)
+    expect(current_production).to_contain_text("Karneval 2027")
+    expect(page.locator(".productionList .openProduction")).to_have_count(1)
+    capture("production-current")
     expect(page.get_by_label("Aktive Produktion")).to_have_count(0)
     page.locator(".productionList .event").filter(has_text="Karneval 2027").get_by_role(
         "button", name="Öffnen", exact=True

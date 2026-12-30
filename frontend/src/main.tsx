@@ -1399,7 +1399,11 @@ function App({ session, login }: { session: Session; login: () => void }) {
         {page === 2 && (
           <section className="productionList">
             {s.productions.map((x) => (
-              <div key={x.id} className="event">
+              <div
+                key={x.id}
+                className="event"
+                aria-current={x.id === p.id ? "true" : undefined}
+              >
                 <Layers />
                 <div className="grow">
                   <strong>
@@ -1408,6 +1412,7 @@ function App({ session, login }: { session: Session; login: () => void }) {
                   <small>
                     {s.devices.filter((y) => y.production === x.id).length}{" "}
                     Geräte
+                    {x.id === p.id && <span className="openProduction">Geöffnet</span>}
                   </small>
                 </div>
                 {!x.demo && (
