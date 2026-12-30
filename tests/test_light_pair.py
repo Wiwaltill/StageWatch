@@ -1,5 +1,9 @@
 import asyncio
-import json
+import hashlib
+import hmac
+import re
+import socket
+import time
 import secrets
 import sqlite3
 from ipaddress import IPv4Network
@@ -26,16 +30,84 @@ def test_pair_code_local_only_no_export(tmp_path, monkeypatch):
         pid = client.post("/api/productions", json={"name": "Test"}).json()
         did = client.post("/api/devices", json=parent(pid).model_dump(mode="json")).json()
         base = f"/api/light-pair/{did}/"
-        code = client.post(base + "code").json()["code"]
-        assert len(code) == 32 and client.post(base + "code").json()["code"] == code
+        # Existing 0.6 binding must survive both status and enrollment requests.
+        code = secrets.token_hex(16)
+        identifier = secrets.token_hex(16)
+        origin = "lighting:" + identifier
+        surfaces.save_credential(origin, code)
+
+        def seed():
+            with main.app.state.db as db:
+                db.execute("INSERT INTO preferences VALUES(?,?,?)",
+                           (pid, pair.PREFIX + str(did), identifier))
+
+        client.portal.call(seed)
+        for action in ("status", "start"):
+            assert client.post(base + action).json() == {"status": "paired"}
+        assert client.post(base + "code").status_code == 404
+        assert surfaces.credential(origin) == code
         assert client.portal.call(pair.enabled, main.app.state.db) == []
         export = client.get(f"/api/transfer/{pid}")
         assert export.is_success and code not in export.text and "lightPair" not in export.text
-        assert client.post(base + "remove").is_success
-        assert client.post(base + "code").json()["code"] != code
-        assert client.post(base + "remove").is_success
         monkeypatch.setattr(pair.access, "loopback", lambda _: False)
-        assert client.post(base + "code").status_code == 403
+        assert client.post(base + "remove").status_code == 403
+        assert client.post(base + "start").status_code == 403
+        assert surfaces.credential(origin) == code
+        monkeypatch.setattr(pair.access, "loopback", lambda _: True)
+        assert client.post(base + "remove").is_success
+        assert not surfaces.credential(origin)
+
+
+def test_short_enrollment(tmp_path, monkeypatch):
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+    from backend.light_enrollment import ALPHABET, CONTEXT, Enrollment
+
+    monkeypatch.setenv("STAGEWATCH_DB", str(tmp_path / "test.sqlite"))
+    monkeypatch.setattr(pair.discovery, "interfaces",
+                        lambda: ({IPv4Network("10.0.0.0/8"): ["vlan3"]}, {SERVER}))
+    start = Enrollment.start
+    ports = []
+    def loopback(self, port):
+        self.local = self.peer = "127.0.0.1"
+        ports.append(start(self, 0))
+    monkeypatch.setattr(Enrollment, "start", loopback)
+    with TestClient(main.app) as client:
+        pid = client.post("/api/productions", json={"name": "Test"}).json()
+        did = client.post("/api/devices", json=parent(pid).model_dump(mode="json")).json()
+        base = f"/api/light-pair/{did}/"
+        def post(action, session=None):
+            return client.post(base + action, json={"session":session})
+        first = post("start").json()
+        assert first["status"] == "waiting" and not first["code"]
+        assert post("confirm", first["session"]).status_code == 409
+        assert post("cancel", first["session"]).is_success
+        pending = post("start").json()
+        assert post("confirm", first["session"]).status_code == 409
+        with socket.create_connection(("127.0.0.1",ports[-1]), timeout=3) as sock:
+            reader = sock.makefile("rb")
+            commitment = reader.read(32)
+            private = X25519PrivateKey.generate()
+            public = private.public_key().public_bytes_raw()
+            sock.sendall(public)
+            other = reader.read(32)
+            assert hashlib.sha256(CONTEXT + other).digest() == commitment
+            shared = private.exchange(X25519PublicKey.from_public_bytes(other))
+            data = HKDF(algorithm=hashes.SHA256(), length=53, salt=other+public, info=CONTEXT).derive(shared)
+            status = post("status").json()
+            assert status["code"] == "".join(ALPHABET[b & 31] for b in data[48:])
+            assert re.fullmatch("[A-Z0-9]{5}", status["code"]) and not status["ready"]
+            sock.sendall(hmac.digest(data[16:48], b"agent", "sha256"))
+            for _ in range(50):
+                if post("status").json()["ready"]:
+                    break
+                time.sleep(.01)
+            assert post("confirm", pending["session"]).json() == {"status":"paired"}
+            assert reader.read(32) == hmac.digest(data[16:48], b"server", "sha256")
+        origin = client.portal.call(pair.credential_id, main.app.state.db, pid, did)
+        assert surfaces.credential(origin) == data[:16].hex()
+        assert post("remove").is_success
 
 
 def test_replay_wrong_peer_and_tamper():

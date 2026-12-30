@@ -1784,38 +1784,63 @@ function Configure({
   );
 }
 function LightPair({ id }: { id: number }) {
-  const [code, setCode] = useState("");
+  type PairState = {
+    status: "loading" | "idle" | "waiting" | "compare" | "paired" | "missing" | "expired";
+    code?: string;
+    ready?: boolean;
+    session?: string;
+    remaining?: number;
+  };
+  const [pair, setPair] = useState<PairState>({status: "loading"});
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (!code) return;
-    const timeout = window.setTimeout(() => setCode(""), 120000);
-    return () => window.clearTimeout(timeout);
-  }, [code]);
-  async function change(action: "code" | "remove") {
-    setBusy(true);
-    setCode("");
-    setNote("");
+  const [remove, setRemove] = useState(false);
+  const live = pair.status === "waiting" || pair.status === "compare";
+  async function change(action: "status" | "start" | "confirm" | "cancel" | "remove", signal?: AbortSignal) {
+    if (action !== "status") setBusy(true);
     try {
-      const result = await fetch(`/api/light-pair/${id}/${action}`, { method: "POST" });
+      const result = await fetch(`/api/light-pair/${id}/${action}`, {
+        method: "POST", signal, headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({session: pair.session}),
+      });
       const data = await result.json();
+      if (signal?.aborted) return;
       if (!result.ok) setNote(data.detail || "Kopplung fehlgeschlagen.");
-      else if (action === "code") setCode(data.code);
-      else setNote("IP-Automatik am Haupt-Mac deaktiviert.");
+      else {
+        setPair(data);
+        setRemove(false);
+        setNote("");
+      }
     } catch {
-      setNote("Lokaler Server nicht erreichbar.");
-    } finally { setBusy(false); }
+      if (!signal?.aborted) setNote("Lokaler Server nicht erreichbar.");
+    } finally { if (action !== "status") setBusy(false); }
   }
-  return <div>
-    <p>IP-Automatik · Agent ab 0.6</p>
-    <button type="button" disabled={busy} onClick={() => code ? setCode("") : change("code")}>
-      {code ? "Code ausblenden" : "Kopplungscode anzeigen"}
-    </button>
-    {code && <>
-      <p>Nur am Licht-Mac eintragen. Im Agenten „Stoppen“, dann „IP-Automatik koppeln“ und „Senden“ wählen.</p>
-      <code style={{userSelect:"all", overflowWrap:"anywhere"}}>{code}</code>
-      <p>Die Suche läuft bei aktiver Produktion. Der Code bleibt bis zum Lösen gültig.</p>
-      <button type="button" disabled={busy} onClick={() => change("remove")}>Kopplung lösen</button>
+  useEffect(() => {
+    if (busy || (!live && pair.status !== "loading")) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => change("status", controller.signal),
+      pair.status === "loading" && !note ? 0 : 1000);
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [pair, busy, note]);
+  return <div style={{gridColumn:"1 / -1"}}>
+    {(pair.status === "paired" || pair.status === "missing") ? <>
+      <p>{pair.status === "paired" ? "IP-Automatik · Gekoppelt" : "Lokaler Schlüssel fehlt"}</p>
+      {remove ? <>
+        <p>Die automatische Adresserkennung endet. Für eine neue Kopplung brauchst du beide Macs.</p>
+        <button type="button" disabled={busy} onClick={() => change("remove")}>Jetzt lösen</button>
+        <button type="button" onClick={() => setRemove(false)}>Behalten</button>
+      </> : <button type="button" onClick={() => setRemove(true)}>Kopplung lösen</button>}
+    </> : live ? <>
+      {pair.code ? <>
+        <strong style={{fontSize:"1.6rem",letterSpacing:"0.15em"}}>{pair.code}</strong>
+        <p>Nur bei identischem Code zuerst am Licht-Mac und dann hier bestätigen.</p>
+        <button type="button" disabled={!pair.ready || busy} onClick={() => change("confirm")}>Code stimmt überein</button>
+      </> : <p>Am Licht-Mac im Agenten die Haupt-Mac-IP eintragen und „IP-Automatik koppeln“ wählen.</p>}
+      <button type="button" disabled={busy} onClick={() => change("cancel")}>Abbrechen</button>
+      <small> Noch {pair.remaining} s</small>
+    </> : pair.status !== "loading" && <>
+      <p>{pair.status === "expired" ? "Vergleich beendet. " : ""}Neue Kopplung · Agent ab 0.7</p>
+      <button type="button" disabled={busy} onClick={() => change("start")}>Codevergleich starten</button>
     </>}
     {note && <p role="status">{note}</p>}
   </div>;

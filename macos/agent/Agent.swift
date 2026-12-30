@@ -23,6 +23,30 @@ final class Monitor: ObservableObject {
     @Published var pairStatus = ""
     private var confirmedLocal = ""
     var paired: Bool { !pairing.code.isEmpty }
+    @Published var enrollment: Enrollment?
+    @Published var comparison = ""
+    @Published var enrollmentNote = ""
+    func beginPair(_ ip: String) {
+        guard !sending, !paired, enrollment == nil else { return }
+        enrollmentNote = "Verbindung zum Haupt-Mac …"
+        enrollment = Enrollment(ip: ip, compare: { [weak self] code in
+            self?.comparison = code
+            self?.enrollmentNote = "Code auf beiden Macs vergleichen."
+        }, finish: { [weak self] key in
+            guard let self else { return }
+            self.enrollment = nil
+            self.comparison = ""
+            self.enrollmentNote = "Kein Vergleich abgeschlossen. Am Haupt-Mac neu starten."
+            guard let key, !self.paired else { return }
+            do {
+                try self.configurePair(key)
+                self.target = ip
+                self.enrollmentNote = ""
+            } catch { self.enrollmentNote = "Speichern fehlgeschlagen. Kopplung am Haupt-Mac lösen." }
+        })
+        enrollment?.start()
+    }
+
     func configurePair(_ code: String) throws {
         try pairing.set(code)
         pairStatus = code.isEmpty ? "" : "IP-Automatik bereit"
@@ -123,7 +147,6 @@ final class Monitor: ObservableObject {
 struct Panel: View {
     @ObservedObject var model: Monitor
     @State private var address = ""
-    @State private var code = ""
     @State private var login = SMAppService.mainApp.status == .enabled
     @State private var error = ""
 
@@ -137,7 +160,7 @@ struct Panel: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 15) {
+        VStack(alignment: .leading, spacing: 11) {
             Label("StageWatch Agent", systemImage: "waveform.path.ecg")
                 .font(.title.bold()).foregroundColor(.mint)
             Text("Heartbeat mit Mac-Auslastung und CPU/RAM der gewählten App").foregroundStyle(.secondary)
@@ -182,19 +205,34 @@ struct Panel: View {
                     model.tick()
                 }.disabled(!model.sending && !model.paired && destination(address) == nil)
             }
+            .disabled(model.enrollment != nil)
             if !model.sending {
-                HStack {
-                    if !model.paired {
-                        SecureField("Kopplungscode vom Haupt-Mac", text: $code)
-                    }
-                    Button(model.paired ? "Kopplung lösen" : "IP-Automatik koppeln") {
+                if model.paired {
+                    Button("Kopplung lösen") {
                         do {
-                            try model.configurePair(model.paired ? "" : code)
-                            code = ""
+                            try model.configurePair("")
                             address = model.target
-                            error = ""
-                        } catch { self.error = "Kopplung konnte nicht gespeichert werden." }
-                    }.disabled(!model.paired && !Pairing.valid(code))
+                        } catch { self.error = "Kopplung konnte nicht gelöscht werden." }
+                    }
+                } else {
+                    HStack {
+                        if let enrollment = model.enrollment {
+                            if !model.comparison.isEmpty {
+                                Text(model.comparison).font(.title2.monospaced().bold()).foregroundStyle(.mint)
+                                Button("Code stimmt überein") {
+                                    enrollment.approve()
+                                    model.comparison = ""
+                                    model.enrollmentNote = "Am Haupt-Mac bestätigen."
+                                }
+                            }
+                            Button("Abbrechen") { enrollment.end(nil) }
+                        } else {
+                            Button("IP-Automatik koppeln") { model.beginPair(address) }
+                                .disabled(destination(address) == nil)
+                        }
+                    }
+                    Text(model.enrollmentNote.isEmpty ? "Zuerst am Haupt-Mac den Codevergleich starten." : model.enrollmentNote)
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             }
             HStack {

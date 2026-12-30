@@ -1,5 +1,7 @@
 # Fortschrittsprotokoll
 
+- Licht-Agent 0.7.0 und Haupt-App zeigen bei neuen Kopplungen fünf Zeichen zum Vergleich an. Vorhandene Kopplungen aus 0.6 bleiben gültig. [Einrichtung](LIGHT_AGENT.md). 253 Python-Tests, Frontend, Chrome in neun Größen, Swift/Python-Loopback mit Kurzcode und UDP sowie universelle Agent-DMG bestanden. Echte Neukopplung und Agent-Update auf dem Licht-Mac offen. Bestehende Kopplung nicht lösen.
+
 - QLab OSC erkennt unnummerierte Cues über /cue_id/. Fehlende Playhead-Daten lassen die bestätigte Kommunikation und die Liste laufender Cues bestehen. 252 Tests bestanden. Direkter QLab-Lesetest mit leerer Nummer und gültigem Namen erfolgreich. Vor dem Update waren die beiden NDI-Quellen angekündigt und im Abbau grün, aber intern durch QLab blockiert.
 
 - Licht-Agent 0.6.0 und Haupt-Mac finden sich nach einmaliger Kopplung bei geänderten IPv4-Adressen im selben Lichtnetz wieder. Feste Zieladresse weiterhin möglich. [Einrichtung](LIGHT_AGENT.md). 251 Tests mit lokalem Testport bestanden, vorher HTTPS-Bindung in der Sandbox gesperrt. Swift/Python-Loopback, simulierte Adresswechsel, Signatur und universelle Agent-DMG geprüft. Chrome in neun Größen mit Kopplung im Entwurf und WKWebView bestanden. Der Browsertest wartet vor der QLab-Abfrage auf die erste simulierte Beobachtung. Echte Zwei-Mac-Probe offen.

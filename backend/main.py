@@ -515,6 +515,7 @@ async def lifespan(app):
     state.address_sample = None
     await local_addresses.refresh(state, changed)
     addresses = asyncio.create_task(local_addresses.monitor(state, changed))
+    state.light_enrollment = None
     pairing = asyncio.create_task(light_pair.monitor(state, changed))
     task = asyncio.create_task(monitor(state))
     timer = asyncio.create_task(tick(state))
@@ -527,6 +528,8 @@ async def lifespan(app):
     try:
         yield
     finally:
+        if state.light_enrollment:
+            state.light_enrollment.cancel()
         pairing.cancel()
         with suppress(asyncio.CancelledError):
             await pairing

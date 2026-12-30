@@ -709,12 +709,20 @@ def verify(browser, address, output, server):
     assert paired.ok
     page.get_by_label("Gerät suchen").fill("Kopplungstest")
     rows.filter(has_text="Kopplungstest").first.click()
-    button("Kopplungscode anzeigen").scroll_into_view_if_needed()
+    button("Codevergleich starten").scroll_into_view_if_needed()
     capture("light-pair")
-    button("Kopplungscode anzeigen").click()
-    expect(button("Code ausblenden")).to_be_visible()
-    button("Kopplung lösen").click()
-    expect(page.get_by_text("IP-Automatik am Haupt-Mac deaktiviert.")).to_be_visible()
+    # Keep the draft isolated. No listener or genuine pairing during browser tests.
+    pair_path = "**/api/light-pair/*/*"
+    def comparison(route):
+        status = "idle" if route.request.url.endswith("/cancel") else "compare"
+        route.fulfill(json=dict(status=status, code="A7P4X", remaining=87, ready=False))
+    page.route(pair_path, comparison)
+    button("Codevergleich starten").click()
+    expect(page.get_by_text("A7P4X")).to_be_visible()
+    expect(button("Code stimmt überein")).to_be_disabled()
+    button("Abbrechen").click()
+    expect(button("Codevergleich starten")).to_be_visible()
+    page.unroute(pair_path)
     page.locator("form.wide > .row").first.locator("button").click()
     button("StageWatch").click()
     server.should_exit = True

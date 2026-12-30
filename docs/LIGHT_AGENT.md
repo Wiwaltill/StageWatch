@@ -1,6 +1,6 @@
 # StageWatch Agent für den Licht-Mac
 
-Lokaler Testbuild 0.6.0 für macOS 13 oder neuer auf Apple Silicon und Intel. Ad hoc signiert, ohne Apple-Notarisierung. Gatekeeper kann den Start blockieren. Schutzfunktionen eingeschaltet lassen. Die Installation ist auf dem Licht-Mac manuell durchzuführen.
+Lokaler Testbuild 0.7.0 für macOS 13 oder neuer auf Apple Silicon und Intel. Ad hoc signiert, ohne Apple-Notarisierung. Gatekeeper kann den Start blockieren. Schutzfunktionen eingeschaltet lassen. Die Installation ist auf dem Licht-Mac manuell durchzuführen.
 
 ## Einrichtung
 
@@ -13,16 +13,20 @@ Lokaler Testbuild 0.6.0 für macOS 13 oder neuer auf Apple Silicon und Intel. Ad
 
 ## IP-Automatik ab 0.6
 
-Einmal außerhalb der Show koppeln. Die bisherige feste Adresse funktioniert weiterhin ohne Code.
+**Schon mit Agent 0.6 gekoppelt?** Die Verbindung bleibt erhalten. Der bisherige Agent kann weiterlaufen. Bei einem Update den alten Agenten außerhalb der Show regulär beenden, die App aus der DMG in Programme ersetzen und im selben Benutzerkonto starten. Die vorhandene Schlüsseldatei behalten. Auf keinem der beiden Macs „Kopplung lösen“ wählen.
 
-1. Haupt-App aktualisieren und die Verknüpfung aus Schritt 5 speichern. Am Haupt-Mac als lokaler Administrator unter **Produktion → Geräte → MacBook Licht → StageWatch Agent** den gespeicherten Rechner öffnen und **Kopplungscode anzeigen** wählen. Das aktiviert die Adresssuche für die aktive reale Produktion. Den geheimen Code nur auf den zugehörigen Licht-Mac übertragen. Die Anzeige verschwindet nach zwei Minuten. Erneutes Anzeigen liefert denselben Code.
-2. Am Licht-Mac den alten Agenten regulär beenden, Version 0.6.0 aus der DMG nach Programme kopieren und starten. Falls er schon sendet, **Stoppen** wählen. Den Code in das geschützte Eingabefeld einfügen, **IP-Automatik koppeln** und **Senden** wählen. Lokales Netzwerk zulassen. Der Agent zeigt **Haupt-Mac bestätigt** mit aktueller Adresse.
-3. Am Haupt-Mac Rechner, grandMA3 und DMX-Key kontrollieren. Die drei Senderadressen wechseln zusammen. Ein bestätigter Adresswechsel des Licht-Macs erscheint als Information im Ereignisprotokoll. Andere Geräte, OSC-Einträge und Netzwerkprofile bleiben unverändert.
-4. Zum Trennen den Code am Haupt-Mac anzeigen und **Kopplung lösen** wählen. Im Agenten **Stoppen → Kopplung lösen** wählen. Für die feste Betriebsart anschließend die IP prüfen. Bei verlorenem Code die Kopplung löschen und neu einrichten.
+### Neue Kopplung ab 0.7
+
+1. Am Haupt-Mac als lokaler Administrator unter **Produktion → Geräte → MacBook Licht** die gespeicherte Verknüpfung öffnen. Beide aktuellen IPv4-Adressen kontrollieren. Unter **StageWatch Agent** auf **Codevergleich starten** klicken. Für höchstens zwei Minuten öffnet StageWatch TCP 9032 auf der ausgewählten lokalen Adresse für die angegebene Licht-Mac-IP.
+2. Am Licht-Mac im Agenten **Stoppen** wählen, die aktuelle Lichtnetz-IP des Haupt-Macs eintragen und **IP-Automatik koppeln** wählen. Falls nötig den lokalen Netzwerkzugriff erlauben.
+3. Auf beiden Macs erscheinen fünf Zeichen aus Großbuchstaben und Ziffern. Alle Zeichen vergleichen. Bei Abweichung auf beiden Macs abbrechen. Bei Übereinstimmung zuerst am Licht-Mac, dann am Haupt-Mac **Code stimmt überein** wählen. Die Codes werden nicht abgetippt. Bei Zeitüberschreitung den Vergleich erneut starten.
+4. Am Licht-Mac **Senden** wählen. In einer aktiven Produktion die Anzeige **Haupt-Mac bestätigt** sowie den Empfang von grandMA3 und DMX-Key prüfen. Die drei Senderadressen wechseln zusammen. Bestätigte IP-Wechsel stehen im Ereignisprotokoll. Andere Geräte, OSC-Einträge und Netzwerkprofile bleiben unverändert.
+
+Nur zum absichtlichen Trennen am Haupt-Mac **Kopplung lösen → Jetzt lösen** und im Agenten **Stoppen → Kopplung lösen** wählen. Für die feste Betriebsart anschließend die IP prüfen.
 
 Beide Macs müssen im selben direkt angeschlossenen privaten IPv4-Lichtnetz liegen. UDP 9032 zum Agenten und der zugehörige Rückweg müssen erlaubt sein. Nach einer fehlenden Antwort wird im Lichtnetz über dessen gerichteten Broadcast gesucht. Das funktioniert auch bei gleichzeitigem Wechsel, wenn der Haupt-Mac seine lokale Schnittstelle wiedererkennt. Keine Suche über Router oder über andere VLANs. Bei unklarer Zuordnung, gleicher Zieladresse eines anderen Geräts, fehlender Antwort oder blockiertem Broadcast die Zuordnung vor Ort prüfen. Der Wechsel ist nicht unterbrechungsfrei.
 
-Nur Adressnachweise sind durch den Kopplungscode authentifiziert. Die bisherigen Statusdaten auf UDP 9031 bleiben unverschlüsselt. Weiterhin ausschließlich in einem vertrauenswürdigen Techniknetz verwenden. Im Automatikbetrieb wartet der Agent vor dem ersten Versand auf die Gegenbestätigung. Nach zwölf Sekunden ohne neue Bestätigung pausiert der Versand. Der Code bleibt auf beiden Macs lokal und ist nicht Teil des Produktionsexports. Auf dem Licht-Mac liegt er geschützt im Benutzerordner unter `Library/Application Support/StageWatch Agent/pairing`.
+Der kurze Vergleichscode gilt nur für die Einrichtung. Die Adressnachweise verwenden einen separaten dauerhaften Schlüssel. Die bisherigen Statusdaten auf UDP 9031 bleiben unverschlüsselt. Weiterhin ausschließlich in einem vertrauenswürdigen Techniknetz verwenden. Im Automatikbetrieb wartet der Agent vor dem ersten Versand auf die Gegenbestätigung. Nach zwölf Sekunden ohne neue Bestätigung pausiert der Versand. Der Schlüssel bleibt auf beiden Macs lokal und ist nicht Teil des Produktionsexports. Auf dem Licht-Mac liegt er geschützt im Benutzerordner unter `Library/Application Support/StageWatch Agent/pairing`.
 
 ## Show-Modus ab 0.5
 

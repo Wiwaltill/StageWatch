@@ -27,3 +27,6 @@ pypdf==6.1.1
 -r requirements-system.txt
 pysnmp==7.1.38
 pyasn1==0.6.5
+cryptography==48.0.1
+cffi==2.1.1
+pycparser==3.12

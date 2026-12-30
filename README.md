@@ -99,6 +99,6 @@ Backend mit `.venv/bin/python -m pytest -q` testen. Nach Frontend-Änderungen in
 
 ## Licht-Mac
 
-Der automatische Show-Modus hält Haupt-Mac und Licht-Mac von Einlass bis einschließlich Showende wach. Licht-Agent 0.6.0 folgt nach einmaliger Kopplung dem Haupt-Mac bei lokalen IP-Wechseln. Er wertet den grandMA3 System Monitor ohne Lua aus und liefert System- und App-Messwerte für den Mac-Vergleich im bestehenden Heartbeat. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen. [Einrichtung und Grenzen](docs/LIGHT_AGENT.md)
+Der automatische Show-Modus hält Haupt-Mac und Licht-Mac von Einlass bis einschließlich Showende wach. Licht-Agent 0.7.0 verwendet für neue Verbindungen einen fünfstelligen Vergleichscode. Bestehende Kopplungen bleiben gültig. Der Agent folgt nach einmaliger Kopplung dem Haupt-Mac bei lokalen IP-Wechseln. Er wertet den grandMA3 System Monitor ohne Lua aus und liefert System- und App-Messwerte für den Mac-Vergleich im bestehenden Heartbeat. Für ältere Agenten kann die Desktop-App am Haupt-Mac mitlesen. [Einrichtung und Grenzen](docs/LIGHT_AGENT.md)
 
 MA-Net3 zeigt Showfile und Sessionverkehr am grandMA3-Agentengerät. Empfang über zwei Standardgruppen auf dem Haupt-Mac, ohne Lua. [Einrichtung](docs/LIGHT_AGENT.md#ma-net3-auf-dem-haupt-mac)

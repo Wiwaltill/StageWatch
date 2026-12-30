@@ -4,6 +4,7 @@ import secrets
 import socket
 import sys
 from backend import light_agent as agent, light_pair
+from backend.light_enrollment import Enrollment
 
 
 async def run():
@@ -12,10 +13,18 @@ async def run():
     try:
         receiver.allowed = {ip}
         receiver.wanted = {ip: True}
-        process = await asyncio.create_subprocess_exec(sys.argv[1], stdin=asyncio.subprocess.PIPE)
-        code = secrets.token_hex(16)
-        process.stdin.write((code + "\n").encode())
+        saved = []
+        session = Enrollment(1, ip, ip, lambda value: saved.append(value) is None)
+        port = session.start(0)
+        process = await asyncio.create_subprocess_exec(
+            sys.argv[1], stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
+        process.stdin.write((str(port) + "\n").encode())
         process.stdin.close()
+        comparison = (await asyncio.wait_for(process.stdout.readline(), 10)).decode().strip()
+        assert len(comparison) == 5 and comparison == session.code
+        session.approved.set()
+        await asyncio.wait_for(session.task, 10)
+        code, = saved
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
             sock.bind((ip, 0))
             sock.setblocking(False)

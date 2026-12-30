@@ -67,3 +67,8 @@ In einem isolierten Probenetz DHCP-Wechsel bei einer aktiven Produktion prüfen.
 ### Adresskopplung Agent 0.6 (offen)
 
 Im isolierten Lichtnetz die beiden Macs koppeln. Erst je eine Adresse, dann beide ändern. Bestätigte Zieladresse, drei Geräteadressen, Ereignis, Empfang der Messwerte und Wachschutz prüfen. Bei falschem Code, gesperrtem Broadcast oder widersprüchlicher Zuordnung darf keine fremde Adresse übernommen werden. Neustart, Stoppen, Widerruf und manuelle Adresse testen.
+
+
+### Agent 0.7 (Hardwaretest offen)
+
+Mit bereits gekoppeltem Agenten 0.6 die Haupt-App aktualisieren und die bestehende Zuordnung prüfen. Auf dem Licht-Mac die App ersetzen, denselben Benutzer verwenden und die Verbindung ohne neuen Vergleich kontrollieren. In einer separaten Testproduktion die neue Kopplung mit fünf Zeichen, Abbruch, Ablauf, gesperrtem TCP 9032 und Neustart prüfen. Die Betriebskopplung nicht lösen.

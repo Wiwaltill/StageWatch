@@ -14,6 +14,7 @@ import time
 from fastapi import HTTPException, Request
 
 from . import access, discovery, light_agent, surfaces
+from .light_enrollment import Enrollment
 
 PORT = 9032
 PREFIX = "lightPair:"
@@ -30,9 +31,10 @@ def install(app):
     async def pairing(parent: int, action: str, request: Request):
         if not access.loopback(request) or request.state.role != "admin":
             raise HTTPException(403, "Nur am Haupt-Mac als Administrator.")
-        db = app.state.db
+        state = app.state
+        db = state.db
         row = db.execute("SELECT config FROM devices WHERE id=?", (parent,)).fetchone()
-        if not row or action not in ("code", "remove"):
+        if not row or action not in ("status", "start", "confirm", "cancel", "remove"):
             raise HTTPException(404, "Licht-Mac fehlt.")
         d = json.loads(row[0])
         pid = d["production"]
@@ -40,24 +42,62 @@ def install(app):
             raise HTTPException(409, "Reale Produktion erforderlich.")
         origin = credential_id(db, pid, parent)
         section = PREFIX + str(parent)
+        session = state.light_enrollment
+        same = session and session.parent == parent
         if action == "remove":
+            if same:
+                session.cancel()
+                state.light_enrollment = None
             if origin:
                 surfaces.save_credential(origin, "")
                 with db:
                     db.execute("DELETE FROM preferences WHERE pid=? AND section=?", (pid, section))
-            return {"removed": True}
-        if d["kind"] != "Rechner" or d["options"].get("lightAgent") != "1":
-            raise HTTPException(409, "Zuerst die Verknüpfung speichern.")
-        if not origin:
+            return {"status": "idle"}
+        if origin:
+            return {"status": "paired" if surfaces.credential(origin) else "missing"}
+        if action == "status":
+            return session.status() if same else {"status": "idle"}
+        if action in ("confirm", "cancel"):
+            data = await request.json()
+            if not same or not isinstance(data, dict) or data.get("session") != session.identifier:
+                raise HTTPException(409, "Vergleich abgelaufen.")
+            if action == "cancel":
+                session.cancel()
+                state.light_enrollment = None
+                return {"status": "idle"}
+            if not session.agent_ready or session.status()["status"] != "compare":
+                raise HTTPException(409, "Zuerst den Code am Licht-Mac bestätigen.")
+            session.approved.set()
+            await session.task
+            return {"status": "paired" if credential_id(db, pid, parent) else "expired"}
+        if session and not session.task.done():
+            raise HTTPException(409, "Ein Vergleich läuft bereits.")
+        current = group(db, pid, parent)
+        if not current:
+            raise HTTPException(409, "Verknüpfung und Wartungsmodus prüfen.")
+        local, peer, _ = current
+        nets, own = discovery.interfaces()
+        if local not in own or not discovery.local(peer, {n: v for n, v in nets.items()
+                                                         if IPv4Address(local) in n}, own):
+            raise HTTPException(409, "Beide Adressen im selben aktiven Lichtnetz prüfen.")
+
+        def save(key):
+            if (state.db is not db or state.light_enrollment is not new
+                    or group(db, pid, parent) != current or credential_id(db, pid, parent)):
+                return False
             identifier = secrets.token_hex(16)
-            origin = "lighting:" + identifier
+            surfaces.save_credential("lighting:" + identifier, key)
             with db:
                 db.execute("INSERT INTO preferences VALUES(?,?,?)", (pid, section, identifier))
-        code = surfaces.credential(origin)
-        if not code:
-            code = secrets.token_hex(16)
-            surfaces.save_credential(origin, code)
-        return {"code": code}
+            return True
+
+        new = Enrollment(parent, local, peer, save)
+        try:
+            new.start(PORT)
+        except OSError:
+            raise HTTPException(409, "TCP 9032 auf dem Haupt-Mac nicht verfügbar.") from None
+        state.light_enrollment = new
+        return new.status()
 
 
 def signed(code, text):
