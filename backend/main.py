@@ -654,7 +654,8 @@ def snapshot(include_history=True):
 
 @app.websocket("/ws")
 async def stream(ws: WebSocket):
-    if not access.allowed(ws) or not access.identity(ws):
+    initial = access.viewer(ws) if access.allowed(ws) else None
+    if not initial:
         await ws.close()
         return
     await ws.accept()
@@ -663,7 +664,7 @@ async def stream(ws: WebSocket):
     previous = None
     try:
         while True:
-            if not access.identity(ws):
+            if access.viewer(ws) != initial:
                 await ws.close(code=4401)
                 return
             state = app.state

@@ -82,6 +82,7 @@ private struct ProductionSummary: Decodable {
 
 private struct DesktopPulse: Decodable {
   let ok, lan: Bool
+  let remoteURLs: [String]?
   let productions: [ProductionSummary]
   var monitored: [ProductionSummary] {
     let active = productions.filter(\.active)
@@ -209,7 +210,9 @@ final class DesktopStatus: NSObject, UNUserNotificationCenterDelegate, NSPopover
     let overall: Signal = worst == .ok && current?.active != true ? .unknown : worst
     badge = totalCritical > 0 ? String(totalCritical) : nil
     if item != nil, NSApp.dockTile.badgeLabel != badge { NSApp.dockTile.badgeLabel = badge }
-    let server = pulse.map { $0.lan ? "Lokal und LAN" : "Lokal verbunden" } ?? message
+    let server = pulse.map {
+      $0.remoteURLs?.isEmpty == false ? "Fernzugriff aktiv" : ($0.lan ? "Lokal und LAN" : "Lokal verbunden")
+    } ?? message
     var segments = [String]()
     if let current {
       if current.demo { segments.append("Demo") }

@@ -33,6 +33,7 @@ type Props = {
   halt: boolean;
   updated: number;
   admin: boolean;
+  login?: () => void;
 };
 export default function Navigation({
   pages,
@@ -45,6 +46,7 @@ export default function Navigation({
   alertCount,
   halt,
   admin,
+  login,
   updated,
 }: Props) {
   const [open, show] = useState(""),
@@ -229,6 +231,7 @@ export default function Navigation({
         ))}
       </nav>
       <div className="tools">
+        {login && <button className="guestLogin" onClick={login}>Anmelden</button>}
         {status}
         <button
           className="notify"

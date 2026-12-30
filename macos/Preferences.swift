@@ -9,6 +9,9 @@ final class Preferences: ObservableObject {
   @Published var lights: [String] = []
   @Published var server = "Server startet …"
   @Published var network = ""
+  @Published var remote = false
+  @Published var remoteURLs: [String] = []
+  @Published var remoteError: String?
   @Published var lan = false
   @Published var interfaces: [String] = []
   @Published var login = SMAppService.mainApp.status == .enabled
@@ -206,6 +209,29 @@ private struct PreferencesView: View {
         }
       }.tabItem { Label("Alarmierung", systemImage: "bell") }
       page {
+        panel("Fernzugriff") {
+          Text("Alle erreichbaren Geräte können ohne Anmeldung die Anzeige einschließlich Geräte- und Netzwerkdaten lesen. Zum Bearbeiten ist ein berechtigtes Konto nötig.")
+          Text("Gilt für alle Netzwerkschnittstellen, auch VPN und später verbundene Netze. Nur in vertrauenswürdigen Netzen aktivieren.")
+            .foregroundStyle(.secondary)
+          command(model.remote ? "Fernzugriff deaktivieren" : "Fernzugriff aktivieren", "remoteToggle")
+          if model.remote {
+            if let error = model.remoteError {
+              Text(error).foregroundStyle(.orange)
+            } else if model.remoteURLs.isEmpty {
+              Text("Warte auf HTTPS-Server …")
+            } else {
+              Text("Einmalig das öffentliche Zertifikat auf dem iPad installieren und in den Zertifikatsvertrauenseinstellungen aktivieren. Dann die Adresse des gemeinsamen Netzes öffnen.")
+              command("Zertifikat für iPad sichern …", "remoteExport")
+              ForEach(model.remoteURLs, id: \.self) { url in
+                HStack {
+                  Text(url).textSelection(.enabled).monospacedDigit()
+                  Spacer()
+                  command("QR-Code", "remoteQR:" + url)
+                }
+              }
+            }
+          }
+        }
         panel("Server und TLS") {
           Text(model.server).bold()
           Text(model.network).textSelection(.enabled)

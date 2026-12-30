@@ -67,6 +67,8 @@ def initialize(state):
 
 
 def loopback(r):
+    if r.scope.get("stagewatch.remote"):
+        return False
     try:
         return bool(r.client and ip_address(r.client.host).is_loopback)
     except ValueError:
@@ -105,12 +107,21 @@ def identity(r):
     return None
 
 
+def viewer(r):
+    user = identity(r)
+    if user:
+        return user
+    if r.scope.get("stagewatch.remote") and r.scope["scheme"] in ("https", "wss"):
+        return ("Gast", "view", None)
+    return None
+
+
 async def guard(request: Request, call_next):
     if not allowed(request):
         return JSONResponse({"detail": "Lokaler Zugriff oder HTTPS erforderlich"}, 403)
     path = request.url.path
     if path.startswith("/api/") and path not in PUBLIC:
-        user = identity(request)
+        user = viewer(request)
         if not user:
             return JSONResponse({"detail": "Anmeldung erforderlich"}, 401)
         request.state.name, request.state.role = user[:2]
@@ -166,9 +177,11 @@ def install(app):
 
     @app.get("/api/session")
     async def session(request: Request):
-        current = identity(request)
+        current = viewer(request)
         return {
             "setup": empty(),
+            "guest": bool(current and current[2] is None),
+            "remote": bool(request.scope.get("stagewatch.remote")),
             "local": loopback(request),
             "name": current[0] if current else None,
             "role": current[1] if current else None,

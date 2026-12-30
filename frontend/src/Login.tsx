@@ -1,3 +1,4 @@
+import { Overlay } from "./Overlay";
 import { useCommand } from "./Desktop";
 import React, { useEffect, useState } from "react";
 import { Activity, UserRound, LogOut, ArrowRight } from "lucide-react";
@@ -7,6 +8,8 @@ const roles = { admin: "Administrator", operator: "Operator", view: "Anzeige" };
 export type Session = {
   role: keyof typeof roles;
   name: string;
+  guest?: boolean;
+  remote?: boolean;
   setup: boolean;
   local: boolean;
 };
@@ -133,7 +136,7 @@ export function Account({
             <UserRound size={20} />
             {session.name} · {roles[session.role]}
           </h2>
-          <button
+          {!session.guest && <button
             onClick={async () => {
               await call("logout", {});
               location.reload();
@@ -141,7 +144,7 @@ export function Account({
           >
             <LogOut size={18} />
             Abmelden
-          </button>
+          </button>}
         </div>
         {usersPage && session.role === "admin" && (
           <>
@@ -188,7 +191,7 @@ export function Account({
 export function Login({
   children,
 }: {
-  children: (s: Session) => React.ReactNode;
+  children: (s: Session, login: () => void) => React.ReactNode;
 }) {
   const [s, set] = useState<Session>(),
     [message, notify] = useState("Verbindung wird hergestellt …");
@@ -205,7 +208,23 @@ export function Login({
   useCommand((action) => {
     if (action === "session" && !s?.role) check();
   });
-  if (s?.role) return children(s);
+  const [signingIn, setSigningIn] = useState(false);
+  if (s?.role) return (
+    <>
+      {children(s, () => setSigningIn(true))}
+      {s.guest && signingIn && (
+        <Overlay className="guestDialog" close={() => setSigningIn(false)}>
+          <section role="dialog" aria-modal="true" aria-label="Anmelden">
+            <div className="row">
+              <h2 className="grow">Anmelden</h2>
+              <button onClick={() => setSigningIn(false)}>Abbrechen</button>
+            </div>
+            <Credentials action="login" done={check} />
+          </section>
+        </Overlay>
+      )}
+    </>
+  );
   return (
     <div className="gate">
       <section>

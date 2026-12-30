@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- „Fernzugriff aktivieren“ öffnet eine eigene HTTPS-Gastansicht auf allen Netzwerkschnittstellen. „Anmelden“ wechselt zu den Kontorechten. Zertifikatsexport und QR-Codes unter Einstellungen → Netzwerk.
+
 - Produktionsaustausch mit Historie akzeptiert die Systemereignisse für LACP und lokale IPv4-Wechsel. Adapterbindungen bleiben lokal. Der zusätzliche Exportversuch zeigte eine veraltete Prüfung der Systemnummern. Nach Korrektur 244 Tests einschließlich HTTP-Rückimport und Frontend-Build bestanden. Erstes Paket nicht ausrollen. Nachfolger mit korrigierter Historie verwenden. GitHub-Prüfungen des Zwischenstands 9564700 gestartet.
 
 - Automatischer IPv4-Abgleich am Haupt-Mac für aktive reale Produktionen. Getrennte Zuordnung von Adaptern, LAG und VLANs mit Ereignisprotokoll. [System](SYSTEM.md) beschreibt Grenzen und Abnahme. 243 Tests und Frontend bestanden. Adresswechsel von WLAN und Art-Net an einer flüchtigen Datenkopie simuliert, nur betroffene Felder aktualisiert. Kein echter DHCP-Wechsel. Hardwareprobe offen.
@@ -95,6 +97,8 @@ Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständi
 
 ## Zuletzt abgeschlossene Aufgabe
 
+- HTTPS-Gastansicht und Anmeldung über den zusätzlichen Listener umgesetzt.
+
 - Außenklick und Escape für Popups umgesetzt.
 
 - Wachschutzanzeige im Menüleistenfenster ergänzt.
@@ -143,6 +147,8 @@ M4250-MAC-Prüfung bei VLANs korrigiert und installiert. Nach Neustart beide Swi
 
 ## Aktuell bearbeitete Aufgabe
 
+Fernzugriff implementiert und isoliert geprüft. Abnahme im Techniknetz mit echtem iPad offen.
+
 Wachschutz bei Einlass auf beiden Macs bestätigt. Update im Testbetrieb mit Freigabe installiert. Beobachtung des gemeldeten Hängers offen.
 
 Menüleistenstatus und Checkboxen geprüft. Nächste Abnahme bei regulärem Phasenwechsel mit individuell verpflichtenden Geräten. Kein automatischer Wechsel.
@@ -150,6 +156,8 @@ Menüleistenstatus und Checkboxen geprüft. Nächste Abnahme bei regulärem Phas
 MA-Net3 mit grandMA3 onPC 2.5.1.1 geprüft. Sessionrolle bleibt offen. Frühere OSC-Integration bleibt optional. Keine Installation oder Änderungen auf dem Lichtsystem durch Codex.
 
 ## Konkret nächste Schritte
+
+Auf einem echten iPad das Zertifikatsvertrauen, den QR-Code im Techniknetz sowie den Wechsel Gast → Admin → Gast testen. Freigabe nur auf ausdrücklichen Wunsch einschalten.
 
 Menüleistenfenster mit Klick in StageWatch und in eine andere App am Mac prüfen.
 

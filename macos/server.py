@@ -74,7 +74,9 @@ def configure():
 
 
 async def serve(hosts, port, tls, sockets):
-    from backend import desktop_status, main
+    from backend import desktop_status, main, remote_view
+
+    remote = remote_view.RemoteView(main.app, Path.cwd(), 8766 if port != 8766 else 8767)
 
     server = uvicorn.Server(
         uvicorn.Config(
@@ -125,6 +127,7 @@ async def serve(hosts, port, tls, sockets):
                         log.warning("Online-Abgleich fehlgeschlagen (%s)", type(exc).__name__)
                 snapshot.update(productions=[], audible=[])
                 snapshot.update(summary)
+                snapshot.update(await remote.update())
                 snapshot["lan"] = len(hosts) > 1 and hosts[
                     -1
                 ] in await asyncio.to_thread(local_addresses)
@@ -142,6 +145,7 @@ async def serve(hosts, port, tls, sockets):
                     break
             await asyncio.wait([task], timeout=2)
     finally:
+        await remote.close()
         server.should_exit = True
         await task
     if not server.started:

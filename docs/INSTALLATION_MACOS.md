@@ -15,6 +15,17 @@ Die Prüfsummen im entpackten Artefakt vor der Installation mit `shasum -a 256 -
 
 ## Betrieb und iPad
 
+### Fernzugriff auf allen Schnittstellen
+
+1. Am Haupt-Mac zuerst ein Administratorkonto einrichten. Unter **StageWatch → Einstellungen → Netzwerk** auf **Fernzugriff aktivieren** klicken. Nur in vertrauenswürdigen Netzen verwenden. Alle erreichbaren Clients, auch über VPN, IPv6 oder später verbundene Netze, können die Anzeigedaten aller Produktionen ohne Passwort lesen. Dazu zählen Namen, Geräte, IP-Adressen und Meldungen. Die Zertifikatsprüfung dient der Identifikation des Servers und ist keine Zugangsbeschränkung.
+2. **Zertifikat für iPad sichern …** wählen. Nur die öffentliche Datei StageWatch.cer direkt vom eigenen Mac übertragen, etwa per AirDrop. Das Profil auf dem iPad installieren und unter **Einstellungen → Allgemein → Info → Zertifikatsvertrauenseinstellungen** das volle Vertrauen für die eigene StageWatch-Stammzertifizierungsstelle aktivieren. [Apple-Anleitung](https://support.apple.com/de-de/102390). Keine Zertifikatswarnung umgehen. Das Vertrauen gilt systemweit. Das Profil auf fremden Geräten nach Ende des Einsatzes entfernen.
+3. Die HTTPS-Adresse des gemeinsamen Netzes in Safari öffnen oder den passenden QR-Code scannen. Der Gast startet bevorzugt mit einer aktiven realen Produktion. Unter **Anmelden** mit einem vorhandenen Konto anmelden. Administratoren können bearbeiten, Operatoren bedienen. Lokale Integrationszugänge bleiben dem Haupt-Mac vorbehalten. **Benutzermenü → Mein Konto → Abmelden** führt zurück zur Gastansicht.
+4. **Fernzugriff deaktivieren** beendet den zusätzlichen Zugang und trennt seine Verbindungen beim nächsten Statuszyklus. Die Auswahl bleibt über Neustarts erhalten. Die Freigabe ersetzt keine Firewall- oder VLAN-Regeln. Bereits übertragene Daten können auf Clients verbleiben.
+
+Die App nutzt TCP 8766, bei Belegung durch den eigenen lokalen Server 8767. Bei Adressänderungen können die Clients kurz neu verbinden. Die lokale Zertifizierungsstelle bleibt erhalten. Der private Schlüssel im geschützten Datenordner RemoteTLS muss einschließlich der privaten App-Sicherungen geheim bleiben.
+
+### Bisheriger Zugang mit eigenem Zertifikat
+
 - **StageWatch → Einstellungen → Netzwerk** verwendet standardmäßig `127.0.0.1` und Port `8765`. Der Port ist zwischen 1024 und 65535 wählbar. Bei einem Konflikt die vorhandene Instanz prüfen oder einen freien Port auswählen.
 - Für das LAN die feste IPv4-Adresse des Techniknetzes, eine PEM-Zertifikatskette und den passenden unverschlüsselten privaten PEM-Schlüssel auf dem Mac wählen. Die Dateien lokal zugriffsgeschützt halten. Das Zertifikat muss für die LAN-IP gültig und auf den Clients vertrauenswürdig sein. Für den zusätzlichen lokalen HTTPS-Aufruf muss es auch `127.0.0.1` enthalten. Keine Zertifikatswarnungen ignorieren. Das Speichern startet den Server neu. Bei einem Neustart neu anmelden.
 - Zugriffe werden nur auf den ausgewählten Adressen angeboten. Eine ungültige LAN-Konfiguration führt zum Abbruch. Für rein lokalen Betrieb im Menü wieder `127.0.0.1` auswählen. Bei Adressänderung nach einem Netzwerkwechsel die Einstellungen prüfen. Zugriff über lokales Netz und Firewall nur für das vorgesehene Techniknetz gestatten.

@@ -12,6 +12,8 @@ private struct Health: Decodable {
   let lan: Bool
   let wake: Bool?
   let lightWake: [String]?
+  let remoteURLs: [String]?
+  let remoteError: String?
 }
 
 private struct Settings: Codable {
@@ -46,6 +48,7 @@ private final class FileButton: NSButton {
   private let alarm = LocalAlarm()
   private var lock: Int32 = -1
   private let menu = NSMenu()
+  private var remoteFlag: URL { data.appendingPathComponent("remote.enabled") }
   private var settingsURL: URL { data.appendingPathComponent("launcher.json") }
   private var config = Settings()
   private var process: Process?
@@ -75,7 +78,14 @@ private final class FileButton: NSButton {
       if cmd == "monitor" { self?.windows.openNew() }
       self?.handle(cmd)
     }
-    preferencesModel.action = { [weak self] cmd in self?.handle(cmd) }
+    preferencesModel.action = { [weak self] cmd in
+      guard let self else { return }
+      if cmd == "remoteToggle" { self.toggleRemote() }
+      else if cmd == "remoteExport" { self.exportCertificate() }
+      else if let url = self.preferencesModel.remoteURLs.first(where: { cmd == "remoteQR:" + $0 }) {
+        self.showQR(url)
+      } else { self.handle(cmd) }
+    }
     preferencesModel.changed = { [weak self] in self?.applyPreferences() }
     windows.onCommand = { [weak self] cmd in self?.handle(cmd) }
     windows.onSelection = { [weak self] id in self?.status.select(id) }
@@ -92,6 +102,7 @@ private final class FileButton: NSButton {
         NSApp.terminate(nil)
         return
       }
+      preferencesModel.remote = FileManager.default.fileExists(atPath: remoteFlag.path)
       if FileManager.default.fileExists(atPath: settingsURL.path) {
         config = try JSONDecoder().decode(Settings.self, from: Data(contentsOf: settingsURL))
       }
@@ -207,6 +218,8 @@ private final class FileButton: NSButton {
       : (errorText ?? (process == nil ? "Server gestoppt" : "Warte auf Server …"))
     if !fresh { status.offline(state) }
     preferencesModel.server = state
+    preferencesModel.remoteURLs = fresh && preferencesModel.remote ? health?.remoteURLs ?? [] : []
+    preferencesModel.remoteError = fresh ? health?.remoteError : "Kein Serverkontakt"
     preferencesModel.lan = fresh && health?.lan == true
     preferencesModel.network =
       config.lan
@@ -267,9 +280,34 @@ private final class FileButton: NSButton {
       "Apple Silicon · Lokales FOH-Monitoring\nProtokolle unter ~/Library/Logs/StageWatch"
     ).runModal()
   }
-  @objc private func qr() {
+  private func toggleRemote() {
+    do {
+      if preferencesModel.remote {
+        try FileManager.default.removeItem(at: remoteFlag)
+      } else {
+        try Data().write(to: remoteFlag, options: .atomic)
+      }
+      preferencesModel.remote.toggle()
+      preferencesModel.remoteURLs = []
+      preferencesModel.remoteError = nil
+    } catch { dialog("Fernzugriff konnte nicht geändert werden", error.localizedDescription).runModal() }
+  }
+
+  private func exportCertificate() {
+    let panel = NSSavePanel()
+    panel.nameFieldStringValue = "StageWatch.cer"
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    do {
+      let certificate = try Data(contentsOf: data.appendingPathComponent("RemoteTLS/StageWatch.cer"))
+      try certificate.write(to: url, options: .atomic)
+    } catch { dialog("Zertifikat konnte nicht gesichert werden", error.localizedDescription).runModal() }
+  }
+
+  @objc private func qr() { showQR(config.browserURL) }
+
+  private func showQR(_ url: String) {
     guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return }
-    filter.setValue(Data(config.browserURL.utf8), forKey: "inputMessage")
+    filter.setValue(Data(url.utf8), forKey: "inputMessage")
     guard let image = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)),
       let cg = CIContext().createCGImage(image, from: image.extent)
     else { return }
@@ -278,7 +316,7 @@ private final class FileButton: NSButton {
     view.wantsLayer = true
     view.layer?.backgroundColor = NSColor.white.cgColor
     view.image = NSImage(cgImage: cg, size: image.extent.size)
-    let alert = dialog("Auf dem iPad öffnen", config.browserURL)
+    let alert = dialog("Auf dem iPad öffnen", url)
     alert.accessoryView = view
     alert.runModal()
   }

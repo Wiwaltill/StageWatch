@@ -1,5 +1,7 @@
 # StageWatch
 
+**iPad und Gastzugriff** · [Fernzugriff einrichten](docs/INSTALLATION_MACOS.md#fernzugriff-auf-allen-schnittstellen). Standardmäßig ausgeschaltet. Auf allen erreichbaren Netzen sind nach Freigabe die Daten der Anzeigerolle ohne Passwort lesbar.
+
 Lokales, deutschsprachiges Monitoring für die technische Veranstaltungsleitung auf Apple Silicon. **Entwicklungskandidat 1.1.0-rc.1** für die Hardwareabnahme. Keine Freigabe für den Showbetrieb und kein öffentliches Release.
 
 **Mac-App installieren** · Im [macOS-Workflow](https://github.com/Wiwaltill/StageWatch/actions/workflows/macos.yml) den letzten erfolgreichen Build von `main` auswählen und das Artefakt StageWatch-macOS-arm64 herunterladen. DMG oder ZIP enthalten die App für Apple Silicon ab macOS 13 einschließlich des lokalen Servers. Die [Installations- und Updateanleitung](docs/INSTALLATION_MACOS.md) beschreibt Signatur, Prüfsummen und den Erhalt vorhandener Produktionen.

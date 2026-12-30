@@ -258,7 +258,7 @@ function Badge({ device }: { device: Device }) {
     </span>
   );
 }
-function App({ session }: { session: Session }) {
+function App({ session, login }: { session: Session; login: () => void }) {
   const { active: rendering, prefs } = useDesktop();
   const [phaseOpen, phaseToggle] = useState(false),
     [tools, toolbar] = useState(false),
@@ -317,7 +317,7 @@ function App({ session }: { session: Session }) {
         fetch("/api/session")
           .then((r) => r.json())
           .then((j) => {
-            if (!j.role || j.name !== session.name || j.role !== session.role)
+            if (!j.role || j.name !== session.name || j.role !== session.role || j.guest !== session.guest)
               window.location.reload();
           })
           .catch(() => {});
@@ -358,7 +358,9 @@ function App({ session }: { session: Session }) {
     };
   }, [rendering]);
   const selected =
-    s?.productions.find((x) => x.id === pid) ?? s?.productions[0];
+    s?.productions.find((x) => x.id === pid) ??
+    (session.remote ? s?.productions.find((x) => !x.demo && x.mode === "active") : undefined) ??
+    s?.productions[0];
   useCommand((a) => {
     if (a === "wake") {
       window.dispatchEvent(new Event("stagewatch-wake"));
@@ -475,7 +477,7 @@ function App({ session }: { session: Session }) {
   }, [intent, selected?.id]);
 
   if (!s) return <main>Verbindung zu StageWatch wird hergestellt …</main>;
-  const p = s.productions.find((x) => x.id === pid) ?? s.productions[0];
+  const p = selected ?? s.productions[0];
   const timerIds = new Set(
     s.devices
       .filter((d) => d.production === p.id && d.checks.includes("Timer-Client"))
@@ -797,6 +799,7 @@ function App({ session }: { session: Session }) {
   return (
     <>
       <Navigation
+        login={session.guest ? login : undefined}
         pages={pages}
         p={p}
         updated={s.now}
@@ -1704,7 +1707,7 @@ function App({ session }: { session: Session }) {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <Login>{(session) => <App session={session} />}</Login>,
+  <Login>{(session, login) => <App key={session.guest ? "guest" : "user"} session={session} login={login} />}</Login>,
 );
 
 function Configure({

@@ -350,6 +350,7 @@ header.topline .tools .menuOptions {
   left: auto;
 }
 header.topline .menuOptions {
+  z-index: 2;
   max-height: 70dvh;
   overflow: auto;
   min-width: min(17em, 90vw);
@@ -933,4 +934,12 @@ main.workspace.bigscreen {
   .mac-metrics > .processTable + section {
     grid-column: auto;
   }
+}
+
+header.topline .tools > button.guestLogin {
+  margin-right: .8em;
+  width: auto;
+  padding-inline: .75em;
+  color: var(--accent);
+  border: 1px solid currentColor;
 }
