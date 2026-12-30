@@ -122,10 +122,16 @@ async def radio(host, number):
                 await request(LITHIUM)
             if tx in ("ULXD6", "ULXD8"):
                 await request(MUTE)
-        return radio_result(values)
+    except (asyncio.IncompleteReadError, ConnectionError):
+        if not values:
+            raise
     finally:
         writer.close()
-        await writer.wait_closed()
+        try:
+            await writer.wait_closed()
+        except ConnectionError:
+            pass
+    return radio_result(values)
 
 
 SHOW = "/-show/showfile/show/name"

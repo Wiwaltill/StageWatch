@@ -233,3 +233,19 @@ def test_midas_no_args_or_subscriptions(monkeypatch, model):
         dict(id="/bus/01", name="A", mute=False),
     ]
     assert result["operation"] == "unknown"
+
+
+def test_shure_partial_stream(monkeypatch):
+    from unittest.mock import AsyncMock, MagicMock
+
+    async def run():
+        reader = asyncio.StreamReader()
+        reader.feed_data(b"< REP DEVICE_ID {Test} >< REP 1 TX_TYPE QLXD1 >")
+        reader.feed_eof()
+        writer = MagicMock(drain=AsyncMock(), wait_closed=AsyncMock())
+        monkeypatch.setattr(asyncio, "open_connection", AsyncMock(return_value=(reader, writer)))
+        return await audio.radio("127.0.0.1", 2202)
+
+    result = asyncio.run(run())
+    assert result["communication"] == "ok"
+    assert result["metrics"]["receiver"] == "Test"
