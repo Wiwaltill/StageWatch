@@ -306,3 +306,26 @@ def test_partial_timer_rows():
     for row in [{}, {"id": "A"}]:
         r, = run(lambda req: httpx.Response(200, json={"devices": [row]}), "Timer-Client")
         assert r["communication"] == "unknown"
+
+
+def test_companion_partial_rows_and_variables(monkeypatch):
+    from backend import surfaces
+    monkeypatch.setattr(surfaces, "credential", lambda base: "test")
+
+    def reply(req):
+        path = req.url.path
+        if path == "/api/connections":
+            return httpx.Response(200, json=[{}, {"label": "A", "status": {"category": "ok"}}])
+        if "surfaces" in path:
+            return httpx.Response(200, json={"data": {}})
+        if "/volume/" in path:
+            raise httpx.ReadTimeout("test")
+        if "/battery/" in path:
+            return httpx.Response(500)
+        return module({"connected": "true", "connection": "connected"})(req)
+
+    server, mod, sony, tv, surface = run(reply, "Companion", "Modul", "Sony", "Hisense", "Oberfläche")
+    assert all(r["communication"] == "ok" for r in (server, mod, sony, tv))
+    assert "battery" in sony["metrics"]["Fehlend"]
+    assert "volume" in tv["metrics"]["Fehlend"]
+    assert surface["communication"] == "unknown"

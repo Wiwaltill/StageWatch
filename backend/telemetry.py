@@ -195,8 +195,8 @@ class Round:
                 return sample(Hinweis="Token oder Serverfreigabe fehlt")
             surface = (
                 await self.read(base + "/api/v2/surfaces/v1/" + pathpart(label), token)
-            ).json()["data"]
-            connected = surface["isConnected"]
+            ).json().get("data")
+            connected = surface.get("isConnected") if isinstance(surface, dict) else None
             return sample(
                 "unknown",
                 (
@@ -206,15 +206,19 @@ class Round:
                 ),
                 isConnected=connected,
             )
+        deadline = asyncio.get_running_loop().time() + 8
         modules = (await self.read(base + "/api/connections")).json()
         if not isinstance(modules, list):
             raise ValueError()
+        modules = [x for x in modules if isinstance(x, dict) and isinstance(x.get("label"), str) and x["label"]]
         if name == "Companion":
             return sample("ok", "ok", "ok", Module=[x["label"] for x in modules])
         module = next((x for x in modules if x["label"] == label), None)
         if not module:
             return sample("unknown", "unknown", Hinweis="Instanz fehlt")
-        status = module.get("status") or {}
+        status = module.get("status")
+        if not isinstance(status, dict):
+            status = {}
         category = status.get("category")
         comm = (
             "ok"
@@ -233,7 +237,13 @@ class Round:
         )
         values = {"Modulstatus": category}
         missing = []
-        for key in dict.fromkeys(VARIABLES.get(name, []) + list(d["variables"])):
+        keys = dict.fromkeys(VARIABLES.get(name, []) + list(d["variables"]))
+        if name == "Sony":
+            keys = dict.fromkeys(["connected", "last_update", "overheating", *keys])
+        for key in keys:
+            if asyncio.get_running_loop().time() >= deadline:
+                missing.append(key)
+                continue
             variable = d["variables"].get(key, key)
             try:
                 response = await self.read(
@@ -245,9 +255,7 @@ class Round:
                     + "/value"
                 )
                 values[key] = response.text[:256]
-            except httpx.HTTPStatusError as exc:
-                if exc.response.status_code != 404:
-                    raise
+            except (httpx.HTTPError, asyncio.TimeoutError):
                 missing.append(key)
         if missing:
             values["Fehlend"] = missing
@@ -262,8 +270,7 @@ class Round:
             elif values.get("temperature_warning") == "true":
                 op = "warning"
             elif (
-                not missing
-                and values.get("connected") == "true"
+                values.get("connected") == "true"
                 and values.get("temperature_status") == "normal"
                 and values.get("recording_available") == "true"
             ):
