@@ -40,6 +40,7 @@ from . import (
     extensions,
     system_metrics,
     lacp,
+    local_addresses,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -510,6 +511,9 @@ async def lifespan(app):
     state.subnets = {}
     state.values = {}
     state.revision = 0
+    state.address_sample = None
+    await local_addresses.refresh(state, changed)
+    addresses = asyncio.create_task(local_addresses.monitor(state, changed))
     task = asyncio.create_task(monitor(state))
     timer = asyncio.create_task(tick(state))
     host = asyncio.create_task(system_metrics.monitor(state))
@@ -521,6 +525,9 @@ async def lifespan(app):
     try:
         yield
     finally:
+        addresses.cancel()
+        with suppress(asyncio.CancelledError):
+            await addresses
         displays_job.cancel()
         with suppress(asyncio.CancelledError):
             await displays_job

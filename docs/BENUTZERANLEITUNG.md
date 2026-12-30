@@ -98,6 +98,8 @@ Ein erfolgreicher Ping allein ergibt keinen vollständigen Betriebsnachweis. Ein
 
 ## Geräte, Netze und Abhängigkeiten
 
+Bei einem DHCP-Wechsel aktualisiert StageWatch in aktiven realen Produktionen eindeutig erkannte lokale IPv4-Verweise automatisch. Unter **Ereignisprotokoll** stehen alte und neue Adresse. Feste Sendeziele am Licht-Mac und den Companion-Lesezugang separat prüfen. [Zuordnung und Grenzen](SYSTEM.md#wechsel-der-lokalen-ipv4-adresse)
+
 1. Alle am Server verfügbaren IPv4-Verbindungen können parallel genutzt werden. Das Betriebssystem wählt die Route zu jedem hinterlegten Ziel. StageWatch liest die aktiven Schnittstellen im normalen Fünf-Sekunden-Takt und verändert keine VLANs, Netzwerkeinstellungen oder Routen.
 2. Unter **Geräte → Technische Ansicht → Nach Netzwerk** zeigt StageWatch das spezifischste lokal passende Subnetz. Bei identischen Subnetzen an mehreren Schnittstellen bleibt der Adaptername offen. „Automatische Route“ bedeutet, dass es keine direkte lokale Zuordnung gibt. Eine Gruppierung beweist keine Erreichbarkeit. Frühere Gruppen, VLANs und Netzreferenzen bleiben für Bestandsproduktionen erhalten. Alte Quell-IP-Vorgaben werden für Ping und TCP ignoriert.
 3. Über **Gerät hinzufügen** oder die Gerätezeile Namen, Typ, Gewerk, Standort und bei Bedarf die Zieladresse pflegen. Die passende Prüfung auswählen. Bei TCP muss der konkrete freigegebene Dienstport stimmen. Das Gerät zunächst einzeln kontrollieren, dann Abhängigkeiten setzen.

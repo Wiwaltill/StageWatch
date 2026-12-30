@@ -28,3 +28,14 @@ Bei aktiver realer Produktion liest StageWatch auf macOS einmal pro Sekunde loka
 - **Status nicht lesbar** bei fehlender Auskunft. Ein bestehender kritischer Alarm bleibt dann offen.
 
 Die Meldung erscheint im Alarmbereich und im Menüleistenfenster. Der Ton folgt Phase, lokalen Einstellungen, Quittierung und Stummschaltung. Bei Rückkehr schließt der Vorfall automatisch. Auf einem Mac ohne erkannten Verbund entsteht keine Meldung. Die Prüfung beginnt mit dem lokalen Server. Erkennungszeit und Anzeige hängen zusätzlich von macOS, LACP-Aushandlung und der Aktualisierung der Oberfläche ab. Keine Prüfung von VLAN-Verkehr, NDI oder Art-Net.
+
+## Wechsel der lokalen IPv4-Adresse
+
+Der macOS-Server prüft beim Start und anschließend etwa jede Sekunde die lokalen Schnittstellen. Nur aktive reale Produktionen nehmen teil. Die erste Zuordnung erfordert eine eindeutig passende, aktive Adresse. Der Server merkt sie sich je Feld in den lokalen Produktionseinstellungen. Eine erfolgreiche Änderung steht als Information mit alter und neuer Adresse im Ereignisprotokoll.
+
+- Physische Anschlüsse werden anhand eines Fingerabdrucks ihrer MAC-Adresse erkannt. Ein LAG wird über seinen Namen, ein VLAN über den übergeordneten Anschluss und seine VLAN-ID unterschieden. Damit können mehrere VLANs dieselbe MAC-Adresse verwenden.
+- StageWatch aktualisiert lokale Companion-Adressen, lokale Netzreferenzen, Empfangsadressen und erkannte lokale Anwendungs- und Timecode-Adressen. Ein gerichteter ArtTimeCode-Broadcast folgt der Broadcast-Adresse des Netzes. Der Prüfplan wird neu eingelesen und betroffene Empfänger werden neu zugeordnet.
+- Ohne aktive Verbindung, bei mehreren IPv4-Adressen desselben Anschlusses, mehrdeutiger Zuordnung oder weiterhin lokal belegter alter IP bleibt das Feld unverändert. Eine abweichende manuelle Eingabe ersetzt die bisherige Bindung. Bei wechselnder privater WLAN-MAC oder neuem Adapter die Adresse einmal kontrollieren und gegebenenfalls neu eintragen.
+- Die Bindungen werden nicht mit der Produktion exportiert. Der Export enthält weiterhin die konfigurierten Adressen und bei gewählter Historie auch die Adresswechsel. Frühere Berichte bleiben unverändert.
+
+Der Abgleich ändert weder macOS noch den LAN-Zugang des Servers, Zertifikate, Zugangsdaten oder externe Programme. Bei gewechselter Companion-Adresse den lokalen Lesezugang für den neuen Ursprung prüfen. Ein fest eingetragenes Sendeziel am Licht-Mac muss bei einem Adresswechsel des Haupt-Macs separat angepasst werden.

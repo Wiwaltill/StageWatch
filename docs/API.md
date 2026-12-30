@@ -73,3 +73,7 @@ Geräte in den Dashboard-Snapshots enthalten das boolesche Feld `dashboardOnline
 ### Lokaler QLab-Passcode
 
 `POST /api/qlab/{pid}/{device_id}` ist auf lokale Administratoren und gespeicherte reale QLab-OSC-Geräte mit `127.0.0.1` beschränkt. Der JSON-Body enthält `action` (status, save oder forget), `host`, `port` als Text und `workspace` entsprechend der gespeicherten Auswahl. Für save sind zusätzlich `uid` aus der letzten eindeutigen Workspace-Beobachtung (maximal 30 Sekunden alt) und `passcode` als vier ASCII-Ziffern nötig. Die Antwort enthält nur saved, rejected, unconfirmed, mismatch, persistent, uid und name. unconfirmed kennzeichnet eine unklare Antwort oder eine Sperre aus der vorherigen Version. Status löst keine Netzwerkabfrage aus. Der Code ist kein Gerätefeld.
+
+### Lokale IPv4-Zuordnung
+
+Der Server aktualisiert bei bestätigtem Wechsel lokale Adressfelder aktiver realer Produktionen in einer SQLite-Transaktion. WebSocket v3 liefert die aktualisierten Einstellungen, Geräte und abgeschlossenen Systeminformationen über den vorhandenen Snapshot. Die lokale Bindung in der Preferences-Sektion `localIPv4` ist kein Austauschfeld. Keine neue Schreib-API.
