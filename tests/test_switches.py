@@ -220,3 +220,20 @@ def test_sha512_get(monkeypatch):
             }
 
     asyncio.run(check())
+
+
+def test_partial_switch(monkeypatch):
+    async def read(host, version, oids):
+        if sw.SYSTEM["name"] in oids:
+            return {sw.SYSTEM["name"]: "Test"}
+        raise TimeoutError()
+
+    monkeypatch.setattr(sw, "get", read)
+    monkeypatch.setattr(sw.snmp_access, "credentials", lambda d: "")
+    sw.state.cache_clear()
+    d = dict(production=7, id=22, host="127.0.0.1",
+             options=dict(ifIndices=",".join(map(str, range(1, 13))), linkRequired="1"))
+    result = asyncio.run(sw.probe("M4250", d, {}, SimpleNamespace(limit=asyncio.Semaphore(1))))
+    assert result["communication"] == "ok"
+    assert result["operation"] == "warning"
+    assert "uptime" not in result["metrics"]

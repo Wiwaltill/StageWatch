@@ -152,12 +152,24 @@ async def identify_ports(host, version):
 
 async def collect(host, version, indices, poe):
     system = {**SYSTEM, **(POE if poe else {})}
+    deadline = asyncio.get_running_loop().time() + (3.8 if isinstance(version, str) else 5.8)
     raw = await get(host, version, list(system.values()))
     head = decode(raw, system)
-    if "uptime" not in head:
+    if "uptime" not in head and not (head.get("name") or head.get("description")):
         raise ConnectionError()
     if "poeBudget" in head and "poeUse" in head:
         head["poeFree"] = head["poeBudget"] - head["poeUse"]
+    head["ports"] = []
+    try:
+        # Keep a confirmed system response even when a port table times out.
+        async with asyncio.timeout_at(deadline):
+            await collect_ports(host, version, indices, poe, head, raw)
+    except OSError:
+        head["Hinweis"] = "Portdaten unvollständig"
+    return head
+
+
+async def collect_ports(host, version, indices, poe, head, raw):
     if not indices:
         indices = await identify_ports(host, version)
         if not indices:
@@ -174,12 +186,15 @@ async def collect(host, version, indices, poe):
         tables.append(table)
     queries = [oid for table in tables for oid in table.values()]
     for start in range(0, len(queries), 28):
-        raw.update(await get(host, version, queries[start : start + 28]))
+        try:
+            raw.update(await get(host, version, queries[start : start + 28]))
+        except OSError:
+            head["Hinweis"] = "Portdaten unvollständig"
+            break
     head["ports"] = [
         dict(number=i + 1, ifIndex=indices[i], **decode(raw, t))
         for i, t in enumerate(tables)
     ]
-    return head
 
 
 async def probe(name, d, c, batch):
@@ -267,11 +282,11 @@ async def probe(name, d, c, batch):
             else:
                 head = await asyncio.wait_for(collect(host, version, indices, poe), 4)
         previous = memory.get("head", {})
-        if previous.get("uptime", 0) > head["uptime"]:
-            previous = {}
-        elapsed = (head["uptime"] - previous.get("uptime", 0)) / 100
-        for port, old in zip(head["ports"], previous.get("ports", [])):
-            utilization(port, old, elapsed)
+        if "uptime" in previous and "uptime" in head:
+            elapsed = (head["uptime"] - previous["uptime"]) / 100
+            for port, old in zip(head["ports"], previous.get("ports", [])):
+                if port["ifIndex"] == old["ifIndex"]:
+                    utilization(port, old, elapsed)
         memory["head"] = head
         missing = [
             x["number"]
@@ -281,7 +296,12 @@ async def probe(name, d, c, batch):
         head["linkLoss"] = missing
         if head["ports"] and not any("link" in x for x in head["ports"]):
             head["Hinweis"] = "Keine Portstatusdaten. ifIndex und SNMP-Sicht prüfen."
-        result = sample("ok", "ok", "error" if missing else "unknown", **head)
+        known = {x["number"] for x in head["ports"] if x.get("link") in (1, 2, 6, 7)}
+        incomplete = required - known
+        if incomplete:
+            head["Hinweis"] = "Pflichtportstatus fehlt: " + ", ".join(map(str, sorted(incomplete)))
+        op = "error" if missing else "warning" if incomplete else "unknown"
+        result = sample("ok", "ok", op, **head)
     except (PermissionError, FileNotFoundError):
         result = sample(
             Hinweis="Lokales Net-SNMP-Profil, Dateirechte und /usr/bin/snmpget prüfen"
