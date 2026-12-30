@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- QLab OSC erkennt unnummerierte Cues über /cue_id/. Fehlende Playhead-Daten lassen die bestätigte Kommunikation und die Liste laufender Cues bestehen.
+
 - Licht-Agent 0.6.0 und Haupt-Mac finden sich nach einmaliger Kopplung bei geänderten IPv4-Adressen im selben Lichtnetz wieder. Feste Zieladresse weiterhin möglich. [Einrichtung](LIGHT_AGENT.md). 251 Tests mit lokalem Testport bestanden, vorher HTTPS-Bindung in der Sandbox gesperrt. Swift/Python-Loopback, simulierte Adresswechsel, Signatur und universelle Agent-DMG geprüft. Chrome in neun Größen mit Kopplung im Entwurf und WKWebView bestanden. Der Browsertest wartet vor der QLab-Abfrage auf die erste simulierte Beobachtung. Echte Zwei-Mac-Probe offen.
 
 - QR-Direktansicht über HTTP ohne Zertifikat. Ausschließlich lesend, auch mit Sitzungscookie. „Anmelden“ wechselt vor der Eingabe zu HTTPS.
@@ -100,6 +102,8 @@ Nach Änderungen an der Anwendung auf Tills Mac den [lokalen Update-Ablauf](../A
 Die im Paketprotokoll unter 1.1 aufgeführten Schritte bauen auf dem vollständigen RC 1.0 mit Schema 4 auf. Keine Zusammenführung, Veröffentlichung oder Freigabe für eine Vorstellung. Der [Desktopbericht](DESKTOP_REPORT.md) enthält Aufnahmen, Ergebnisse, lokale Prüfsummen und die offenen Bereiche. Paketstand 7ac15ab als [Actions-Artefakt](https://github.com/Wiwaltill/StageWatch/actions/runs/52183315622/artifacts/18005407574) verfügbar. Dieses Paket liegt vor der Korrektur des Anmeldeformulars. Der [Entwurf PR 2](https://github.com/Wiwaltill/StageWatch/pull/2) bleibt offen.
 
 ## Zuletzt abgeschlossene Aufgabe
+
+- QLab-Playhead nach Cue-ID zugeordnet und Zeitlimit isoliert.
 
 - QR-Direktzugang und HTTPS-Wechsel getestet.
 

@@ -8,6 +8,10 @@ Geräteadresse des Macs, TCP-Port (Standard 53000) und optional exakten Workspac
 
 Die Nummer der aktuellen Liste bzw. des Carts, bis zu 24 parallel laufende Cues und die am Playhead bereitstehende Cue beschreiben den beobachteten Zustand. Eine leere Liste laufender Cues beweist weder einen Fehler noch einen komplett gestoppten Workspace. Ein abweichender erwarteter Workspace löst eine Warnung aus. Ein verweigerter Zugriff bleibt sichtbar. Keine automatische Aussage über Cue-Fehler, Pausezustand oder Ausgabequalität. Bei Passcodeschutz kann nur die Workspace-Liste lesbar sein. Zugriffsschutz beibehalten.
 
+### Unnummerierte Cues
+
+QLab kann im OSC-Umschlag den Playhead und in der JSON-Antwort die interne Cue-ID nennen. StageWatch vergleicht Workspace und Feld und übernimmt Nummer und Namen nur für denselben Cue-Pfad. Bei leerer Nummer erscheint „Ohne Nummer“. Der optionale Playhead-Abruf erhält höchstens 600 ms innerhalb des bestehenden Zeitlimits. Ein Wechsel während der Abfrage oder eine fehlende Antwort entwertet die bereits gelesene Cue-Liste nicht.
+
 ### QLab-Passcode für den lokalen Mac
 
 1. Im QLab-Workspace unter **Workspace Settings → Network → OSC Access** einen eigenen vierstelligen Passcode für StageWatch anlegen. Nur **View** einschalten. **Edit**, **Control** und bestehende Freigaben unverändert lassen, für den neuen Code keine Steuer- oder Bearbeitungsrechte vergeben.

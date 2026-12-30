@@ -46,18 +46,23 @@ def slip(data):
 
 def reply_matches(path, response, playhead_number=None):
     # QLab 5.6.6 keeps /playhead/ in the OSC envelope but resolves it
-    # to the actual cue number in the JSON address.
+    # to the cue number or internal ID in the JSON address.
     actual = response.get("address")
     if actual == path:
         return True
     if not path.endswith(("/cue/playhead/number", "/cue/playhead/name")):
         return False
+    workspace, field = path.split("/cue/playhead/")
+    if isinstance(actual, str) and re.fullmatch(
+        re.escape(workspace) + r"/cue_id/[a-zA-Z0-9_-]{1,80}/" + field, actual
+    ):
+        return True
     number = response.get("data") if path.endswith("/number") else playhead_number
     return (isinstance(number, str) and "/" not in number
             and actual == path.replace("/cue/playhead/", f"/cue/{number}/"))
 
 
-async def ask(reader, writer, path, *, passcode=None, playhead_number=None):
+async def ask(reader, writer, path, *, passcode=None, playhead_number=None, with_address=False):
     if passcode is None:
         packet = osc.message(path)
     else:
@@ -87,11 +92,27 @@ async def ask(reader, writer, path, *, passcode=None, playhead_number=None):
             raise PermissionError
         if response.get("status") != "ok":
             return None
+        if with_address:
+            return response.get("data"), response["address"].rsplit("/", 1)[0]
         return response.get("data")
     raise ValueError("Antwortzuordnung")
 
 
+async def playhead(reader, writer, base):
+    path = base + "/cue/playhead/"
+    first = await ask(reader, writer, path + "number", with_address=True)
+    if not first or not isinstance(first[0], str):
+        return {}
+    number, cue = first
+    second = await ask(reader, writer, path + "name", playhead_number=number, with_address=True)
+    # A moved playhead must never pair one cue's number with another cue's name.
+    if not second or second[1] != cue or not isinstance(second[0], str):
+        return {}
+    return {"Nächste Cue": number[:128] or "Ohne Nummer", "Name am Playhead": second[0][:128]}
+
+
 async def qlab(host, options, key=None):
+    started = time.monotonic()
     if key:
         qlab_access.observed.pop(key, None)
     reader, writer = await asyncio.open_connection(
@@ -159,18 +180,25 @@ async def qlab(host, options, key=None):
             for x in running[:24]
         ]
         info["Anzahl laufender Cues"] = len(running)
-        number = await ask(reader, writer, base + "/cue/playhead/number")
-        name = await ask(reader, writer, base + "/cue/playhead/name", playhead_number=number)
-        if isinstance(number, str):
-            info["Nächste Cue"] = number[:128]
-        if isinstance(name, str):
-            info["Name am Playhead"] = name[:128]
+        # Keep optional metadata inside the probe's two-second deadline.
+        remaining = 1.8 - (time.monotonic() - started)
+        if remaining > 0:
+            try:
+                info.update(await asyncio.wait_for(playhead(reader, writer, base), min(remaining, 0.6)))
+            except PermissionError:
+                info["Hinweis"] = "QLab verweigert Playhead-Lesezugriff"
+            except (OSError, EOFError, ValueError, TypeError, AttributeError, asyncio.LimitOverrunError):
+                info["Hinweis"] = "Playhead nicht lesbar"
         return reading("ok", "ok", **info)
     except PermissionError:
         return reading("ok", "warning", Hinweis="QLab verweigert Lesezugriff", **info)
     finally:
         writer.close()
-        await writer.wait_closed()
+        try:
+            await writer.wait_closed()
+        except OSError:
+            # A reset during cleanup must not replace an already confirmed reading.
+            pass
 
 
 def art(data, stream):

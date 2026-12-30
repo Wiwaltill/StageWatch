@@ -53,8 +53,15 @@ def test_qlab_read_only(monkeypatch):
                 path, args = osc.decode(data[1:-1])
                 assert not args and path in expected
                 queries.append(path)
+                resolved = path
+                if "/cue/playhead/" in path:
+                    if host == "silent":
+                        return
+                    if host in ("unnumbered", "moved"):
+                        uid = "cue-B" if host == "moved" and path.endswith("/name") else "cue-A"
+                        resolved = path.replace("/cue/playhead/", f"/cue_id/{uid}/")
                 answer = dict(
-                    address=path,
+                    address=resolved,
                     status=(
                         "denied" if host == "locked" and path != "/workspaces" else "ok"
                     ),
@@ -96,6 +103,16 @@ def test_qlab_read_only(monkeypatch):
     assert result["metrics"]["Laufende Cues"] == ["1 · Intro"]
     assert result["metrics"]["Aktive Cue-Liste"] == "L1"
     assert result["metrics"]["Nächste Cue"] == "2" and queries == expected
+    values[expected[-2]] = ""
+    unnumbered = read("unnumbered")
+    assert unnumbered["communication"] == "ok" and queries == expected
+    assert unnumbered["metrics"]["Nächste Cue"] == "Ohne Nummer"
+    assert unnumbered["metrics"]["Name am Playhead"] == "Einlauf"
+    for host in ("silent", "moved"):
+        partial = read(host)
+        assert partial["communication"] == "ok"
+        assert partial["metrics"]["Laufende Cues"] == ["1 · Intro"]
+        assert "Name am Playhead" not in partial["metrics"]
     assert read("locked")["communication"] == "warning"
     assert read(workspace="wrong")["operation"] == "warning" and queries == expected[:1]
     spaces.append({"uniqueID": "bad/go", "displayName": "Other"})
@@ -206,3 +223,11 @@ def test_ma_heartbeat():
     assert r.track.data["cue"] == "Opener"
     assert r.track.snapshot(show.MA, r.track.last + 0.5)["communication"] == "ok"
     assert r.track.snapshot(show.MA, r.track.last + 4)["communication"] == "unknown"
+
+def test_qlab_internal_id_is_scoped_to_workspace_and_field():
+    path = "/workspace/ws1/cue/playhead/number"
+    for address in ("/workspace/ws2/cue_id/ABC-123/number",
+                    "/workspace/ws1/cue_id/ABC-123/name",
+                    "/workspace/ws1/cue_id/A/B/number",
+                    "/workspace/ws1/cue_id//number"):
+        assert not show.reply_matches(path, {"address": address, "data": ""})
