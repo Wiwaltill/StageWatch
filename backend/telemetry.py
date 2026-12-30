@@ -125,12 +125,17 @@ class Round:
                     await self.read(f"http://127.0.0.1:{c['timer_port']}/api/state")
                 ).json()
                 fields = "id code name platform online requestIntervalMs legacy needsReload".split()
-                if not isinstance(data["devices"], list) or any(
-                    not isinstance(x, dict) or not x.get("id") or type(x.get("online")) is not bool
-                    for x in data["devices"]
-                ):
-                    raise ValueError()
-                clients = [{k: x[k] for k in fields if k in x} for x in data["devices"]]
+                rows = data.get("devices")
+                if not isinstance(rows, list):
+                    return sample(comm="ok", Hinweis="Displayliste fehlt")
+                clients = []
+                for row in rows:
+                    if not isinstance(row, dict) or not row.get("id"):
+                        continue
+                    entry = {k: row[k] for k in fields if k in row}
+                    if type(entry.get("online")) is not bool:
+                        entry.pop("online", None)
+                    clients.append(entry)
                 if name == "Show-Timer":
                     return sample(
                         "ok",
@@ -142,9 +147,11 @@ class Round:
                 client = next(
                     (x for x in clients if d["instance"] == str(x["id"])), None
                 )
+                if not client and len(rows) != len(clients):
+                    return sample(Hinweis="Displayliste unvollständig")
                 if not client:
                     return sample("unknown", "error", online=False, Hinweis="Display nicht mehr gemeldet")
-                online = client["online"]
+                online = client.get("online")
                 op = (
                     "warning"
                     if client.get("legacy") or client.get("needsReload")

@@ -295,3 +295,14 @@ def test_timer_offline_only_after_valid_response():
     assert result["communication"] == "error"
     failed = run(lambda req: httpx.Response(503), "Timer-Client")[0]
     assert "online" not in failed["metrics"]
+
+
+def test_partial_timer_rows():
+    for row in [{}, {"id": "B"}]:
+        rows = [row, {"id": "A", "online": True}]
+        results = run(lambda req: httpx.Response(200, json={"devices": rows}),
+                      "Show-Timer", "Timer-Client")
+        assert all(r["communication"] == "ok" for r in results)
+    for row in [{}, {"id": "A"}]:
+        r, = run(lambda req: httpx.Response(200, json={"devices": [row]}), "Timer-Client")
+        assert r["communication"] == "unknown"
