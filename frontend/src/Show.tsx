@@ -88,10 +88,12 @@ export function Fields({
   d,
   checks = d?.checks || [],
   local = false,
+  linkedAgent = false,
 }: {
   d?: Device;
   checks?: string[];
   local?: boolean;
+  linkedAgent?: boolean;
 }) {
   const has = (key: string) => checks.includes(key);
   const field = (
@@ -125,15 +127,6 @@ export function Fields({
           </select>
         </label>
       )}
-      {has("Agent · grandMA3") && (
-        <label>
-          System Monitor für ältere Agenten
-          <select name="opt.maSysmon" defaultValue={d?.options.maSysmon || "0"}>
-            <option value="0">Nur vom Agenten empfangen</option>
-            <option value="1">Bei Agent 0.1/0.2 vom Haupt-Mac mitlesen</option>
-          </select>
-        </label>
-      )}
       {has(qlab) && (
         <fieldset>
           <legend>QLab 5 · OSC über TCP</legend>
@@ -152,7 +145,7 @@ export function Fields({
           )}
         </fieldset>
       )}
-      {(has(art) || has(ma) || checks.some(x => x.startsWith("Agent · "))) && (
+      {!linkedAgent && (has(art) || has(ma) || checks.some(x => x.startsWith("Agent · "))) && (
         <fieldset>
           <legend>Passiver UDP-Empfang</legend>
           {checks.some(x => x.startsWith("Agent · ")) && <p>Agent am Licht-Mac auf diese lokale IPv4 senden lassen · UDP 9031.</p>}

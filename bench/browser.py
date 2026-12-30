@@ -707,6 +707,15 @@ def verify(browser, address, output, server):
         name="Kopplungstest", production=int(pid), trade="Licht", kind="Rechner",
         host="10.0.0.4", checks=["Ping"], options={"lightAgent":"1", "listen_ip":"10.0.0.5"}))
     assert paired.ok
+    page.get_by_label("Gerät suchen").fill("10.0.0.4")
+    rows.filter(has_text="grandMA3 onPC").click()
+    expect(page.locator('select[name="opt.maNet"]')).to_be_visible()
+    expect(page.locator('select[name="opt.maSysmon"]')).to_have_count(0)
+    expect(page.locator("form.wide input[name=host]")).to_have_value("10.0.0.4")
+    expect(page.locator('form.wide input[name=host]')).to_be_hidden()
+    expect(page.locator('form.wide input[name="opt.listen_ip"]')).to_have_count(0)
+    capture("light-linked")
+    page.locator("form.wide > .row").first.locator("button").click()
     page.get_by_label("Gerät suchen").fill("Kopplungstest")
     rows.filter(has_text="Kopplungstest").first.click()
     button("Codevergleich starten").scroll_into_view_if_needed()

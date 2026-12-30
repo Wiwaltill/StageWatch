@@ -33,7 +33,7 @@ def test_station_change_and_independent_expiry(monkeypatch):
     assert r.status(HOST)["traffic"] == "warning"
     monkeypatch.setattr(ma, "readers", {LOCAL: r})
     import time
-    rx = SimpleNamespace(latest={HOST: (time.monotonic(), ["1", "1"])})
+    rx = SimpleNamespace(latest={HOST: (time.monotonic(), ["1", "1", "2"], {"monitor": "off"})})
     monkeypatch.setattr(agent, "listeners", {LOCAL: rx})
     d = dict(id=1, production=1, host=HOST, options=dict(listen_ip=LOCAL, maNet="1"))
     result = asyncio.run(agent.probe(agent.CHECKS[0], d, {}, None))

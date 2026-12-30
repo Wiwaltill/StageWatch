@@ -32,7 +32,6 @@ bin="$app/Contents/MacOS"
 mv "$bin/StageWatch" "$bin/StageWatchServer"
 swiftc -O -target arm64-apple-macos13.0 macos/{ShowWake,Launcher,DesktopWindows,Status,Menu,Alarm,Preferences}.swift -o "$bin/StageWatch"
 swiftc -O -target arm64-apple-macos13.0 backend/StageWatchMTC.swift -o "$bin/StageWatchMTC"
-swiftc -enable-bare-slash-regex -O -target arm64-apple-macos13.0 macos/agent/{SystemMonitor,Bridge}.swift -o "$bin/StageWatchSysmon"
 python - "$app/Contents/Info.plist" "$version" <<'PY'
 import os, plistlib, re, sys
 from pathlib import Path
@@ -54,7 +53,6 @@ mkdir -p "$dest/native"
 "$dest/StatusTest" "$dest/native/AppKit-Menueleiste.png"
 codesign "${sign[@]}" "$bin/StageWatchServer"
 codesign "${sign[@]}" "$bin/StageWatchMTC"
-codesign "${sign[@]}" "$bin/StageWatchSysmon"
 codesign "${sign[@]}" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 "$bin/StageWatchMTC" --selftest

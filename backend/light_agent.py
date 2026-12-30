@@ -108,8 +108,6 @@ class Listener:
             event = ma_monitor.decode(parts[4])
             if event is not None:
                 self.latest[ip] = (time.monotonic(), [x.decode() for x in parts[1:4]], event, *extra)
-        elif re.fullmatch(rb"SWA1:[01?]:[01?](?::(?:30|60))?", payload):
-            self.latest[ip] = time.monotonic(), payload.decode().split(":")[1:]
 
 
 def decode_metrics(raw):
@@ -166,7 +164,7 @@ def performance(items):
 
 
 def expiry(entry):
-    return int(entry[1][2]) + 7 if len(entry[1]) == 3 else 7
+    return int(entry[1][2]) + 7
 
 
 def wake_targets(items, demands):
@@ -204,7 +202,6 @@ def bind(local):
 
 
 def reconcile(items):
-    ma_monitor.reconcile(items)
     wanted = {}
     multicast = {}
     for d in items:
@@ -247,13 +244,12 @@ async def probe(name, d, c, batch):
     entry = receiver.latest.get(host)
     fresh = entry and 0 <= time.monotonic() - entry[0] < expiry(entry)
     extra = {}
-    if name == CHECKS[0]:
-        extra = ma_monitor.diagnostic(d, host, fresh and entry[1][0] == "1",
-                                      entry[2] if fresh and len(entry) >= 3 else None)
     if not fresh:
         return sample(Hinweis="Kein aktuelles Agentensignal")
     index = CHECKS.index(name)
     value = entry[1][index]
+    if index == 0 and value == "1":
+        extra = dict(sysmon=entry[2], sysmonVia="Agent")
     if value == "?":
         return sample("ok", "ok", Hinweis="Auswahl und Erkennung im Agenten prüfen")
     ok = value == "1"

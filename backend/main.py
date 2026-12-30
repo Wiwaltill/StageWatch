@@ -25,7 +25,7 @@ from .telemetry import sample, TTL, Round, enabled, summarize, causes, VARIABLES
 
 from .adapters import status
 from .online import dashboard_online
-from . import ma_monitor, light_agent, snmp_access, switch_links, switches, magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
+from . import light_agent, snmp_access, switch_links, switches, magewell, surfaces, local_apps, deck_sync, timer_sync, dock_links, video
 from .networks import group_for
 from . import phases as ph
 from . import qlab_access
@@ -561,7 +561,6 @@ async def lifespan(app):
         with suppress(asyncio.CancelledError):
             await task
         extensions.reconcile([])
-        await ma_monitor.shutdown()
         surfaces.tokens.clear()
         magewell.sessions.clear()
         state.db.close()

@@ -50,7 +50,7 @@ Der Agent liest die Zähler erst beim ohnehin fälligen Versand. Laständerungen
 
 Der Schalter **MA System Monitor** ist in 0.3 standardmäßig aktiv. Beim Senden mit laufender Anwendung liest der Agent über das signaturgeprüfte grandMA3 Terminal 2.5.1.1 in Programme lokal mit `sysmon 127.0.0.1`. Kein Lua, keine Steuerbefehle. SWA2 ergänzt Prozess, USB und Intervall um gefilterte Ereignisse im JSON-Format. Sitzungsnamen können Rechnernamen enthalten. Rohprotokolle werden nicht übertragen.
 
-Mit 0.1 oder 0.2 lässt sich im grandMA3-Gerät unter **System Monitor für ältere Agenten** das Mitlesen vom Haupt-Mac einschalten. Dazu muss dort dasselbe Terminal installiert sein. Die Desktop-App beendet diesen Leser beim Wechsel auf SWA2, auch wenn am neuen Agenten die Auswertung deaktiviert ist. Die Freigabe wird nicht exportiert.
+StageWatch benötigt mindestens Agent 0.3. Der System Monitor wird ausschließlich am Licht-Mac gelesen. Bei automatisch verknüpften Geräten werden Sender- und Empfangsadresse am Rechner gepflegt.
 
 Unter **Monitoring → Licht und Timecode** stehen Quelle und letzte protokollierte Ereignisse mit MA-Uhrzeit. Der Monitor kann beim Start ältere Daten liefern. Anmeldung, Show-Ladevorgang, Parameterzahl, DMX-Key, Timecode-Sprünge und Fehlerhinweise beziehen sich auf das gelesene Protokoll. Die Sprungzahl zählt die eingelesenen Meldungen. Es gibt keinen gesicherten Nachweis für aktuelle Sessionrolle, Showdateiname, laufenden Timecode oder aktuelle Parameterfreigabe. Fehlende Einträge bleiben offen.
 
@@ -60,7 +60,7 @@ Nur in einem vertrauenswürdigen, isolierten Techniknetz einsetzen. Die Statusme
 
 Der Agent prüft alle zwei Sekunden lokal. Beim Start und bei Änderungen sendet er den aktuellen Stand und wiederholt ihn bei längeren Intervallen einmal nach rund zwei Sekunden. Ohne Änderungen folgt ein Lebenszeichen nach 30 Sekunden (Standard), wahlweise 60 oder 2 Sekunden. Ein vollständiger Ausfall des Agenten wird nach 37, 67 bzw. 9 Sekunden ohne gültiges Paket bei der nächsten Auswertung als unbekannt angezeigt. Bei UDP-Verlust kann eine Änderung bis zum nächsten Lebenszeichen fehlen. Zuerst StageWatch aktualisieren. SWA2 erfordert den neuen Empfänger.
 
-Altformat `SWA1:1:0` für zwei Sekunden, sonst mit Suffix `:30` oder `:60`. Zuerst Anwendung, dann USB. 1 = vorhanden, 0 = fehlt, ? = unbekannt. Keine Empfangsbestätigung. Keine Aussage zu MA-Net-Session oder Showdatei.
+SWA1 von Agent 0.1 und 0.2 wird ignoriert.
 
 Vor der Show auf einem Testsystem beide Ausfälle getrennt prüfen, Versand stoppen und Wiederanlauf, Autostart, Firewall sowie Hintergrundbetrieb über die geplante Showdauer testen. Vor einem Update den alten Agenten regulär beenden und Anmeldeobjekt erneut prüfen.
 

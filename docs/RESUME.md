@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Verknüpfte grandMA3- und DMX-Key-Geräte übernehmen Sender- und Empfangsadresse vom Licht-Mac. Die Adressen werden nur am Rechner bearbeitet. Der System Monitor kommt ausschließlich vom Agenten. Agent 0.1 und 0.2 (SWA1) werden nicht mehr unterstützt. 258 Tests und Frontend-Build bestanden. Hardwareabnahme offen.
+
 - Show-Timer und Companion werten gültige Einträge unabhängig von lückenhaften Nachbarn aus. Fehlende Zusatzwerte bei Sony, Hisense, Shure, IEM, BirdDog und M4250 lassen bestätigte Verbindungen bestehen. Unbekannter HF-Status bestätigt keine Freigabe. Fehlender Pflichtportstatus warnt, bestätigter Linkverlust bleibt ein Fehler.
 - Stand 70d555f auf main. Erster Testlauf mit gesperrtem HTTPS-Testport, danach isolierter Paketstand mit 259 bestandenen Tests, Frontend-Build, neun Chrome-Größen und WKWebView geprüft. Aktuell Paketprüfung und lesender Abgleich in Karneval 2027. Nächster Schritt nach Installation ist die Kontrolle der Geräte mit unvollständigen Messwerten. Kein bekannter Testfehler offen. Hardwareabnahme für nicht erreichbare Geräte ausstehend. Keine NDI-Empfänger gestartet.
 

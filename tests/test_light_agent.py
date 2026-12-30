@@ -24,16 +24,17 @@ def test_separate_states_and_expiry(monkeypatch):
         r = asyncio.run(agent.probe(name, d, {}, None))
         return telemetry.summarize(d, {name: r}, int(time.time()))["status"]
 
-    receiver.accept(LOCAL, b"SWA1:1:1")
+    receiver.accept(HOST, b"SWA1:1:1")
+    receiver.accept(HOST, b"SWA1:1:1:30")
     receiver.accept(HOST, b"SWA1:1:1\n")
     assert read(0) == "unknown"
-    receiver.accept(HOST, b"SWA1:1:0")
+    receiver.accept(HOST, b'SWA2:1:0:2:{"monitor":"off"}')
     assert read(0) == "ok" and read(1) == "error"
-    receiver.accept(HOST, b"SWA1:0:1")
+    receiver.accept(HOST, b'SWA2:0:1:2:{"monitor":"off"}')
     assert read(0) == "error" and read(1) == "ok"
-    receiver.accept(HOST, b"SWA1:1:?")
+    receiver.accept(HOST, b'SWA2:1:?:2:{"monitor":"off"}')
     assert read(1) == "unknown"
-    receiver.latest[HOST] = (time.monotonic() - 8, ["1", "1"])
+    receiver.latest[HOST] = (time.monotonic() - 10, ["1", "1", "2"])
     assert read(0) == read(1) == "unknown"
 
 
@@ -70,12 +71,12 @@ def test_heartbeat_timeout_and_invalid_interval(monkeypatch):
     receiver.allowed = {HOST}
     receiver.latest = {}
     monkeypatch.setattr(agent, "listeners", {LOCAL: receiver})
-    for suffix, ttl in [(b"", 7), (b":30", 37), (b":60", 67)]:
-        receiver.accept(HOST, b"SWA1:1:0" + suffix)
+    for suffix, ttl in [(b":2", 9), (b":30", 37), (b":60", 67)]:
+        receiver.accept(HOST, b"SWA2:1:0" + suffix + b':{"monitor":"off"}')
         receiver.accept(HOST, b"SWA1:0:1:999")
-        _, fields = receiver.latest[HOST]
+        _, fields, event = receiver.latest[HOST]
         for age, expected in [(ttl - 1, "ok"), (ttl + 1, "unknown")]:
-            receiver.latest[HOST] = time.monotonic() - age, fields
+            receiver.latest[HOST] = time.monotonic() - age, fields, event
             result = asyncio.run(agent.probe(agent.CHECKS[0], device(0), {}, None))
             assert result["operation"] == expected
 
@@ -111,7 +112,6 @@ def test_one_light_mac_creates_or_reuses_children(tmp_path, monkeypatch):
 
 
 def test_sysmon_whitelist_and_history_does_not_override_usb(monkeypatch):
-    from backend import ma_monitor
 
     r = agent.Listener.__new__(agent.Listener)
     r.allowed = {HOST}
@@ -133,42 +133,9 @@ def test_sysmon_whitelist_and_history_does_not_override_usb(monkeypatch):
         else:
             assert result["metrics"]["sysmon"]["parameters"].endswith("1024")
             assert result["metrics"]["sysmonVia"] == "Agent"
-    assert not ma_monitor.tasks
     r.accept(HOST, b'SWA2:0:1:2:{"monitor":"received","login":"12:31:00 in"}')
     assert "sysmon" not in asyncio.run(agent.probe(
         agent.CHECKS[0], dict(device(0), production=1), {}, None))["metrics"]
-
-
-def test_sysmon_reader_only_until_handover(monkeypatch):
-    from backend import ma_monitor
-
-    d = dict(device(0), production=1)
-    monkeypatch.setenv("STAGEWATCH_MA_HELPER", "fixture")
-    started = []
-
-    async def simulate(key):
-        started.append(key)
-        await asyncio.sleep(10)
-
-    monkeypatch.setattr(ma_monitor, "follow", simulate)
-
-    async def test():
-        assert not ma_monitor.diagnostic(d, HOST, True, None)
-        d["options"]["maSysmon"] = "1"
-        assert not ma_monitor.diagnostic(d, HOST, False, None)
-        assert not ma_monitor.tasks
-        for _ in range(2):
-            assert ma_monitor.diagnostic(d, HOST, True, None)["sysmonVia"] == "StageWatch"
-        await asyncio.sleep(0)
-        assert len(started) == 1
-        assert ma_monitor.diagnostic(d, HOST, True, {"monitor": "off"})["sysmonVia"] == "Agent"
-        assert not ma_monitor.tasks
-        ma_monitor.diagnostic(d, HOST, True, None)
-        ma_monitor.reconcile([dict(d, maintenance=True)])
-        assert not ma_monitor.tasks
-        await ma_monitor.shutdown()
-
-    asyncio.run(test())
 
 
 def test_mac_metrics_scope_expiry_and_compatibility(monkeypatch):

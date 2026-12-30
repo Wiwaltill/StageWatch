@@ -681,6 +681,7 @@ function App({ session, login }: { session: Session; login: () => void }) {
         options.autoPort = "0";
       } else if (editor.item.portObserved) options.autoPort = "1";
     }
+    delete options.maSysmon;
     if (!options.lightAgent) delete options.lightAgent;
     if (!options.discoveryMac) delete options.discoveryMac;
     const template = data.template;
@@ -1908,6 +1909,10 @@ function Fields({
     companion ||
     has("Oberfläche", "Timer-Client") ||
     (decoder && via === "companion");
+  const linkedAgent = checks.length === 1 && has("Agent · grandMA3", "Agent · DMX-Key") &&
+    d?.dependencies.length === 1 && ds.some((parent) =>
+      parent.id === d.dependencies[0] && parent.options.lightAgent === "1" &&
+      parent.host === d.host && parent.options.listen_ip === d.options.listen_ip);
   const network =
     !indirect &&
     !(d?.kind === "Netzwerkstream" && !checks.length) &&
@@ -2131,6 +2136,11 @@ function Fields({
                 />
               </label>
             </details>
+          ) : linkedAgent ? (
+            <>
+              <input type="hidden" name="host" value={d?.host || ""} />
+              <small>Sender und Empfangsadresse am verknüpften Licht-Mac ändern.</small>
+            </>
           ) : network ? (
             <label>
               {has("ArtTimeCode", "grandMA3 OSC", "Agent · grandMA3", "Agent · DMX-Key")
@@ -2222,7 +2232,7 @@ function Fields({
           <div className="adapterFields">
             <AudioFields d={d} checks={checks} />
             <VideoFields d={d} checks={checks} via={via} onVia={setVia} />
-            <ShowFields d={d} checks={checks} local={!!scan && address === d?.host} />
+            <ShowFields linkedAgent={linkedAgent} d={d} checks={checks} local={!!scan && address === d?.host} />
             <RecordingFields d={d} checks={checks} />
           </div>
         </>
