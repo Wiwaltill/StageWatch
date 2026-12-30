@@ -165,7 +165,7 @@ def remap_refs(raw, refs, drop=False):
         if old > 0:
             event["device"] = refs.get(old, 0) if drop else refs[old]
         else:
-            require(old == 0 or -508 <= old <= -501)
+            require(old == 0 or -510 <= old <= -501)
 
 
 def validate(data):

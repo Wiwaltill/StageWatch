@@ -119,3 +119,18 @@ def test_duplicate_mac_and_multiple_addresses_are_not_guessed():
     local.reconcile(db, links)
     assert not local.reconcile(db, [replace(alias, identity="bond1/vlan/40")])
     assert main.devices(db)[-2]["host"] == "10.0.0.5"
+
+
+def test_export_history_includes_system_events_without_interface_bindings():
+    from backend import lacp, system_metrics, transfer
+
+    db = setup()
+    system_metrics.configure(db)
+    local.reconcile(db, local.parse(SAMPLE))
+    local.reconcile(db, local.parse(SAMPLE.replace("10.0.0.5", "10.0.0.91")))
+    lacp.update(db, {2}, lacp.DOWN, 100)
+    lacp.update(db, {2}, None, 101)
+    data = transfer.export(db, 2, history=True)
+    assert b"localIPv4" not in data and b"bond0/vlan" not in data
+    events = transfer.validate(data)["incidents"]
+    assert {e["device"] for e in events} == {-510, -509}

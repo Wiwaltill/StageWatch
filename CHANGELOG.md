@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Produktionsaustausch mit Historie akzeptiert die Systemereignisse für LACP und lokale IPv4-Wechsel. Adapterbindungen bleiben lokal.
+
 - Automatischer IPv4-Abgleich am Haupt-Mac für aktive reale Produktionen. Getrennte Zuordnung von Adaptern, LAG und VLANs mit Ereignisprotokoll.
 
 - LACP am Haupt-Mac überwacht bond0 im Sekundentakt. Bei Verlust der Redundanz warnt StageWatch, bei Totalausfall folgt ein kritischer Alarm. Siehe [System](docs/SYSTEM.md).

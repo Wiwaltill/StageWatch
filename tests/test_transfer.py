@@ -108,7 +108,8 @@ def setup(monkeypatch):
         )
         db.executemany(
             "INSERT INTO incidents(production,device,name,level,reason,start,end) VALUES(?,?,'Test','warning','Netz',10,?)",
-            [(pid, sink, 20), (pid, anchor, None), (pid, 998, 25), (pid, -501, 30)],
+            [(pid, sink, 20), (pid, anchor, None), (pid, 998, 25), (pid, -501, 30),
+             (pid, -509, 35), (pid, -510, 40)],
         )
     with TestClient(app) as client:
         yield db, client, pid, changes
@@ -122,7 +123,7 @@ def test_transfer_history_and_references(setup):
     assert default.status_code == 200 and "incidents" not in default.json()
     assert "REDACT_ME" not in default.text and "accounts" not in default.text
     data = client.get(url + "?history=true").json()
-    assert len(data["incidents"]) == 3
+    assert len(data["incidents"]) == 5
     assert client.post("/api/transfer/import?name=SHOW", json=data).status_code == 409
     assert not changes
     r = client.post("/api/transfer/import?name=Kopie", json=data)
@@ -148,8 +149,8 @@ def test_transfer_history_and_references(setup):
     }
     assert report["settings"]["networks"][0]["anchor"] == switch["id"]
     assert report["system"]["limits"]["cpu"]["warning"] == 61
-    assert [i["device"] for i in report["incidents"]] == [sink["id"], 0, -501]
-    assert [i["end"] for i in report["incidents"]] == [20, 25, 30]
+    assert [i["device"] for i in report["incidents"]] == [sink["id"], 0, -501, -509, -510]
+    assert [i["end"] for i in report["incidents"]] == [20, 25, 30, 35, 40]
     if WIDGETS:
         widgets = report["dashboard"]["layouts"][0]["widgets"]
         assert [x["target"] for x in widgets] == [
