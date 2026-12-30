@@ -329,3 +329,14 @@ def test_companion_partial_rows_and_variables(monkeypatch):
     assert "battery" in sony["metrics"]["Fehlend"]
     assert "volume" in tv["metrics"]["Fehlend"]
     assert surface["communication"] == "unknown"
+
+
+def test_disabled_companion_module_skips_variables():
+    def reply(req):
+        assert req.url.path == "/api/connections"
+        return httpx.Response(200, json=[{"label": "A", "enabled": False}])
+
+    for result in run(reply, "Modul", "Sony", "Hisense"):
+        assert result["communication"] == "warning"
+        assert "deaktiviert" in result["metrics"]["Hinweis"]
+        assert result["operation"] == "unknown"

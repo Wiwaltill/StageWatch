@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Deaktivierte Companion-Module melden eine Warnung. Keine Variablenabfragen bis zur erneuten Aktivierung. Eine vom aktiven Modul gemeldete Trennung bleibt ein Fehler.
+
 - Verknüpfte grandMA3- und DMX-Key-Geräte übernehmen Sender- und Empfangsadresse vom Licht-Mac. Die Adressen werden nur am Rechner bearbeitet. Der System Monitor kommt ausschließlich vom Agenten. Agent 0.1 und 0.2 (SWA1) werden nicht mehr unterstützt.
 
 - Show-Timer und Companion werten gültige Einträge unabhängig von lückenhaften Nachbarn aus. Fehlende Zusatzwerte bei Sony, Hisense, Shure, IEM, BirdDog und M4250 lassen bestätigte Verbindungen bestehen. Unbekannter HF-Status bestätigt keine Freigabe. Fehlender Pflichtportstatus warnt, bestätigter Linkverlust bleibt ein Fehler.

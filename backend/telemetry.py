@@ -216,18 +216,19 @@ class Round:
         module = next((x for x in modules if x["label"] == label), None)
         if not module:
             return sample("unknown", "unknown", Hinweis="Instanz fehlt")
+        if module.get("enabled") is False:
+            return sample(comm="warning", Hinweis="Modul in Companion deaktiviert")
         status = module.get("status")
         if not isinstance(status, dict):
             status = {}
         category = status.get("category")
         comm = (
             "ok"
-            if category in ("ok", "good") and module.get("enabled", True)
+            if category in ("ok", "good")
             else (
                 "error"
                 if category == "error"
                 or status.get("level") == "error"
-                or not module.get("enabled", True)
                 else (
                     "warning"
                     if category == "warning" or status.get("level") == "warning"
