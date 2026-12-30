@@ -39,6 +39,7 @@ from . import (
     schema,
     extensions,
     system_metrics,
+    lacp,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -512,6 +513,7 @@ async def lifespan(app):
     task = asyncio.create_task(monitor(state))
     timer = asyncio.create_task(tick(state))
     host = asyncio.create_task(system_metrics.monitor(state))
+    bond = asyncio.create_task(lacp.monitor(state))
     state.discovery = {}
     displays_job = asyncio.create_task(timer_display_loop(state.db))
     decks_job = asyncio.create_task(deck_loop(state.db))
@@ -531,6 +533,9 @@ async def lifespan(app):
         saver.cancel()
         with suppress(asyncio.CancelledError):
             await saver
+        bond.cancel()
+        with suppress(asyncio.CancelledError):
+            await bond
         host.cancel()
         with suppress(asyncio.CancelledError):
             await host

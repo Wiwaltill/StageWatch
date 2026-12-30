@@ -1,14 +1,17 @@
 """Small, read-only summaries for the bundled Mac app's private status pipe."""
 
+import re
 import time
 
-from . import phases, light_agent
+from . import phases, light_agent, lacp
 from .main import annotate, devices, productions
 from .online import dashboard_online
 
 
 def _reason(text):
     # Only send known categories, never raw log text or user-defined metric values.
+    if re.fullmatch(r"LACP bond0 · (?:Keine aktive Leitung|Status nicht lesbar|Redundanz verloren \(\d+/\d+\)(?: · en\d+(?:, en\d+)* inaktiv)?)", text or ""):
+        return text
     if text in ("Netzwerk", "Kommunikation", "Signal", "Betrieb", "Veraltet",
                 "Timecode · Signalverlust", "Timecode · Stillstand", "Folgefehler"):
         return text
@@ -120,6 +123,8 @@ def snapshot(state):
                 summary["firstCritical"] = iid
         if level in ("critical", "error", "warning"):
             name = names.get((pid, device), "System" if device and device < 0 else "Gerät")
+            if device == lacp.DEVICE:
+                name = "Mac · LACP"
             summary["issues"].append(dict(level=level, name=" ".join(name.split())[:128],
                                           reason=_reason(reason), acknowledged=ack is not None))
         visibility = preferences.get(device, "all")

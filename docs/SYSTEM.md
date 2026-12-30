@@ -18,3 +18,13 @@ Warnung und Fehler lassen sich durch Leeren des jeweiligen Feldes abschalten. Di
 Schnittstellen sind GET /api/system/{pid}?minutes=5, GET /api/system/apps und POST /api/system/{pid} für die Einstellungen. Die Prozessliste enthält ausschließlich Namen. Kein Prozess wird gesteuert. Die Messung benötigt weder Root noch einen externen Dienst. Die ersten beiden Abtastungen auf einem Apple-Silicon-Mac unter macOS 15.7.7 lieferten 12 Performance- und 4 Effizienzkerne, 27 Interfaces, GPU-Zähler, Stromversorgung, Temperaturklasse und Speicherdruck. Eine belastbare Gegenprüfung bei thermischer Last, unter Akkubetrieb und beim Hotplug von Interfaces und Datenträgern steht aus.
 
 Die App **Multiview** läuft als Prozess **NDIMultiview**. Frühere App-Namen wie „NDI-Multiview“ bleiben kompatibel. „Läuft“ bestätigt den Prozess. NDI-Ankündigung und Bildfortschritt werden getrennt ausgewertet.
+
+## LACP am Haupt-Mac
+
+Bei aktiver realer Produktion liest StageWatch auf macOS einmal pro Sekunde lokal den ersten Verbund `bond0`. Die Prüfung erwartet mindestens zwei Leitungen. Sie zählt nur ausgewählte Mitglieder, bei denen Mac und Gegenstelle Synchronisation, Empfang und Versand melden. Der physische Link allein genügt nicht. Weitere Verbünde werden nicht überwacht.
+
+- **Warnung „Redundanz verloren“** bei nur einer von zwei aktiven Leitungen. Der Name der inaktiven Schnittstelle erscheint, wenn macOS sie noch aufführt. Kabel, Adapter und LAG-Zuordnung am Switch prüfen.
+- **Kritisch** bei keiner aktiven Leitung oder verschwundenem erkanntem Verbund.
+- **Status nicht lesbar** bei fehlender Auskunft. Ein bestehender kritischer Alarm bleibt dann offen.
+
+Die Meldung erscheint im Alarmbereich und im Menüleistenfenster. Der Ton folgt Phase, lokalen Einstellungen, Quittierung und Stummschaltung. Bei Rückkehr schließt der Vorfall automatisch. Auf einem Mac ohne erkannten Verbund entsteht keine Meldung. Die Prüfung beginnt mit dem lokalen Server. Erkennungszeit und Anzeige hängen zusätzlich von macOS, LACP-Aushandlung und der Aktualisierung der Oberfläche ab. Keine Prüfung von VLAN-Verkehr, NDI oder Art-Net.

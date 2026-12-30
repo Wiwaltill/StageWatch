@@ -230,3 +230,15 @@ def test_wake_includes_exit_ignores_demo_and_drafts(state):
     state.db.execute("UPDATE operations SET active='5' WHERE pid=2")
     state.db.execute("UPDATE productions SET mode='draft' WHERE id=2")
     assert desktop_status.snapshot(state)["wake"] is False
+
+
+def test_lacp_warning_reaches_menu_and_audio(state):
+    from backend import lacp
+
+    reason = "LACP bond0 · Redundanz verloren (1/2) · en7 inaktiv"
+    lacp.update(state.db, {2}, ("warning", reason), int(time.time()))
+    pulse = desktop_status.snapshot(state)
+    issue = pulse["productions"][0]["issues"][0]
+    assert issue["name"] == "Mac · LACP" and issue["reason"] == reason
+    assert pulse["audible"][0]["level"] == "warning"
+    assert desktop_status._reason("LACP bond0 · fremde Daten") != "LACP bond0 · fremde Daten"

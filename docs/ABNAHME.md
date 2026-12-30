@@ -55,3 +55,7 @@
 
 Entscheidung der technischen Leitung ____________________<br>
 Name, Datum und Unterschrift ____________________
+
+### LACP am Haupt-Mac (offen)
+
+Außerhalb der Show mit aktiver realer Testproduktion und freigegebenem Warnton beide Leitungen einzeln trennen und jeweils vor dem nächsten Versuch vollständig wiederherstellen. Zeit bis zur Warnung, Name, Ton, Quittierung, automatische Schließung und erneute Alarmierung protokollieren. Totalausfall nur isoliert prüfen. Bei Netzverlust die lokale Anzeige verwenden.

@@ -1,5 +1,7 @@
 # Fortschrittsprotokoll
 
+- LACP am Haupt-Mac überwacht bond0 im Sekundentakt. Bei Verlust der Redundanz warnt StageWatch, bei Totalausfall folgt ein kritischer Alarm. Siehe [System](SYSTEM.md). 238 Tests, Frontend und isolierter WKWebView-Test bestanden. Lokal 1/2 und später 2/2 beobachtet. Kontrollierter Kabeltest mit Ton, Paketprüfung und CI noch offen.
+
 - Menüleistenfenster und App-Dialoge schließen bei Außenklick. Escape schließt den obersten Dialog. Kritische Meldungen bleiben über „Alarm öffnen“ erreichbar. 235 Tests, Chrome in neun Größen und WKWebView bestanden. Isolierter Alarm über einem Formular ohne Quittierung oder Stummschaltung verkleinert, wieder geöffnet und bei neuem Alarm erneut angezeigt. Manueller Außenklick in andere macOS-Apps noch offen.
 
 - Das Menüleistenfenster zeigt den Wachschutz für Haupt-Mac und Licht-Mac getrennt über die vorhandenen Statusmeldungen.
