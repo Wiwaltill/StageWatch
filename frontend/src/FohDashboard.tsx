@@ -181,9 +181,10 @@ function Inventory({
       return { d, status, category, incident, critical, rank };
     })
     .filter((row) => filter === "total" || row.category === filter);
-  if (priority) {
-    rows.sort((a, b) => a.rank - b.rank || deviceNames.compare(a.d.name, b.d.name));
-  }
+  rows.sort((a, b) => {
+    if (priority && a.rank !== b.rank) return a.rank - b.rank;
+    return deviceNames.compare(a.d.name, b.d.name);
+  });
   const other = ds.length - counts.ok - counts.warning - counts.error;
 
   return (

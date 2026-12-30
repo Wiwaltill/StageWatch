@@ -1,5 +1,7 @@
 # Fortschrittsprotokoll
 
+- Ohne Priorisierung sortiert das Dashboard alle Geräte alphabetisch mit natürlicher Zahlenfolge. Der Produktionswechsel erfolgt auf allen Seiten über **Produktion → Produktionen → Öffnen**. Das Auswahlfeld in der Kopfzeile entfällt. Frontend, 261 Tests, Chrome in neun Größen und WKWebView bestanden. Derzeit Paketprüfung, anschließend Phasenprüfung und Update. Keine bekannten Fehler dieser Änderung.
+
 - Dashboard sortiert innerhalb der Prioritätsgruppen nach deutschem Gerätenamen mit natürlicher Zahlenfolge. Technische Fehler bleiben phasenunabhängig sichtbar. Produktionsauswahl nur auf den übrigen Seiten. Frontend, 261 Tests, Chrome in neun Größen und WKWebView bestanden. Paket ace0e95 nach Sicherung im Aufbau installiert und neu gestartet. Prozesse, Server, Frontend-Dateien, SQLite und 49 Geräte geprüft. GitHub-Prüfungen bei Abnahme noch offen. Nächster Schritt ist die Kontrolle der CI-Ergebnisse. Keine bekannten Fehler der Sortierung.
 
 - Licht-Agent nach Update mit bestehender Kopplung geprüft. UDP 9032 mit bestätigtem Adressabgleich und UDP 9031 mit Lebenszeichen und Antwort passiv beobachtet. Automatische lokale Adresswahl einschließlich Offline-Fallback und manueller Ausnahme geprüft. 261 Python-Tests, Frontend, neun Chrome-Größen und WKWebView bestanden. Keine Netzänderung oder neue Kopplung. Echter DHCP-Wechsel offen.

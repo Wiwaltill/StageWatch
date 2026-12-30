@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Ohne Priorisierung sortiert das Dashboard alle Geräte alphabetisch mit natürlicher Zahlenfolge. Der Produktionswechsel erfolgt auf allen Seiten über **Produktion → Produktionen → Öffnen**. Das Auswahlfeld in der Kopfzeile entfällt.
+
 - Dashboard sortiert innerhalb der Prioritätsgruppen nach deutschem Gerätenamen mit natürlicher Zahlenfolge. Technische Fehler bleiben phasenunabhängig sichtbar. Produktionsauswahl nur auf den übrigen Seiten.
 
 - StageWatch wählt die lokale Empfangsadresse des Licht-Agenten automatisch. Die manuelle Eingabe liegt unter den weiteren Geräteoptionen.

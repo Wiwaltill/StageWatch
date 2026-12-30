@@ -142,6 +142,20 @@ def verify(browser, address, output, server):
     for label in ("Online", "Warnungen", "Fehler", "Gesamt"):
         button(label).click()
         expect(button(label)).to_have_attribute("aria-pressed", "true")
+    def check_alphabetical_order():
+        assert page.locator(".foh-row button").evaluate_all("""buttons => {
+            const names = buttons.map(button => button.textContent);
+            const order = new Intl.Collator("de", {numeric: true, sensitivity: "base"});
+            return names.length > 1 && names.every((name, i) =>
+                !i || order.compare(names[i-1], name) <= 0);
+        }""")
+
+    priority = page.locator(".foh-priority")
+    priority.click()
+    expect(priority).to_have_attribute("aria-pressed", "false")
+    check_alphabetical_order()
+    priority.click()
+    expect(priority).to_have_attribute("aria-pressed", "true")
     page.locator(".phaseChoice").click()
     expect(page.get_by_label("Aktive Phase")).to_be_visible()
     page.locator(".phaseChoice").click()
@@ -261,17 +275,13 @@ def verify(browser, address, output, server):
     page.locator("select[name=template]").select_option("karneval")
     button("Speichern").click()
     expect(page.get_by_label("Überwachung Karneval 2027")).to_have_value("draft")
-    page.get_by_label("Aktive Produktion").select_option(label="Karneval 2027")
-    button("StageWatch").click()
+    expect(page.get_by_label("Aktive Produktion")).to_have_count(0)
+    page.locator(".productionList .event").filter(has_text="Karneval 2027").get_by_role(
+        "button", name="Öffnen", exact=True
+    ).click()
     expect(page.get_by_label("Aktive Produktion")).to_have_count(0)
     expect(page.locator(".foh-row button").first).to_be_visible()
-    # Draft devices have equal priority and must use German natural name order.
-    assert page.locator(".foh-row button").evaluate_all("""buttons => {
-        const names = buttons.map(button => button.textContent);
-        const order = new Intl.Collator("de", {numeric: true, sensitivity: "base"});
-        return names.length > 1 && names.every((name, i) =>
-            !i || order.compare(names[i-1], name) <= 0);
-    }""")
+    check_alphabetical_order()
     expect(page.get_by_text("Entwurf · Keine Abfragen")).to_be_visible()
     capture("draft")
     button("Produktion").click()
@@ -297,7 +307,7 @@ def verify(browser, address, output, server):
     expect(page.locator("input[name=host]")).to_be_visible()
     page.locator("form.wide > .row").first.locator("button").click()
     capture("pending-integrations")
-    pid = int(page.get_by_label("Aktive Produktion").input_value())
+    pid = int(page.evaluate("localStorage.production"))
     switches = []
     for i in range(2):
         response = page.request.post(f"{address}/api/devices", data=dict(
@@ -397,7 +407,6 @@ def verify(browser, address, output, server):
     check_dialog(".ops .sheet", "matrix")
     button("Schließen").click()
     expect(objects.filter(has_text="Haupt-MacBook")).to_have_count(0)
-    pid = page.get_by_label("Aktive Produktion").input_value()
     added = page.request.post(f"{address}/api/devices", data=dict(
         name="Matrix Test", production=int(pid), trade="Test", kind="Timecode-Signal",
         checks=["MIDI-Timecode"]))
@@ -485,7 +494,6 @@ def verify(browser, address, output, server):
     page.mouse.click(4, 4)
     expect(page.locator("dialog.setupPanel")).not_to_be_visible()
     # Temporary production with no IPs, server URLs or activated checks.
-    pid = page.get_by_label("Aktive Produktion").input_value()
     assert page.request.post(f"{address}/api/mode/{pid}?value=active").ok
     expect(page.get_by_text("Entwurf · Keine Abfragen")).to_have_count(0)
     rows.filter(has_text="Stream Deck XL").first.click()

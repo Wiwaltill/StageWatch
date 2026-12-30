@@ -31,7 +31,6 @@ import { createRoot } from "react-dom/client";
 import {
   Server,
   Layers,
-  ChevronDown,
   Search,
   Plus,
   CheckCircle2,
@@ -879,23 +878,6 @@ function App({ session, login }: { session: Session; login: () => void }) {
                 }{" "}
                 · Keine Abfragen
               </button>
-            )}
-            {page !== 0 && (
-              <label className="picker">
-                <span>Produktion</span>
-                <select
-                  aria-label="Aktive Produktion"
-                  value={p.id}
-                  onChange={(e) => change(+e.target.value)}
-                >
-                  {s.productions.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
             )}
             <button
               className="phaseChoice"

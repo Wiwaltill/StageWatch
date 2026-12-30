@@ -173,8 +173,6 @@ main button:focus-visible {
     display: none;
   }
   .heading > div:first-child,
-  .picker,
-  .picker select,
   .heading .row {
     max-width: 100%;
     min-width: 0;
@@ -418,27 +416,6 @@ main.workspace.bigscreen {
 .workspace .heading .selector {
   gap: 0.85em;
 }
-.workspace .heading .picker {
-  gap: 0.7em;
-  color: #eef3fa;
-}
-.workspace .heading .picker span::after {
-  content: ":";
-}
-.workspace .heading .picker select {
-  max-width: 27vw;
-  width: 15em;
-  background: var(--panel);
-  border: 1px solid #394655;
-  padding: 0.46em 2em 0.46em 0.83em;
-  border-radius: 0.56em;
-  text-overflow: ellipsis;
-}
-.workspace .heading .picker svg {
-  right: 0.63em;
-  width: 1em;
-  height: 1em;
-}
 .workspace .heading .clock {
   font-size: 1.17em;
   font-weight: 650;
@@ -510,9 +487,6 @@ main.workspace.bigscreen {
   .workspace .heading .selector {
     gap: 0.7em;
   }
-  .workspace .heading .picker select {
-    width: 12em;
-  }
 }
 @media (max-width: 1100px) {
   header.topline {
@@ -533,9 +507,6 @@ main.workspace.bigscreen {
   .workspace .heading {
     flex-wrap: wrap;
     padding-block: 0.5em;
-  }
-  .workspace .heading .picker span {
-    display: none;
   }
 }
 @media (max-width: 930px) {
@@ -563,10 +534,6 @@ main.workspace.bigscreen {
     flex-wrap: wrap;
     gap: 0.45em;
   }
-  .workspace .heading .picker select {
-    width: 11em;
-    max-width: 50vw;
-  }
   .workspace .heading .clock {
     font-size: 1.1em;
     padding-left: 0.6em;
@@ -593,13 +560,6 @@ main.workspace.bigscreen {
     width: 100%;
     font-size: 0.89em;
   }
-  .workspace .heading .selector .picker {
-    flex: 1;
-  }
-  .workspace .heading .picker select {
-    width: 100%;
-    max-width: 100%;
-  }
   .workspace .heading .clock {
     display: none;
   }
@@ -608,11 +568,6 @@ main.workspace.bigscreen {
   }
 }
 
-@media (min-width: 1101px) and (max-width: 1250px) {
-  .workspace .heading .picker select {
-    width: 14em;
-  }
-}
 @media (min-width: 931px) {
   header.topline nav {
     order: initial;

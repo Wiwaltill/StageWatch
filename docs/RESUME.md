@@ -4,6 +4,8 @@
 
 ## Aktueller Entwicklungsstand
 
+- Ohne Priorisierung sortiert das Dashboard alle Geräte alphabetisch mit natürlicher Zahlenfolge. Der Produktionswechsel erfolgt auf allen Seiten über **Produktion → Produktionen → Öffnen**. Das Auswahlfeld in der Kopfzeile entfällt. Frontend, 261 Tests, Chrome in neun Größen und WKWebView bestanden. Derzeit Paketprüfung, anschließend Phasenprüfung und Update. Keine bekannten Fehler dieser Änderung.
+
 - Dashboard sortiert innerhalb der Prioritätsgruppen nach deutschem Gerätenamen mit natürlicher Zahlenfolge. Technische Fehler bleiben phasenunabhängig sichtbar. Produktionsauswahl nur auf den übrigen Seiten. Frontend, 261 Tests, Chrome in neun Größen und WKWebView bestanden. Paket ace0e95 nach Sicherung im Aufbau installiert und neu gestartet. Prozesse, Server, Frontend-Dateien, SQLite und 49 Geräte geprüft. GitHub-Prüfungen bei Abnahme noch offen. Nächster Schritt ist die Kontrolle der CI-Ergebnisse. Keine bekannten Fehler der Sortierung.
 
 - Licht-Mac mit aktualisiertem Agenten passiv geprüft. Adressabgleich und Statusantwort funktionieren. Die Empfangsadresse wird beim Speichern automatisch ermittelt. Ein echter DHCP-Wechsel bleibt offen.
