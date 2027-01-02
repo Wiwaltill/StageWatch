@@ -265,10 +265,19 @@
 }
 
 .endpoint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.endpoint .portNetworks {
+  margin-top: 0;
+}
 .portNetworks {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -295,14 +304,18 @@
 .branches li[data-idle] .leaf .portNetworks small[data-vlan] {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 3px 7px;
+  padding: 2px 6px;
   min-width: 0;
-  overflow-wrap: anywhere;
+  white-space: pre;
   color: #f1f5fa;
   background: color-mix(in srgb, var(--vlan, #8392a4) 12%, #202c3b);
 }
+.portNetworks .vlanName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .portNetworks [data-vlan]::before {
+  margin-right: 6px;
   content: "";
   flex: 0 0 14px;
   height: 14px;
@@ -317,4 +330,23 @@
   background: #16403d;
   color: #87ebd8;
   font-weight: 700;
+}
+
+.branches .leaf {
+  container-type: inline-size;
+}
+@container (max-width: 410px) {
+  .endpoint .portNetworks .vlanPrefix {
+    display: none;
+  }
+  .endpoint .portNetworks .vlanTag {
+    font-size: 0;
+  }
+  .vlanTag::after {
+    font-size: 12px;
+    content: " · U";
+  }
+  [data-tagged="true"] .vlanTag::after {
+    content: " · T";
+  }
 }

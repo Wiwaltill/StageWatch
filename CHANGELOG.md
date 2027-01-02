@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Einzeilige VLAN-Badges und kompaktere freie Ports im Netzwerkbaum.
 - Farbige VLAN-Markierungen in Topologie und Portdetails bleiben auch bei getrennten Ports sichtbar.
 - Bestätigte LAG-Verbindungen zwischen Switches zeigen im Netzwerkbaum „Auto LAG“. Die VLAN-Liste bleibt in den Portdetails verfügbar.
 - LAG, Haupt-Mac-Adapter und VLANs mit Tagging in Topologie und Portdetails anzeigen. Getrennte Ports merken sich je Switch nur das zuletzt bestätigte Gerät.

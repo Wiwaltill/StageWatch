@@ -115,9 +115,12 @@ function PortNetworks({ port }: { port: Port }) {
     <div className="portNetworks">
       {port.lag && <small className="lagBadge">{port.lag}</small>}
       {port.vlans?.map((v) => (
-        <small key={v.id} data-vlan={v.id} data-tagged={v.tagged}>
-          VLAN {v.id}{v.name && v.name !== "default" ? " · " + v.name : ""}
-          {v.tagged == null ? "" : v.tagged ? " · getaggt" : " · ungetaggt"}
+        <small key={v.id} data-vlan={v.id} data-tagged={v.tagged} title={[v.name, v.tagged == null ? "" : v.tagged ? "getaggt" : "ungetaggt"].filter(Boolean).join(" · ")}>
+          <span className="vlanPrefix">VLAN </span>{v.id}
+          {v.name && v.name !== "default" && <span className="vlanName"> · {v.name}</span>}
+          {v.tagged != null && (
+            <span className="vlanTag">{v.tagged ? " · getaggt" : " · ungetaggt"}</span>
+          )}
         </small>
       ))}
     </div>
@@ -541,6 +544,7 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
               {port.peer && <span>{port.peer}</span>}
               {!entries.length && !port.peer && (
                 last ? <span>{last} <small>· zuletzt</small></span> :
+                  (port.alias || live || !port.vlans?.length) &&
                   <small>{port.alias || (live ? "Gerät nicht erkannt" : "–")}</small>
               )}
               {back && live && port.lag ? (
@@ -625,7 +629,7 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
                   ? "100%"
                   : switches.length *
                     Math.max(
-                      300,
+                      376,
                       ...switches.map(
                         (_, i) =>
                           48 *

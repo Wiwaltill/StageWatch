@@ -20,7 +20,7 @@ const deck = { ...base, id: 4, name: "Deck MK2", instance: "streamdeck:mk2",
 function render() {
   const html = renderToStaticMarkup(<Switches p={{id: 1}} ds={[sw, old, dock, deck]} />);
   const tree = html.split("</article>")[0];
-  assert.match(tree, /LAG 2.*VLAN 30 · NDI · getaggt.*VLAN 1 · ungetaggt/);
+  assert.match(tree.replace(/<[^>]+>/g, ""), /LAG 2.*VLAN 30 · NDI · getaggt.*VLAN 1 · ungetaggt/);
   assert.match(tree, /data-vlan="30" data-tagged="true"/);
   assert.match(tree, /data-vlan="1" data-tagged="false"/);
   return tree;
@@ -48,7 +48,7 @@ const pair = [uplink(1, 2), uplink(2, 1)];
 const view = () => renderToStaticMarkup(<Switches p={{id: 1}} ds={pair} />);
 const topology = view().split('class="switchGrid"')[0];
 assert.equal(topology.match(/Auto LAG/g)?.length, 2);
-assert.doesNotMatch(topology, /VLAN 30|LAG 2/);
-assert.match(view().split('class="switchGrid"')[1], /VLAN 30/);
+assert.doesNotMatch(topology, /data-vlan|LAG 2/);
+assert.match(view().split('class="switchGrid"')[1], /data-vlan="30"/);
 pair[1].results.M4250.metrics.ports[0].peerPort = 4;
 assert.doesNotMatch(view(), /Auto LAG/);

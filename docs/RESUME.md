@@ -4,6 +4,7 @@
 
 ## Aktueller Entwicklungsstand
 
+- Einzeilige VLAN-Badges in Topologie und Portdetails. Bei wenig Platz zeigt der Netzwerkbaum T und U.
 - VLAN-Farben je ID in Topologie und Portdetails, auch für freie Anschlüsse. Die Farbpalette ist fest, die Mitgliedschaft stammt aus den laufenden Abfragen.
 - Auto LAG in der Topologie für gegenseitig bestätigte Switch-Verbindungen. Die VLANs am Haupt-Mac und in den Portdetails bleiben sichtbar.
 - M4250 mit LAG- und VLAN-Anzeige. Die lokale Historie je Port ersetzt alte automatische Gerätezuordnungen. Live geprüft sind zwei Haupt-Mac-Leitungen und die Trennung nach einem Gerätewechsel.
