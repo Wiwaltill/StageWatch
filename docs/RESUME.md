@@ -4,6 +4,7 @@
 
 ## Aktueller Entwicklungsstand
 
+- Auto LAG in der Topologie für gegenseitig bestätigte Switch-Verbindungen. Die VLANs am Haupt-Mac und in den Portdetails bleiben sichtbar.
 - M4250 mit LAG- und VLAN-Anzeige. Die lokale Historie je Port ersetzt alte automatische Gerätezuordnungen. Live geprüft sind zwei Haupt-Mac-Leitungen und die Trennung nach einem Gerätewechsel.
 - Portwechsel eines Network Docks geprüft. Live bestätigte Belegung hat in beiden Portansichten Vorrang vor früheren automatischen Zuordnungen. Test in frontend/tests/port-move.tsx.
 - Network Docks über Companion-ID und eindeutige Standort-IP übernehmen. Vollständige Portansicht inklusive getrennter Anschlüsse. Beim Hardwaretest MAC-Lernen und eindeutige Portbeobachtung im laufenden Betrieb prüfen.

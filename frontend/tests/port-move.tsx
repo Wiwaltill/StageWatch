@@ -35,3 +35,18 @@ dock.portObserved = true;
 old.options.autoPort = "0";
 assert.match(render(), /Receiver/);
 console.log("Portwechsel, fehlende Bestätigung und manuelle Belegung geprüft");
+
+function uplink(id: number, peer: number) {
+  const name = "M4250 " + id;
+  const peerName = "M4250 " + peer;
+  const link = { ...port, number: 1, peerName, peerPort: 1, peer: peerName + " · Port 1" };
+  return { ...base, id, name, results: { M4250: { metrics: { name, ports: [link] } } } };
+}
+const pair = [uplink(1, 2), uplink(2, 1)];
+const view = () => renderToStaticMarkup(<Switches p={{id: 1}} ds={pair} />);
+const topology = view().split('class="switchGrid"')[0];
+assert.equal(topology.match(/Auto LAG/g)?.length, 2);
+assert.doesNotMatch(topology, /VLAN 30|LAG 2/);
+assert.match(view().split('class="switchGrid"')[1], /VLAN 30/);
+pair[1].results.M4250.metrics.ports[0].peerPort = 4;
+assert.doesNotMatch(view(), /Auto LAG/);

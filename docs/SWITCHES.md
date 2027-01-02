@@ -37,6 +37,8 @@ Die Abfrage verbindet die VLAN-MAC-Tabelle mit Bridge-Port, ifIndex, lokalen ARP
 
 ## LAG und VLANs
 
+„Auto LAG“ fasst in der Topologie die VLAN-Liste eines aktiven LAG-Ports zusammen, wenn beide Switches einander über LLDP am passenden Port melden. Die Bezeichnung ist eine Kurzform für diese Verbindung. Sie bestätigt keinen bestimmten Konfigurationsmodus. Die Portdetails zeigen weiterhin LAG-Nummer und VLANs.
+
 Mit SHA512-Leseprofil und Portzuordnung liest StageWatch die aktuellen VLAN-Mitgliedschaften und die ungetaggten Ports über Q-BRIDGE-MIB. Die Anzeige nennt ID und verfügbaren Namen. Fehlt die zweite Tabelle, entfällt die Kennzeichnung des Taggings. Die Gruppenmitglieder verwenden den Bridge-Port des Aggregats. Diese Angaben beschreiben die Switch-Konfiguration, keine Prüfung der Endgeräte oder des DHCP-Dienstes.
 
 Die Anzeige „Haupt-Mac“ erfordert am aktiven Port eine Übereinstimmung der LACP-Systemkennung und Portnummer mit dem ausgewählten, weiterleitenden Partner von bond0. Die Anzeige folgt dem jeweiligen Adapter. Fehlende Daten bestätigen keine Verbindung.

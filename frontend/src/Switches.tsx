@@ -543,7 +543,13 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
                 last ? <span>{last} <small>· zuletzt</small></span> :
                   <small>{port.alias || (live ? "Gerät nicht erkannt" : "–")}</small>
               )}
-              <PortNetworks port={port} />
+              {back && live && port.lag ? (
+                <div className="portNetworks">
+                  <small className="lagBadge">Auto LAG</small>
+                </div>
+              ) : (
+                <PortNetworks port={port} />
+              )}
             </div>
             <small>
               {!live ? (
