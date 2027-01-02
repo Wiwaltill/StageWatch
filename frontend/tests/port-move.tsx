@@ -21,6 +21,8 @@ function render() {
   const html = renderToStaticMarkup(<Switches p={{id: 1}} ds={[sw, old, dock, deck]} />);
   const tree = html.split("</article>")[0];
   assert.match(tree, /LAG 2.*VLAN 30 · NDI · getaggt.*VLAN 1 · ungetaggt/);
+  assert.match(tree, /data-vlan="30" data-tagged="true"/);
+  assert.match(tree, /data-vlan="1" data-tagged="false"/);
   return tree;
 }
 assert.doesNotMatch(render(), /Receiver/);

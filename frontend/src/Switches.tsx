@@ -115,7 +115,7 @@ function PortNetworks({ port }: { port: Port }) {
     <div className="portNetworks">
       {port.lag && <small className="lagBadge">{port.lag}</small>}
       {port.vlans?.map((v) => (
-        <small key={v.id} data-tagged={v.tagged}>
+        <small key={v.id} data-vlan={v.id} data-tagged={v.tagged}>
           VLAN {v.id}{v.name && v.name !== "default" ? " · " + v.name : ""}
           {v.tagged == null ? "" : v.tagged ? " · getaggt" : " · ungetaggt"}
         </small>

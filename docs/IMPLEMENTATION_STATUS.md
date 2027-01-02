@@ -1,5 +1,6 @@
 # Fortschrittsprotokoll
 
+- Acht VLAN-Farben aus der Profilansicht nach sRGB übertragen. Browserprüfung mit simulierten freien Ports bestätigt alle acht Farbwerte und den Umbruch bei 390 Pixeln. Frontend, Komponentenprüfung, neun Chrome-Größen, 263 Python-Tests und WKWebView bestanden. Keine zusätzlichen Geräteabfragen.
 - Die Topologie fasst aktive LAG-Ports mit gegenseitiger LLDP-Zuordnung als „Auto LAG“ zusammen. Komponententest prüft beide Enden, abweichende Gegenports und vollständige Portdetails. Frontend, 263 Python-Tests, neun Chrome-Größen und WKWebView bestanden.
 - LACP-Partner, VLAN-Portlisten und letzte Portbelegung getestet. Live bestätigen beide Switches ihre Aggregate und der Haupt-Mac beide Adapter. 263 Python-Tests, Frontend, Komponentenprüfung, neun Chrome-Größen und WKWebView bestanden. Während der Präzisierung des Portverlaufs verlor der erste Paketbau durch den neuen Frontend-Build eine Asset-Datei. Der Zwischenstand wurde verworfen und vollständig neu gebaut.
 - Portwechsel auf einen zuvor belegten Anschluss mit Switch-Lesedaten nachgestellt. Dock und Stream Deck im gerenderten Port, früherer automatischer Eintrag ausgeblendet. Companion bestätigt beide Geräte am selben Standort. Separater Komponententest prüft manuelle Belegung und fehlende Bestätigung. Frontend, 261 Python-Tests und WKWebView bestanden.

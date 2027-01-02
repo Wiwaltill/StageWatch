@@ -281,9 +281,37 @@
   background: #243243;
   color: #d3deeb;
 }
-.portNetworks [data-tagged="true"] {
-  background: #18374b;
-  color: #a7deff;
+/* NETGEAR AV profile swatches, converted to sRGB. */
+.portNetworks [data-vlan="1"] { --vlan: #000000; }
+.portNetworks [data-vlan="10"] { --vlan: #ff0000; }
+.portNetworks [data-vlan="20"] { --vlan: #0099db; }
+.portNetworks [data-vlan="30"] { --vlan: #01ff00; }
+.portNetworks [data-vlan="40"] { --vlan: #0037ff; }
+.portNetworks [data-vlan="50"] { --vlan: #ff00ff; }
+.portNetworks [data-vlan="60"] { --vlan: #ff9900; }
+.portNetworks [data-vlan="70"] { --vlan: #b2ff33; }
+
+.portNetworks small[data-vlan],
+.branches li[data-idle] .leaf .portNetworks small[data-vlan] {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 7px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #f1f5fa;
+  background: color-mix(in srgb, var(--vlan, #8392a4) 12%, #202c3b);
+}
+.portNetworks [data-vlan]::before {
+  content: "";
+  flex: 0 0 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--vlan, transparent);
+  box-shadow: 0 0 0 1px #ffffff70;
+}
+.portNetworks [data-vlan="1"]::before {
+  box-shadow: 0 0 0 1px #bac7d6;
 }
 .portNetworks .lagBadge {
   background: #16403d;

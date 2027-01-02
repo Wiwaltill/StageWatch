@@ -37,6 +37,8 @@ Die Abfrage verbindet die VLAN-MAC-Tabelle mit Bridge-Port, ifIndex, lokalen ARP
 
 ## LAG und VLANs
 
+Die Farbfelder verwenden eine feste Zuordnung nach VLAN-ID aus der NETGEAR-Profilansicht. VLAN 1 ist schwarz, 10 rot, 20 hellblau, 30 grün, 40 blau, 50 magenta, 60 orange und 70 gelbgrün. Andere IDs erhalten eine neutrale Kontur. Die VLAN-Zugehörigkeit kommt vom Switch. Farbänderungen in der AV-Oberfläche werden nicht synchronisiert. Die Angabe „getaggt“ oder „ungetaggt“ bleibt neben der Farbe lesbar.
+
 „Auto LAG“ fasst in der Topologie die VLAN-Liste eines aktiven LAG-Ports zusammen, wenn beide Switches einander über LLDP am passenden Port melden. Die Bezeichnung ist eine Kurzform für diese Verbindung. Sie bestätigt keinen bestimmten Konfigurationsmodus. Die Portdetails zeigen weiterhin LAG-Nummer und VLANs.
 
 Mit SHA512-Leseprofil und Portzuordnung liest StageWatch die aktuellen VLAN-Mitgliedschaften und die ungetaggten Ports über Q-BRIDGE-MIB. Die Anzeige nennt ID und verfügbaren Namen. Fehlt die zweite Tabelle, entfällt die Kennzeichnung des Taggings. Die Gruppenmitglieder verwenden den Bridge-Port des Aggregats. Diese Angaben beschreiben die Switch-Konfiguration, keine Prüfung der Endgeräte oder des DHCP-Dienstes.
