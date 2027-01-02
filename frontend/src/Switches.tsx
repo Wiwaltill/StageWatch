@@ -113,6 +113,19 @@ function ports(d: D) {
     Array.from({ length: 12 }, (_, i): Port => ({ number: i + 1 }))
   );
 }
+function devicesAtPort(ds: D[], switchId: number, port: Port) {
+  const candidates = ds.filter(
+    (d) => d.switch === switchId && Number(d.switch_port) === port.number,
+  );
+  const current = port.link === 1 && candidates.find(
+    (d) => d.portObserved && d.id === port.observedDevice,
+  );
+  // Supersede automatic history only when the live assignment is confirmed.
+  return current
+    ? candidates.filter((d) => d === current || d.options.autoPort !== "1")
+    : candidates;
+}
+
 function Rack({ d, ds }: { d: D; ds: D[] }) {
   const data = rackData(d),
     all = ports(d);
@@ -127,9 +140,8 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
   }, [stamp]);
   const assignments = (n: number) => {
     const port = all.find((p) => p.number === n);
-    const names = ds
-      .filter((x) => x.switch === d.id && x.switch_port.trim() === String(n))
-      .map(
+    if (!port) return "";
+    const names = devicesAtPort(ds, d.id, port).map(
         (x) =>
           x.name +
           (x.portObserved
@@ -467,9 +479,7 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
             port.peerPort,
         });
       }
-      const children = ds.filter(
-        (d) => d.switch === sw.id && Number(d.switch_port) === port.number,
-      );
+      const children = devicesAtPort(ds, sw.id, port);
       const idle = !children.length && (port.link === 2 || port.link === 7);
       const live = port.link === 1;
       const entries = children.map((d) => {
@@ -532,9 +542,9 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
               )}
             </small>
           </div>
-          {children.length === 1 && (
-            <DeckBranch decks={decks.get(children[0].id)} />
-          )}
+          {children.map((child) => (
+            <DeckBranch key={child.id} decks={decks.get(child.id)} />
+          ))}
         </li>
       );
     });

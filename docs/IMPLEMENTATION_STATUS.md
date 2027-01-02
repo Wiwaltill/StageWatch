@@ -1,5 +1,6 @@
 # Fortschrittsprotokoll
 
+- Portwechsel auf einen zuvor belegten Anschluss mit Switch-Lesedaten nachgestellt. Dock und Stream Deck im gerenderten Port, früherer automatischer Eintrag ausgeblendet. Companion bestätigt beide Geräte am selben Standort. Separater Komponententest prüft manuelle Belegung und fehlende Bestätigung. Frontend, 261 Python-Tests und WKWebView bestanden.
 - Network Docks als nummerierte Netzwerkgeräte, bestehende automatische Importe behalten ihre ID. Tests für wiederholten Abgleich, mehrdeutige Adressen und Deck-Zuordnung. Alle zwölf Ports im Browser geprüft. Frontend, 261 Python-Tests, Chrome in neun Größen und WKWebView bestanden.
 - Die Produktionsliste kennzeichnet die im jeweiligen Fenster geöffnete Produktion mit türkisfarbenem Rahmen und „Geöffnet“. Der Überwachungsmodus bleibt separat sichtbar. Frontend, 261 Tests, Chrome in neun Größen und WKWebView bestanden. Paket f2417d8 geprüft. App war beendet, Gastport geschlossen. Phase Aufbau per SQLite lesend bestätigt. Nach Sicherung installiert und gestartet. Prozesse, Server, Dateien, SQLite und 49 Geräte geprüft. Keine bekannten Fehler der Markierung. Nächster Schritt ist die Kontrolle der laufenden GitHub Actions.
 

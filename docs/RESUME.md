@@ -4,6 +4,7 @@
 
 ## Aktueller Entwicklungsstand
 
+- Portwechsel eines Network Docks geprüft. Live bestätigte Belegung hat in beiden Portansichten Vorrang vor früheren automatischen Zuordnungen. Test in frontend/tests/port-move.tsx.
 - Network Docks über Companion-ID und eindeutige Standort-IP übernehmen. Vollständige Portansicht inklusive getrennter Anschlüsse. Beim Hardwaretest MAC-Lernen und eindeutige Portbeobachtung im laufenden Betrieb prüfen.
 - Die Produktionsliste kennzeichnet die im jeweiligen Fenster geöffnete Produktion mit türkisfarbenem Rahmen und „Geöffnet“. Der Überwachungsmodus bleibt separat sichtbar. Frontend, 261 Tests, Chrome in neun Größen und WKWebView bestanden. Paket f2417d8 geprüft. App war beendet, Gastport geschlossen. Phase Aufbau per SQLite lesend bestätigt. Nach Sicherung installiert und gestartet. Prozesse, Server, Dateien, SQLite und 49 Geräte geprüft. Keine bekannten Fehler der Markierung. Nächster Schritt ist die Kontrolle der laufenden GitHub Actions.
 

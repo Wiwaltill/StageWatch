@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Eine bestätigte neue Portbelegung verdrängt frühere automatische Zuordnungen in Netzwerkbaum und Portübersicht. Stream Decks bleiben auch bei mehreren Einträgen am Port sichtbar.
 - Alle zwölf M4250-Ports in der Topologie anzeigen. Elgato Network Docks per Companion-ID als nummerierte Netzwerkgeräte übernehmen und unveränderte Altimporte mit derselben Geräte-ID aktualisieren.
 - Die Produktionsliste kennzeichnet die im jeweiligen Fenster geöffnete Produktion mit türkisfarbenem Rahmen und „Geöffnet“. Der Überwachungsmodus bleibt separat sichtbar.
 
