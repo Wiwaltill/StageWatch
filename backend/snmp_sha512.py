@@ -51,7 +51,7 @@ async def reader(host, token):
                 )
             }
 
-        async def table(prefix):
+        async def table(prefix, *, binary=False):
             root = tuple(map(int, prefix.split(".")))
             rows = {}
             async for err, status, _, values in snmp.bulk_walk_cmd(
@@ -74,7 +74,9 @@ async def reader(host, token):
                     suffix = tuple(map(int, tuple(key)[len(root) :]))
                     if len(rows) >= 256 or suffix in rows:
                         raise ValueError()
-                    if prefix.endswith(".1.4.1.1.5") and len(value.asOctets()) == 6:
+                    if binary:
+                        rows[suffix] = value.asOctets()
+                    elif prefix.endswith(".1.4.1.1.5") and len(value.asOctets()) == 6:
                         rows[suffix] = value.asOctets().hex(":")
                     else:
                         rows[suffix] = str(value)[:100]

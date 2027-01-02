@@ -1,5 +1,7 @@
 # HTTP- und WebSocket-API
 
+Die Geräteansicht eines M4250 kann unter `lastPorts` die letzten erkannten Gerätenamen je Port enthalten. Die Portmesswerte enthalten optional `lag` und `vlans` mit `id`, `name` und optionalem `tagged`. Fehlende Angaben sind unbekannt.
+
 Der QR-Listener erlaubt HTTP GET und HEAD sowie den lesenden WebSocket. Er ignoriert Sitzungscookies. /api/session liefert loginPort für die separate HTTPS-Anmeldung. Alle schreibenden HTTP-Methoden sind hier auch für Administratoren gesperrt.
 
 Der optionale HTTPS-Fernzugriff verwendet dieselben Pfade. Nur der zusätzliche Listener setzt intern die Gastfreigabe. GET /api/session liefert remote und guest. Ohne gültige Sitzung ist die Rolle dort view, der WebSocket empfängt den Anzeigestand. Anmeldung und Abmeldung bleiben möglich. Ohne Freigabe gilt weiterhin die Anmeldepflicht. Die lokale Ersteinrichtung und lokale Integrationsaktionen sind über den Fernzugriff gesperrt.

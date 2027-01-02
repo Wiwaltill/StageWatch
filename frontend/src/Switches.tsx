@@ -20,6 +20,8 @@ type Port = {
   poe?: number;
   poeWatts?: number;
   peer?: string;
+  lag?: string;
+  vlans?: { id: number; name?: string; tagged?: boolean }[];
   peerName?: string;
   peerPort?: number;
   observedDevice?: number;
@@ -107,6 +109,21 @@ const summary = (port: Port) =>
 function rackData(d: D) {
   return d.stale || d.maintenance ? {} : d.results.M4250?.metrics || {};
 }
+function PortNetworks({ port }: { port: Port }) {
+  if (!port.lag && !port.vlans?.length) return null;
+  return (
+    <div className="portNetworks">
+      {port.lag && <small className="lagBadge">{port.lag}</small>}
+      {port.vlans?.map((v) => (
+        <small key={v.id} data-tagged={v.tagged}>
+          VLAN {v.id}{v.name && v.name !== "default" ? " · " + v.name : ""}
+          {v.tagged == null ? "" : v.tagged ? " · getaggt" : " · ungetaggt"}
+        </small>
+      ))}
+    </div>
+  );
+}
+
 function ports(d: D) {
   return (
     (rackData(d).ports as Port[] | undefined) ??
@@ -114,16 +131,15 @@ function ports(d: D) {
   );
 }
 function devicesAtPort(ds: D[], switchId: number, port: Port) {
-  const candidates = ds.filter(
-    (d) => d.switch === switchId && Number(d.switch_port) === port.number,
+  return ds.filter(
+    (d) => d.switch === switchId && Number(d.switch_port) === port.number &&
+      (d.options.autoPort !== "1" ||
+        (port.link === 1 && d.portObserved && d.id === port.observedDevice)),
   );
-  const current = port.link === 1 && candidates.find(
-    (d) => d.portObserved && d.id === port.observedDevice,
-  );
-  // Supersede automatic history only when the live assignment is confirmed.
-  return current
-    ? candidates.filter((d) => d === current || d.options.autoPort !== "1")
-    : candidates;
+}
+
+function lastPortName(sw: D, port: Port) {
+  return port.link === 2 || port.link === 7 ? sw.lastPorts?.[port.number] : undefined;
 }
 
 function Rack({ d, ds }: { d: D; ds: D[] }) {
@@ -142,15 +158,11 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
     const port = all.find((p) => p.number === n);
     if (!port) return "";
     const names = devicesAtPort(ds, d.id, port).map(
-        (x) =>
-          x.name +
-          (x.portObserved
-            ? ""
-            : x.options.autoPort === "1"
-              ? " (zuletzt)"
-              : ""),
-      );
-    if (port?.peer) names.push(port.peer);
+      (x) => x.name + (x.portObserved ? "" : " (hinterlegt)"),
+    );
+    if (port.peer) names.push(port.peer);
+    const last = lastPortName(d, port);
+    if (!names.length && last) names.push(last + " (zuletzt)");
     return names.join(", ");
   };
   const loss = (data.linkLoss || []) as number[];
@@ -222,6 +234,7 @@ function Rack({ d, ds }: { d: D; ds: D[] }) {
           Port {selected} · {focus.indexName || "–"} ·{" "}
           {assignments(selected) || "Keine Zuordnung"}
         </summary>
+        <PortNetworks port={focus} />
         <p>
           {focus.alias} · ifIndex {display(focus.ifIndex)} · Administration{" "}
           {focus.admin === 1 ? "aktiv" : focus.admin === 2 ? "aus" : "–"} ·{" "}
@@ -482,6 +495,7 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
       const children = devicesAtPort(ds, sw.id, port);
       const idle = !children.length && (port.link === 2 || port.link === 7);
       const live = port.link === 1;
+      const last = lastPortName(sw, port);
       const entries = children.map((d) => {
         assigned.add(d.id);
         const confirmed =
@@ -492,7 +506,7 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
             {!confirmed && (
               <small>
                 {" "}
-                · {d.options.autoPort === "1" ? "zuletzt" : "hinterlegt"}
+                · hinterlegt
               </small>
             )}
           </span>
@@ -526,8 +540,10 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
               {entries}
               {port.peer && <span>{port.peer}</span>}
               {!entries.length && !port.peer && (
-                <small>{port.alias || (live ? "Gerät nicht erkannt" : "–")}</small>
+                last ? <span>{last} <small>· zuletzt</small></span> :
+                  <small>{port.alias || (live ? "Gerät nicht erkannt" : "–")}</small>
               )}
+              <PortNetworks port={port} />
             </div>
             <small>
               {!live ? (

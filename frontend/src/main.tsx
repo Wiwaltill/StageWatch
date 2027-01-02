@@ -185,6 +185,7 @@ export type Device = {
   switch: number | null;
   switch_port: string;
   portObserved?: boolean;
+  lastPorts?: Record<string, string>;
   source: number | null;
   instance: string;
   expected: string;

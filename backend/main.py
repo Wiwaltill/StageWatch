@@ -341,6 +341,7 @@ def evaluate_alarms(state):
         for row in state.db.execute("SELECT id FROM productions WHERE mode='active'")
     }
     items = [d for d in items if d["production"] in active]
+    switch_links.port_history(state.db, items, record=True)
     ops = ph.enrich(state.db, items, now)
     for d in items:
         o = ops[d["production"]]
@@ -611,6 +612,7 @@ def snapshot(include_history=True):
     ps = productions(db)
     now = int(time.time())
     annotate(state, items, {p["id"]: p["settings"] for p in ps}, now)
+    switch_links.port_history(db, items)
     video.live_routes(items, {p["id"] for p in ps if not p["demo"] and p["mode"] == "active"}, now)
     real = {p["id"]: p["settings"] for p in ps if not p["demo"]}
     for device in items:
