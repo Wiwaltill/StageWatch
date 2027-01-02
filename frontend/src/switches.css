@@ -331,22 +331,3 @@
   color: #87ebd8;
   font-weight: 700;
 }
-
-.branches .leaf {
-  container-type: inline-size;
-}
-@container (max-width: 410px) {
-  .endpoint .portNetworks .vlanPrefix {
-    display: none;
-  }
-  .endpoint .portNetworks .vlanTag {
-    font-size: 0;
-  }
-  .vlanTag::after {
-    font-size: 12px;
-    content: " · U";
-  }
-  [data-tagged="true"] .vlanTag::after {
-    content: " · T";
-  }
-}

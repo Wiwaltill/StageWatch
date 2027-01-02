@@ -114,15 +114,22 @@ function PortNetworks({ port }: { port: Port }) {
   return (
     <div className="portNetworks">
       {port.lag && <small className="lagBadge">{port.lag}</small>}
-      {port.vlans?.map((v) => (
-        <small key={v.id} data-vlan={v.id} data-tagged={v.tagged} title={[v.name, v.tagged == null ? "" : v.tagged ? "getaggt" : "ungetaggt"].filter(Boolean).join(" · ")}>
-          <span className="vlanPrefix">VLAN </span>{v.id}
-          {v.name && v.name !== "default" && <span className="vlanName"> · {v.name}</span>}
-          {v.tagged != null && (
-            <span className="vlanTag">{v.tagged ? " · getaggt" : " · ungetaggt"}</span>
-          )}
-        </small>
-      ))}
+      {port.vlans?.map((v) => {
+        const name = v.name === "default" ? "Default" : v.name;
+        const tag = v.tagged == null ? "" : v.tagged ? "T" : "U";
+        return (
+          <small
+            key={v.id}
+            data-vlan={v.id}
+            data-tagged={v.tagged}
+            title={[v.id, name, tag].filter(Boolean).join(" · ")}
+          >
+            {v.id}
+            {name && <span className="vlanName"> · {name}</span>}
+            {tag && <span> · {tag}</span>}
+          </small>
+        );
+      })}
     </div>
   );
 }

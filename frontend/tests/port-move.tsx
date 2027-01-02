@@ -6,7 +6,7 @@ import Switches from "../src/Switches";
 
 const base = { checks: [], options: {}, dependencies: [], results: {} };
 const port = { number: 2, link: 1, observedDevice: 3, lag: "LAG 2",
-  vlans: [{id: 30, name: "NDI", tagged: true}, {id: 1, tagged: false}] };
+  vlans: [{id: 30, name: "NDI", tagged: true}, {id: 1, name: "default", tagged: false}] };
 const sw = { ...base, id: 1, name: "M4250", lastPorts: {2: "Network Dock"}, results: {
   M4250: { metrics: { ports: [{number: 1}, port] } },
 }};
@@ -20,7 +20,8 @@ const deck = { ...base, id: 4, name: "Deck MK2", instance: "streamdeck:mk2",
 function render() {
   const html = renderToStaticMarkup(<Switches p={{id: 1}} ds={[sw, old, dock, deck]} />);
   const tree = html.split("</article>")[0];
-  assert.match(tree.replace(/<[^>]+>/g, ""), /LAG 2.*VLAN 30 · NDI · getaggt.*VLAN 1 · ungetaggt/);
+  assert.match(tree.replace(/<[^>]+>/g, ""), /LAG 2.*30 · NDI · T.*1 · Default · U/);
+  assert.doesNotMatch(tree, /VLAN |getaggt/);
   assert.match(tree, /data-vlan="30" data-tagged="true"/);
   assert.match(tree, /data-vlan="1" data-tagged="false"/);
   return tree;

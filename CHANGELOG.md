@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Einheitliche Kurzform für VLANs in Topologie, Portdetails und Tooltips, beispielsweise „40 · Art-Net · T“.
 - Einzeilige VLAN-Badges und kompaktere freie Ports im Netzwerkbaum.
 - Farbige VLAN-Markierungen in Topologie und Portdetails bleiben auch bei getrennten Ports sichtbar.
 - Bestätigte LAG-Verbindungen zwischen Switches zeigen im Netzwerkbaum „Auto LAG“. Die VLAN-Liste bleibt in den Portdetails verfügbar.

@@ -37,9 +37,9 @@ Die Abfrage verbindet die VLAN-MAC-Tabelle mit Bridge-Port, ifIndex, lokalen ARP
 
 ## LAG und VLANs
 
-VLAN-Badges bleiben einzeilig. Auf schmalen Portkarten steht T für getaggt und U für ungetaggt. Bei langen Namen bleibt die ID sichtbar. Der Mauszeiger über dem Badge zeigt den vollständigen Namen und das verfügbare Tagging. Mehrere Badges können sich auf mehrere Zeilen verteilen.
+VLAN-Badges bleiben einzeilig. Topologie und Portdetails zeigen durchgängig Nummer, verfügbaren Namen und T oder U, etwa „30 · NDI · U“. T steht für getaggt und U für ungetaggt. Bei langen Namen bleibt die ID sichtbar. Der Mauszeiger über dem Badge zeigt den vollständigen Namen und das verfügbare Tagging. Mehrere Badges können sich auf mehrere Zeilen verteilen.
 
-Die Farbfelder verwenden eine feste Zuordnung nach VLAN-ID aus der NETGEAR-Profilansicht. VLAN 1 ist schwarz, 10 rot, 20 hellblau, 30 grün, 40 blau, 50 magenta, 60 orange und 70 gelbgrün. Andere IDs erhalten eine neutrale Kontur. Die VLAN-Zugehörigkeit kommt vom Switch. Farbänderungen in der AV-Oberfläche werden nicht synchronisiert. Die Angabe „getaggt“ oder „ungetaggt“ bleibt neben der Farbe lesbar.
+Die Farbfelder verwenden eine feste Zuordnung nach VLAN-ID aus der NETGEAR-Profilansicht. VLAN 1 ist schwarz, 10 rot, 20 hellblau, 30 grün, 40 blau, 50 magenta, 60 orange und 70 gelbgrün. Andere IDs erhalten eine neutrale Kontur. Die VLAN-Zugehörigkeit kommt vom Switch. Farbänderungen in der AV-Oberfläche werden nicht synchronisiert. Bei unbekanntem Tagging entfällt der Buchstabe.
 
 „Auto LAG“ fasst in der Topologie die VLAN-Liste eines aktiven LAG-Ports zusammen, wenn beide Switches einander über LLDP am passenden Port melden. Die Bezeichnung ist eine Kurzform für diese Verbindung. Sie bestätigt keinen bestimmten Konfigurationsmodus. Die Portdetails zeigen weiterhin LAG-Nummer und VLANs.
 
