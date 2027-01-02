@@ -253,3 +253,13 @@
   margin-left: auto;
   font-size: 12px;
 }
+
+.branches li[data-idle] .leaf {
+  border-color: #354251;
+  background: #111922;
+}
+.branches li[data-idle] .leaf,
+.branches li[data-idle] .leaf > b,
+.branches li[data-idle] .leaf small {
+  color: #9daaba;
+}

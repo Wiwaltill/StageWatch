@@ -1,4 +1,6 @@
 """Mirror every Companion surface by ID, regardless of type or connection."""
+from collections import Counter
+from ipaddress import IPv4Address
 import json
 import re
 import time
@@ -7,6 +9,7 @@ from fastapi import HTTPException
 
 from . import autosetup, widgets, dock_links
 from .inventory import Device, parents
+from .networks import connected_networks
 
 
 def validated_surfaces(rows):
@@ -93,6 +96,42 @@ def reconcile(db, pid, origin, rows, *, periodic=False, locations=None, relinked
             owned[key] = dict(id=i, config=device.model_dump(mode="json"), missing=False)
             items[i] = device.model_dump(mode="json")
             added.append(i)
+        # Upgrade only untouched imports. Keep IDs, dependencies and manual edits.
+        docks = [row for row in pool if dock_links.dock(row)]
+        locations = locations or {}
+        counts = Counter(locations.get(row["id"]) for row in docks if row["isConnected"])
+        networks = connected_networks() if docks else []
+        for row in docks:
+            key = row["id"]
+            entry = owned.get(key)
+            if not entry:
+                continue
+            i = entry["id"]
+            d = items[i]
+            if sum(item["instance"] == key for item in items.values()) != 1:
+                continue
+            if d["kind"] == "Companion-Oberfläche":
+                n = 1
+                while f"elgato network dock {n}" in names:
+                    n += 1
+                d.update(name=f"Elgato Network Dock {n}", kind="Netzwerkgerät")
+                names.add(d["name"].casefold())
+                d["options"]["autoPort"] = "1"
+            address = locations.get(key)
+            if row["isConnected"] and address and address != "Local" and counts[address] == 1:
+                ip = IPv4Address(address)
+                if (ip.is_private and not ip.is_link_local and not ip.is_loopback
+                        and any(ip in net and ip not in (net.network_address, net.broadcast_address)
+                                for net in networks)
+                        and not any(j != i and x["host"] == address for j, x in items.items())):
+                    d.update(host=address, checks=["Ping", "Oberfläche"])
+            if d != entry["config"]:
+                entry["config"] = Device.model_validate(d).model_dump(mode="json")
+                db.execute("UPDATE devices SET config=? WHERE id=?", (json.dumps(entry["config"]), i))
+                db.execute("INSERT INTO audit(stamp,pid,action,actor) VALUES(?,?,?,?)",
+                           (int(time.time()), pid, f"Network Dock {i} abgeglichen", "Companion"))
+                if relinked is not None:
+                    relinked.append(i)
         for i, deps in dock_links.links(items, rows, locations or {}):
             d = items[i]
             d["dependencies"] = deps

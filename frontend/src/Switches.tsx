@@ -470,7 +470,7 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
       const children = ds.filter(
         (d) => d.switch === sw.id && Number(d.switch_port) === port.number,
       );
-      if (!children.length && (back || port.link !== 1)) return null;
+      const idle = !children.length && (port.link === 2 || port.link === 7);
       const live = port.link === 1;
       const entries = children.map((d) => {
         assigned.add(d.id);
@@ -491,6 +491,7 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
       return (
         <li
           key={port.number}
+          data-idle={idle || undefined}
           data-link={
             live
               ? "up"
@@ -513,9 +514,9 @@ function Topology({ ds, switches }: { ds: D[]; switches: D[] }) {
             </b>
             <div className="endpoint">
               {entries}
-              {port.peer && !back && <span>{port.peer}</span>}
+              {port.peer && <span>{port.peer}</span>}
               {!entries.length && !port.peer && (
-                <small>{port.alias || "Gerät nicht erkannt"}</small>
+                <small>{port.alias || (live ? "Gerät nicht erkannt" : "–")}</small>
               )}
             </div>
             <small>

@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Alle zwölf M4250-Ports in der Topologie anzeigen. Elgato Network Docks per Companion-ID als nummerierte Netzwerkgeräte übernehmen und unveränderte Altimporte mit derselben Geräte-ID aktualisieren.
 - Die Produktionsliste kennzeichnet die im jeweiligen Fenster geöffnete Produktion mit türkisfarbenem Rahmen und „Geöffnet“. Der Überwachungsmodus bleibt separat sichtbar.
 
 - Ohne Priorisierung sortiert das Dashboard alle Geräte alphabetisch mit natürlicher Zahlenfolge. Der Produktionswechsel erfolgt auf allen Seiten über **Produktion → Produktionen → Öffnen**. Das Auswahlfeld in der Kopfzeile entfällt.

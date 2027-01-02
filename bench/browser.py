@@ -353,6 +353,7 @@ def verify(browser, address, output, server):
     button("Netzwerk").click()
     tree = page.locator(".topology")
     branch = tree.locator("article").filter(has_text="Testswitch 0")
+    expect(branch.locator(".leaf > b")).to_have_text([f"P{i}" for i in range(1, 13)])
     expect(branch).to_contain_text("Testgerät Netzplan")
     expect(branch.locator(".leaf").filter(has_text="Testgerät Netzplan")).to_contain_text("P4")
     nested = branch.locator("li[data-link]").filter(has_text="Testgerät Netzplan").locator(".deckNode")

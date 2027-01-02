@@ -37,6 +37,8 @@ Die Abfrage verbindet die VLAN-MAC-Tabelle mit Bridge-Port, ifIndex, lokalen ARP
 
 ## Stream Decks an Network Docks
 
+Die Topologie zeigt alle zwölf Ports je M4250. Freie getrennte Ports erscheinen grau. Bei fehlenden Messwerten steht „Unbekannt“. Die Endpunkte von Switch-Verbindungen bleiben zusätzlich zur gemeinsamen Leitung sichtbar.
+
 Unter dem Port erscheint das Network Dock und darunter das per Companion zugeordnete Stream Deck. Der Baum übernimmt die bereits synchronisierten Geräteabhängigkeiten. Die Anzeige löst keine zusätzliche Abfrage aus. Ohne eindeutige Dock-Abhängigkeit und bei lokalem USB-Anschluss gibt es keinen Deck-Ast. Bei fehlendem Port steht das Dock mit Deck unter „Ohne eindeutigen Port“.
 
 „Verbunden“ und „Offline“ beziehen sich auf die Companion-Oberfläche. Bei fehlenden oder veralteten Messungen steht dort „Unbekannt“. Die Wattzahl gehört weiterhin zum gesamten Switchport.

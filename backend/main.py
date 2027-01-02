@@ -411,7 +411,7 @@ def sync_decks(db, pid, state, origin, rows, *, periodic=False, locations=None):
     added, removed = deck_sync.reconcile(db, pid, origin, rows, periodic=periodic,
                                          locations=locations, relinked=relinked)
     if changes or added or removed or relinked:
-        for i in [*changes, *removed]:
+        for i in [*changes, *removed, *relinked]:
             app.state.values.pop(i, None)
             app.state.pending.pop(i, None)
         changed()

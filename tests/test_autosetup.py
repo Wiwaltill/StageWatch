@@ -274,6 +274,32 @@ def test_deck_sync(tmp_path, monkeypatch):
     db.execute("UPDATE devices SET config=json_set(config,'$.name','Eigener Name') WHERE id=?", (added[1],))
     assert sync([]) == sync([]) == ([], [])
     assert len(auto.snapshot(db,pid)[1]) == 2
+
+    from ipaddress import IPv4Network
+    monkeypatch.setattr(deck_sync, "connected_networks", lambda: [IPv4Network("192.168.1.0/24")])
+    dock = dict(a, id="streamdeck:dock", type="Elgato Stream Deck Network Dock")
+    original = sync([dock])[0][0]
+    dock["integrationType"] = "elgato-stream-deck"
+    deck = dict(dock, id="streamdeck:xl", type="Elgato Stream Deck XL")
+    other = dict(dock, id="streamdeck:other")
+    rows = [dock, deck, other]
+    locations = {dock["id"]: "192.168.1.84", deck["id"]: "192.168.1.84", other["id"]: "Local"}
+    def refresh():
+        return deck_sync.reconcile(db, pid, origin, rows, periodic=True, locations=locations)
+    new, removed = refresh()
+    assert len(new) == 2 and not removed
+    assert refresh() == ([], [])
+    items = auto.snapshot(db, pid)[1]
+    d = items[original]
+    assert d["kind"] == "Netzwerkgerät" and d["host"] == "192.168.1.84"
+    assert d["checks"] == ["Ping", "Oberfläche"] and d["options"]["autoPort"] == "1"
+    assert d["name"] == "Elgato Network Dock 1"
+    assert items[new[0]]["dependencies"] == [original]
+    assert items[new[1]]["name"] == "Elgato Network Dock 2"
+    assert not items[new[1]]["host"]
+    locations[other["id"]] = "192.168.1.84"
+    refresh()
+    assert not auto.snapshot(db, pid)[1][new[1]]["host"]
     db.close()
 
 

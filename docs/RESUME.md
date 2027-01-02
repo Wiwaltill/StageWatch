@@ -4,6 +4,7 @@
 
 ## Aktueller Entwicklungsstand
 
+- Network Docks über Companion-ID und eindeutige Standort-IP übernehmen. Vollständige Portansicht inklusive getrennter Anschlüsse. Beim Hardwaretest MAC-Lernen und eindeutige Portbeobachtung im laufenden Betrieb prüfen.
 - Die Produktionsliste kennzeichnet die im jeweiligen Fenster geöffnete Produktion mit türkisfarbenem Rahmen und „Geöffnet“. Der Überwachungsmodus bleibt separat sichtbar. Frontend, 261 Tests, Chrome in neun Größen und WKWebView bestanden. Paket f2417d8 geprüft. App war beendet, Gastport geschlossen. Phase Aufbau per SQLite lesend bestätigt. Nach Sicherung installiert und gestartet. Prozesse, Server, Dateien, SQLite und 49 Geräte geprüft. Keine bekannten Fehler der Markierung. Nächster Schritt ist die Kontrolle der laufenden GitHub Actions.
 
 - Ohne Priorisierung sortiert das Dashboard alle Geräte alphabetisch mit natürlicher Zahlenfolge. Der Produktionswechsel erfolgt auf allen Seiten über **Produktion → Produktionen → Öffnen**. Das Auswahlfeld in der Kopfzeile entfällt. Frontend, 261 Tests, Chrome in neun Größen und WKWebView bestanden. Paket 0169649 im Aufbau nach Sicherung installiert und neu gestartet. Prozesse, Server, ausgelieferte Dateien, Datenbankintegrität und Produktion mit 49 Geräten geprüft. Nächster Schritt ist die Kontrolle der laufenden GitHub Actions. Keine bekannten Fehler dieser Änderung.
